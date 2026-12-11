@@ -14,8 +14,8 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=80">
-  <script type="module" src="./app.js?v=80"></script>
+  <link rel="stylesheet" href="./style.css?v=81">
+  <script type="module" src="./app.js?v=81"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -77,6 +77,10 @@
           <label><input id="layer-lifts" type="checkbox" checked>Lifts</label>
           <label><input id="layer-parks" type="checkbox" checked>Terrain parks</label>
           <label><input id="layer-boundary" type="checkbox" checked>Resort boundary</label>
+          <div class="app-build">
+            <button id="reload-app" type="button">Reload app</button>
+            <time id="app-built-at"></time>
+          </div>
         </div>
       </details>
       <div class="zoom">

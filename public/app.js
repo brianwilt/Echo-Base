@@ -33,6 +33,18 @@ const phoneLayout = matchMedia('(max-width:760px), (max-width:1000px) and (max-h
 const sortButtons = $$('[data-sort]');
 const focusButton = $('#map-focus');
 const reportLabel = $('#report-status');
+const reloadButton = $('#reload-app');
+if (location.pathname.endsWith('/reload.html')) history.replaceState(history.state, '', './');
+reloadButton.addEventListener('click', () => {
+  if (!navigator.onLine) {
+    reloadButton.textContent = 'Go online to reload';
+    return;
+  }
+  const url = new URL('./reload.html', location.href);
+  url.searchParams.set('t', String(Date.now()));
+  location.replace(url);
+});
+window.addEventListener('online', () => { reloadButton.textContent = 'Reload app'; });
 let selected = null;
 let viewBeforeSelection = null;
 let phoneView = 'map';
@@ -1446,7 +1458,10 @@ function enableConditionsPull() {
 
 async function load() {
   [assets, catalog, notes] = await Promise.all(
-    ['features', 'catalog', 'notes'].map(async (name) => (await fetch('./assets/' + name + '.json')).json()),
+    ['features', 'catalog', 'notes'].map(async (name) => {
+      const version = new URL(import.meta.url).search;
+      return (await fetch('./assets/' + name + '.json' + version)).json();
+    }),
   );
   indexReport();
   $('#boundary').append(svg('path', {d: assets.boundary, class: 'boundary-line'}));

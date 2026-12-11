@@ -2,11 +2,13 @@
 
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 import json
 from pathlib import Path
 from shutil import copytree
 from urllib.error import URLError
 from urllib.request import urlopen
+from zoneinfo import ZoneInfo
 
 from snowbowl import forecast, report
 
@@ -53,6 +55,13 @@ def main():
     args = parser.parse_args()
     # A new build directory contains only the public site assets and generated JSON.
     copytree(SOURCE / "public", args.output)
+    built_at = datetime.now(ZoneInfo("America/Phoenix"))
+    build_label = f"Built {built_at:%b} {built_at.day}, {built_at.hour % 12 or 12}:{built_at:%M %p} AZ"
+    index = args.output / "index.html"
+    stamp = f'<time id="app-built-at" datetime="{built_at.isoformat()}">{build_label}</time>'
+    html = index.read_text(encoding="utf-8").replace('<time id="app-built-at"></time>', stamp)
+    index.write_text(html, encoding="utf-8")
+    (args.output / "reload.html").write_text(html, encoding="utf-8")
     (args.output / ".nojekyll").touch()
     destination = args.output / "api"
     destination.mkdir()

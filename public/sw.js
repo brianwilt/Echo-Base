@@ -1,7 +1,7 @@
-const CACHE = 'snowbowl-static-80';
+const CACHE = 'snowbowl-static-81';
 const ASSETS = [
-  './', './index.html', './app.js?v=80', './style.css?v=80', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './assets/terrain.webp', './assets/terrain-overlay.webp', './assets/terrain-surround.webp', './assets/features.json', './assets/catalog.json', './assets/notes.json',
+  './', './index.html', './app.js?v=81', './style.css?v=81', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './assets/terrain.webp', './assets/terrain-overlay.webp', './assets/terrain-surround.webp', './assets/features.json?v=81', './assets/catalog.json?v=81', './assets/notes.json?v=81',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));
@@ -19,6 +19,17 @@ self.addEventListener('fetch', (event) => {
   const relative = url.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (relative.startsWith('api/')) return;
   if (request.mode === 'navigate') {
+    if (relative === 'reload.html') {
+      event.respondWith(fetch(request).then(response => {
+        if (response.ok) return response;
+        return caches.match('./index.html', {cacheName: CACHE}).then(saved => saved ?? response);
+      }).catch(async error => {
+        const saved = await caches.match('./index.html', {cacheName: CACHE});
+        if (saved) return saved;
+        throw error;
+      }));
+      return;
+    }
     if (relative !== '' && relative !== 'index.html') return;
     event.respondWith(caches.match('./index.html', {cacheName: CACHE}).then(response => response ?? fetch(request)));
     return;

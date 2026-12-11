@@ -37,11 +37,30 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Wait for the branch-based Pages build
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" != legacy ]; then
+            exit 0
+          fi
+          # Legacy Pages can publish main independently. Publish the app after that run.
+          for attempt in {1..24}; do
+            status="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" \
+              -f "head_sha=$GITHUB_SHA" -f event=dynamic \
+              --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment")][0].status // empty')"
+            if [ "$status" = completed ]; then
+              exit 0
+            fi
+            sleep 5
+          done
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

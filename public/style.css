@@ -128,6 +128,9 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .zone-hit{fill:transparent;pointer-events:all;cursor:pointer}
 .legend{visibility:hidden}
 .legend-park{display:inline-block;width:11px;height:8px;border-radius:2px;background:#c56b26}
+.app-build{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.app-build button{display:block;min-height:36px;padding:0;border:0;background:transparent;color:var(--blue);font-size:12px;font-weight:700}
+.app-build time{display:block;color:var(--muted);font-size:11px}
 @media(display-mode:standalone){
   .topbar{padding-top:env(safe-area-inset-top,0px)}
   body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
