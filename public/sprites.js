@@ -44,8 +44,6 @@ const areaTracks = {
   'Mo’s Bowl': 'M571 119 C570 142 562 172 548 189',
   Shiprocks: 'M448 153 C453 165 467 174 481 189',
   'Upper Sundance': 'M412 184 C438 207 472 224 495 244',
-  'Upper Ridge': 'M721 153 C740 169 746 190 759 215',
-  'Upper Volcano': 'M711 153 C707 186 694 219 681 246',
   'Little Spruce': 'M658 648 C665 659 673 671 681 687',
   'Big Spruce': 'M698 694 C704 713 721 732 720 750',
   'Fort Valley Glades': 'M978 427 C969 447 967 471 980 494',

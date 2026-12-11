@@ -1,4 +1,4 @@
-import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=89';
+import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=90';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -25,6 +25,7 @@ const liftClock = new Intl.DateTimeFormat('en-GB', {timeZone: arizonaTimeZone, h
 const regularLiftHours = [9 * 60, 16 * 60];
 const dailyLiftHours = /\blifts\b[^.!?]*?\b(?:open|operate|run)\s+from\s+(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?\s*(?:[-–—]|to)\s*(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?/i;
 const grades = {green: 'Easy', blue: 'Intermediate', black: 'Advanced', expert: 'Expert', lift: 'Lift'};
+const mapLabelSymbols = {green: '●', blue: '■', expert: '◆◆'};
 const gradeOrder = {green: 0, blue: 1, black: 2, expert: 3, 'double-black': 3};
 const liftStatusOrder = {open: 0, 'open-as-needed': 1, 'on-hold': 2, closed: 3};
 const alphabetical = new Intl.Collator('en-US', {numeric: true, sensitivity: 'base'});
@@ -711,10 +712,10 @@ function makeFeature(item, type) {
   const label = svg('text', {x, y, 'text-anchor': 'middle', class: `map-label feature-label ${item.grade}`});
   mapLabelText(label, item.name, item.zone);
   label.setAttribute('data-key', id);
-  if (item.marker || item.grade === 'expert') {
-    const symbols = {green: '●', blue: '■', black: '◆', expert: '◆◆'};
+  const symbol = mapLabelSymbols[item.grade];
+  if (symbol && (item.marker || item.grade === 'expert')) {
     const difficulty = svg('tspan', {class: 'label-difficulty', 'aria-hidden': 'true'});
-    difficulty.textContent = symbols[item.grade] + ' ';
+    difficulty.textContent = symbol + ' ';
     label.prepend(difficulty);
   }
   label.classList.toggle('marker-label', Boolean(item.marker));
