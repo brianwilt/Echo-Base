@@ -172,7 +172,8 @@ function refreshReport(force = false) {
 async function fetchReport(force) {
   try {
     const next = await fetchSnapshot('report', force);
-    if (!next.trails?.length || !next.lifts?.length || !next.fetchedAt) throw new Error('Empty report');
+    if (!next.trails?.length || !next.lifts?.length || !snapshotTime(next)) throw new Error('Empty report');
+    if (snapshotTime(next) < snapshotTime(report)) return true;
     if (next.alerts == null && report?.alerts) {
       next.alerts = report.alerts;
       next.alertsSaved = true;
@@ -180,8 +181,10 @@ async function fetchReport(force) {
     report = next;
     dataMode = snapshotMode(next);
     try { localStorage.setItem(cacheKey, JSON.stringify(report)); } catch {}
+    return true;
   } catch {
     dataMode = report ? 'saved' : 'unavailable';
+    return false;
   }
 }
 
@@ -197,7 +200,11 @@ async function fetchSnapshot(name, force) {
 function snapshotMode(data) {
   const hour = Number(liftClock.format(new Date()).slice(0, 2));
   const limit = hour >= 8 && hour < 18 ? 30 : 90;
-  return !data.stale && Date.parse(data.fetchedAt) > Date.now() - limit * 60_000 ? 'live' : 'saved';
+  return !data.stale && snapshotTime(data) > Date.now() - limit * 60_000 ? 'live' : 'saved';
+}
+
+function snapshotTime(data) {
+  return Date.parse(data?.fetchedAt) || 0;
 }
 
 function clock(iso) {
@@ -370,12 +377,15 @@ function refreshForecast(force = false) {
 async function fetchForecast(force) {
   try {
     const next = await fetchSnapshot('forecast', force);
-    if (!next.days?.length || !next.updatedAt || !next.fetchedAt) throw new Error('Empty forecast');
+    if (!next.days?.length || !next.updatedAt || !snapshotTime(next)) throw new Error('Empty forecast');
+    if (snapshotTime(next) < snapshotTime(forecast)) return true;
     forecast = next;
     forecastMode = snapshotMode(next);
     try { localStorage.setItem(forecastCacheKey, JSON.stringify(next)); } catch {}
+    return true;
   } catch {
     forecastMode = forecast ? 'saved' : 'unavailable';
+    return false;
   }
 }
 
@@ -1437,13 +1447,21 @@ function enableConditionsPull() {
     moveFeed(44);
     feedback.textContent = 'Refreshing conditions…';
     try {
-      if (navigator.onLine) {
-        // Let any in-flight check finish before retrieving the latest snapshots.
-        await Promise.all([reportRequest, forecastRequest]);
-        await Promise.all([refreshReport(true), refreshForecast(true)]);
+      if (!navigator.onLine) {
+        feedback.textContent = 'Offline';
+        return;
       }
-      feedback.textContent = !navigator.onLine ? 'Offline'
-        : dataMode === 'live' && forecastMode === 'live' ? 'Conditions up to date' : 'Couldn’t refresh all conditions';
+      const priorReport = snapshotTime(report);
+      const priorForecast = snapshotTime(forecast);
+      // Let any in-flight check finish before retrieving the latest snapshots.
+      await Promise.all([reportRequest, forecastRequest]);
+      const [gotReport, gotForecast] = await Promise.all([refreshReport(true), refreshForecast(true)]);
+      if (gotReport && gotForecast) {
+        const updated = snapshotTime(report) > priorReport || snapshotTime(forecast) > priorForecast;
+        feedback.textContent = updated ? 'Conditions refreshed' : 'No newer conditions yet';
+      } else {
+        feedback.textContent = 'Couldn’t refresh all conditions';
+      }
     } catch {
       feedback.textContent = 'Couldn’t refresh conditions';
     } finally {

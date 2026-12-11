@@ -6,8 +6,9 @@ on:
   workflow_dispatch:
   schedule:
     # Arizona is UTC-7 year-round. Refresh more often from 8 a.m. to 6 p.m.
-    - cron: "7,17,27,37,47,57 0,15-23 * * *"
-    - cron: "17 1-14 * * *"
+    - cron: "3-53/10 15-23 * * *"
+    - cron: "3-53/10 0 * * *"
+    - cron: "13 1-14 * * *"
 
 permissions: {}
 concurrency:

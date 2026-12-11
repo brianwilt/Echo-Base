@@ -1,7 +1,7 @@
-const CACHE = 'snowbowl-static-81';
+const CACHE = 'snowbowl-static-82';
 const ASSETS = [
-  './', './index.html', './app.js?v=81', './style.css?v=81', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './assets/terrain.webp', './assets/terrain-overlay.webp', './assets/terrain-surround.webp', './assets/features.json?v=81', './assets/catalog.json?v=81', './assets/notes.json?v=81',
+  './', './index.html', './app.js?v=82', './style.css?v=82', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './assets/terrain.webp', './assets/terrain-overlay.webp', './assets/terrain-surround.webp', './assets/features.json?v=82', './assets/catalog.json?v=82', './assets/notes.json?v=82',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));
