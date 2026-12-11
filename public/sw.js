@@ -1,8 +1,8 @@
-const CACHE = 'snowbowl-static-84';
+const CACHE = 'snowbowl-static-85';
 const ASSETS = [
-  './', './index.html', './app.js?v=84', './style.css?v=84', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './sprites.js?v=84', './assets/pixel-skiers.webp?v=84', './terrain-3d.js?v=84', './assets/terrain-mesh.json?v=84',
-  './assets/terrain.webp', './assets/terrain-overlay.webp', './assets/terrain-surround.webp', './assets/features.json?v=84', './assets/catalog.json?v=84', './assets/notes.json?v=84',
+  './', './index.html', './app.js?v=85', './style.css?v=85', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './sprites.js?v=85', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './terrain-3d.js?v=85', './assets/terrain-mesh.json?v=85',
+  './assets/terrain.webp', './assets/terrain-overlay.webp', './assets/terrain-surround.webp', './assets/features.json?v=85', './assets/catalog.json?v=85', './assets/notes.json?v=85',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));
