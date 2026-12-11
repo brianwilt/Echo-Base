@@ -1,0 +1,571 @@
+{
+  "blueCount": 22,
+  "runs": {
+    "shiprocks": {
+      "pitch": {
+        "short": 37.1,
+        "sustained": 35.2,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1466650664"
+      }
+    },
+    "rustler": {
+      "pitch": {
+        "short": 32.8,
+        "sustained": 31.9,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1466650662"
+      }
+    },
+    "uppersundance": {
+      "pitch": {
+        "short": 31.2,
+        "sustained": 29.5,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1466650663"
+      }
+    },
+    "whitelightning": {
+      "pitch": {
+        "short": 32.4,
+        "sustained": 30.6,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789136"
+      }
+    },
+    "flatiron": {
+      "pitch": {
+        "short": 32.3,
+        "sustained": 27.7,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789114"
+      }
+    },
+    "casino": {
+      "pitch": {
+        "short": 29.9,
+        "sustained": 28.6,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789112"
+      }
+    },
+    "uppervolcano": {
+      "pitch": {
+        "short": 29.4,
+        "sustained": 27.2,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1349064725"
+      }
+    },
+    "tiger": {
+      "pitch": {
+        "short": 28.7,
+        "sustained": 27.1,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789132"
+      }
+    },
+    "pluto": {
+      "pitch": {
+        "short": 20.7,
+        "sustained": 18.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w868878252",
+        "comparison": "Mid-range pitch for a Snowbowl blue"
+      }
+    },
+    "blackjack": {
+      "pitch": {
+        "short": 27.1,
+        "sustained": 25.8,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789110"
+      },
+      "observations": [
+        {
+          "topic": "Sustained pitch",
+          "text": "This black holds its pitch through the steeper stretch. A 2026 skier report describes bumps here, which add difficulty when the run is ungroomed.",
+          "source": "SkiTalk · teejaywhy · 2026",
+          "url": "https://www.skitalk.com/threads/2025-2026-four-corners-ski-resorts-conditions-meetups.38028/post-1184300"
+        }
+      ]
+    },
+    "volcano": {
+      "pitch": {
+        "short": 26.7,
+        "sustained": 24.2,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789135",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      },
+      "observations": [
+        {
+          "topic": "North-facing blue",
+          "text": "A sustained, steeper blue. A 2026 trip report describes Lower Volcano as north-facing, a useful detail when looking for shade.",
+          "source": "SkiTalk · teejaywhy · 2026",
+          "url": "https://www.skitalk.com/threads/2025-2026-four-corners-ski-resorts-conditions-meetups.38028/post-1184300",
+          "quote": "Lower Volcano, with its north facing aspect"
+        }
+      ]
+    },
+    "phoenix": {
+      "pitch": {
+        "short": 24.8,
+        "sustained": 22.0,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789124",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      }
+    },
+    "lowerridge": {
+      "pitch": {
+        "short": 24.0,
+        "sustained": 21.1,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789120",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      },
+      "observations": [
+        {
+          "topic": "Terrain",
+          "text": "A steeper rollover is part of the run. The short pitch is noticeably steeper than the 500-foot stretch.",
+          "source": "SkiTalk · raisingarizona · 2022",
+          "url": "https://www.skitalk.com/threads/2021-2022-four-corners-ski-resorts-conditions-meetups.24289/post-704108",
+          "quote": "It’s the steeper roll over on Lower Ridge."
+        }
+      ]
+    },
+    "agassiz": {
+      "pitch": {
+        "short": 23.4,
+        "sustained": 19.1,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789106",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      }
+    },
+    "upperridge": {
+      "pitch": {
+        "short": 23.4,
+        "sustained": 22.2,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789133"
+      },
+      "observations": [
+        {
+          "topic": "Route",
+          "text": "The ridge hugs the ski-area boundary. One way down is via the catwalk by Grand Canyon Express into Lower Bowl.",
+          "source": "SkiTalk · raisingarizona · 2019",
+          "url": "https://www.skitalk.com/threads/19-20-four-corners-weather-conditions-stoke.16375/post-418691",
+          "quote": "Upper ridge runs right along their permit line and the wilderness boundary"
+        }
+      ]
+    },
+    "stumppatch": {
+      "pitch": {
+        "short": 23.3,
+        "sustained": 19.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789129",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      },
+      "observations": [
+        {
+          "topic": "Layout",
+          "text": "A strip of trees divides Stump Patch from neighboring Meadows.",
+          "source": "SkiTalk · raisingarizona · 2019",
+          "url": "https://www.skitalk.com/threads/19-20-four-corners-weather-conditions-stoke.16375/post-418685",
+          "quote": "the trees dividing stump patch and meadow"
+        }
+      ]
+    },
+    "meadows": {
+      "pitch": {
+        "short": 22.7,
+        "sustained": 18.6,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789121",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      }
+    },
+    "lava": {
+      "pitch": {
+        "short": 22.4,
+        "sustained": 19.4,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789117",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      }
+    },
+    "spurcatwalk": {
+      "pitch": {
+        "short": 21.5,
+        "sustained": 19.0,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789128"
+      },
+      "observations": [
+        {
+          "topic": "Width & traffic",
+          "text": "The catwalk is narrow, with a turn near the exit that riders describe as a bottleneck.",
+          "source": "SkiTalk · kimberlin · 2019",
+          "url": "https://www.skitalk.com/threads/19-20-four-corners-weather-conditions-stoke.16375/post-418686",
+          "quote": "That area is often crowded; and is narrow, has a long developing slope"
+        }
+      ]
+    },
+    "northstar": {
+      "pitch": {
+        "short": 21.4,
+        "sustained": 20.2,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789104",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      }
+    },
+    "rt66": {
+      "pitch": {
+        "short": 21.4,
+        "sustained": 19.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w868878245",
+        "comparison": "Steeper pitch for a Snowbowl blue"
+      }
+    },
+    "sundance": {
+      "pitch": {
+        "short": 21.3,
+        "sustained": 19.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789130"
+      }
+    },
+    "bristlecone": {
+      "pitch": {
+        "short": 21.2,
+        "sustained": 20.0,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1349064724"
+      }
+    },
+    "dutchman": {
+      "pitch": {
+        "short": 21.0,
+        "sustained": 18.4,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w868878248",
+        "comparison": "Mid-range pitch for a Snowbowl blue"
+      }
+    },
+    "lowerbowl": {
+      "pitch": {
+        "short": 20.8,
+        "sustained": 20.1,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789119"
+      },
+      "observations": [
+        {
+          "topic": "Route",
+          "text": "This is one of the ways down from Upper Ridge via the catwalk near Grand Canyon Express.",
+          "source": "SkiTalk · Core2 · 2021",
+          "url": "https://www.skitalk.com/threads/2021-2022-four-corners-ski-resorts-conditions-meetups.24289/post-672201",
+          "quote": "Upper Ridge down to the catwalk at GCE then you have to take that into the lower bowl and down."
+        }
+      ]
+    },
+    "southernbelle": {
+      "pitch": {
+        "short": 20.8,
+        "sustained": 19.5,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789127",
+        "comparison": "Mid-range pitch for a Snowbowl blue"
+      }
+    },
+    "b24": {
+      "pitch": {
+        "short": 19.7,
+        "sustained": 18.8,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w868878251",
+        "comparison": "Mid-range pitch for a Snowbowl blue"
+      }
+    },
+    "logjam": {
+      "pitch": {
+        "short": 18.9,
+        "sustained": 17.4,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789118",
+        "comparison": "Mid-range pitch for a Snowbowl blue"
+      },
+      "observations": [
+        {
+          "topic": "Traffic at the Midway merge",
+          "text": "Watch for abrupt stops and mixed speeds where Midway Catwalk feeds into Logjam. A rider who skis the area described this as a recurring pinch point.",
+          "source": "SkiTalk · Fishbowl · 2018",
+          "url": "https://www.skitalk.com/threads/the-2017-2018-four-corners-thread.5483/post-254977",
+          "quote": "There are times where it is almost impassable with falling beginners and people running out of speed."
+        },
+        {
+          "topic": "First lap",
+          "text": "A skier who brings guests prefers Hart Prairie or Sunset for first laps when they’re unsure how their group will handle Logjam.",
+          "source": "SkiTalk · Dryheat · 2024",
+          "url": "https://www.skitalk.com/threads/2023-2024-four-corners-ski-resorts-conditions-meetups.31583/post-956063"
+        }
+      ]
+    },
+    "tenderfoot": {
+      "pitch": {
+        "short": 17.8,
+        "sustained": null,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1349063046"
+      }
+    },
+    "tinhorn": {
+      "pitch": {
+        "short": 15.3,
+        "sustained": 14.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1349063047"
+      }
+    },
+    "redtail": {
+      "pitch": {
+        "short": 15.2,
+        "sustained": 14.4,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w868878249",
+        "comparison": "Mellower pitch for a Snowbowl blue"
+      },
+      "observations": [
+        {
+          "topic": "Terrain park",
+          "text": "A lower-angle blue with medium to large park features along the run.",
+          "source": "Snowbowl · Red Tail Terrain Park",
+          "url": "https://www.snowbowl.ski/the-mountain/terrain-parks/",
+          "quote": "a progression of medium to large features"
+        }
+      ]
+    },
+    "hartprairie": {
+      "pitch": {
+        "short": 15.1,
+        "sustained": 14.1,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789115"
+      },
+      "observations": [
+        {
+          "topic": "Warm-up laps",
+          "text": "A gentle, open slope for warming up your turns. A skier who uses it for early laps describes it as a good place to carve.",
+          "source": "SkiTalk · teejaywhy · 2024",
+          "url": "https://www.skitalk.com/threads/2023-2024-four-corners-ski-resorts-conditions-meetups.31583/post-956015",
+          "quote": "Fun run to rip some carves on"
+        },
+        {
+          "topic": "Terrain park",
+          "text": "The Start Park has small features for beginning freestyle laps.",
+          "source": "Snowbowl · Hart Prairie Start Park",
+          "url": "https://www.snowbowl.ski/the-mountain/terrain-parks/",
+          "quote": "small terrain park elements designed for beginners"
+        }
+      ]
+    },
+    "rattlesnake": {
+      "pitch": {
+        "short": 14.2,
+        "sustained": 13.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789125",
+        "comparison": "Mellower pitch for a Snowbowl blue"
+      }
+    },
+    "daydreamer": {
+      "pitch": {
+        "short": 13.0,
+        "sustained": 12.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w868878246"
+      }
+    },
+    "wildturkey": {
+      "pitch": {
+        "short": 12.6,
+        "sustained": 12.2,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789137",
+        "comparison": "Mellower pitch for a Snowbowl blue"
+      },
+      "observations": [
+        {
+          "topic": "Gentler blue return",
+          "text": "One of the mellower blues by pitch. It forms part of a route from the Arizona Gondola’s upper terrain back to the base, so look for skiers passing through.",
+          "source": "POWDER · 2025",
+          "url": "https://www.powder.com/news/arizona-snowbowl-feet-snow-surprise-opening"
+        }
+      ]
+    },
+    "jackrabbit": {
+      "pitch": {
+        "short": 12.3,
+        "sustained": 11.6,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789107"
+      }
+    },
+    "ridgeway": {
+      "pitch": {
+        "short": 12.1,
+        "sustained": 10.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789126",
+        "comparison": "Mellower pitch for a Snowbowl blue"
+      }
+    },
+    "santafe": {
+      "pitch": {
+        "short": 11.7,
+        "sustained": 5.4,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w209977144"
+      }
+    },
+    "bearalley": {
+      "pitch": {
+        "short": 11.5,
+        "sustained": 10.5,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w868878250",
+        "comparison": "Mellower pitch for a Snowbowl blue"
+      }
+    },
+    "aspenmeadows": {
+      "pitch": {
+        "short": 10.9,
+        "sustained": 10.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1382145879"
+      }
+    },
+    "yogicatwalk": {
+      "pitch": {
+        "short": 10.6,
+        "sustained": 7.9,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w868878253",
+        "comparison": "Mellower pitch for a Snowbowl blue"
+      }
+    },
+    "lodgerun": {
+      "pitch": {
+        "short": 10.3,
+        "sustained": 9.5,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789103"
+      }
+    },
+    "booboocatwalk": {
+      "pitch": {
+        "short": 9.9,
+        "sustained": 8.8,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789111",
+        "comparison": "Mellower pitch for a Snowbowl blue"
+      }
+    },
+    "chipmunkchase": {
+      "pitch": {
+        "short": 9.6,
+        "sustained": 7.6,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1382145880"
+      }
+    },
+    "giddyup": {
+      "pitch": {
+        "short": 9.3,
+        "sustained": 6.6,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1382145882"
+      }
+    },
+    "midwaycatwalk": {
+      "pitch": {
+        "short": 8.9,
+        "sustained": 6.3,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789122",
+        "comparison": "Mellower pitch for a Snowbowl blue"
+      },
+      "observations": [
+        {
+          "topic": "Traffic",
+          "text": "This is a low-angle traverse. Riders can lose speed on the approach to Logjam, and the exit gives little room to slow or turn.",
+          "source": "SkiTalk · Fishbowl · 2018",
+          "url": "https://www.skitalk.com/threads/the-2017-2018-four-corners-thread.5483/post-254977",
+          "quote": "It also suffers at the exit where it dumps out with little space for folks to slow down or turn."
+        }
+      ]
+    },
+    "bambi": {
+      "pitch": {
+        "short": 8.3,
+        "sustained": 7.4,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w330789109"
+      }
+    },
+    "lupinelane": {
+      "pitch": {
+        "short": 7.6,
+        "sustained": 4.6,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1382145881"
+      }
+    },
+    "roundup": {
+      "observations": [
+        {
+          "topic": "Terrain park",
+          "text": "The Rail Garden has small to medium rails for practicing freestyle.",
+          "source": "Snowbowl · Round Up Rail Garden",
+          "url": "https://www.snowbowl.ski/the-mountain/terrain-parks/",
+          "quote": "a variety of small and medium rails"
+        }
+      ]
+    },
+    "sunsetboulevard": {
+      "observations": [
+        {
+          "topic": "Terrain park",
+          "text": "The printed map places the Sunset Terrain Park along this route. Snowbowl describes it as its advanced park.",
+          "source": "Snowbowl · Sunset Terrain Park",
+          "url": "https://www.snowbowl.ski/the-mountain/terrain-parks/",
+          "quote": "Snowbowl’s largest jumps, rails, and most technical features"
+        }
+      ]
+    },
+    "littlespruce": {
+      "observations": [
+        {
+          "topic": "Terrain",
+          "text": "The conveyor serves beginner terrain.",
+          "source": "Snowbowl · Little Spruce",
+          "url": "https://www.snowbowl.ski/what-to-expect-for-opening-day-of-the-23-24-winter-season/",
+          "quote": "Little Spruce Conveyor will provide access to beginner terrain only."
+        }
+      ]
+    },
+    "bigspruce": {
+      "observations": [
+        {
+          "topic": "Terrain",
+          "text": "Snowbowl uses this area for first-time beginner lessons.",
+          "source": "Snowbowl · Big Spruce",
+          "url": "https://www.snowbowl.ski/learn-to-ski-and-ride-month-january-2026/",
+          "quote": "first-time beginner lesson on Big Spruce"
+        }
+      ]
+    },
+    "fortvalleyglades": {
+      "observations": [
+        {
+          "topic": "Terrain",
+          "text": "The map shows this blue tree-skiing zone beside Southern Belle and above Jeep Trail.",
+          "source": "Arizona Snowbowl trail map",
+          "url": "https://www.snowbowl.ski/wp-content/uploads/sites/9/2024/11/24-25-FINAL-TRAIL-MAP.pdf"
+        }
+      ]
+    },
+    "northrimglades": {
+      "observations": [
+        {
+          "topic": "Terrain",
+          "text": "The black-diamond glades lie between the Arizona Gondola and Grand Canyon Express lift lines on the printed map.",
+          "source": "Arizona Snowbowl trail map",
+          "url": "https://www.snowbowl.ski/wp-content/uploads/sites/9/2024/11/24-25-FINAL-TRAIL-MAP.pdf"
+        }
+      ]
+    },
+    "canyoncountry": {
+      "observations": [
+        {
+          "topic": "Terrain",
+          "text": "A green Kids Adventure Area beside Hart Prairie, shown as a zone on the resort map.",
+          "source": "Arizona Snowbowl trail map",
+          "url": "https://www.snowbowl.ski/wp-content/uploads/sites/9/2024/11/24-25-FINAL-TRAIL-MAP.pdf"
+        }
+      ]
+    },
+    "glades": {
+      "observations": [
+        {
+          "topic": "Terrain",
+          "text": "The upper-mountain zone labeled Glades sits between White Lightning and Upper Volcano on the resort map, with a black diamond.",
+          "source": "Arizona Snowbowl trail map",
+          "url": "https://www.snowbowl.ski/wp-content/uploads/sites/9/2024/11/24-25-FINAL-TRAIL-MAP.pdf"
+        }
+      ],
+      "pitch": {
+        "short": 32.7,
+        "sustained": 29.5,
+        "url": "https://www.steepseeker.com/interactive-map/AZ/Arizona%20Snowbowl?select=trail:w1466650661"
+      }
+    }
+  }
+}

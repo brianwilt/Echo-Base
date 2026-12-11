@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" media="(max-width: 760px), (max-width: 1000px) and (max-height: 560px) and (pointer: coarse)" content="#3a5568">
+  <meta name="theme-color" content="#f5f7f8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Echo Base">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="An offline-ready trail map and conditions guide for Arizona Snowbowl.">
+  <title>Echo Base · Snowbowl</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css?v=79">
+  <script type="module" src="./app.js?v=79"></script>
+</head>
+<body data-phone-view="map">
+<svg class="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mountain" viewBox="0 0 24 24"><path d="m2 19 8-14 3.5 6 2-3.5L22 19H2Z M7.5 9.5l2.5 2 2.5-2"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="groom" viewBox="0 0 24 24"><path d="m5 17 9-10m-5 12 9-10m-5 12 9-10M4 13l7-8"/></symbol>
+  <symbol id="sort-difficulty" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="sort-name" viewBox="0 0 24 24"><path d="m2 17 4-10 4 10M3.4 14h5.2M14 7h8l-8 10h8"/></symbol>
+  <symbol id="sort-pitch" viewBox="0 0 24 24"><path d="M3 17h18V5L3 17Zm6 0a6 6 0 0 0-1-3.4"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="weather-wind" viewBox="0 0 24 24"><path d="M3 8h12a2.5 2.5 0 1 0-2.5-2.5M2 12h17a2 2 0 1 1-2 2M4 16h8a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+  <symbol id="weather-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 4.5a2 2 0 0 1 3.4 0l8 13A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3l8-13ZM12 9v4m0 3h.01"/></symbol>
+  <symbol id="weather-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A5.5 5.5 0 0 1 17 8.6a4.7 4.7 0 1 1 .4 9.4H7Z"/></symbol>
+  <symbol id="weather-rain" viewBox="0 0 24 24"><path d="M6 15a4 4 0 0 1 0-8 5 5 0 0 1 9.8-1A4.5 4.5 0 1 1 18 15H6Zm2 3-1 3m6-3-1 3m6-3-1 3"/></symbol>
+  <symbol id="weather-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.35 7l17.3 10m0-10L3.35 17M9 4l3 3 3-3m-6 16 3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1m-15 5 1-4-4-1m18-4-4-1 1-4"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="lift-icon" viewBox="0 0 24 24"><path d="m3 4 18 3m-9-1.5V10m-6 1h12l2 7H4l2-7Zm3 4h6m-8 5h10"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/></symbol>
+  <symbol id="nav-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></symbol>
+  <symbol id="nav-list" viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12M4 5h.01M4 12h.01M4 19h.01"/></symbol>
+  <symbol id="nav-camera" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="./" aria-label="Echo Base home"><span class="brand-mark"><svg><use href="#mountain"/></svg></span><span>Echo Base</span></a>
+  </div>
+</header>
+<main class="shell">
+  <div class="intro">
+    <div><p class="location">FLAGSTAFF, ARIZONA</p><h1>Snowbowl</h1></div>
+  </div>
+  <div class="workspace">
+    <section class="map-board" id="map-board" aria-label="Interactive resort map">
+      <div id="map-space" class="map-space">
+        <svg id="map" aria-label="Painted trail map of Arizona Snowbowl" viewBox="158 0 991 864">
+          <g id="terrain" aria-hidden="true" pointer-events="none">
+            <image id="terrain-surround" href="./assets/terrain-surround.webp" x="-603" y="-889" width="2552" height="2708" preserveAspectRatio="none"/>
+            <image id="original-terrain" href="./assets/terrain-overlay.webp" x="158" y="0" width="991" height="864"/>
+          </g>
+          <g id="boundary"></g><g id="park-shapes"></g><g id="zone-hit-areas"></g><g id="trail-paths"></g><g id="lift-paths"></g><g id="map-labels"></g><g id="lift-bases"></g>
+        </svg>
+      </div>
+      <div class="map-controls">
+        <button class="map-pill" id="groom-toggle" aria-pressed="true"><svg><use href="#groom"/></svg> Grooming</button>
+        <button class="map-pill" id="closed-toggle" aria-pressed="false"><svg><use href="#eye"/></svg> Closed</button>
+        <button type="button" class="map-pill" id="map-alerts" aria-label="Resort alerts" title="Resort alerts" hidden><svg aria-hidden="true"><use href="#alert"/></svg></button>
+      </div>
+      <details class="layers">
+        <summary class="map-pill"><svg><use href="#layers"/></svg><span>Layers</span></summary>
+        <div class="layers-menu">
+          <label><input id="layer-art" type="checkbox" checked>Terrain artwork</label>
+          <label><input id="layer-trails" type="checkbox" checked>Trail lines</label>
+          <label><input id="layer-labels" type="checkbox" checked>Trail names &amp; markers</label>
+          <label><input id="layer-lifts" type="checkbox" checked>Lifts</label>
+          <label><input id="layer-parks" type="checkbox" checked>Terrain parks</label>
+          <label><input id="layer-boundary" type="checkbox" checked>Resort boundary</label>
+        </div>
+      </details>
+      <div class="zoom">
+        <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+        <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+        <button id="zoom-reset" title="Reset map view" aria-label="Reset map view"><svg><use href="#reset"/></svg></button>
+      </div>
+      <div class="legend" aria-label="Map legend">
+        <span><i class="grade green"></i> Easy</span><span><i class="grade blue"></i> Intermediate</span>
+        <span><i class="grade black"></i> Advanced</span><span><i class="grade expert"></i> Expert</span>
+        <span><i class="legend-lift"></i> Lift</span><span><i class="legend-park"></i> Park</span>
+      </div>
+      <button class="map-focus hidden" id="map-focus"><svg><use href="#book"/></svg> <span>Run notes</span></button>
+    </section>
+    <aside class="report" id="report" aria-label="Resort information">
+      <div class="report-head">
+        <div class="report-status"><span class="status-dot" id="status-dot"></span><span id="report-status" aria-live="polite">Checking Snowbowl’s report…</span></div>
+        <div class="metrics">
+          <div><strong id="trail-count">—</strong><small>Trails open</small></div>
+          <div><strong id="groom-count">—</strong><small>Groomed</small></div>
+          <div><strong id="lift-count">—</strong><small>Lifts open</small></div>
+        </div>
+      </div>
+      <div class="catalog-controls">
+        <nav class="tabs" aria-label="Resort views"><button type="button" data-tab="trails" aria-controls="catalog" aria-pressed="true">Trails &amp; Lifts</button><button type="button" data-tab="forecast" aria-controls="forecast" aria-pressed="false">Conditions</button><button type="button" data-tab="cameras" aria-controls="cameras" aria-pressed="false">Cameras</button></nav>
+        <div id="listing-tools" class="filters" aria-label="Filter trails"><button data-filter="all" aria-pressed="false">All</button><button data-filter="open" aria-pressed="true">Open</button><button data-filter="groomed" aria-pressed="false">Groomed</button><button data-filter="closed" aria-pressed="false">Closed</button></div>
+      </div>
+      <div id="catalog" class="catalog" aria-label="Trail and lift listings">
+        <details class="lift-list">
+          <summary><svg aria-hidden="true"><use href="#lift-icon"/></svg> Lifts</summary>
+          <div id="lift-rows"></div>
+        </details>
+        <div id="trail-columns" class="trail-columns" role="group" aria-label="Sort trails">
+          <button type="button" data-sort="difficulty" aria-label="Sort by difficulty" aria-pressed="true" title="Sort by difficulty" data-direction="ascending"><svg aria-hidden="true"><use href="#sort-difficulty"/></svg></button>
+          <button type="button" data-sort="name" aria-label="Sort by name" aria-pressed="false" title="Sort by name"><svg aria-hidden="true"><use href="#sort-name"/></svg></button>
+          <button type="button" data-sort="grooming" aria-label="Sort by grooming" aria-pressed="false" title="Sort by grooming"><svg aria-hidden="true"><use href="#groom"/></svg></button>
+          <button type="button" data-sort="pitch" aria-label="Sort by pitch" aria-pressed="false" title="Sort by pitch"><svg aria-hidden="true"><use href="#sort-pitch"/></svg></button>
+        </div>
+        <div id="catalog-rows"></div>
+      </div>
+      <div id="forecast-stage" class="forecast-stage" hidden>
+        <p id="conditions-refresh" class="conditions-refresh" role="status"></p>
+        <section id="forecast" class="forecast-panel" aria-label="Mid-mountain conditions"></section>
+      </div>
+      <section id="cameras" class="camera-panel" aria-label="Lift cameras" hidden></section>
+    </aside>
+  </div>
+  <footer><span>Terrain illustration and linework © Arizona Snowbowl.</span><button id="sources" type="button" aria-haspopup="dialog">Map files</button></footer>
+</main>
+<nav class="mobile-nav" aria-label="Echo Base">
+  <button type="button" data-phone-view="map" aria-pressed="true"><svg aria-hidden="true"><use href="#nav-map"/></svg><span>Map</span></button>
+  <button type="button" data-phone-view="list" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-list"/></svg><span>List</span></button>
+  <button type="button" data-phone-view="conditions" aria-pressed="false"><svg aria-hidden="true"><use href="#weather-cloud"/></svg><span>Conditions</span></button>
+  <button type="button" data-phone-view="cameras" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-camera"/></svg><span>Cameras</span></button>
+</nav>
+<dialog id="asset-dialog">
+  <div class="dialog-head"><h2>Map assets</h2><button class="icon-button" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p>The PDF stores the painted terrain as an embedded image, with vector markings above it.</p>
+  <a class="asset-link" href="./assets/snowbowl-terrain-original.jpg" download>Original terrain JPEG <span>4,125 × 4,419 ↧</span></a>
+  <a class="asset-link" href="./assets/terrain.webp" download>Aligned terrain WebP <span>1,982 × 1,728 ↧</span></a>
+  <a class="asset-link" href="./assets/snowbowl-markings.svg" download>Transparent print markings <span>SVG ↧</span></a>
+  <a class="asset-link" href="./assets/features.json" download>Trail and lift map data <span>JSON ↧</span></a>
+  <a class="asset-link" href="https://www.snowbowl.ski/wp-content/uploads/sites/9/2024/11/24-25-FINAL-TRAIL-MAP.pdf" target="_blank" rel="noopener">Snowbowl’s 2024–25 PDF <span>↗</span></a>
+</dialog>
+<dialog id="detail-dialog">
+  <div class="dialog-head"><h2 id="detail-title"></h2><button class="icon-button" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div id="detail-body"></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,1605 @@
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+const svgNS = 'http://www.w3.org/2000/svg';
+const cacheKey = 'snowbowl-report-v1';
+const forecastCacheKey = 'snowbowl-forecast-v1';
+const openSnowUrl = 'https://opensnow.com/location/arizonasnowbowl/snow-summary?units=imperial';
+const snowbowlReportUrl = 'https://www.snowbowl.ski/the-mountain/weather-conditions-webcams/';
+const snowbowlWebcamsUrl = snowbowlReportUrl + 'webcams/';
+const liftSpecsUrl = 'https://www.skiresort.com/en/ski-resort/arizona-snowbowl/ski-lifts/';
+const gondolaLiftId = 'arizonagondola';
+const liftCameras = {
+  arizonagondola: {name: 'Arizona Gondola', video: 'PF7oFF3_qTE', ride: '7 min', specs: 'l108104/', base: [743.35, 548.14]},
+  grandcanyonexpress: {name: 'Grand Canyon Express', video: 'TQwlCPGw-7s', ride: '6½ min', specs: 'l103461/', base: [799.95, 601.19]},
+  hartprairie: {name: 'Hart Prairie', video: 'Uppii4hIVQs', ride: '8 min', specs: 'l97583/', base: [721.84, 653.46],
+    title: 'Hart Prairie, Aspen, Big & Little Spruce webcam'},
+};
+const unavailableLifts = new Set(['closed', 'on-hold', 'delayed']);
+const arizonaTimeZone = 'America/Phoenix';
+const liftClock = new Intl.DateTimeFormat('en-GB', {timeZone: arizonaTimeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+// Snowbowl's published ski lift hours, used when the daily report has no hours.
+const regularLiftHours = [9 * 60, 16 * 60];
+const dailyLiftHours = /\blifts\b[^.!?]*?\b(?:open|operate|run)\s+from\s+(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?\s*(?:[-–—]|to)\s*(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?/i;
+const grades = {green: 'Easy', blue: 'Intermediate', black: 'Advanced', expert: 'Expert', lift: 'Lift'};
+const gradeOrder = {green: 0, blue: 1, black: 2, expert: 3, 'double-black': 3};
+const liftStatusOrder = {open: 0, 'open-as-needed': 1, 'on-hold': 2, closed: 3};
+const alphabetical = new Intl.Collator('en-US', {numeric: true, sensitivity: 'base'});
+const parkSizes = {XS: 'Extra small', S: 'Small', M: 'Medium', L: 'Large'};
+const parkMapUrl = 'https://www.snowbowl.ski/wp-content/uploads/sites/9/2026/09/AZSBTrailMap_25-26_-Print_Fall-26-update-scaled.png';
+const map = $('#map');
+const board = $('#map-board');
+const mapSpace = $('#map-space');
+const phoneLayout = matchMedia('(max-width:760px), (max-width:1000px) and (max-height:560px) and (pointer:coarse)');
+const sortButtons = $$('[data-sort]');
+const focusButton = $('#map-focus');
+const reportLabel = $('#report-status');
+let selected = null;
+let viewBeforeSelection = null;
+let phoneView = 'map';
+let tab = 'trails';
+let trailFilter = 'open';
+let sortColumn = 'difficulty';
+let sortDirection = 1;
+let grooming = true;
+let closed = false;
+let report = readStored();
+let reportRequest = null;
+let dataMode = report ? 'saved' : 'unavailable';
+let forecast = readStored(forecastCacheKey);
+let forecastRequest = null;
+let forecastMode = forecast ? 'saved' : 'unavailable';
+let assets;
+let catalog;
+let notes;
+const features = {trails: new Map(), lifts: new Map()};
+const parkFeatures = [];
+const indexedReport = {trails: new Map(), lifts: new Map(), parks: new Map()};
+const labelAnchors = new Map();
+let labelFrame = null;
+let labelLayout = null;
+
+function key(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function svg(name, attrs = {}) {
+  const node = document.createElementNS(svgNS, name);
+  for (const [attr, value] of Object.entries(attrs)) node.setAttribute(attr, value);
+  return node;
+}
+
+function element(tag, classes = '', content = '') {
+  const node = document.createElement(tag);
+  node.className = classes;
+  node.textContent = content;
+  return node;
+}
+
+function icon(name) {
+  const node = svg('svg', {'aria-hidden': 'true'});
+  node.append(svg('use', {href: '#' + name}));
+  return node;
+}
+
+function readStored(storageKey = cacheKey) {
+  try { return JSON.parse(localStorage.getItem(storageKey)); }
+  catch { return null; }
+}
+
+function activeAlerts() {
+  const now = Date.now();
+  return (report?.alerts ?? []).filter(alert => !alert.expiresAt || Date.parse(alert.expiresAt) > now);
+}
+
+function statusFor(item, kind) {
+  const id = key(item.name);
+  const reported = indexedReport[kind].get(id);
+  if (kind === 'lifts' && reported?.status !== 'closed') {
+    const alertStatus = activeAlerts().map(alert => alert.lifts?.[id]).find(Boolean);
+    if (alertStatus) return {...reported, status: alertStatus};
+  }
+  const access = reported?.access ?? item.access;
+  if (kind === 'trails' && access && reported?.status !== 'closed') {
+    const liftStatus = statusFor({name: access}, 'lifts').status;
+    if (unavailableLifts.has(liftStatus)) {
+      return {...reported, status: 'closed', groomed: false, inferredFromLift: true, access, liftStatus};
+    }
+  }
+  if (!reported?.status && kind === 'trails' && item.accessTrails?.length &&
+      item.accessTrails.every(name => statusFor({name}, 'trails').status === 'closed')) {
+    return {...reported, status: 'closed', inferredFromAccess: true};
+  }
+  return reported ?? {};
+}
+
+function skiLiftHours() {
+  const hours = (report?.mountainUpdate ?? []).join(' ').match(dailyLiftHours);
+  if (!hours) return regularLiftHours;
+  const toMinutes = (hour, minute, period) => (Number(hour) % 12 + (period.toLowerCase() === 'p' ? 12 : 0)) * 60 + Number(minute ?? 0);
+  const opens = toMinutes(...hours.slice(1, 4));
+  const closes = toMinutes(...hours.slice(4, 7));
+  return opens < closes ? [opens, closes] : regularLiftHours;
+}
+
+function liftDetailStatus(item) {
+  const status = statusFor(item, 'lifts').status;
+  if (dataMode !== 'live' || !navigator.onLine || !status || unavailableLifts.has(status)) return {status};
+  const [opens, closes] = skiLiftHours();
+  const [hour, minute] = liftClock.format(new Date()).split(':').map(Number);
+  const now = hour * 60 + minute;
+  if (now < opens) {
+    const openingHour = Math.floor(opens / 60);
+    const openingMinute = opens % 60;
+    const opening = `${openingHour % 12 || 12}${openingMinute ? ':' + String(openingMinute).padStart(2, '0') : ''}${openingHour < 12 ? 'am' : 'pm'}`;
+    return {opening, status: 'scheduled'};
+  }
+  return {status: now >= closes ? 'closed' : status};
+}
+
+function indexReport() {
+  for (const type of Object.keys(indexedReport)) {
+    indexedReport[type] = new Map((report?.[type] ?? []).map(item => [key(item.name), item]));
+  }
+}
+
+function refreshReport(force = false) {
+  if (reportRequest) return reportRequest;
+  if (!navigator.onLine) {
+    renderReport();
+    return;
+  }
+  reportLabel.textContent = 'Checking Snowbowl’s report…';
+  reportRequest = fetchReport(force).finally(() => {
+    reportRequest = null;
+    indexReport();
+    renderReport();
+  });
+  return reportRequest;
+}
+
+async function fetchReport(force) {
+  try {
+    const next = await fetchSnapshot('report', force);
+    if (!next.trails?.length || !next.lifts?.length || !next.fetchedAt) throw new Error('Empty report');
+    if (next.alerts == null && report?.alerts) {
+      next.alerts = report.alerts;
+      next.alertsSaved = true;
+    }
+    report = next;
+    dataMode = snapshotMode(next);
+    try { localStorage.setItem(cacheKey, JSON.stringify(report)); } catch {}
+  } catch {
+    dataMode = report ? 'saved' : 'unavailable';
+  }
+}
+
+async function fetchSnapshot(name, force) {
+  const refresh = force ? '?refresh=' + Math.floor(Date.now() / 60000) : '';
+  const result = await fetch('./api/' + name + '.json' + refresh, {
+    cache: 'no-store', signal: AbortSignal.timeout(11000),
+  });
+  if (!result.ok) throw new Error('Conditions unavailable');
+  return result.json();
+}
+
+function snapshotMode(data) {
+  const hour = Number(liftClock.format(new Date()).slice(0, 2));
+  const limit = hour >= 8 && hour < 18 ? 30 : 90;
+  return !data.stale && Date.parse(data.fetchedAt) > Date.now() - limit * 60_000 ? 'live' : 'saved';
+}
+
+function clock(iso) {
+  return new Date(iso).toLocaleString('en-US', {
+    timeZone: arizonaTimeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+  });
+}
+
+function renderReportStatus() {
+  const prefix = !navigator.onLine ? 'Offline' : dataMode === 'live' ? 'Checked' : 'Last checked';
+  reportLabel.textContent = report ? `${prefix} · ${clock(report.fetchedAt)}`
+    : navigator.onLine ? 'Snowbowl’s report unavailable' : 'Offline · no saved report';
+  $('#status-dot').classList.toggle('live', navigator.onLine && dataMode === 'live');
+}
+
+function renderReport() {
+  renderReportStatus();
+  const trails = report?.trails.map(item => statusFor(item, 'trails')) ?? [];
+  const lifts = report?.lifts.map(item => statusFor(item, 'lifts')) ?? [];
+  $('#trail-count').textContent = report ? `${trails.filter(t => t.status === 'open').length}/${trails.length}` : '—';
+  $('#groom-count').textContent = report ? trails.filter(t => t.groomed).length : '—';
+  $('#lift-count').textContent = report ? `${lifts.filter(lift => lift.status === 'open').length}/${lifts.length}` : '—';
+  $('#map-alerts').hidden = !activeAlerts().length;
+  if (tab === 'forecast') renderForecast();
+  else if (tab === 'cameras') renderCameras();
+  else renderCatalog();
+  updateLayers();
+}
+
+function catalogItems(type) {
+  const inMap = assets[type];
+  const complete = new Map((catalog[type] ?? []).map(t => [key(t.name), t]));
+  for (const trail of report?.[type] ?? []) complete.set(key(trail.name), trail);
+  for (const feature of inMap) {
+    const id = key(feature.name);
+    const entry = complete.get(id);
+    complete.set(id, {...entry, ...feature});
+  }
+  return Array.from(complete.values());
+}
+
+function stateBadge(status) {
+  return element('span', 'state ' + (status ?? ''), status?.replaceAll('-', ' ') ?? 'Unknown');
+}
+
+function gondolaServiceNotice() {
+  const services = activeAlerts().map(alert => alert.gondolaServices);
+  return {
+    scenic: services.find(service => service?.scenic)?.scenic,
+    chairsOnly: services.some(service => service?.chairsOnly),
+  };
+}
+
+function gondolaServiceBadges(ski, {showUnlisted = false, opening} = {}) {
+  const {scenic, chairsOnly} = gondolaServiceNotice();
+  const summary = element('div', 'gondola-services');
+  const skiBadge = stateBadge(ski);
+  if (opening) skiBadge.textContent = `Opens ${opening}`;
+  skiBadge.prepend('Ski lift · ');
+  summary.append(skiBadge);
+  if (scenic || showUnlisted) {
+    const scenicBadge = stateBadge(scenic);
+    if (scenic === 'closed') scenicBadge.textContent = 'Unavailable';
+    if (!scenic) scenicBadge.textContent = 'Status unlisted';
+    scenicBadge.prepend('Scenic rides · ');
+    summary.append(scenicBadge);
+  }
+  if (ski === 'open' && chairsOnly) summary.append(element('span', 'state', '6-seat chairs only'));
+  return summary;
+}
+
+function sortValue(item, type) {
+  const status = statusFor(item, type);
+  if (type === 'lifts') return liftStatusOrder[status.status] ?? 4;
+  switch (sortColumn) {
+    case 'grooming': return status.groomed ? 1 : 0;
+    case 'pitch': return notes.runs?.[key(item.name)]?.pitch?.short ?? null;
+    default: return gradeOrder[item.grade] ?? 4;
+  }
+}
+
+function compareListings(a, b, type) {
+  const byName = alphabetical.compare(a.name, b.name);
+  if (type === 'lifts') return sortValue(a, type) - sortValue(b, type) || byName;
+  if (sortColumn === 'name') return sortDirection * byName;
+  const aValue = sortValue(a, type);
+  const bValue = sortValue(b, type);
+  if (aValue === null || bValue === null) return Number(aValue === null) - Number(bValue === null) || byName;
+  return sortDirection * (aValue - bValue) || byName;
+}
+
+function renderCatalog() {
+  for (const button of $$('[data-filter]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.filter === trailFilter));
+  }
+  renderListings('lifts', $('#lift-rows'), 'all');
+  renderListings('trails', $('#catalog-rows'), trailFilter);
+}
+
+function renderListings(type, list, listingFilter) {
+  const displayed = catalogItems(type).filter(item => {
+    const status = statusFor(item, type);
+    if (listingFilter === 'all') return true;
+    if (listingFilter === 'groomed') return status.groomed;
+    return status.status === listingFilter;
+  });
+  displayed.sort((a, b) => compareListings(a, b, type));
+  list.replaceChildren();
+  if (!displayed.length) {
+    const message = type === 'trails' && listingFilter === 'open' && !report
+      ? 'Trail status unavailable. Choose All to see the trail list.'
+      : 'No matching ' + (type === 'trails' ? 'trails.' : 'lifts.');
+    list.append(element('p', 'empty', message));
+    return;
+  }
+  for (const item of displayed) {
+    const current = statusFor(item, type);
+    const grade = type === 'lifts' ? 'lift' : item.grade === 'double-black' ? 'expert' : item.grade;
+    const row = element('button', 'trail-row');
+    row.type = 'button';
+    row.classList.toggle('selected', selected?.item.name === item.name && selected?.type === type);
+    row.dataset.key = key(item.name);
+    row.dataset.type = type;
+    const difficulty = element('i', 'grade ' + grade);
+    difficulty.setAttribute('role', 'img');
+    difficulty.setAttribute('aria-label', grades[grade] ?? 'Trail');
+    row.append(difficulty, element('strong', '', item.name));
+    if (type === 'trails') {
+      if (current.status === 'closed') {
+        row.classList.add('is-closed');
+        row.setAttribute('aria-description', current.inferredFromAccess || current.inferredFromLift ? 'Likely closed' : 'Closed');
+      }
+      const pitch = notes.runs?.[key(item.name)]?.pitch;
+      const grooming = element('span', 'row-grooming', current.groomed ? 'Groomed' : '');
+      const reading = element('span', 'row-pitch', pitch ? angleText(pitch.short) : '');
+      if (pitch) {
+        reading.title = 'Steepest 150 feet';
+        reading.setAttribute('aria-label', angleText(pitch.short) + ' over the steepest 150 feet');
+      }
+      row.append(grooming, reading);
+    } else {
+      row.classList.add('lift-row');
+      if (row.dataset.key === gondolaLiftId) row.append(gondolaServiceBadges(current.status));
+      else row.append(stateBadge(current.status));
+    }
+    row.addEventListener('click', () => select(item, type, true));
+    list.append(row);
+  }
+}
+
+function sourceLink(source, url) {
+  const anchor = element('a', 'source-link', source + ' ↗');
+  anchor.href = url;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener';
+  return anchor;
+}
+
+function refreshForecast(force = false) {
+  if (forecastRequest || !navigator.onLine) return forecastRequest;
+  forecastRequest = fetchForecast(force).finally(() => {
+    forecastRequest = null;
+    if (tab === 'forecast') renderReportStatus();
+    renderForecast();
+  });
+  renderForecast();
+  return forecastRequest;
+}
+
+async function fetchForecast(force) {
+  try {
+    const next = await fetchSnapshot('forecast', force);
+    if (!next.days?.length || !next.updatedAt || !next.fetchedAt) throw new Error('Empty forecast');
+    forecast = next;
+    forecastMode = snapshotMode(next);
+    try { localStorage.setItem(forecastCacheKey, JSON.stringify(next)); } catch {}
+  } catch {
+    forecastMode = forecast ? 'saved' : 'unavailable';
+  }
+}
+
+function snowInTenths(range) {
+  if (!Array.isArray(range) || range.length !== 2 || !range.every(value => Number.isFinite(value) && value >= 0) || range[0] > range[1]) return null;
+  return range.map(value => Math.round(value * 10));
+}
+
+function snowText(range) {
+  if (!range) return '—';
+  const [low, high] = range.map(value => value / 10);
+  return low === high ? `${low}″` : `${low}–${high}″`;
+}
+
+function skiDaySnow(previousNight, daySnow) {
+  const overnight = snowInTenths(previousNight);
+  const daytime = snowInTenths(daySnow);
+  if (!overnight && !daytime) return null;
+  // Add at the displayed precision so both ends of the total match the two periods.
+  const total = overnight && daytime ? overnight.map((amount, index) => amount + daytime[index]) : null;
+  const list = element('dl', 'forecast-snow');
+  list.setAttribute('aria-label', 'Forecast snowfall for the ski day');
+  for (const [label, range, description] of [
+    ['Overnight', overnight, 'Snow forecast for the night before this ski day'],
+    ['Daytime', daytime, 'Snow forecast for the daytime period'],
+    ['Total snow', total, 'Overnight and daytime snow combined'],
+  ]) {
+    const reading = element('div');
+    const value = element('dd', '', snowText(range));
+    value.title = range ? description : 'Forecast unavailable';
+    reading.append(element('dt', '', label), value);
+    list.append(reading);
+  }
+  return list;
+}
+
+function temperatureReading(value, unit = '°') {
+  const temperature = value == null || value === '' ? NaN : Number(value);
+  if (!Number.isFinite(temperature)) return element('span', '', '—');
+  const reading = element('span', 'forecast-temp-reading', temperature + unit);
+  reading.dataset.band = temperature <= 0 ? 'zero'
+    : temperature < 20 ? 'violet'
+    : temperature <= 32 ? 'blue'
+    : temperature < 50 ? 'amber' : 'orange';
+  return reading;
+}
+
+function feelsLikeTemperature(value, wind) {
+  const temperature = value == null || value === '' ? NaN : Number(value);
+  const speed = Number(/^\s*(?:[NSEW]{1,3}\s+)?(\d+(?:\.\d+)?)\s*mph\b/i.exec(wind ?? '')?.[1]);
+  if (!Number.isFinite(temperature) || !Number.isFinite(speed)) return null;
+  const air = Math.round(temperature);
+  if (temperature > 50 || speed <= 3) return air;
+  // National Weather Service wind chill for °F and sustained wind in mph.
+  const windFactor = speed ** .16;
+  const chill = Math.round(35.74 + .6215 * temperature - 35.75 * windFactor + .4275 * temperature * windFactor);
+  return Math.min(air, chill);
+}
+
+function skiDayTemperatures(skiHours) {
+  // The forecast API sends eight hourly slots in order from 9 AM through 4 PM.
+  if (skiHours?.length !== 8) return null;
+  const samples = [skiHours[0], skiHours[3], skiHours[7]];
+  const air = samples.map(hour => Number.isFinite(hour?.temperature) ? Math.round(hour.temperature) : null);
+  if (air.every(value => value === null)) return null;
+  const chill = samples.map(hour => feelsLikeTemperature(hour?.temperature, hour?.wind));
+  const table = element('table', 'forecast-day-temperatures');
+  table.setAttribute('aria-label', 'Mid-mountain temperatures in Arizona time');
+  const header = table.createTHead().insertRow();
+  header.append(element('td'));
+  for (const [index, time] of ['9 AM', 'Noon', '4 PM'].entries()) {
+    const column = element('th', '', time);
+    column.scope = 'col';
+    const sample = samples[index];
+    if (sample?.observedAt) {
+      const source = element('small', 'forecast-reading-source', 'Observed');
+      source.title = `Snowbowl station reading at ${clock(sample.observedAt)}`;
+      column.append(source);
+    } else if (sample?.archivedForecast) {
+      column.append(element('small', 'forecast-reading-source', 'Forecast'));
+    }
+    header.append(column);
+  }
+  const body = table.createTBody();
+  for (const [label, values] of [['Air temp', air], ['Feels like', chill]]) {
+    if (values.every(value => value === null)) continue;
+    const row = body.insertRow();
+    const heading = element('th', '', label);
+    heading.scope = 'row';
+    row.append(heading);
+    for (const value of values) row.insertCell().append(temperatureReading(value, '°F'));
+  }
+  return table;
+}
+
+function weatherReading(weather) {
+  const type = /snow|flurr|sleet|blizzard|wintry mix/i.test(weather) ? 'snow'
+    : /rain|shower|drizzle|thunder/i.test(weather) ? 'rain'
+    : /wind|breez|gust/i.test(weather) ? 'wind'
+    : /cloud|overcast|fog|mist/i.test(weather) ? 'cloud'
+    : /sun|clear/i.test(weather) ? 'sun'
+    : '';
+  const row = element('div', 'forecast-weather');
+  const mark = element('span', 'weather-icon ' + type);
+  if (type) mark.append(icon('weather-' + type));
+  row.append(mark, element('span', '', weather));
+  return row;
+}
+
+function snowbowlConditions() {
+  const snow = forecast?.reportedSnow;
+  const update = report?.mountainUpdate ?? [];
+  if (!snow && !update.length) return null;
+  const card = element('section', 'resort-conditions');
+  const heading = element('div', 'forecast-heading');
+  heading.append(element('h3', '', 'Snowbowl report'), sourceLink('Snowbowl', snowbowlReportUrl));
+  card.append(heading);
+  if (snow) {
+    const totals = element('dl', 'resort-snow-totals');
+    for (const [field, name] of [['last24', '24 hr'], ['last48', '48 hr'], ['last72', '72 hr'],
+      ['base', 'Base'], ['season', 'Season']]) {
+      const value = snow.values[field];
+      if (!value) continue;
+      const metric = element('div');
+      metric.append(element('dt', '', name), element('dd', '', value));
+      totals.append(metric);
+    }
+    card.append(totals);
+    if (snow.updatedAt) card.append(element('p', 'resort-report-time', `Updated ${clock(snow.updatedAt)}`));
+  }
+  if (update.length) {
+    const note = element('section', 'resort-update');
+    const title = element('h4', '', 'Mountain update');
+    const published = forecast?.mountainUpdateAt;
+    if (published && Date.parse(published) <= Date.parse(report.fetchedAt)) {
+      title.append(element('small', '', clock(published)));
+    }
+    note.append(title, ...update.map(paragraph => element('p', '', paragraph)));
+    card.append(note);
+  }
+  return card;
+}
+
+function snowbowlAlerts() {
+  const alerts = activeAlerts();
+  if (!alerts.length) return null;
+  const section = element('section', 'resort-alerts');
+  section.id = 'resort-alerts';
+  const header = element('div', 'forecast-heading');
+  header.append(element('h3', '', 'Resort alerts'), sourceLink('Snowbowl', snowbowlReportUrl));
+  section.append(header);
+  if (!navigator.onLine || dataMode !== 'live' || report.alertsSaved) {
+    section.append(element('p', 'alert-saved', 'Last saved alerts'));
+  }
+  if (alerts.some(alert => Object.hasOwn(alert.lifts ?? {}, gondolaLiftId) || alert.gondolaServices?.scenic || alert.gondolaServices?.chairsOnly)) {
+    section.append(gondolaServiceBadges(statusFor({name: 'Arizona Gondola'}, 'lifts').status));
+  }
+  for (const alert of alerts) {
+    const notice = element('div', 'resort-notice');
+    notice.append(element('strong', '', alert.title), element('p', '', alert.text));
+    section.append(notice);
+  }
+  return section;
+}
+
+function renderForecast() {
+  const panel = $('#forecast');
+  const alerts = snowbowlAlerts();
+  const reportCard = snowbowlConditions();
+  const header = element('div', 'forecast-heading');
+  const sources = element('div', 'forecast-sources');
+  sources.append(sourceLink('OpenSnow', forecast?.sourceUrl ?? openSnowUrl));
+  if (forecast?.windChillSourceUrl && forecast.days.some(day => day.skiHours?.length)) {
+    const nws = sourceLink('NWS', forecast.windChillSourceUrl);
+    nws.title = 'National Weather Service ski-hours temperatures and wind chill';
+    sources.append(nws);
+  }
+  if (forecast?.observationSourceUrl && forecast.days.some(day => day.skiHours?.some(hour => hour?.observedAt))) {
+    const station = sourceLink('Station', forecast.observationSourceUrl);
+    station.title = 'Snowbowl weather station observations';
+    sources.append(station);
+  }
+  header.append(element('h3', '', 'Mid-mountain'), sources);
+  panel.replaceChildren(...[alerts, reportCard, header].filter(Boolean));
+  const freshness = element('p', 'forecast-freshness');
+  if (!forecast) {
+    freshness.textContent = forecastRequest ? 'Checking the forecast…'
+      : navigator.onLine ? 'Forecast unavailable' : 'Offline · no saved forecast';
+    panel.append(freshness);
+    return;
+  }
+  const from = 'Source updated ' + clock(forecast.updatedAt);
+  const state = !navigator.onLine ? 'Offline · saved forecast' : forecastMode !== 'live' ? 'Saved forecast' : '';
+  freshness.textContent = state ? state + ' · ' + from : from;
+  panel.append(freshness);
+  const dateParts = new Intl.DateTimeFormat('en-US', {
+    timeZone: arizonaTimeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const {year, month, day: dayOfMonth} = Object.fromEntries(dateParts.map(({type, value}) => [type, value]));
+  const today = `${year}-${month}-${dayOfMonth}`;
+  const forecastByDate = new Map(forecast.days.map(day => [day.date, day]));
+  for (const day of forecast.days) {
+    if (day.date < today) continue;
+    const date = new Date(day.date + 'T12:00:00Z');
+    const dateText = date.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: arizonaTimeZone});
+    const isToday = day.date === today;
+    const card = element('article', 'forecast-day');
+    const title = element('div', 'forecast-day-title');
+    title.append(element('h4', '', isToday ? 'Today · ' + dateText : dateText));
+    card.append(title);
+    const temperatures = skiDayTemperatures(day.skiHours);
+    if (temperatures) {
+      card.append(temperatures);
+    } else if (day.high != null) {
+      const high = element('div', 'forecast-day-high');
+      high.append(element('span', '', 'Day high'), temperatureReading(day.high, '°F'));
+      card.append(high);
+    }
+    if (day.dayWeather) {
+      const weather = weatherReading(day.dayWeather);
+      if (day.dayWeatherSource) weather.title = day.dayWeatherSource;
+      card.append(weather);
+    }
+    const previousDate = new Date(date.valueOf() - 86_400_000).toISOString().slice(0, 10);
+    const priorNight = forecastByDate.get(previousDate)?.nightSnow;
+    const reported = forecast.reportedSnow;
+    const reportedToday = isToday && reported?.updatedAt?.slice(0, 10) === day.date && reported.values?.last24;
+    if (reportedToday && !(snowInTenths(priorNight) && snowInTenths(day.daySnow))) {
+      const snowfall = element('div', 'forecast-reported-snow');
+      snowfall.append(element('span', '', 'Reported 24h snow'), element('strong', '', reportedToday));
+      card.append(snowfall);
+    } else {
+      const snowfall = skiDaySnow(priorNight, day.daySnow);
+      if (snowfall) card.append(snowfall);
+    }
+    panel.append(card);
+  }
+}
+
+function angleText(value) {
+  return Math.round(value) + '°';
+}
+
+function showRunNotes(body, item) {
+  body.append(element('h3', 'notes-title', 'What to expect'));
+  const guide = notes.runs?.[key(item.name)];
+  if (!guide) {
+    body.append(element('p', '', 'No terrain notes yet for this run.'));
+    return;
+  }
+  if (guide.pitch) {
+    const pitch = guide.pitch;
+    const profile = element('section', 'pitch-panel');
+    profile.append(element('h4', '', pitch.comparison ?? 'Estimated pitch'));
+    const readings = element('dl', 'pitch-readings');
+    const angles = [['Steepest 150 ft', pitch.short], ['Steepest 500 ft', pitch.sustained]];
+    for (const [name, angle] of angles) {
+      if (angle == null) continue;
+      const reading = element('div');
+      reading.append(element('dt', '', name), element('dd', '', angleText(angle)));
+      readings.append(reading);
+    }
+    const credit = element('p', 'pitch-source');
+    credit.append(document.createTextNode(pitch.comparison ? `Compared with ${notes.blueCount} mapped Snowbowl blues. ` : 'Elevation estimate. '),
+      sourceLink('Steep Seeker', pitch.url));
+    profile.append(readings, credit);
+    body.append(profile);
+  }
+  for (const {topic, text, quote, source, url} of guide.observations ?? []) {
+    const observation = element('section', 'observation');
+    observation.append(element('h4', '', topic), element('p', '', text));
+    if (quote) {
+      const block = element('blockquote', 'quote');
+      block.append(element('q', '', quote));
+      observation.append(block);
+    }
+    observation.append(sourceLink(source, url));
+    body.append(observation);
+  }
+}
+
+function makeLiftBaseMarker(id, camera, activate) {
+  const [x, y] = camera.base;
+  const label = `${camera.name} webcam`;
+  const marker = svg('g', {class: 'lift-base-marker', 'data-key': id, role: 'button', tabindex: 0,
+    'aria-label': label, transform: `translate(${x} ${y})`});
+  const title = svg('title');
+  title.textContent = label;
+  marker.append(title, svg('circle', {class: 'lift-base-hit', r: 16}), svg('circle', {class: 'lift-base-dot', r: 5.5}));
+  marker.addEventListener('click', activate);
+  marker.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      activate(event);
+    }
+  });
+  $('#lift-bases').append(marker);
+  return marker;
+}
+
+function makeFeature(item, type) {
+  const id = key(item.name);
+  const group = svg('g', {class: `trail ${item.grade}`, 'data-key': id});
+  group.append(svg('title'));
+  group.firstChild.textContent = item.name;
+  const allPaths = item.paths.join(' ');
+  if (allPaths) {
+    for (const part of ['groomed', 'selection', 'halo', 'visible', 'hit']) {
+      group.append(svg('path', {d: allPaths, class: part}));
+    }
+  }
+  const [x, y, angle] = item.label;
+  const label = svg('text', {x, y, 'text-anchor': 'middle', class: `map-label feature-label ${item.grade}`});
+  mapLabelText(label, item.name, item.zone);
+  label.setAttribute('data-key', id);
+  if (item.marker || item.grade === 'expert') {
+    const symbols = {green: '●', blue: '■', black: '◆', expert: '◆◆'};
+    const difficulty = svg('tspan', {class: 'label-difficulty', 'aria-hidden': 'true'});
+    difficulty.textContent = symbols[item.grade] + ' ';
+    label.prepend(difficulty);
+  }
+  label.classList.toggle('marker-label', Boolean(item.marker));
+  label.classList.toggle('zone', Boolean(item.zone));
+  const activate = event => {
+    event.stopPropagation();
+    if (!wasDragged) select(item, type, false);
+  };
+  group.addEventListener('click', activate);
+  label.addEventListener('click', activate);
+  let zoneHit = null;
+  if (item.zone) {
+    const [x0, y0, x1, y1] = item.bounds;
+    zoneHit = svg('rect', {x: x0, y: y0, width: x1 - x0, height: y1 - y0,
+      class: 'zone-hit', 'aria-hidden': 'true', 'data-key': id});
+    zoneHit.addEventListener('click', activate);
+    $('#zone-hit-areas').append(zoneHit);
+    label.setAttribute('role', 'button');
+    label.setAttribute('tabindex', '0');
+    label.setAttribute('aria-label', item.name);
+    label.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        select(item, type, false);
+      }
+    });
+  }
+  const camera = type === 'lifts' ? liftCameras[id] : null;
+  const baseMarker = camera ? makeLiftBaseMarker(id, camera, activate) : null;
+  features[type].set(id, {group, label, item, zoneHit, baseMarker});
+  $(type === 'trails' ? '#trail-paths' : '#lift-paths').append(group);
+  addMapLabel(label, x, y, angle, type === 'lifts' ? group.querySelector('.visible') : null);
+}
+
+function parkTrailStatus(park) {
+  return park.hostTrail ? statusFor({name: park.hostTrail}, 'trails').status : undefined;
+}
+
+function makePark(park) {
+  const [x, y] = park.badge;
+  const sizes = park.sizes.join('/');
+  const width = 11 + sizes.length * 5.5;
+  const path = svg('path', {d: park.path, class: 'park-shape', 'aria-hidden': 'true'});
+  const name = park.name + ' · ' + sizes;
+  const badge = svg('g', {class: 'park-badge', role: 'button', tabindex: 0, 'aria-label': name});
+  const rect = svg('rect', {x: x - width / 2, y: y - 7, width, height: 14, rx: 6});
+  const text = svg('text', {x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central'});
+  text.textContent = sizes;
+  badge.append(rect, text);
+  const open = () => {
+    $('#detail-title').textContent = park.name;
+    const body = $('#detail-body');
+    const features = park.sizes.map(size => size + ' · ' + parkSizes[size]);
+    const reported = statusFor(park, 'parks').status;
+    const status = reported ? undefined : parkTrailStatus(park);
+    const likelyClosed = status === 'closed';
+    const reportName = dataMode === 'live' && navigator.onLine ? 'Snowbowl’s trail report' : 'your saved trail report';
+    const reason = reported ? `Park status from ${reportName}.`
+      : status === 'open' || likelyClosed ? `${park.hostTrail} is marked ${status} in ${reportName}.`
+        : 'A park status is unavailable in the trail report.';
+    const badge = reported ? stateBadge(reported)
+      : element('span', likelyClosed ? 'state closed' : 'state', likelyClosed ? 'Likely closed' : 'Park status unconfirmed');
+    body.replaceChildren(
+      badge, element('p', '', reason), element('p', '', features.join('  /  ')),
+      sourceLink(reported ? 'Snowbowl park report' : 'Snowbowl terrain park map', reported ? snowbowlReportUrl : parkMapUrl),
+    );
+    $('#detail-dialog').showModal();
+  };
+  for (const target of [badge, path]) {
+    target.addEventListener('click', event => {
+      event.stopPropagation();
+      if (!wasDragged) open();
+    });
+  }
+  badge.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      open();
+    }
+  });
+  $('#park-shapes').append(path);
+  parkFeatures.push({park, path, badge, name});
+  addMapLabel(badge, x, y, 0, path);
+}
+
+function mapLabelText(label, name, multiline = false) {
+  const space = multiline ? name.lastIndexOf(' ') : -1;
+  label.textContent = space < 0 ? name : name.slice(0, space);
+  if (space >= 0) {
+    const secondLine = svg('tspan', {x: label.getAttribute('x'), dy: 11});
+    secondLine.textContent = name.slice(space);
+    label.append(secondLine);
+  }
+}
+
+function addMapLabel(label, x, y, angle = 0, shape = null) {
+  const radians = angle * Math.PI / 180;
+  const along = {x: Math.cos(radians), y: Math.sin(radians)};
+  const across = {x: -along.y, y: along.x};
+  let alternatives = [];
+  if (shape) {
+    if (label.classList.contains('lift')) {
+      alternatives = alternativeLiftPositions(shape, x, y, across);
+      label.classList.toggle('main-lift', alternatives.length >= 4);
+    } else {
+      alternatives = alternativeParkPositions(shape, x, y);
+    }
+  }
+  labelAnchors.set(label, {x, y, angle, along, across, bounds: null, alternatives});
+  $('#map-labels').append(label);
+}
+
+function alternativeLiftPositions(path, x, y, across) {
+  const length = path.getTotalLength();
+  const count = Math.max(2, Math.ceil(length / 20));
+  const points = Array.from({length: count - 1}, (_, index) =>
+    path.getPointAtLength(length * (index + 1) / count));
+  const distanceToAnchor = point => Math.hypot(point.x - x, point.y - y);
+  points.sort((a, b) => distanceToAnchor(a) - distanceToAnchor(b));
+  const nearest = points[0];
+  const lateralOffset = (x - nearest.x) * across.x + (y - nearest.y) * across.y;
+  const offset = (Math.sign(lateralOffset) || 1) * Math.max(8, Math.min(16, Math.abs(lateralOffset)));
+  return points.map(point => ({x: point.x + offset * across.x, y: point.y + offset * across.y}));
+}
+
+function alternativeParkPositions(path, x, y) {
+  const box = path.getBBox();
+  const points = [];
+  for (let py = box.y + 4; py < box.y + box.height; py += 8) {
+    for (let px = box.x + 4; px < box.x + box.width; px += 8) {
+      if (path.isPointInFill(new DOMPoint(px, py))) points.push({x: px, y: py});
+    }
+  }
+  return points.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+}
+
+function scheduleLabelPlacement(refresh = false) {
+  if (refresh) labelLayout = null;
+  if (labelFrame === null && labelAnchors.size) {
+    labelFrame = requestAnimationFrame(placeLabels);
+  }
+}
+
+function labelPriority(label) {
+  if (label.classList.contains('is-selected')) return 0;
+  if (label.classList.contains('main-lift')) return 1;
+  if (label.classList.contains('park-badge')) return 2;
+  if (label.classList.contains('lift')) return 3;
+  if (label.classList.contains('zone')) return 4;
+  if (label.classList.contains('poi')) return 5;
+  if (label.classList.contains('is-closed')) return 8;
+  if (label.classList.contains('area')) return 7;
+  return 6;
+}
+
+// Project the rotated label onto an axis to check the actual letter area,
+// without treating the empty corners of a rotated label as occupied.
+function projectedRadius(box, axis) {
+  return box.halfWidth * Math.abs(box.along.x * axis.x + box.along.y * axis.y)
+    + box.halfHeight * Math.abs(box.across.x * axis.x + box.across.y * axis.y);
+}
+
+function labelsOverlap(a, b) {
+  if (Math.abs(b.x - a.x) >= a.extentX + b.extentX || Math.abs(b.y - a.y) >= a.extentY + b.extentY) return false;
+  return [a.along, a.across, b.along, b.across].every(axis =>
+    Math.abs((b.x - a.x) * axis.x + (b.y - a.y) * axis.y) < projectedRadius(a, axis) + projectedRadius(b, axis),
+  );
+}
+
+function placeLiftBaseMarkers(pixelsPerUnit) {
+  const placed = [];
+  const size = 1 / pixelsPerUnit;
+  const halfWidth = 7 * size;
+  const halfHeight = 9 * size;
+  for (const [id, {baseMarker}] of features.lifts) {
+    if (!baseMarker || baseMarker.classList.contains('hidden')) continue;
+    const [x, y] = liftCameras[id].base;
+    placed.push({x, y, halfWidth, halfHeight, extentX: halfWidth, extentY: halfHeight,
+      along: {x: 1, y: 0}, across: {x: 0, y: 1}});
+    baseMarker.setAttribute('transform', `translate(${x} ${y}) scale(${size})`);
+  }
+  return placed;
+}
+
+function placeLabels() {
+  labelFrame = null;
+  if (wasDragged && contacts.size) return;
+  const pixelsPerUnit = map.clientWidth / view.width;
+  if (!pixelsPerUnit) return;
+  const phone = phoneLayout.matches;
+  if (labelLayout?.pixelsPerUnit === pixelsPerUnit && labelLayout.phone === phone) return;
+  labelLayout = {pixelsPerUnit, phone};
+  // Keep the labels readable in the overview and compact when zoomed in.
+  const minLabelSize = phone ? 1.24 : .86;
+  const maxLabelSize = phone ? 1.8 : 1.55;
+  const scale = Math.min(maxLabelSize / pixelsPerUnit, Math.max(minLabelSize / pixelsPerUnit, 1));
+  const step = Math.min(12, 8 / pixelsPerUnit);
+  const offsets = [[0, 0], [0, -step], [0, step], [-step, 0], [step, 0], [0, -1.65 * step], [0, 1.65 * step]];
+  const liftOffsets = [...offsets, [-step, -1.65 * step], [step, -1.65 * step], [-step, 1.65 * step], [step, 1.65 * step],
+    [0, -3.4 * step], [0, 3.4 * step], [-2.5 * step, -2.5 * step], [2.5 * step, -2.5 * step],
+    [-2.5 * step, 2.5 * step], [2.5 * step, 2.5 * step]];
+  const areaOffsets = [...liftOffsets, [-2.6 * step, 0], [2.6 * step, 0], [-2 * step, -2 * step], [2 * step, -2 * step],
+    [-2 * step, 2 * step], [2 * step, 2 * step]];
+  const visibleLabels = [...labelAnchors].filter(([label]) => !label.classList.contains('hidden'));
+  // Reserve space for the main lifts before placing the short conveyors.
+  visibleLabels.sort(([a, aAnchor], [b, bAnchor]) =>
+    labelPriority(a) - labelPriority(b) || bAnchor.alternatives.length - aAnchor.alternatives.length);
+
+  // Measure before moving labels so layout reads and writes stay separate.
+  for (const [label, anchor] of visibleLabels) {
+    if (!anchor.bounds) anchor.bounds = label.getBBox();
+  }
+  const placed = placeLiftBaseMarkers(pixelsPerUnit);
+  for (const [label, {x, y, angle, along, across, bounds, alternatives}] of visibleLabels) {
+    const park = label.classList.contains('park-badge');
+    const area = park || label.classList.contains('zone') || label.classList.contains('poi');
+    const localOffsets = area ? areaOffsets : alternatives.length ? liftOffsets : offsets;
+    const candidates = localOffsets.map(([dx, dy]) => ({
+      x: x + dx * along.x + dy * across.x, y: y + dx * along.y + dy * across.y,
+    }));
+    candidates.push(...alternatives);
+    let position = null;
+    const sizeLimit = park ? Math.min(1.3 / pixelsPerUnit, Math.max((phone ? .94 : .73) / pixelsPerUnit, .84)) : scale;
+    const scales = area || alternatives.length ? [sizeLimit, .86 * sizeLimit] : [sizeLimit];
+    for (const size of scales) {
+      const padding = 1.75 * size + 1.1 / pixelsPerUnit;
+      const centerX = (bounds.x + bounds.width / 2 - x) * size;
+      const centerY = (bounds.y + bounds.height / 2 - y) * size;
+      const dimensions = {along, across, halfWidth: bounds.width * size / 2 + padding,
+        halfHeight: bounds.height * size / 2 + padding};
+      const horizontal = projectedRadius(dimensions, {x: 1, y: 0});
+      const vertical = projectedRadius(dimensions, {x: 0, y: 1});
+      for (const candidate of candidates) {
+        const box = {...dimensions, extentX: horizontal, extentY: vertical,
+          x: candidate.x + centerX * along.x + centerY * across.x,
+          y: candidate.y + centerX * along.y + centerY * across.y};
+        if (!placed.some(other => labelsOverlap(box, other))) {
+          placed.push(box);
+          position = {...candidate, size};
+          break;
+        }
+      }
+      if (position) break;
+    }
+    label.classList.toggle('label-occluded', !position);
+    if (position) {
+      const transform = `translate(${position.x} ${position.y}) rotate(${angle}) scale(${position.size}) translate(${-x} ${-y})`;
+      if (label.getAttribute('transform') !== transform) label.setAttribute('transform', transform);
+    }
+  }
+}
+
+function updateLayers() {
+  const liftsHidden = !$('#layer-lifts').checked;
+  for (const type of ['trails', 'lifts']) {
+    for (const [id, {group, label, item, zoneHit, baseMarker}] of features[type]) {
+      const status = statusFor(item, type);
+      const hidden = (!closed && status.status === 'closed') || (type === 'lifts' && liftsHidden);
+      baseMarker?.classList.toggle('hidden', liftsHidden);
+      const labelHidden = hidden || (type === 'trails' && !$('#layer-labels').checked);
+      const active = selected?.type === type && key(selected.item.name) === id;
+      group.classList.toggle('hidden', hidden || (type === 'trails' && !$('#layer-trails').checked));
+      group.classList.toggle('is-selected', active);
+      group.classList.toggle('is-closed', status.status === 'closed');
+      const showGrooming = grooming && status.groomed && status.status === 'open';
+      group.querySelector('.groomed')?.classList.toggle('hidden', !showGrooming);
+      label.classList.toggle('hidden', labelHidden);
+      zoneHit?.classList.toggle('hidden', labelHidden);
+      if (item.zone) label.setAttribute('aria-label', item.name + (status.inferredFromAccess || status.inferredFromLift ? ' · Likely closed' : ''));
+      label.classList.toggle('is-closed', status.status === 'closed');
+      label.classList.toggle('is-selected', active);
+      label.classList.toggle('is-groomed', Boolean(item.marker && showGrooming));
+    }
+  }
+  $('#terrain').classList.toggle('hidden', !$('#layer-art').checked);
+  $('#boundary').classList.toggle('hidden', !$('#layer-boundary').checked);
+  const parksHidden = !$('#layer-parks').checked;
+  $('#park-shapes').classList.toggle('hidden', parksHidden);
+  for (const {park, path, badge, name} of parkFeatures) {
+    const reported = statusFor(park, 'parks').status;
+    const parkClosed = reported === 'closed' || (!reported && parkTrailStatus(park) === 'closed');
+    for (const feature of [path, badge]) {
+      feature.classList.toggle('is-closed', parkClosed);
+      feature.classList.toggle('hidden', parksHidden || (parkClosed && !closed));
+    }
+    const description = reported ? ' · ' + reported.replaceAll('-', ' ') : parkClosed ? ' · Likely closed' : '';
+    badge.setAttribute('aria-label', name + description);
+  }
+  mapSpace.classList.toggle('blank', !$('#layer-art').checked);
+  scheduleLabelPlacement(true);
+}
+
+function select(item, type, focus) {
+  if (focus && phoneLayout.matches && phoneView !== 'map') setPhoneView('map');
+  if (!selected) {
+    viewBeforeSelection = {x: view.x + view.width / 2, y: view.y + view.height * frame.center, scale: scaleNow()};
+  }
+  selected = {item, type};
+  if (focus && item.bounds) focusFeature(item.bounds);
+  focusButton.classList.toggle('hidden', !item.bounds);
+  focusButton.lastElementChild.textContent = item.name + ' · Details';
+  for (const row of $$('.trail-row')) {
+    row.classList.toggle('selected', row.dataset.type === type && row.dataset.key === key(item.name));
+  }
+  updateLayers();
+  openDetail();
+}
+
+function clearSelection() {
+  if (!selected) return;
+  selected = null;
+  focusButton.classList.add('hidden');
+  for (const row of $$('.trail-row.selected')) row.classList.remove('selected');
+  if (viewBeforeSelection) {
+    const {x, y, scale} = viewBeforeSelection;
+    viewBeforeSelection = null;
+    showView(x, y, scale);
+  }
+  updateLayers();
+}
+
+function cameraVideoId(id) {
+  const video = report?.webcams?.[id];
+  return /^[\w-]{11}$/.test(video) ? video : liftCameras[id].video;
+}
+
+function liftCameraPlayer(camera, video) {
+  const frame = element('iframe', 'lift-camera');
+  frame.title = camera.title ?? camera.name + ' webcam';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen = true;
+  frame.src = `https://www.youtube.com/embed/${video}?playsinline=1&rel=0&autoplay=1&mute=1`;
+  return frame;
+}
+
+function renderCameras() {
+  const panel = $('#cameras');
+  if (panel.hidden) {
+    panel.replaceChildren();
+    delete panel.dataset.feeds;
+    return;
+  }
+  const feeds = Object.entries(liftCameras).map(([id, camera]) => ({camera, video: cameraVideoId(id)}));
+  const signature = navigator.onLine ? feeds.map(({video}) => video).join(',') : 'offline';
+  const ski = statusFor({name: 'Arizona Gondola'}, 'lifts').status;
+  if (panel.dataset.feeds === signature) {
+    panel.querySelector('.camera-lift-services')?.replaceChildren(gondolaServiceBadges(ski));
+    return;
+  }
+  panel.dataset.feeds = signature;
+  if (!navigator.onLine) {
+    panel.replaceChildren(element('p', 'empty', 'Live cameras are available when you’re online.'));
+    return;
+  }
+  panel.replaceChildren(...feeds.map(({camera, video}) => {
+    const card = element('section', 'camera-card');
+    const heading = element('div', 'forecast-heading');
+    const link = sourceLink('YouTube', `https://www.youtube.com/watch?v=${video}`);
+    link.setAttribute('aria-label', `Watch ${camera.name} on YouTube`);
+    heading.append(element('h3', '', camera.name), link);
+    card.append(heading);
+    if (key(camera.name) === gondolaLiftId) {
+      const services = element('div', 'camera-lift-services');
+      services.append(gondolaServiceBadges(ski));
+      card.append(services);
+    }
+    card.append(liftCameraPlayer(camera, video));
+    return card;
+  }));
+}
+
+function showLiftDetails(body, item) {
+  const id = key(item.name);
+  for (const alert of activeAlerts()) {
+    if (Object.hasOwn(alert.lifts ?? {}, id)) body.append(element('p', 'lift-alert', alert.text || alert.title));
+  }
+  const camera = liftCameras[id];
+  if (!camera) return;
+  if (id === gondolaLiftId) {
+    const hardware = element('p', 'lift-hardware', '6-seat chairs and 8-seat gondola cabins.');
+    body.append(hardware);
+  }
+  const header = element('div', 'lift-camera-heading');
+  const ride = sourceLink(`Ride up ≈ ${camera.ride}`, liftSpecsUrl + camera.specs);
+  ride.title = 'Published ride time once aboard';
+  header.append(ride, sourceLink('Snowbowl webcams', snowbowlWebcamsUrl));
+  body.append(header);
+  if (!navigator.onLine) {
+    body.append(element('p', '', 'Live webcam available when you’re online.'));
+    return;
+  }
+  body.append(liftCameraPlayer(camera, cameraVideoId(id)));
+}
+
+function openDetail() {
+  if (!selected) return;
+  const {item, type} = selected;
+  const status = statusFor(item, type);
+  $('#detail-title').textContent = item.name;
+  const body = $('#detail-body');
+  const meta = element('div', 'detail-meta');
+  const grade = item.grade === 'double-black' ? 'expert' : item.grade;
+  const difficulty = element('i', 'grade ' + (type === 'lifts' ? 'lift' : grade));
+  difficulty.setAttribute('role', 'img');
+  difficulty.setAttribute('aria-label', grades[grade] ?? 'Trail');
+  const base = type === 'lifts' && liftCameras[key(item.name)] ? liftDetailStatus(item) : null;
+  const opening = base?.opening;
+  const badge = status.inferredFromAccess || status.inferredFromLift ? element('span', 'state closed', 'Likely closed')
+    : stateBadge(base?.status ?? status.status ?? (item.zone && report ? 'status unlisted' : undefined));
+  if (opening) badge.textContent = 'Opens ' + opening;
+  const statusDisplay = type === 'lifts' && key(item.name) === gondolaLiftId
+    ? gondolaServiceBadges(base?.status ?? status.status, {showUnlisted: true, opening}) : badge;
+  meta.append(difficulty, statusDisplay);
+  if (status.groomed) meta.append(element('span', 'state groomed', 'Groomed'));
+  body.replaceChildren(meta);
+  if (type === 'trails') {
+    if (status.inferredFromLift) {
+      const when = dataMode === 'live' && navigator.onLine ? 'reports' : 'last reported';
+      body.append(element('p', '', `Snowbowl ${when} ${status.access} as ${status.liftStatus.replaceAll('-', ' ')} and lists it as this trail’s access lift.`));
+    } else if (status.inferredFromAccess) {
+      const trails = new Intl.ListFormat('en-US').format(item.accessTrails);
+      const source = dataMode === 'live' && navigator.onLine ? 'Snowbowl’s report' : 'the saved Snowbowl report';
+      body.append(element('p', '', `${trails} are marked closed in ${source}.`));
+    }
+    const access = status.access ?? item.access ?? catalog.trails.find(t => key(t.name) === key(item.name))?.access;
+    if (access && !status.inferredFromLift) body.append(element('p', '', 'Access via ' + access));
+    showRunNotes(body, item);
+  } else showLiftDetails(body, item);
+  const dialog = $('#detail-dialog');
+  if (!dialog.open) dialog.showModal();
+}
+
+// The painting and paths share the original PDF's point coordinates.
+const full = {x: 158, y: 0, width: 991, height: 864};
+const mountainCenter = {x: full.x + full.width / 2, y: full.y + full.height / 2};
+const surround = $('#terrain-surround');
+const scenery = {x: surround.x.baseVal.value, y: surround.y.baseVal.value,
+  width: surround.width.baseVal.value, height: surround.height.baseVal.value};
+let view = {...full};
+let renderedView = view;
+let aspect = 1;
+let frame = {height: 1, center: .5};
+let fitWidth = full.width;
+let openingView = view;
+let wasDragged = false;
+let gesture = null;
+let gestureBounds = null;
+let cameraFrame = null;
+const contacts = new Map();
+
+function paintView() {
+  if (cameraFrame !== null) cancelAnimationFrame(cameraFrame);
+  cameraFrame = null;
+  renderedView = view;
+  map.setAttribute('viewBox', `${view.x} ${view.y} ${view.width} ${view.height}`);
+  map.style.removeProperty('transform');
+}
+
+function paintGesture() {
+  cameraFrame = null;
+  // Move the already drawn map as one layer. Commit the SVG camera on release.
+  const scale = renderedView.width / view.width;
+  const pixelsPerUnit = gestureBounds.width / view.width;
+  const x = (renderedView.x - view.x) * pixelsPerUnit;
+  const y = (renderedView.y - view.y) * pixelsPerUnit;
+  map.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+}
+
+function showView(anchorX, anchorY, scale, fx = .5, fy = frame.center) {
+  const width = fitWidth / Math.min(9, Math.max(1, scale));
+  const height = width / aspect;
+  // Allow room outside the trail map while keeping the painted surround in view.
+  const edgeX = width / 2;
+  const edgeY = height * frame.center;
+  const minX = Math.max(full.x - edgeX, scenery.x);
+  const minY = Math.max(full.y - edgeY, scenery.y);
+  const maxX = Math.min(full.x + full.width - edgeX, scenery.x + scenery.width - width);
+  const maxY = Math.min(full.y + full.height - edgeY, scenery.y + scenery.height - height);
+  view = {
+    x: Math.max(minX, Math.min(anchorX - width * fx, maxX)),
+    y: Math.max(minY, Math.min(anchorY - height * fy, maxY)),
+    width, height,
+  };
+  if (wasDragged && contacts.size) {
+    if (cameraFrame === null) cameraFrame = requestAnimationFrame(paintGesture);
+    return;
+  }
+  paintView();
+  scheduleLabelPlacement();
+}
+
+function scaleNow() {
+  return fitWidth / view.width;
+}
+
+function zoomAt(factor, fx = .5, fy = frame.center, panX = 0, panY = 0) {
+  const anchorX = view.x + view.width * fx;
+  const anchorY = view.y + view.height * fy;
+  showView(anchorX, anchorY, scaleNow() * factor, fx + panX, fy + panY);
+}
+
+function focusFeature([x0, y0, x1, y1]) {
+  const span = Math.max(x1 - x0, (y1 - y0) * aspect / frame.height, 265);
+  showView((x0 + x1) / 2, (y0 + y1) / 2, Math.min(4.2, fitWidth / (span * 1.45)));
+}
+
+function gesturePosition() {
+  const [a, b] = contacts.values();
+  return b ? {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(a.x - b.x, a.y - b.y)}
+    : {x: a.x, y: a.y, distance: 0};
+}
+
+mapSpace.addEventListener('pointerdown', (event) => {
+  if (!contacts.size) {
+    wasDragged = false;
+    gestureBounds = mapSpace.getBoundingClientRect();
+  }
+  contacts.set(event.pointerId, {x: event.clientX, y: event.clientY});
+  gesture = gesturePosition();
+  if (contacts.size > 1) wasDragged = true;
+});
+mapSpace.addEventListener('pointermove', (event) => {
+  if (!contacts.has(event.pointerId)) return;
+  contacts.set(event.pointerId, {x: event.clientX, y: event.clientY});
+  const next = gesturePosition();
+  const dx = next.x - gesture.x;
+  const dy = next.y - gesture.y;
+  if (!wasDragged && contacts.size === 1 && Math.hypot(dx, dy) < 4) return;
+  wasDragged = true;
+  board.classList.add('dragging');
+  if (!mapSpace.hasPointerCapture(event.pointerId)) mapSpace.setPointerCapture(event.pointerId);
+  const {left, top, width, height} = gestureBounds;
+  const factor = next.distance && gesture.distance ? next.distance / gesture.distance : 1;
+  // Keep the same map point under the fingers as their midpoint moves.
+  zoomAt(factor, (gesture.x - left) / width, (gesture.y - top) / height, dx / width, dy / height);
+  gesture = next;
+});
+for (const signal of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) {
+  mapSpace.addEventListener(signal, (event) => {
+    // Transferring implicit touch capture from an SVG child bubbles this event.
+    if (signal === 'lostpointercapture' && event.target !== mapSpace) return;
+    if (signal === 'pointerleave' && mapSpace.hasPointerCapture(event.pointerId)) return;
+    if (!contacts.delete(event.pointerId)) return;
+    if (contacts.size) {
+      gesture = gesturePosition();
+      return;
+    }
+    board.classList.remove('dragging');
+    if (wasDragged) {
+      paintView();
+      scheduleLabelPlacement();
+    }
+  });
+}
+mapSpace.addEventListener('touchmove', event => {
+  if (event.cancelable) event.preventDefault();
+}, {passive: false});
+
+function preventMultiTouchPageZoom(event) {
+  if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+}
+
+function syncMapZoomGuard() {
+  const protectMap = phoneLayout.matches && phoneView === 'map';
+  for (const signal of ['touchstart', 'touchmove']) {
+    if (protectMap) {
+      document.addEventListener(signal, preventMultiTouchPageZoom, {capture: true, passive: false});
+    } else {
+      document.removeEventListener(signal, preventMultiTouchPageZoom, true);
+    }
+  }
+}
+
+function checkStandaloneViewport() {
+  const visible = window.visualViewport;
+  if (!navigator.standalone || !visible || phoneView !== 'map' || document.hidden ||
+      contacts.size || visible.scale !== 1) return;
+  const style = getComputedStyle(document.body);
+  const safeTop = parseFloat(style.getPropertyValue('--safe-top'));
+  const safeBottom = parseFloat(style.getPropertyValue('--safe-bottom'));
+  const gap = screen.height - visible.height;
+  const shortViewport = screen.height > screen.width && Math.abs(screen.width - visible.width) < 2 &&
+    Math.abs(visible.offsetTop) < 2 && safeTop > 0 && gap >= safeBottom && Math.abs(gap - safeTop) < 3;
+  if (document.body.classList.contains('short-standalone-viewport') !== shortViewport) {
+    document.body.classList.toggle('short-standalone-viewport', shortViewport);
+    resizeMap();
+  }
+}
+
+// Safari can target the document when a pinch spans the map and a control.
+for (const signal of ['gesturestart', 'gesturechange']) {
+  document.addEventListener(signal, event => {
+    if (event.cancelable && ((phoneLayout.matches && phoneView === 'map') || board.contains(event.target))) {
+      event.preventDefault();
+    }
+  }, {capture: true, passive: false});
+}
+mapSpace.addEventListener('wheel', (event) => {
+  event.preventDefault();
+  const bounds = mapSpace.getBoundingClientRect();
+  zoomAt(Math.exp(-event.deltaY * .0015), (event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height);
+}, {passive: false});
+mapSpace.addEventListener('click', () => {
+  if (!wasDragged) clearSelection();
+});
+
+const detailDialog = $('#detail-dialog');
+detailDialog.addEventListener('close', () => {
+  if (detailDialog.open) return;
+  clearSelection();
+  $('#detail-body').replaceChildren();
+});
+detailDialog.addEventListener('click', event => {
+  if (event.target !== detailDialog) return;
+  const within = ({left, top, right, bottom}) =>
+    event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
+  if (within(detailDialog.getBoundingClientRect()) || !within(mapSpace.getBoundingClientRect())) return;
+  detailDialog.close();
+});
+
+$('#zoom-in').addEventListener('click', () => zoomAt(1.42));
+$('#zoom-out').addEventListener('click', () => zoomAt(1 / 1.42));
+$('#zoom-reset').addEventListener('click', () => resizeMap(true));
+function resizeMap(reset = false) {
+  const {top, width, height} = mapSpace.getBoundingClientRect();
+  if (!width || !height) return;
+  const previousX = view.x + view.width / 2;
+  const previousY = view.y + view.height * frame.center;
+  const previousScale = scaleNow();
+  aspect = width / height;
+  const controls = phoneLayout.matches ? $('.map-controls').getBoundingClientRect() : null;
+  const frameTop = controls ? controls.bottom - top : 0;
+  const frameBottom = controls ? $('.mobile-nav').getBoundingClientRect().top - top - 8 : height;
+  frame = {
+    height: Math.max(frameBottom - frameTop, height / 2) / height,
+    center: (frameTop + frameBottom) / (2 * height),
+  };
+  const artworkWidthAtFrameHeight = full.height * aspect / frame.height;
+  fitWidth = Math.min(Math.max(full.width, artworkWidthAtFrameHeight), scenery.width, scenery.height * aspect);
+  if (!reset && view !== openingView) {
+    showView(previousX, previousY, previousScale);
+  } else {
+    // Leave space around the resort inside the opening view.
+    const openingHeight = controls ? .9 * frame.height : frame.height;
+    const scale = controls ? fitWidth * openingHeight / (full.height * aspect) : 1;
+    showView(mountainCenter.x, mountainCenter.y, scale);
+    openingView = view;
+  }
+}
+syncMapZoomGuard();
+checkStandaloneViewport();
+resizeMap();
+new ResizeObserver(() => resizeMap()).observe(mapSpace);
+if (navigator.standalone && window.visualViewport) {
+  window.visualViewport.addEventListener('resize', checkStandaloneViewport);
+  window.addEventListener('pageshow', checkStandaloneViewport);
+  document.addEventListener('visibilitychange', checkStandaloneViewport);
+}
+
+function setReportTab(next, resetFilter = false) {
+  const wasCameras = tab === 'cameras';
+  tab = next;
+  renderReportStatus();
+  for (const choice of $$('[data-tab]')) choice.setAttribute('aria-pressed', String(choice.dataset.tab === tab));
+  const showCatalog = tab === 'trails';
+  const showCameras = tab === 'cameras';
+  $('#listing-tools').hidden = !showCatalog;
+  $('#catalog').hidden = !showCatalog;
+  $('#forecast-stage').hidden = tab !== 'forecast';
+  $('#cameras').hidden = !showCameras;
+  $('.report-head').hidden = showCameras;
+  if (wasCameras || showCameras) renderCameras();
+  if (tab === 'forecast') renderForecast();
+  if (showCatalog) {
+    if (resetFilter) {
+      trailFilter = 'open';
+      $('#catalog').scrollTop = 0;
+    }
+    renderCatalog();
+  }
+}
+
+function setPhoneView(next) {
+  phoneView = next;
+  document.body.dataset.phoneView = next;
+  syncMapZoomGuard();
+  for (const button of $$('.mobile-nav button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.phoneView === next));
+  }
+  if (next === 'map') {
+    if (tab === 'cameras') setReportTab('trails');
+    resizeMap();
+    checkStandaloneViewport();
+  } else setReportTab(next === 'list' ? 'trails' : next === 'conditions' ? 'forecast' : 'cameras');
+}
+
+function enableConditionsPull() {
+  const surface = $('#report');
+  const stage = $('#forecast-stage');
+  const panel = $('#forecast');
+  const feedback = $('#conditions-refresh');
+  let pull = null;
+  let refreshing = false;
+  let feedbackTimer;
+
+  function moveFeed(offset, dragging = false) {
+    stage.classList.toggle('is-pulling', dragging);
+    stage.style.setProperty('--pull-offset', `${offset}px`);
+  }
+
+  function cancelPull() {
+    if (pull) {
+      feedback.textContent = '';
+      moveFeed(0);
+    }
+    pull = null;
+  }
+
+  surface.addEventListener('touchstart', event => {
+    cancelPull();
+    if (stage.hidden || refreshing || panel.scrollTop > 1 || event.touches.length !== 1) return;
+    clearTimeout(feedbackTimer);
+    feedback.textContent = '';
+    moveFeed(0);
+    const {clientX, clientY} = event.touches[0];
+    pull = {x: clientX, y: clientY, ready: false};
+  }, {passive: true});
+
+  surface.addEventListener('touchmove', event => {
+    if (!pull) return;
+    if (event.touches.length !== 1 || panel.scrollTop > 1) {
+      cancelPull();
+      return;
+    }
+    const touch = event.touches[0];
+    const down = touch.clientY - pull.y;
+    const sideways = Math.abs(touch.clientX - pull.x);
+    if (Math.max(Math.abs(down), sideways) < 8) {
+      pull.ready = false;
+      feedback.textContent = '';
+      moveFeed(0, true);
+      return;
+    }
+    if (down <= sideways) {
+      cancelPull();
+      return;
+    }
+    if (event.cancelable) event.preventDefault();
+    pull.ready = down >= 64;
+    moveFeed(Math.min(108, down * .6), true);
+    feedback.textContent = pull.ready ? 'Release to refresh' : 'Pull to refresh';
+  }, {passive: false});
+
+  surface.addEventListener('touchcancel', cancelPull);
+  surface.addEventListener('touchend', async () => {
+    if (!pull?.ready) {
+      cancelPull();
+      return;
+    }
+    pull = null;
+    refreshing = true;
+    moveFeed(44);
+    feedback.textContent = 'Refreshing conditions…';
+    try {
+      if (navigator.onLine) {
+        // Let any in-flight check finish before retrieving the latest snapshots.
+        await Promise.all([reportRequest, forecastRequest]);
+        await Promise.all([refreshReport(true), refreshForecast(true)]);
+      }
+      feedback.textContent = !navigator.onLine ? 'Offline'
+        : dataMode === 'live' && forecastMode === 'live' ? 'Conditions up to date' : 'Couldn’t refresh all conditions';
+    } catch {
+      feedback.textContent = 'Couldn’t refresh conditions';
+    } finally {
+      refreshing = false;
+      feedbackTimer = setTimeout(() => {
+        moveFeed(0);
+        feedback.textContent = '';
+      }, 850);
+    }
+  }, {passive: true});
+}
+
+async function load() {
+  [assets, catalog, notes] = await Promise.all(
+    ['features', 'catalog', 'notes'].map(async (name) => (await fetch('./assets/' + name + '.json')).json()),
+  );
+  indexReport();
+  $('#boundary').append(svg('path', {d: assets.boundary, class: 'boundary-line'}));
+  for (const type of ['trails', 'lifts']) {
+    for (const item of assets[type]) makeFeature(item, type);
+  }
+  for (const park of assets.parks ?? []) makePark(park);
+  for (const [name, x, y] of [
+    ['Agassiz Peak', 615, 29], ['Agassiz Lodge', 731, 574],
+    ['Hart Prairie Lodge', 756, 617], ['Fremont Bar/Restaurant', 879, 612],
+  ]) {
+    const label = svg('text', {x, y, class: 'map-label poi', 'text-anchor': 'middle'});
+    mapLabelText(label, name, name === 'Fremont Bar/Restaurant');
+    addMapLabel(label, x, y);
+  }
+  for (const [name, x, y] of [
+    ['Upper Bowl', 521, 122],
+  ]) {
+    const label = svg('text', {x, y, class: 'map-label area', 'text-anchor': 'middle'});
+    label.textContent = name;
+    addMapLabel(label, x, y);
+  }
+  if (!navigator.onLine && report) dataMode = 'saved';
+  renderReport();
+  renderForecast();
+  refreshReport();
+  refreshForecast();
+  window.addEventListener('online', () => refreshReport());
+  window.addEventListener('online', () => refreshForecast());
+  window.addEventListener('online', () => { if (tab === 'cameras') renderCameras(); });
+  const refreshLiftDetail = () => {
+    if (detailDialog.open && selected?.type === 'lifts') openDetail();
+  };
+  window.addEventListener('online', refreshLiftDetail);
+  const refreshOnResume = () => {
+    if (document.visibilityState !== 'visible') return;
+    if (!navigator.onLine) return;
+    const cutoff = Date.now() - 300000;
+    if (Date.parse(report?.fetchedAt ?? '1970-01-01') < cutoff) refreshReport();
+    if (Date.parse(forecast?.fetchedAt ?? '1970-01-01') < cutoff) refreshForecast();
+  };
+  document.addEventListener('visibilitychange', refreshOnResume);
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshOnResume(); });
+  window.setInterval(refreshOnResume, 60_000);
+  window.addEventListener('offline', () => {
+    dataMode = report ? 'saved' : 'unavailable';
+    forecastMode = forecast ? 'saved' : 'unavailable';
+    renderReport();
+    renderForecast();
+    refreshLiftDetail();
+  });
+  $('#map-alerts').addEventListener('click', () => {
+    if (phoneLayout.matches) setPhoneView('conditions');
+    else setReportTab('forecast');
+    const section = $('#resort-alerts');
+    if (section) section.parentElement.scrollTop = 0;
+  });
+  enableConditionsPull();
+  for (const button of sortButtons) {
+    button.addEventListener('click', () => {
+      const column = button.dataset.sort;
+      sortDirection = column === sortColumn ? -sortDirection : column === 'grooming' || column === 'pitch' ? -1 : 1;
+      sortColumn = column;
+      for (const choice of sortButtons) {
+        const active = choice === button;
+        const direction = sortDirection === 1 ? 'ascending' : 'descending';
+        choice.setAttribute('aria-pressed', String(active));
+        choice.title = choice.getAttribute('aria-label') + (active ? ' · ' + direction : '');
+        if (active) choice.dataset.direction = direction;
+        else delete choice.dataset.direction;
+      }
+      $('#catalog').scrollTop = 0;
+      renderCatalog();
+    });
+  }
+  for (const button of $$('[data-tab]')) {
+    button.addEventListener('click', () => setReportTab(button.dataset.tab, true));
+  }
+  for (const button of $$('.mobile-nav button')) {
+    button.addEventListener('click', () => setPhoneView(button.dataset.phoneView));
+  }
+  phoneLayout.addEventListener('change', () => {
+    if (phoneLayout.matches) setPhoneView(phoneView);
+    else syncMapZoomGuard();
+  });
+  for (const button of $$('[data-filter]')) {
+    button.addEventListener('click', () => {
+      trailFilter = button.dataset.filter;
+      $('#catalog').scrollTop = 0;
+      renderCatalog();
+    });
+  }
+  for (const input of $$('.layers input')) input.addEventListener('change', updateLayers);
+  $('#groom-toggle').addEventListener('click', (event) => {
+    grooming = !grooming;
+    event.currentTarget.setAttribute('aria-pressed', String(grooming));
+    updateLayers();
+  });
+  $('#closed-toggle').addEventListener('click', (event) => {
+    closed = !closed;
+    event.currentTarget.setAttribute('aria-pressed', String(closed));
+    updateLayers();
+  });
+  focusButton.addEventListener('click', openDetail);
+}
+load().catch((error) => {
+  console.error(error);
+  reportLabel.textContent = 'Map data could not be loaded. Refresh to try again.';
+});
+
+$('#sources').addEventListener('click', () => $('#asset-dialog').showModal());
+for (const button of $$('[data-dismiss]')) button.addEventListener('click', () => button.closest('dialog').close());
+
+async function enableOffline() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const previousController = navigator.serviceWorker.controller;
+    if (previousController) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (navigator.serviceWorker.controller !== previousController) location.reload();
+      }, {once: true});
+    }
+    const registration = await navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'});
+    const checkForUpdate = () => {
+      if (navigator.onLine && document.visibilityState === 'visible') registration.update().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', checkForUpdate);
+    window.addEventListener('online', checkForUpdate);
+    window.addEventListener('pageshow', event => { if (event.persisted) checkForUpdate(); });
+    if (previousController) checkForUpdate();
+  } catch {}
+}
+enableOffline();
