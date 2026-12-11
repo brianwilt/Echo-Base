@@ -1,4 +1,4 @@
-import {mountainSprites} from './sprites.js?v=85';
+import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=86';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1175,13 +1175,20 @@ function paintView() {
 function scheduleMountainSprites() {
   if (!spriteScene) return;
   clearTimeout(spriteDelay);
-  spriteScene.stop();
-  if (terrainMode || document.hidden || contacts.size || (phoneLayout.matches && phoneView !== 'map') ||
-      !$('#layer-art').checked || view.width > 330) return;
+  if (terrainMode || document.hidden || (phoneLayout.matches && phoneView !== 'map') || !$('#layer-art').checked) {
+    spriteScene.stop();
+    return;
+  }
+  if (contacts.size && wasDragged) return;
+  const width = mapSpace.clientWidth;
+  if (!width) return;
+  const pixelsPerUnit = width / view.width;
+  const opacity = mountainSpriteOpacity(pixelsPerUnit, openingView.width / view.width, phoneLayout.matches);
+  spriteScene.setOpacity(opacity);
   spriteDelay = setTimeout(() => {
-    const width = mapSpace.clientWidth;
-    if (width) spriteScene.show(renderedView, width / renderedView.width);
-  }, 180);
+    if (opacity < .005) spriteScene.stop();
+    else spriteScene.show(renderedView, pixelsPerUnit, opacity);
+  }, 150);
 }
 
 function paintGesture() {
@@ -1192,6 +1199,7 @@ function paintGesture() {
   const x = (renderedView.x - view.x) * pixelsPerUnit;
   const y = (renderedView.y - view.y) * pixelsPerUnit;
   map.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+  spriteScene?.setOpacity(mountainSpriteOpacity(pixelsPerUnit, openingView.width / view.width, phoneLayout.matches));
 }
 
 function showView(anchorX, anchorY, scale, fx = .5, fy = frame.center) {
@@ -1242,9 +1250,9 @@ mapSpace.addEventListener('pointerdown', (event) => {
   if (!contacts.size) {
     wasDragged = false;
     gestureBounds = mapSpace.getBoundingClientRect();
+    clearTimeout(spriteDelay);
   }
   contacts.set(event.pointerId, {x: event.clientX, y: event.clientY});
-  if (contacts.size === 1) scheduleMountainSprites();
   gesture = gesturePosition();
   if (contacts.size > 1) wasDragged = true;
 });
@@ -1535,7 +1543,7 @@ async function load() {
   }
   spriteScene = mountainSprites($('#mountain-sprites'), svg, (feature, type) =>
     !feature.group.classList.contains('hidden') && (type === 'lifts' ? liftDetailStatus(feature.item) : statusFor(feature.item, type)).status === 'open',
-  features);
+  features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair');
   for (const park of assets.parks ?? []) makePark(park);
   for (const [name, x, y] of [
     ['Agassiz Peak', 615, 29], ['Agassiz Lodge', 731, 574],

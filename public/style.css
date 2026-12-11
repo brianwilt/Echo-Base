@@ -143,6 +143,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .map-space{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #map{overflow:visible;transform-origin:0 0}
 .dragging #map{will-change:transform}
+#mountain-sprites{transition:opacity 140ms linear}
+@media(prefers-reduced-motion:reduce){#mountain-sprites{transition:none}}
 .mobile-nav{display:none}
 .trail-row.is-closed{color:#657783}
 .trail-row.is-closed .grade{filter:grayscale(1);opacity:.75}
