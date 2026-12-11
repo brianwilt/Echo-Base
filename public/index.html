@@ -14,8 +14,8 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=79">
-  <script type="module" src="./app.js?v=79"></script>
+  <link rel="stylesheet" href="./style.css?v=80">
+  <script type="module" src="./app.js?v=80"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -125,13 +125,13 @@
     </aside>
   </div>
   <footer><span>Terrain illustration and linework © Arizona Snowbowl.</span><button id="sources" type="button" aria-haspopup="dialog">Map files</button></footer>
+  <nav class="mobile-nav" aria-label="Echo Base">
+    <button type="button" data-phone-view="map" aria-pressed="true"><svg aria-hidden="true"><use href="#nav-map"/></svg><span>Map</span></button>
+    <button type="button" data-phone-view="list" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-list"/></svg><span>List</span></button>
+    <button type="button" data-phone-view="conditions" aria-pressed="false"><svg aria-hidden="true"><use href="#weather-cloud"/></svg><span>Conditions</span></button>
+    <button type="button" data-phone-view="cameras" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-camera"/></svg><span>Cameras</span></button>
+  </nav>
 </main>
-<nav class="mobile-nav" aria-label="Echo Base">
-  <button type="button" data-phone-view="map" aria-pressed="true"><svg aria-hidden="true"><use href="#nav-map"/></svg><span>Map</span></button>
-  <button type="button" data-phone-view="list" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-list"/></svg><span>List</span></button>
-  <button type="button" data-phone-view="conditions" aria-pressed="false"><svg aria-hidden="true"><use href="#weather-cloud"/></svg><span>Conditions</span></button>
-  <button type="button" data-phone-view="cameras" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-camera"/></svg><span>Cameras</span></button>
-</nav>
 <dialog id="asset-dialog">
   <div class="dialog-head"><h2>Map assets</h2><button class="icon-button" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <p>The PDF stores the painted terrain as an embedded image, with vector markings above it.</p>

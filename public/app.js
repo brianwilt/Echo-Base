@@ -1257,22 +1257,6 @@ function syncMapZoomGuard() {
   }
 }
 
-function checkStandaloneViewport() {
-  const visible = window.visualViewport;
-  if (!navigator.standalone || !visible || phoneView !== 'map' || document.hidden ||
-      contacts.size || visible.scale !== 1) return;
-  const style = getComputedStyle(document.body);
-  const safeTop = parseFloat(style.getPropertyValue('--safe-top'));
-  const safeBottom = parseFloat(style.getPropertyValue('--safe-bottom'));
-  const gap = screen.height - visible.height;
-  const shortViewport = screen.height > screen.width && Math.abs(screen.width - visible.width) < 2 &&
-    Math.abs(visible.offsetTop) < 2 && safeTop > 0 && gap >= safeBottom && Math.abs(gap - safeTop) < 3;
-  if (document.body.classList.contains('short-standalone-viewport') !== shortViewport) {
-    document.body.classList.toggle('short-standalone-viewport', shortViewport);
-    resizeMap();
-  }
-}
-
 // Safari can target the document when a pinch spans the map and a control.
 for (const signal of ['gesturestart', 'gesturechange']) {
   document.addEventListener(signal, event => {
@@ -1334,14 +1318,8 @@ function resizeMap(reset = false) {
   }
 }
 syncMapZoomGuard();
-checkStandaloneViewport();
 resizeMap();
 new ResizeObserver(() => resizeMap()).observe(mapSpace);
-if (navigator.standalone && window.visualViewport) {
-  window.visualViewport.addEventListener('resize', checkStandaloneViewport);
-  window.addEventListener('pageshow', checkStandaloneViewport);
-  document.addEventListener('visibilitychange', checkStandaloneViewport);
-}
 
 function setReportTab(next, resetFilter = false) {
   const wasCameras = tab === 'cameras';
@@ -1376,7 +1354,6 @@ function setPhoneView(next) {
   if (next === 'map') {
     if (tab === 'cameras') setReportTab('trails');
     resizeMap();
-    checkStandaloneViewport();
   } else setReportTab(next === 'list' ? 'trails' : next === 'conditions' ? 'forecast' : 'cameras');
 }
 

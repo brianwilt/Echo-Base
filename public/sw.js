@@ -1,6 +1,6 @@
-const CACHE = 'snowbowl-static-79';
+const CACHE = 'snowbowl-static-80';
 const ASSETS = [
-  './', './index.html', './app.js?v=79', './style.css?v=79', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './', './index.html', './app.js?v=80', './style.css?v=80', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './assets/terrain.webp', './assets/terrain-overlay.webp', './assets/terrain-surround.webp', './assets/features.json', './assets/catalog.json', './assets/notes.json',
 ];
 self.addEventListener('install', (event) => {
