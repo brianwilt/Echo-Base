@@ -1,6 +1,9 @@
+import {mountainSprites} from './sprites.js?v=83';
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 const svgNS = 'http://www.w3.org/2000/svg';
+const assetQuery = new URL(import.meta.url).search;
 const cacheKey = 'snowbowl-report-v1';
 const forecastCacheKey = 'snowbowl-forecast-v1';
 const openSnowUrl = 'https://opensnow.com/location/arizonasnowbowl/snow-summary?units=imperial';
@@ -69,6 +72,9 @@ const indexedReport = {trails: new Map(), lifts: new Map(), parks: new Map()};
 const labelAnchors = new Map();
 let labelFrame = null;
 let labelLayout = null;
+let spriteScene;
+let spriteDelay;
+let terrainMode = false;
 
 function key(name) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -995,6 +1001,7 @@ function updateLayers() {
   }
   mapSpace.classList.toggle('blank', !$('#layer-art').checked);
   scheduleLabelPlacement(true);
+  scheduleMountainSprites();
 }
 
 function select(item, type, focus) {
@@ -1162,6 +1169,19 @@ function paintView() {
   renderedView = view;
   map.setAttribute('viewBox', `${view.x} ${view.y} ${view.width} ${view.height}`);
   map.style.removeProperty('transform');
+  scheduleMountainSprites();
+}
+
+function scheduleMountainSprites() {
+  if (!spriteScene) return;
+  clearTimeout(spriteDelay);
+  spriteScene.stop();
+  if (terrainMode || document.hidden || contacts.size || (phoneLayout.matches && phoneView !== 'map') ||
+      !$('#layer-art').checked || view.width > 330) return;
+  spriteDelay = setTimeout(() => {
+    const width = mapSpace.clientWidth;
+    if (width) spriteScene.show(renderedView, width / renderedView.width);
+  }, 180);
 }
 
 function paintGesture() {
@@ -1224,6 +1244,7 @@ mapSpace.addEventListener('pointerdown', (event) => {
     gestureBounds = mapSpace.getBoundingClientRect();
   }
   contacts.set(event.pointerId, {x: event.clientX, y: event.clientY});
+  if (contacts.size === 1) scheduleMountainSprites();
   gesture = gesturePosition();
   if (contacts.size > 1) wasDragged = true;
 });
@@ -1257,7 +1278,7 @@ for (const signal of ['pointerup', 'pointercancel', 'lostpointercapture', 'point
     if (wasDragged) {
       paintView();
       scheduleLabelPlacement();
-    }
+    } else scheduleMountainSprites();
   });
 }
 mapSpace.addEventListener('touchmove', event => {
@@ -1297,6 +1318,34 @@ mapSpace.addEventListener('click', () => {
 });
 
 const detailDialog = $('#detail-dialog');
+const terrainToggle = $('#terrain-toggle');
+let terrainScene;
+terrainToggle.addEventListener('click', async () => {
+  const message = $('#terrain-status');
+  if (!terrainScene) {
+    terrainToggle.disabled = true;
+    message.hidden = false;
+    message.textContent = 'Loading terrain…';
+    try {
+      const {createTerrain} = await import('./terrain-3d.js' + assetQuery);
+      terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-tilt'), $('#terrain-painting'), assetQuery);
+    } catch (error) {
+      console.warn(error);
+      message.textContent = '3D terrain unavailable on this device';
+      return;
+    } finally {
+      terrainToggle.disabled = false;
+    }
+  }
+  message.hidden = true;
+  terrainMode = !terrainMode;
+  terrainToggle.setAttribute('aria-pressed', String(terrainMode));
+  $('#terrain-view').hidden = !terrainMode;
+  board.classList.toggle('is-terrain-3d', terrainMode);
+  scheduleMountainSprites();
+  if (terrainMode) terrainScene.render();
+});
+document.addEventListener('visibilitychange', scheduleMountainSprites);
 detailDialog.addEventListener('close', () => {
   if (detailDialog.open) return;
   clearSelection();
@@ -1377,6 +1426,7 @@ function setPhoneView(next) {
     if (tab === 'cameras') setReportTab('trails');
     resizeMap();
   } else setReportTab(next === 'list' ? 'trails' : next === 'conditions' ? 'forecast' : 'cameras');
+  scheduleMountainSprites();
 }
 
 function enableConditionsPull() {
@@ -1476,16 +1526,16 @@ function enableConditionsPull() {
 
 async function load() {
   [assets, catalog, notes] = await Promise.all(
-    ['features', 'catalog', 'notes'].map(async (name) => {
-      const version = new URL(import.meta.url).search;
-      return (await fetch('./assets/' + name + '.json' + version)).json();
-    }),
+    ['features', 'catalog', 'notes'].map(async name => (await fetch('./assets/' + name + '.json' + assetQuery)).json()),
   );
   indexReport();
   $('#boundary').append(svg('path', {d: assets.boundary, class: 'boundary-line'}));
   for (const type of ['trails', 'lifts']) {
     for (const item of assets[type]) makeFeature(item, type);
   }
+  spriteScene = mountainSprites($('#mountain-sprites'), svg, (feature, type) =>
+    !feature.group.classList.contains('hidden') && (type === 'lifts' ? liftDetailStatus(feature.item) : statusFor(feature.item, type)).status === 'open',
+  features);
   for (const park of assets.parks ?? []) makePark(park);
   for (const [name, x, y] of [
     ['Agassiz Peak', 615, 29], ['Agassiz Lodge', 731, 574],

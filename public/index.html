@@ -14,8 +14,8 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=82">
-  <script type="module" src="./app.js?v=82"></script>
+  <link rel="stylesheet" href="./style.css?v=83">
+  <script type="module" src="./app.js?v=83"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -60,7 +60,9 @@
             <image id="terrain-surround" href="./assets/terrain-surround.webp" x="-603" y="-889" width="2552" height="2708" preserveAspectRatio="none"/>
             <image id="original-terrain" href="./assets/terrain-overlay.webp" x="158" y="0" width="991" height="864"/>
           </g>
-          <g id="boundary"></g><g id="park-shapes"></g><g id="zone-hit-areas"></g><g id="trail-paths"></g><g id="lift-paths"></g><g id="map-labels"></g><g id="lift-bases"></g>
+          <g id="boundary"></g><g id="park-shapes"></g><g id="zone-hit-areas"></g><g id="trail-paths"></g><g id="lift-paths"></g>
+          <g id="mountain-sprites" aria-hidden="true" pointer-events="none" visibility="hidden"></g>
+          <g id="map-labels"></g><g id="lift-bases"></g>
         </svg>
       </div>
       <div class="map-controls">
@@ -83,6 +85,16 @@
           </div>
         </div>
       </details>
+      <button id="terrain-toggle" class="map-pill terrain-toggle" type="button" aria-label="3D terrain" aria-pressed="false">3D</button>
+      <p id="terrain-status" class="terrain-status" role="status" hidden></p>
+      <div id="terrain-view" class="terrain-view" hidden>
+        <canvas id="terrain-canvas" role="img" aria-label="Three-dimensional elevation model of Arizona Snowbowl"></canvas>
+        <div class="terrain-settings">
+          <label>Tilt <input id="terrain-tilt" type="range" min="18" max="80" value="38"></label>
+          <label>Painting <input id="terrain-painting" type="range" min="0" max="100" value="64"></label>
+          <small>USGS elevation · Approximate painting alignment</small>
+        </div>
+      </div>
       <div class="zoom">
         <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
         <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
