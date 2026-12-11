@@ -3,12 +3,13 @@ const skiRoutes = [
   'Lower Bowl', 'Upper Casino', 'Wild Turkey', 'Lower Northstar', 'Round Up', 'Santa Fe',
   'Volcano', 'Frontier', 'Southern Belle', 'Sundance', 'Midway Catwalk', 'Tiger',
   'Northstar', 'Meadows', 'Lower Santa Fe', 'Sunset Boulevard', 'Jeep Trail', 'Hart Prairie',
+  'Rustler', 'Yogi Catwalk', 'Flat Iron', 'White Lightning', 'Casino', 'Blackjack', 'Spur Catwalk',
 ];
 const liftRoutes = ['Arizona Gondola', 'Grand Canyon Express', 'Hart Prairie', 'Sunset', 'Aspen'];
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
 const downhillSpeed = {green: 8, blue: 14, black: 22, expert: 24};
 const trailHalfWidth = {green: 7.6, blue: 8.2, black: 6.3, expert: 5.1};
-const trailWidthOverrides = {'Lodge Run': 11, 'Aspen Meadows': 10, 'Logjam': 9.5, 'Midway Catwalk': 3.5, 'Round Up': 5};
+const trailWidthOverrides = {'Lodge Run': 11, 'Logjam': 9.5, 'Midway Catwalk': 3.5, 'Round Up': 5};
 const cellSize = 64;
 const personSize = 13.5;
 const sheets = [
@@ -16,6 +17,79 @@ const sheets = [
   ['./assets/mountain-crew.webp?v=85', 3, ['kid', 'kid-step', 'patrol', 'sunset-carve', 'pine-board', 'berry-tuck', 'dog', 'dog-step', 'penguin']],
   ['./assets/blue-gondola.webp?v=86', 1, ['gondola']],
 ];
+
+// Independent downhill tracks through the painted meadow, inside the open snow.
+const meadowTracks = [
+  ['M555 651 C530 661 495 687 471 714', 8],
+  ['M578 655 C595 682 579 722 591 758 S619 803 630 826', 11],
+  ['M619 658 C624 699 601 728 627 772 S655 800 664 834', 11],
+  ['M657 679 C644 714 665 753 682 779 S690 807 689 837', 14],
+  ['M700 724 C695 755 717 788 716 837', 12],
+  ['M747 750 C735 776 755 803 746 838', 10],
+];
+
+const riderAtlas = './assets/rider-palettes.webp?v=87';
+const riderPoses = [
+  'wedge', 'wedge-step', 'carve', 'board', 'tuck', 'fall',
+  'kid', 'kid-step', 'sunset-carve', 'pine-board', 'berry-tuck',
+  'mogul-low', 'mogul-plant', 'mogul-pop', 'edge-check', 'jump-turn', 'deep-carve',
+  'cruise', 'pizza', 'beginner-board',
+];
+// Each style defines the stance on alternating edges, then an optional move.
+const styles = {
+  kid: [
+    {poses: ['kid', 'kid-step'], pace: .69, turns: 2.5},
+    {poses: ['pizza', 'wedge'], pace: .57, turns: 1.6},
+    {poses: ['wedge', 'wedge-step'], pace: .82, turns: 2},
+  ],
+  green: [
+    {poses: ['cruise', 'wedge-step'], pace: .93, turns: 1.6},
+    {poses: ['beginner-board'], pace: 1.1, turns: 1.3},
+    {poses: ['cruise'], pace: .86, turns: 2.2},
+  ],
+  blue: [
+    {poses: ['carve'], pace: 1.13, turns: 2.8},
+    {poses: ['sunset-carve', 'deep-carve'], pace: 1, turns: 3.4},
+    {poses: ['board', 'pine-board'], pace: .9, turns: 1.7},
+    {poses: ['carve', 'cruise'], pace: .86, turns: 2.1, move: 'edge-check'},
+  ],
+  steep: [
+    {poses: ['mogul-low', 'mogul-plant'], pace: .83, turns: 5.1, move: 'mogul-pop'},
+    {poses: ['jump-turn', 'mogul-plant'], pace: .74, turns: 3.1, move: 'edge-check'},
+    {poses: ['deep-carve', 'carve'], pace: 1.08, turns: 2.6},
+    {poses: ['tuck', 'berry-tuck'], pace: 1.24, turns: 1.8},
+    {poses: ['pine-board', 'board'], pace: .95, turns: 2.2, move: 'edge-check'},
+  ],
+  patrol: [{poses: ['patrol'], pace: .81, turns: 2.1}],
+};
+
+const randomBetween = (low, high) => low + Math.random() * (high - low);
+
+function differentIndex(count, previous = -1) {
+  const index = Math.floor(Math.random() * (count - Number(previous >= 0)));
+  return index >= previous && previous >= 0 ? index + 1 : index;
+}
+
+function startDescent(actor, start, now) {
+  const {route, role, descent: previous} = actor;
+  const grade = route.feature.item.grade;
+  const group = styles[role] ?? styles[grade] ?? styles.steep;
+  const styleIndex = group.length > 1 ? differentIndex(group.length, previous?.styleIndex) : 0;
+  const style = group[styleIndex];
+  const speed = downhillSpeed[grade] * style.pace * randomBetween(.83, 1.2);
+  const move = route.feature.item.name === 'Logjam' && Math.random() < .17 ? 'fall' : style.move;
+  const eventAt = randomBetween(.3, .65);
+  actor.descent = {
+    start, now, style, styleIndex, move, eventAt,
+    duration: (1 - start) * route.length / speed,
+    gap: randomBetween(.45, 2.3),
+    palette: differentIndex(6, previous?.palette),
+    phase: randomBetween(0, Math.PI * 2),
+    turns: style.turns * randomBetween(.83, 1.17),
+    lane: actor.lane * randomBetween(.12, .38),
+    amplitude: randomBetween(.36, .61),
+  };
+}
 
 function ramp(value, start, end) {
   const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
@@ -55,8 +129,8 @@ function pointOn(route, progress) {
   return {x: a.x + dx * (index - start), y: a.y + dy * (index - start), dx, dy};
 }
 
-function actorKey(route, companion = false) {
-  return `${route.type}/${route.feature.item.name}/${companion}`;
+function actorKey(route, slot = 0) {
+  return `${route.type}/${route.feature.item.name}/${route.track ?? ''}/${slot}`;
 }
 
 export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
@@ -73,19 +147,37 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     });
   }
 
+  riderPoses.forEach((pose, row) => {
+    for (let palette = 0; palette < 6; palette++) {
+      const frame = svg('symbol', {id: `sprite-${pose}-${palette}`, viewBox: `0 0 ${cellSize} ${cellSize}`, overflow: 'hidden'});
+      frame.append(svg('image', {
+        href: riderAtlas, x: -(palette + 1) * cellSize, y: -row * cellSize,
+        width: 7 * cellSize, height: riderPoses.length * cellSize, 'image-rendering': 'pixelated',
+      }));
+      definitions.append(frame);
+    }
+  });
+
   const routes = [];
   for (const [type, names] of [['trails', skiRoutes], ['lifts', liftRoutes]]) {
     for (const name of names) {
       const feature = featureMaps[type].get(name.toLowerCase().replace(/[^a-z0-9]/g, ''));
-      const path = feature && routePath(feature, svg);
+      if (!feature) continue;
+      if (name === 'Aspen Meadows') {
+        for (const [track, [d, width]] of meadowTracks.entries()) {
+          const path = svg('path', {d});
+          routes.push({type, feature, path, width, track, length: path.getTotalLength(), phase: Math.random()});
+        }
+        continue;
+      }
+      const path = routePath(feature, svg);
       const length = path?.getTotalLength() ?? 0;
       if (length < 25) continue;
       const start = path.getPointAtLength(0);
       const end = path.getPointAtLength(length);
       // Lodge Run descends toward Agassiz Lodge, to the right in the artwork.
       const reverse = type === 'lifts' ? end.y > start.y : name !== 'Lodge Run' && end.y < start.y;
-      routes.push({type, feature, path, length, reverse, phase: Math.random(), color: Math.random() < .5,
-        snowboard: routes.length % 2 === 1});
+      routes.push({type, feature, path, length, reverse, phase: Math.random()});
     }
   }
 
@@ -127,16 +219,19 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     setOpacity(0);
   }
 
-  function addActor(wanted, route, start, role, alternate = route.color, companion = false) {
+  function addActor(wanted, route, start, role, slot = 0) {
     const name = route.feature.item.name;
-    const key = actorKey(route, companion);
+    const key = actorKey(route, slot);
     wanted.add(key);
     if (actors.has(key)) return;
     const node = svg('use', {width: cellSize, height: cellSize,
       'data-sprite': route.type === 'trails' ? 'skier' : 'chair', 'data-grade': route.feature.item.grade,
       'data-run': name, 'data-character': role});
+    const createdAt = performance.now();
+    const actor = {route, node, start, role, createdAt, lane: slot % 2 ? -1 : 1};
+    if (route.type === 'trails') startDescent(actor, start, createdAt);
+    actors.set(key, actor);
     layer.append(node);
-    actors.set(key, {route, node, start, role, alternate, createdAt: performance.now(), lane: companion ? -1 : 1});
   }
 
   function show(nextView, pixelsPerUnit, opacity) {
@@ -146,30 +241,50 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     layer.setAttribute('visibility', 'visible');
     greenSpace = null;
     const wanted = new Set();
-    for (const type of ['trails', 'lifts']) {
-      const candidates = routes.filter(route => route.type === type && isOpen(route.feature, type))
-        .map(route => ({route, inside: steps.filter(progress => visible(pointOn(route, progress)))}))
-        .filter(({inside}) => inside.length)
-        .sort((a, b) => Number(actors.has(actorKey(b.route))) - Number(actors.has(actorKey(a.route))))
-        .slice(0, type === 'trails' ? 6 : 5);
-      const patrol = candidates.find(({route}) => actors.get(actorKey(route))?.role === 'patrol') ??
-        candidates.find(({route}) => !actors.has(actorKey(route)) && route.feature.item.name === 'Agassiz') ??
-        candidates.find(({route}) => !actors.has(actorKey(route)) && route.type === 'trails' &&
-          route.feature.item.grade !== 'green' && route.feature.item.name !== 'Logjam' && !route.snowboard);
-      for (const candidate of candidates) {
-        const {route, inside} = candidate;
-        const green = route.feature.item.grade === 'green';
-        const role = candidate === patrol ? 'patrol' : green && (!greenSpace || route.color) ? 'kid' : 'rider';
-        addActor(wanted, route, inside[Math.floor(route.phase * inside.length)], role);
-        if (green && inside.length >= 5 && !greenSpace) greenSpace = candidate;
-      }
+    const candidates = routes.filter(route => isOpen(route.feature, route.type))
+      .map(route => ({route, inside: steps.filter(progress => visible(pointOn(route, progress)))}))
+      .filter(({inside}) => inside.length)
+      .sort((a, b) => Number(actors.has(actorKey(b.route))) - Number(actors.has(actorKey(a.route))));
+    const trails = candidates.filter(({route}) => route.type === 'trails' && route.track === undefined).slice(0, 7);
+    const patrol = trails.find(({route}) => actors.get(actorKey(route))?.role === 'patrol') ??
+      trails.find(({route}) => !actors.has(actorKey(route)) && route.feature.item.name === 'Agassiz') ??
+      trails.find(({route}) => !actors.has(actorKey(route)) && route.feature.item.grade === 'blue' &&
+        route.feature.item.name !== 'Logjam');
+    for (const candidate of trails) {
+      const {route, inside} = candidate;
+      const green = route.feature.item.grade === 'green';
+      const role = candidate === patrol ? 'patrol' : green && (!greenSpace || route.phase > .55) ? 'kid' : 'rider';
+      addActor(wanted, route, inside[Math.floor(route.phase * inside.length)], role);
+      if (green && inside.length >= 5 && !greenSpace) greenSpace = candidate;
     }
-    if (greenSpace) {
+    for (const {route, inside} of candidates.filter(({route}) => route.type === 'lifts').slice(0, 5)) {
+      addActor(wanted, route, inside[Math.floor(route.phase * inside.length)], 'rider');
+    }
+    // Six tracks give Aspen Meadows room for a ski school and free-skiers at once.
+    // Spend the extra slots on visible snow and cap the total animated skiers.
+    let meadowSlots = Math.min(10, 15 - trails.length);
+    const meadows = candidates.filter(({route}) => route.track !== undefined);
+    for (const {route, inside} of meadows) {
+      const spread = inside.at(-1) - inside[0];
+      const start = inside[0] + spread * (.14 + route.phase * .32);
+      addActor(wanted, route, start, route.track % 3 === 1 ? 'rider' : 'kid');
+      meadowSlots--;
+      if (inside.length >= 5 && !greenSpace) greenSpace = {route, inside};
+    }
+    for (const {route, inside} of meadows) {
+      if (meadowSlots <= 0) break;
+      const spread = inside.at(-1) - inside[0];
+      if (spread * route.length * pixelsPerUnit < 65) continue;
+      addActor(wanted, route, inside[0] + spread * (.7 + route.phase * .19),
+        route.track % 3 === 1 ? 'kid' : 'rider', 1);
+      meadowSlots--;
+    }
+    if (!meadows.length && greenSpace) {
       const {route, inside} = greenSpace;
       const index = Math.floor(route.phase * inside.length);
       const companion = index < inside.length / 2 ? inside.at(-1) : inside[0];
       if (Math.abs(companion - inside[index]) * route.length * pixelsPerUnit >= 42) {
-        addActor(wanted, route, companion, 'kid', !route.color, true);
+        addActor(wanted, route, companion, 'kid', 1);
       }
     }
     for (const [key, {node}] of actors) {
@@ -186,51 +301,63 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     if (!timer && !reducedMotion.matches) timer = setInterval(draw, 80);
   }
 
-  function place(node, pose, point, flip = 1, lean = 0) {
-    const href = '#sprite-' + pose;
+  function place(node, pose, point, flip = 1, lean = 0, palette) {
+    const href = '#sprite-' + pose + (palette === undefined ? '' : '-' + palette);
     if (node.getAttribute('href') !== href) node.setAttribute('href', href);
     const lift = pose === 'chair' || pose === 'gondola';
     const anchor = lift ? 8 : 58;
     const spriteSize = lift ? size * 1.47 : pose.startsWith('yeti') ? size * 1.1 :
-      /^(kid|dog|penguin)/.test(pose) ? size * .85 : size;
+      (/^(kid|dog|penguin)/.test(pose) || node.dataset.character === 'kid') ? size * .85 : size;
     node.setAttribute('transform', `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) ` +
       `rotate(${lean.toFixed(1)}) scale(${spriteSize * flip} ${spriteSize}) translate(-32 -${anchor})`);
   }
 
   function drawActor(actor, now) {
-    const {route, node, start, role, alternate, lane, createdAt} = actor;
-    const grade = route.feature.item.grade;
-    const lift = route.type === 'lifts';
-    const elapsed = reducedMotion.matches ? 0 : (now - createdAt) / 1000;
-    const speed = lift ? 6 : downhillSpeed[grade] * (role === 'kid' ? .72 : role === 'patrol' ? .81 : 1);
-    const passed = start + elapsed * speed / route.length;
-    const progress = passed % 1;
-    const point = pointOn(route, progress);
-    // Retain avatars just offscreen so a quick pan can reveal them immediately.
-    const onMap = visible(point, view.width * .35);
-    node.setAttribute('visibility', onMap ? 'visible' : 'hidden');
-    if (!onMap) return;
-    if (lift) {
-      place(node, liftPose(route.feature.item), point);
+    const {route, node, role} = actor;
+    if (route.type === 'lifts') {
+      const elapsed = reducedMotion.matches ? 0 : (now - actor.createdAt) / 1000;
+      const point = pointOn(route, (actor.start + elapsed * 6 / route.length) % 1);
+      if (showActor(node, point)) place(node, liftPose(route.feature.item), point);
       return;
     }
-    const stride = Math.sin((elapsed + route.phase) * (grade === 'green' ? 2.4 : 3.3));
-    const width = trailWidthOverrides[route.feature.item.name] ?? trailHalfWidth[grade];
-    const access = ramp(progress, 0, .13) * ramp(1 - progress, 0, .13);
-    const fall = route.feature.item.name === 'Logjam' && elapsed > 7 && Math.floor(passed) % 3 === 2 &&
-      progress > .53 && progress < .61;
-    const carve = (stride * (grade === 'green' ? .43 : .65) + lane * .24) * width * access;
+    let descent = actor.descent;
+    const age = reducedMotion.matches ? 0 : (now - descent.now) / 1000;
+    if (age > descent.duration + descent.gap) {
+      startDescent(actor, 0, now);
+      descent = actor.descent;
+    } else if (age > descent.duration) {
+      node.setAttribute('visibility', 'hidden');
+      return;
+    }
+    const elapsed = reducedMotion.matches ? 0 : (now - descent.now) / 1000;
+    const time = Math.min(1, elapsed / Math.max(.1, descent.duration));
+    const {style, move, eventAt} = descent;
+    const checking = move === 'edge-check' || move === 'fall';
+    const checkWidth = checking ? .14 : 0;
+    const delay = checking ? .58 * checkWidth * ramp(time, eventAt, eventAt + checkWidth) : 0;
+    const progress = descent.start + (1 - descent.start) * (time - delay) / (1 - .58 * checkWidth);
+    const point = pointOn(route, Math.min(1, progress));
+    if (!showActor(node, point)) return;
+    const turn = Math.sin(elapsed * descent.turns + descent.phase);
+    const width = route.width ?? trailWidthOverrides[route.feature.item.name] ?? trailHalfWidth[route.feature.item.grade];
+    const access = ramp(progress, 0, .09) * ramp(1 - progress, 0, .1);
+    const carve = (turn * descent.amplitude + descent.lane) * width * access;
     const tangent = Math.hypot(point.dx, point.dy) || 1;
     point.x -= point.dy / tangent * carve;
     point.y += point.dx / tangent * carve;
-    let pose = route.snowboard ? (alternate ? 'pine-board' : 'board') : (alternate ? 'sunset-carve' : 'carve');
-    if (grade === 'green') pose = role === 'kid' && alternate ?
-      (stride > 0 ? 'kid' : 'kid-step') : (stride > 0 ? 'wedge' : 'wedge-step');
-    else if (grade === 'black' || grade === 'expert') pose = alternate ? 'berry-tuck' : 'tuck';
-    if (role === 'patrol') pose = 'patrol';
-    if (fall) pose = 'fall';
-    node.setAttribute('opacity', Math.max(.12, Math.min(1, progress * 30, (1 - progress) * 30)));
-    place(node, pose, point, point.dx < 0 ? -1 : 1, fall ? 0 : stride * 7);
+    const midMove = move && time > eventAt && time < eventAt + (checking ? .11 : .06);
+    const pose = midMove ? move : style.poses[Number(turn > 0) % style.poses.length];
+    const skisRight = Math.abs(point.dx) > Math.abs(point.dy) * .7 ? point.dx > 0 : turn > -.42;
+    node.setAttribute('opacity', reducedMotion.matches ? 1 : Math.min(1, progress * 27, (1 - progress) * 23));
+    place(node, pose, point, skisRight ? 1 : -1, midMove ? 0 : turn * 6, role === 'patrol' ? undefined : descent.palette);
+  }
+
+  function showActor(node, point) {
+    // Keep the same actor moving just offscreen during a pan.
+    const shown = visible(point, view.width * .35);
+    const visibility = shown ? 'visible' : 'hidden';
+    if (node.getAttribute('visibility') !== visibility) node.setAttribute('visibility', visibility);
+    return shown;
   }
 
   function drawCameos(now) {

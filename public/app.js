@@ -1,4 +1,4 @@
-import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=86';
+import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=87';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
