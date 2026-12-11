@@ -1,4 +1,4 @@
-import {mountainSprites} from './sprites.js?v=83';
+import {mountainSprites} from './sprites.js?v=84';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));

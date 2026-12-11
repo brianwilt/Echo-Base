@@ -1,56 +1,3 @@
-const outfits = [
-  ['#183550', '#36c6c4', '#d5fff1'],
-  ['#392952', '#ec626f', '#ffe2b1'],
-  ['#293951', '#efb740', '#fff3a2'],
-  ['#21384d', '#869aff', '#e8ecff'],
-];
-
-const skier = [
-  '.....##....', '....####...', '....#o##...', '..#s##s#...',
-  '.#...##s#..', '#...###.#..', '....#.##.#!', '...##..#.!.',
-  '.#######!..', '.......!.!.',
-];
-const skierLean = [
-  '.....##....', '....####...', '....#o##...', '...s###s#..',
-  '..#s###s.#.', '.#..##....!', '#..##.#..!.', '..##...#.!.',
-  '.#######...', '......!.!.!',
-];
-const skierFall = [
-  '...........', '...........', '...........', '.....##....',
-  '..oo.###...', '...#oo#.#..', '.#####ss###', '##..##....#',
-  '...######..', '..........!',
-];
-const snowplow = [
-  '....###....', '....#o#....', '...#####...', '..#s###s#..',
-  '.#..###..#.', '#...#.#...#', '...##.##...', '...#...#...',
-  '..##...##..', '.##.....##.',
-];
-const boarder = [
-  '......###..', '......#o#..', '.....####..', '..##sss##..',
-  '.#..#ss#.#.', '....####...', '....#..#...', '...##.##...',
-  '.#########.', '##.......##',
-];
-const tucked = [
-  '...........', '.......###.', '.......#o#.', '...sss###..',
-  '..#ssss#...', '..###.##...', '.....##....', '....##.....',
-  '..########.', '........!!.',
-];
-const chair = [
-  '....###....', '.....#.....', '.....#.....', '.#########.',
-  '.#..##...#.', '.#.####..#.', '.#######.#.', '.#.#s###.#.',
-  '.#########.', '...##.##...', '...#...#...', '..###.###..',
-];
-const yeti = [
-  '...#####...', '..#ooooo#..', '.#osooso#..', '.#oooooo#..',
-  '.#osssso#..', '##oooooo##.', '#o#oooo#oo#', '#o#oooo#oo#',
-  '.##oooo##..', '..#o#oo#...', '..#o#.o#...', '.###..###..',
-];
-const yetiStep = [
-  '...#####...', '..#ooooo#..', '.#osooso#..', '.#oooooo#..',
-  '.#osssso#..', '##oooooo##.', '#o#oooo#oo#', '..#oooo#o#.',
-  '..#oooo##..', '...#o#oo#..', '..#o#.#o#..', '..###..###.',
-];
-
 const skiRoutes = [
   'Logjam', 'Lodge Run', 'Agassiz', 'Rattlesnake', 'Aspen Meadows', 'Lupine Lane',
   'Lower Bowl', 'Upper Casino', 'Wild Turkey', 'Lower Northstar', 'Round Up', 'Santa Fe',
@@ -59,38 +6,22 @@ const skiRoutes = [
 const chairRoutes = ['Grand Canyon Express', 'Hart Prairie', 'Sunset', 'Aspen'];
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
 const downhillSpeed = {green: 8, blue: 14, black: 22, expert: 24};
-
-function picture(rows, palette) {
-  const pixels = new Map(Object.entries(palette).map(([ink, color]) => [ink, {color, paths: []}]));
-  rows.forEach((row, y) => {
-    [...row].forEach((ink, x) => pixels.get(ink)?.paths.push(`M${x} ${y}h1v1h-1z`));
-  });
-  return [...pixels.values()];
-}
+const atlas = './assets/pixel-skiers.webp?v=84';
+const cellSize = 64;
+const poses = ['wedge', 'wedge-step', 'carve', 'board', 'tuck', 'fall', 'chair', 'yeti', 'yeti-step'];
 
 export function mountainSprites(layer, svg, greenlight, featureMaps) {
   const definitions = svg('defs');
   layer.append(definitions);
-  function define(id, drawing, palette) {
-    const frame = svg('g', {id: 'sprite-' + id, 'shape-rendering': 'crispEdges'});
-    for (const {color, paths} of picture(drawing, palette)) {
-      frame.append(svg('path', {d: paths.join(''), fill: color}));
-    }
+  const atlasSize = cellSize * 3;
+  poses.forEach((pose, index) => {
+    const frame = svg('symbol', {id: 'sprite-' + pose, viewBox: `0 0 ${cellSize} ${cellSize}`, overflow: 'hidden'});
+    frame.append(svg('image', {
+      href: atlas, x: -(index % 3) * cellSize, y: -Math.floor(index / 3) * cellSize,
+      width: atlasSize, height: atlasSize, 'image-rendering': 'pixelated',
+    }));
     definitions.append(frame);
-  }
-  outfits.forEach(([shadow, jacket, goggles], i) => {
-    const palette = {'#': shadow, s: jacket, o: goggles, '!': '#f8fcff'};
-    define('ski' + i, skier, palette);
-    define('lean' + i, skierLean, palette);
-    define('fall' + i, skierFall, palette);
-    define('wedge' + i, snowplow, palette);
-    define('board' + i, boarder, palette);
-    define('tuck' + i, tucked, palette);
   });
-  const creatureColors = {'#': '#243e58', o: '#f3f8ff', s: '#818acc'};
-  define('yeti', yeti, creatureColors);
-  define('yeti-step', yetiStep, creatureColors);
-  define('chair', chair, {'#': '#273a50', s: '#f6be67'});
 
   const allRoutes = [];
   for (const [type, names] of [['trails', skiRoutes], ['lifts', chairRoutes]]) {
@@ -104,7 +35,7 @@ export function mountainSprites(layer, svg, greenlight, featureMaps) {
       const start = path.getPointAtLength(0);
       const end = path.getPointAtLength(length);
       const reverse = type === 'lifts' ? end.y > start.y : name === 'Lodge Run' || end.y < start.y;
-      allRoutes.push({type, feature, path, length, reverse, phase: Math.random(), outfit: allRoutes.length % outfits.length});
+      allRoutes.push({type, feature, path, length, reverse, phase: Math.random(), snowboard: allRoutes.length % 2 === 1});
     }
   }
 
@@ -130,7 +61,7 @@ export function mountainSprites(layer, svg, greenlight, featureMaps) {
     layer.setAttribute('visibility', 'visible');
     const visible = ({x, y}) => x >= view.x - 5 && x <= view.x + view.width + 5 &&
       y >= view.y - 5 && y <= view.y + view.height + 5;
-    const size = 2.15 / pixelsPerUnit;
+    const size = 37 / (cellSize * pixelsPerUnit);
     const sceneStart = performance.now();
     function pointOn(route, progress) {
       return route.path.getPointAtLength(route.length * (route.reverse ? 1 - progress : progress));
@@ -143,18 +74,21 @@ export function mountainSprites(layer, svg, greenlight, featureMaps) {
           return {route, inside};
         }).filter(({inside}) => inside.length);
       for (const {route, inside} of candidates.slice(0, type === 'trails' ? 4 : 3)) {
-        const node = svg('use', {'data-sprite': type === 'trails' ? 'skier' : 'chair',
-          'data-grade': route.feature.item.grade, 'data-run': route.feature.item.name});
+        const node = svg('use', {width: cellSize, height: cellSize,
+          'data-sprite': type === 'trails' ? 'skier' : 'chair', 'data-grade': route.feature.item.grade,
+          'data-run': route.feature.item.name});
         layer.append(node);
         actors.push({route, node, start: inside[Math.floor(route.phase * inside.length)]});
       }
     }
 
-    function place(node, frame, point, flip = 1) {
-      const href = '#sprite-' + frame;
+    function place(node, pose, point, flip = 1, lean = 0) {
+      const href = '#sprite-' + pose;
       if (node.getAttribute('href') !== href) node.setAttribute('href', href);
-      node.setAttribute('transform',
-        `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) scale(${size * flip} ${size}) translate(-5.5 -10)`);
+      const anchor = pose === 'chair' ? 8 : 58;
+      const spriteSize = pose === 'chair' ? size * .85 : pose.startsWith('yeti') ? size * 1.1 : size;
+      node.setAttribute('transform', `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) ` +
+        `rotate(${lean.toFixed(1)}) scale(${spriteSize * flip} ${spriteSize}) translate(-32 -${anchor})`);
     }
 
     function draw() {
@@ -177,17 +111,16 @@ export function mountainSprites(layer, svg, greenlight, featureMaps) {
           progress > .53 && progress < .61;
         point.x += stride * (grade === 'green' ? 3.2 : grade === 'blue' ? 2.3 : 1.4);
         const facing = point.x > pointOn(route, Math.min(1, progress + .025)).x ? -1 : 1;
-        let pose = stride > 0 ? 'lean' : 'ski';
-        if (grade === 'green') pose = 'wedge';
+        let pose = route.snowboard ? 'board' : 'carve';
+        if (grade === 'green') pose = stride > 0 ? 'wedge' : 'wedge-step';
         else if (grade === 'black' || grade === 'expert') pose = 'tuck';
-        else if (route.outfit % 2) pose = 'board';
         if (fall) pose = 'fall';
-        place(node, pose + route.outfit, point, facing);
+        place(node, pose, point, facing, fall ? 0 : stride * 5);
       }
       if (!roaming && !reducedMotion.matches && now >= nextYeti) {
         const clearing = clearings.find(([x, y]) => visible({x: x - 18, y}) && visible({x: x + 18, y}));
         if (clearing) {
-          const node = svg('use', {'data-sprite': 'yeti'});
+          const node = svg('use', {width: cellSize, height: cellSize, 'data-sprite': 'yeti'});
           layer.append(node);
           roaming = {node, clearing, start: now};
         }
@@ -201,7 +134,7 @@ export function mountainSprites(layer, svg, greenlight, featureMaps) {
         } else {
           const [x, y] = roaming.clearing;
           const step = Math.floor(t * 26) % 2;
-          place(roaming.node, step ? 'yeti-step' : 'yeti', {x: x + (t - .5) * 36, y: y + 5 * t + step * size * .6});
+          place(roaming.node, step ? 'yeti-step' : 'yeti', {x: x + (t - .5) * 36, y: y + 5 * t + step * size * 3});
           roaming.node.setAttribute('opacity', Math.min(1, t * 8, (1 - t) * 7));
         }
       }
