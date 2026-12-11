@@ -143,6 +143,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .map-space{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #map{overflow:visible;transform-origin:0 0}
 .dragging #map{will-change:transform}
+.map-controls{right:106px;flex-wrap:wrap;pointer-events:none}
+.map-controls>button{pointer-events:auto}
 #mountain-sprites{transition:opacity 140ms linear}
 @media(prefers-reduced-motion:reduce){#mountain-sprites{transition:none}}
 .mobile-nav{display:none}
@@ -167,6 +169,7 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
   body[data-phone-view=map] .report,body:not([data-phone-view=map]) .map-board{display:none}
   .map-controls,.layers{top:calc(10px + var(--safe-top))}
   .map-controls,.legend,.map-focus{left:max(12px,env(safe-area-inset-left,0px))}
+  .map-controls{right:calc(max(12px,env(safe-area-inset-right,0px)) + 54px)}
   .layers{right:max(12px,env(safe-area-inset-right,0px))}
   .zoom{right:calc(max(12px,env(safe-area-inset-right,0px)) + 9px)}
   .map-pill{min-height:40px;padding:8px 11px;font-size:13px}
@@ -201,6 +204,13 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
   body[data-phone-view=map] :is(.map-board,.mobile-nav button){touch-action:none}
   @media(min-width:420px) and (orientation:portrait){
     .zoom{bottom:var(--nav-bottom)}
+  }
+  @media(max-width:390px){
+    .map-controls{gap:5px}
+    .map-controls .map-pill{padding-inline:7px;gap:5px}
+  }
+  @media(max-width:360px){
+    :is(#groom-toggle,#closed-toggle,#sprites-toggle) svg{display:none}
   }
 }
 

@@ -1,4 +1,4 @@
-import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=88';
+import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=89';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -6,6 +6,7 @@ const svgNS = 'http://www.w3.org/2000/svg';
 const assetQuery = new URL(import.meta.url).search;
 const cacheKey = 'snowbowl-report-v1';
 const forecastCacheKey = 'snowbowl-forecast-v1';
+const spritesPreferenceKey = 'snowbowl-sprites';
 const openSnowUrl = 'https://opensnow.com/location/arizonasnowbowl/snow-summary?units=imperial';
 const snowbowlReportUrl = 'https://www.snowbowl.ski/the-mountain/weather-conditions-webcams/';
 const snowbowlWebcamsUrl = snowbowlReportUrl + 'webcams/';
@@ -37,6 +38,7 @@ const sortButtons = $$('[data-sort]');
 const focusButton = $('#map-focus');
 const reportLabel = $('#report-status');
 const reloadButton = $('#reload-app');
+const spritesToggle = $('#sprites-toggle');
 if (location.pathname.endsWith('/reload.html')) history.replaceState(history.state, '', './');
 reloadButton.addEventListener('click', () => {
   if (!navigator.onLine) {
@@ -57,6 +59,8 @@ let sortColumn = 'difficulty';
 let sortDirection = 1;
 let grooming = true;
 let closed = false;
+let spritesEnabled = readStored(spritesPreferenceKey) !== false;
+spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
 let report = readStored();
 let reportRequest = null;
 let dataMode = report ? 'saved' : 'unavailable';
@@ -1175,7 +1179,7 @@ function paintView() {
 function scheduleMountainSprites() {
   if (!spriteScene) return;
   clearTimeout(spriteDelay);
-  if (terrainMode || document.hidden || (phoneLayout.matches && phoneView !== 'map') || !$('#layer-art').checked) {
+  if (!spritesEnabled || terrainMode || document.hidden || (phoneLayout.matches && phoneView !== 'map') || !$('#layer-art').checked) {
     spriteScene.stop();
     return;
   }
@@ -1199,7 +1203,9 @@ function paintGesture() {
   const x = (renderedView.x - view.x) * pixelsPerUnit;
   const y = (renderedView.y - view.y) * pixelsPerUnit;
   map.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
-  spriteScene?.setOpacity(mountainSpriteOpacity(pixelsPerUnit, openingView.width / view.width, phoneLayout.matches));
+  if (spritesEnabled) {
+    spriteScene?.setOpacity(mountainSpriteOpacity(pixelsPerUnit, openingView.width / view.width, phoneLayout.matches));
+  }
 }
 
 function showView(anchorX, anchorY, scale, fx = .5, fy = frame.center) {
@@ -1640,6 +1646,12 @@ async function load() {
     closed = !closed;
     event.currentTarget.setAttribute('aria-pressed', String(closed));
     updateLayers();
+  });
+  spritesToggle.addEventListener('click', () => {
+    spritesEnabled = !spritesEnabled;
+    spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
+    try { localStorage.setItem(spritesPreferenceKey, String(spritesEnabled)); } catch {}
+    scheduleMountainSprites();
   });
   focusButton.addEventListener('click', openDetail);
 }

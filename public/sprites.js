@@ -5,6 +5,7 @@ const trailHalfWidth = {green: 7.6, blue: 8.2, black: 6.3, expert: 5.1};
 const trailWidthOverrides = {'Lodge Run': 11, 'Logjam': 9.5, 'Midway Catwalk': 3.5, 'Round Up': 5};
 const cellSize = 64;
 const personSize = 13.5;
+const sittingPoses = ['sit-upright', 'sit-back', 'sit-binding', 'sit-wave'];
 const sheets = [
   ['./assets/pixel-skiers.webp?v=84', 3, ['wedge', 'wedge-step', 'carve', 'board', 'tuck', 'fall', 'chair', 'yeti', 'yeti-step']],
   ['./assets/mountain-crew.webp?v=85', 3, ['kid', 'kid-step', 'patrol', 'sunset-carve', 'pine-board', 'berry-tuck', 'dog', 'dog-step', 'penguin']],
@@ -13,6 +14,17 @@ const sheets = [
     ['mug-sip', 'mug-idle', 'pizza-bite', 'dance-left', 'dance-right', 'ski-walk', 'ski-walk-step', 'board-rest', 'wave']],
   ['./assets/lift-passengers.webp?v=88', 4,
     ['chair', 'gondola'].flatMap(pose => Array.from({length: 8}, (_, index) => `${pose}-${index}`))],
+  ['./assets/sitting-snowboarders.webp?v=89', 2, sittingPoses],
+];
+
+// Small snow shoulders beside the painted trail lines.
+const snowboardBreaks = [
+  ['Logjam', [[554, 341], [566, 350], [578, 362]]],
+  ['Aspen Meadows', [[587, 705], [600, 713], [676, 752], [689, 761]]],
+  ['Hart Prairie', [[567, 622], [580, 627], [596, 632]]],
+  ['Lodge Run', [[503, 541], [519, 545]]],
+  ['Rattlesnake', [[843, 429], [853, 420]]],
+  ['Agassiz', [[784, 517], [781, 535]]],
 ];
 
 // Independent downhill tracks through the painted meadow, inside the open snow.
@@ -96,7 +108,7 @@ const styles = {
   ],
   patrol: [{poses: ['patrol'], pace: .81, turns: 2.1}],
   traverse: [
-    {poses: ['cruise'], pace: .88, turns: 1.2},
+    {poses: ['beginner-board', 'pine-board'], pace: .8, turns: 1.45, scoot: true},
     {poses: ['cruise', 'wedge-step'], pace: 1.08, turns: 1.6},
   ],
 };
@@ -112,7 +124,8 @@ function startDescent(actor, start, now) {
   const {route, role, descent: previous} = actor;
   const grade = route.feature.item.grade;
   const group = route.catwalk ? styles.traverse : styles[role] ?? styles[grade] ?? styles.steep;
-  const styleIndex = group.length > 1 ? differentIndex(group.length, previous?.styleIndex) : 0;
+  const styleIndex = route.catwalk && !previous ? actor.slot % group.length :
+    group.length > 1 ? differentIndex(group.length, previous?.styleIndex) : 0;
   const style = group[styleIndex];
   const speed = (route.catwalk ? 4.7 : downhillSpeed[grade]) * style.pace * randomBetween(.83, 1.2);
   const move = route.feature.item.name === 'Logjam' && Math.random() < .17 ? 'fall' : style.move;
@@ -123,6 +136,7 @@ function startDescent(actor, start, now) {
   actor.descent = {
     start, now, style, styleIndex, move, eventAt,
     duration,
+    hopInterval: style.scoot ? randomBetween(2.1, 3.4) : 0,
     jump: jump ? {
       launch: eventAt * duration, airTime: randomBetween(.58, .87),
       flip: move !== 'mogul-pop' && Math.random() < (grade === 'blue' ? .13 : .29),
@@ -234,6 +248,18 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
 
   const actors = new Map();
   const lodgeGuests = new Map();
+  const lodgeScenes = lodges.map(lodge => ({...lodge, facing: Math.random() < .5 ? -1 : 1}));
+  const restingGroups = snowboardBreaks.flatMap(([name, spots]) => {
+    const feature = featureMaps.trails.get(name.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    if (!feature) return [];
+    const firstPose = differentIndex(sittingPoses.length);
+    const facing = Math.random() < .5 ? -1 : 1;
+    const riders = spots.map(([x, y], index) => ({
+      point: {x, y}, pose: sittingPoses[(firstPose + index) % sittingPoses.length],
+      facing: index % 2 ? -facing : facing,
+    }));
+    return [{feature, riders}];
+  });
   const steps = Array.from({length: 13}, (_, i) => i / 12);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let timer;
@@ -266,6 +292,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     actors.clear();
     for (const {node} of lodgeGuests.values()) node.remove();
     lodgeGuests.clear();
+    showSnowboardBreaks(0);
     roaming?.node.remove();
     sidekick?.node.remove();
     roaming = null;
@@ -361,6 +388,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
       sidekick = null;
     }
     showLodgeGuests(pixelsPerUnit);
+    showSnowboardBreaks(pixelsPerUnit);
 
     draw();
     if (!timer && !reducedMotion.matches) timer = setInterval(draw, 80);
@@ -436,12 +464,17 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     const midMove = move && !descent.jump && time > eventAt && time < eventAt + (checking ? .11 : .06);
     const airtime = descent.jump ? (elapsed - descent.jump.launch) / descent.jump.airTime : 0;
     const airborne = airtime > 0 && airtime < 1;
-    const pose = airborne ? descent.jump.pose : midMove ? move : style.poses[Number(turn > 0) % style.poses.length];
+    const scoot = descent.hopInterval && !reducedMotion.matches ?
+      (elapsed + descent.phase) % descent.hopInterval : 1;
+    const hop = scoot < .55 ? Math.sin(Math.PI * scoot / .55) : 0;
+    const pose = airborne ? descent.jump.pose : hop ? 'board' : midMove ? move :
+      style.poses[Number(turn > 0) % style.poses.length];
     const skisRight = Math.abs(point.dx) > Math.abs(point.dy) * .7 ? point.dx > 0 : turn > -.42;
     const spinning = airborne && descent.jump.flip;
     if (airborne) point.y -= Math.sin(Math.PI * airtime) * (spinning ? 11 : 6);
+    point.y -= hop * 3.2;
     node.setAttribute('opacity', reducedMotion.matches ? 1 : Math.min(1, progress * 27, (1 - progress) * 23));
-    place(node, pose, point, skisRight ? 1 : -1, midMove ? 0 : turn * (route.catwalk ? 2 : 6),
+    place(node, pose, point, skisRight ? 1 : -1, midMove ? 0 : turn * (route.catwalk ? 2 : 6) - hop * 8,
       role === 'patrol' ? undefined : descent.palette, spinning ? ramp(airtime, 0, 1) * 360 : 0);
   }
 
@@ -453,19 +486,40 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     return shown;
   }
 
+  function showSnowboardBreaks(pixelsPerUnit) {
+    for (const {feature, riders} of restingGroups) {
+      const onOpenRun = pixelsPerUnit >= .92 && isOpen(feature, 'trails');
+      for (const rider of riders) {
+        if (!onOpenRun || !visible(rider.point, 12)) {
+          rider.node?.remove();
+          continue;
+        }
+        rider.node ??= svg('use', {width: cellSize, height: cellSize,
+          'data-sprite': 'seated-boarder', 'data-run': feature.item.name});
+        if (rider.node.parentNode !== layer) layer.append(rider.node);
+        place(rider.node, rider.pose, rider.point, rider.facing);
+      }
+    }
+  }
+
   function showLodgeGuests(pixelsPerUnit) {
     const wanted = new Set();
     if (pixelsPerUnit >= .86) {
-      for (const {name, guests} of lodges) {
+      for (const {name, guests, facing: lodgeFacing} of lodgeScenes) {
         for (const [index, [x, y, activity, toX = x, toY = y]] of guests.entries()) {
-          const start = {x, y}, end = {x: toX, y: toY};
-          if (!visible(start, 14) && !visible(end, 14)) continue;
+          const position = {x, y}, destination = {x: toX, y: toY};
+          if (!visible(position, 14) && !visible(destination, 14)) continue;
           const key = `${name}/${index}`;
           wanted.add(key);
           if (lodgeGuests.has(key)) continue;
           const node = svg('use', {width: cellSize, height: cellSize,
             'data-sprite': 'lodge-guest', 'data-lodge': name, 'data-activity': activity});
-          lodgeGuests.set(key, {node, activity, start, end, phase: randomBetween(0, 8)});
+          const facing = index % 2 ? -lodgeFacing : lodgeFacing;
+          // Mirror the crowd per lodge and keep each guest's direction stable during a pan.
+          const walkBack = activity === 'carry' && facing < 0;
+          const start = walkBack ? destination : position;
+          const end = walkBack ? position : destination;
+          lodgeGuests.set(key, {node, activity, start, end, facing, phase: randomBetween(0, 8)});
           layer.append(node);
         }
       }
@@ -477,7 +531,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     }
   }
 
-  function drawLodgeGuest({node, activity, start, end, phase}, now) {
+  function drawLodgeGuest({node, activity, start, end, facing, phase}, now) {
     const age = (reducedMotion.matches ? 0 : now / 1000) + phase;
     const poses = guestPoses[activity];
     if (activity === 'carry') {
@@ -491,7 +545,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     const beat = activity === 'dance' ? 3 : .62;
     const pose = poses[Math.floor(age * beat) % poses.length];
     const lean = !reducedMotion.matches && activity === 'dance' ? Math.sin(age * 7) * 7 : 0;
-    place(node, pose, start, 1, lean);
+    place(node, pose, start, facing, lean);
   }
 
   function drawCameos(now) {
