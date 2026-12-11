@@ -5,3 +5,9 @@ Echo Base is an offline-friendly ski map for Arizona Snowbowl. Terrain artwork i
 GitHub Pages serves the app and read-only conditions snapshots. A workflow on standard public runners refreshes the snapshots roughly every 10 minutes during ski hours and hourly otherwise, subject to GitHub scheduling. Pull-to-refresh loads the latest published snapshot. GitHub can pause scheduled workflows in public repositories after 60 days without repository activity.
 
 To build locally, run `python3 scripts/build.py` from a clean checkout and serve `dist/` with a static server. The build requires Python 3 and curl. No application credentials or secrets are required.
+
+## Offline 3D map
+
+The terrain uses USGS 3DEP elevations and USDA NAIP aerial imagery from The National Map. The snow cover is simulated for illustration and does not represent current conditions. Run `python3 scripts/terrain_mesh.py` with NumPy, SciPy and Pillow to rebuild the committed height field and aerial textures. The site uses WebGL 2 and makes no runtime requests to a map service.
+
+[3D route data](public/assets/routes.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Steep Seeker](https://steepseeker.com/), with local estimates, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Coordinates are metres east and north of the file's longitude/latitude origin, using 90,880 m and 110,946 m per degree respectively. The estimated list identifies added or approximated locations. All routes are illustrative. Follow posted signs on the mountain.

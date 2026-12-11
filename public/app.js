@@ -1,4 +1,4 @@
-import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=90';
+import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=91';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1005,6 +1005,7 @@ function updateLayers() {
     badge.setAttribute('aria-label', name + description);
   }
   mapSpace.classList.toggle('blank', !$('#layer-art').checked);
+  if (terrainMode) terrainScene.render();
   scheduleLabelPlacement(true);
   scheduleMountainSprites();
 }
@@ -1015,7 +1016,8 @@ function select(item, type, focus) {
     viewBeforeSelection = {x: view.x + view.width / 2, y: view.y + view.height * frame.center, scale: scaleNow()};
   }
   selected = {item, type};
-  if (focus && item.bounds) focusFeature(item.bounds);
+  if (focus && terrainMode) terrainScene.focus(type, item.name);
+  else if (focus && item.bounds) focusFeature(item.bounds);
   focusButton.classList.toggle('hidden', !item.bounds);
   focusButton.lastElementChild.textContent = item.name + ' · Details';
   for (const row of $$('.trail-row')) {
@@ -1027,6 +1029,7 @@ function select(item, type, focus) {
 
 function clearSelection() {
   if (!selected) return;
+  if (terrainMode) terrainScene.restore();
   selected = null;
   focusButton.classList.add('hidden');
   for (const row of $$('.trail-row.selected')) row.classList.remove('selected');
@@ -1132,6 +1135,9 @@ function openDetail() {
     ? gondolaServiceBadges(base?.status ?? status.status, {showUnlisted: true, opening}) : badge;
   meta.append(difficulty, statusDisplay);
   if (status.groomed) meta.append(element('span', 'state groomed', 'Groomed'));
+  if (terrainMode && terrainScene.estimated.has(item.name)) {
+    meta.append(element('span', 'state', 'Estimated location'));
+  }
   body.replaceChildren(meta);
   if (type === 'trails') {
     if (status.inferredFromLift) {
@@ -1343,7 +1349,8 @@ terrainToggle.addEventListener('click', async () => {
     message.textContent = 'Loading terrain…';
     try {
       const {createTerrain} = await import('./terrain-3d.js' + assetQuery);
-      terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-tilt'), $('#terrain-painting'), assetQuery);
+      terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-labels'), assetQuery, features,
+        (item, type) => item ? select(item, type, true) : clearSelection());
     } catch (error) {
       console.warn(error);
       message.textContent = '3D terrain unavailable on this device';
@@ -1355,6 +1362,7 @@ terrainToggle.addEventListener('click', async () => {
   message.hidden = true;
   terrainMode = !terrainMode;
   terrainToggle.setAttribute('aria-pressed', String(terrainMode));
+  terrainToggle.textContent = terrainMode ? '2D' : '3D';
   $('#terrain-view').hidden = !terrainMode;
   board.classList.toggle('is-terrain-3d', terrainMode);
   scheduleMountainSprites();
@@ -1374,9 +1382,9 @@ detailDialog.addEventListener('click', event => {
   detailDialog.close();
 });
 
-$('#zoom-in').addEventListener('click', () => zoomAt(1.42));
-$('#zoom-out').addEventListener('click', () => zoomAt(1 / 1.42));
-$('#zoom-reset').addEventListener('click', () => resizeMap(true));
+$('#zoom-in').addEventListener('click', () => terrainMode ? terrainScene.zoom(1.42) : zoomAt(1.42));
+$('#zoom-out').addEventListener('click', () => terrainMode ? terrainScene.zoom(1 / 1.42) : zoomAt(1 / 1.42));
+$('#zoom-reset').addEventListener('click', () => terrainMode ? terrainScene.reset() : resizeMap(true));
 function resizeMap(reset = false) {
   const {top, width, height} = mapSpace.getBoundingClientRect();
   if (!width || !height) return;
@@ -1548,6 +1556,7 @@ async function load() {
   for (const type of ['trails', 'lifts']) {
     for (const item of assets[type]) makeFeature(item, type);
   }
+  terrainToggle.disabled = false;
   spriteScene = mountainSprites($('#mountain-sprites'), svg, (feature, type) =>
     !feature.group.classList.contains('hidden') && (type === 'lifts' ? liftDetailStatus(feature.item) : statusFor(feature.item, type)).status === 'open',
   features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair');

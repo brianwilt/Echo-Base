@@ -14,8 +14,8 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=90">
-  <script type="module" src="./app.js?v=90"></script>
+  <link rel="stylesheet" href="./style.css?v=91">
+  <script type="module" src="./app.js?v=91"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -81,21 +81,23 @@
           <label><input id="layer-lifts" type="checkbox" checked>Lifts</label>
           <label><input id="layer-parks" type="checkbox" checked>Terrain parks</label>
           <label><input id="layer-boundary" type="checkbox" checked>Resort boundary</label>
+          <div class="terrain-guide">
+            Drag to orbit. Pan with two fingers or Shift + drag. Pinch or scroll to zoom.
+            <p>Illustrative snow. Routes are approximate. Follow posted signs.</p>
+            <a href="./assets/routes.json?v=91" download>Route data</a> via Steep Seeker and local estimates · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>
+          </div>
           <div class="app-build">
             <button id="reload-app" type="button">Reload app</button>
             <time id="app-built-at"></time>
           </div>
         </div>
       </details>
-      <button id="terrain-toggle" class="map-pill terrain-toggle" type="button" aria-label="3D terrain" aria-pressed="false" hidden disabled>3D</button>
+      <button id="terrain-toggle" class="map-pill terrain-toggle" type="button" aria-label="3D terrain" aria-pressed="false" disabled>3D</button>
       <p id="terrain-status" class="terrain-status" role="status" hidden></p>
       <div id="terrain-view" class="terrain-view" hidden>
-        <canvas id="terrain-canvas" role="img" aria-label="Three-dimensional elevation model of Arizona Snowbowl"></canvas>
-        <div class="terrain-settings">
-          <label>Tilt <input id="terrain-tilt" type="range" min="18" max="80" value="38"></label>
-          <label>Painting <input id="terrain-painting" type="range" min="0" max="100" value="64"></label>
-          <small>USGS elevation · Approximate painting alignment</small>
-        </div>
+        <canvas id="terrain-canvas" tabindex="0" aria-label="3D Snowbowl. Drag to orbit, shift-drag or use two fingers to pan. Pinch to zoom."></canvas>
+        <canvas id="terrain-labels" aria-hidden="true"></canvas>
+        <div class="terrain-credit">USGS · USDA NAIP · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
       </div>
       <div class="zoom">
         <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
