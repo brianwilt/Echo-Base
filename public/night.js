@@ -88,8 +88,8 @@ function sky(svg, painted) {
   return layer;
 }
 
-export function installSky(svg) {
-  document.querySelector('#terrain').append(sky(svg,true));
+export function installSky(svg, painted = true) {
+  if (painted) document.querySelector('#terrain').append(sky(svg,true));
   document.querySelector('#terrain-view').prepend(sky(svg,false));
 }
 

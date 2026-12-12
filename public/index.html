@@ -14,8 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=95">
-  <script type="module" src="./app.js?v=95"></script>
+  <link rel="stylesheet" href="./style.css?v=96">
+  <link rel="modulepreload" href="./terrain-3d.js?v=96">
+  <script type="module" src="./app.js?v=96"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -54,12 +55,12 @@
     <div><p class="location">FLAGSTAFF, ARIZONA</p><h1>Snowbowl</h1></div>
   </div>
   <div class="workspace">
-    <section class="map-board" id="map-board" aria-label="Interactive resort map">
-      <div id="map-space" class="map-space">
+    <section class="map-board is-terrain-3d" id="map-board" aria-label="Interactive resort map">
+      <div id="map-space" class="map-space" inert aria-hidden="true">
         <svg id="map" aria-label="Painted trail map of Arizona Snowbowl" viewBox="158 0 991 864">
           <g id="terrain" aria-hidden="true" pointer-events="none">
-            <image id="terrain-surround" href="./assets/terrain-surround.webp" x="-603" y="-889" width="2552" height="2708" preserveAspectRatio="none"/>
-            <image id="original-terrain" href="./assets/terrain-overlay.webp" x="158" y="0" width="991" height="864"/>
+            <image id="terrain-surround" data-href="./assets/terrain-surround.webp" x="-603" y="-889" width="2552" height="2708" preserveAspectRatio="none"/>
+            <image id="original-terrain" data-href="./assets/terrain-overlay.webp" x="158" y="0" width="991" height="864"/>
           </g>
           <g id="boundary"></g><g id="park-shapes"></g><g id="zone-hit-areas"></g><g id="trail-paths"></g><g id="lift-paths"></g>
           <g id="mountain-sprites" aria-hidden="true" pointer-events="none" visibility="hidden" opacity="0"></g>
@@ -75,7 +76,7 @@
       <details class="layers">
         <summary class="map-pill"><svg><use href="#layers"/></svg><span>Layers</span></summary>
         <div class="layers-menu">
-          <label><input id="layer-art" type="checkbox" checked>Terrain artwork</label>
+          <label><input id="layer-art" type="checkbox" checked>Terrain imagery</label>
           <label><input id="layer-trails" type="checkbox" checked>Trail lines</label>
           <label><input id="layer-labels" type="checkbox" checked>Trail names &amp; markers</label>
           <label><input id="layer-lifts" type="checkbox" checked>Lifts</label>
@@ -85,7 +86,7 @@
             Drag to pan. Pinch to zoom. Slide two fingers up or down to tilt, or twist to rotate. On desktop, Shift + drag to orbit.
             <p>The yellow line shows the approximate OpenStreetMap ski area. Some upper runs cross it. Follow posted boundaries and closures.</p>
             <p>Illustrative snow. Trail and park locations are approximate.</p>
-            <a href="./assets/routes.json?v=95" download>Route data</a> via Steep Seeker and local estimates · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>
+            <a href="./assets/routes.json?v=96" download>Route data</a> via Steep Seeker and local estimates · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>
           </div>
           <div class="app-build">
             <button id="reload-app" type="button">Reload app</button>
@@ -93,13 +94,16 @@
           </div>
         </div>
       </details>
-      <button id="terrain-toggle" class="map-pill terrain-toggle" type="button" aria-label="3D terrain" aria-pressed="false" disabled>3D</button>
-      <p id="terrain-status" class="terrain-status" role="status" hidden></p>
-      <div id="terrain-view" class="terrain-view" hidden>
+      <div id="terrain-status" class="terrain-status" role="status">
+        <span>Loading terrain…</span>
+        <button type="button" id="terrain-retry" hidden>Retry</button>
+      </div>
+      <div id="terrain-view" class="terrain-view">
         <canvas id="terrain-canvas" tabindex="0" aria-label="3D Snowbowl. Drag to pan, pinch to zoom. Slide two fingers vertically to tilt or twist to rotate."></canvas>
         <canvas id="terrain-lines" aria-hidden="true"></canvas>
         <svg id="terrain-sprites" aria-hidden="true" visibility="hidden"></svg>
         <canvas id="terrain-labels" aria-hidden="true"></canvas>
+        <div id="terrain-targets"></div>
         <div class="terrain-credit">USGS · USDA NAIP · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
       </div>
       <div class="zoom">
@@ -147,7 +151,7 @@
       <section id="cameras" class="camera-panel" aria-label="Lift cameras" hidden></section>
     </aside>
   </div>
-  <footer><span>Terrain illustration and linework © Arizona Snowbowl.</span><button id="sources" type="button" aria-haspopup="dialog">Map files</button></footer>
+  <footer><span>Trail information © Arizona Snowbowl.</span></footer>
   <nav class="mobile-nav" aria-label="Echo Base">
     <button type="button" data-phone-view="map" aria-pressed="true"><svg aria-hidden="true"><use href="#nav-map"/></svg><span>Map</span></button>
     <button type="button" data-phone-view="list" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-list"/></svg><span>List</span></button>
@@ -155,15 +159,6 @@
     <button type="button" data-phone-view="cameras" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-camera"/></svg><span>Cameras</span></button>
   </nav>
 </main>
-<dialog id="asset-dialog">
-  <div class="dialog-head"><h2>Map assets</h2><button class="icon-button" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
-  <p>The PDF stores the painted terrain as an embedded image, with vector markings above it.</p>
-  <a class="asset-link" href="./assets/snowbowl-terrain-original.jpg" download>Original terrain JPEG <span>4,125 × 4,419 ↧</span></a>
-  <a class="asset-link" href="./assets/terrain.webp" download>Aligned terrain WebP <span>1,982 × 1,728 ↧</span></a>
-  <a class="asset-link" href="./assets/snowbowl-markings.svg" download>Transparent print markings <span>SVG ↧</span></a>
-  <a class="asset-link" href="./assets/features.json" download>Trail and lift map data <span>JSON ↧</span></a>
-  <a class="asset-link" href="https://www.snowbowl.ski/wp-content/uploads/sites/9/2024/11/24-25-FINAL-TRAIL-MAP.pdf" target="_blank" rel="noopener">Snowbowl’s 2024–25 PDF <span>↗</span></a>
-</dialog>
 <dialog id="detail-dialog">
   <div class="dialog-head"><h2 id="detail-title"></h2><button class="icon-button" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <div id="detail-body"></div>

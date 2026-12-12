@@ -214,10 +214,11 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
   }
 }
 
-.terrain-toggle,.terrain-status{position:absolute;z-index:3;right:14px;top:62px}
-.terrain-toggle{min-width:44px;min-height:40px}
-.layers[open] ~ .terrain-toggle{visibility:hidden}
-.terrain-status{top:108px;padding:7px 10px;border-radius:8px;background:#f6f9fb;color:var(--ink);font-size:12px}
+.terrain-status{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:80%;padding:10px 14px;border-radius:10px;background:#f6f9fb;color:var(--ink);font-size:14px;box-shadow:0 2px 12px #112d4533}
+#terrain-retry{margin-left:10px;padding:8px 12px;border-radius:8px;border:0;color:white;background:#183b4e}
+#terrain-targets button{position:absolute;top:0;left:0;width:32px;height:32px;border:none;padding:0;border-radius:50%;background:transparent;pointer-events:none}
+#terrain-targets .camera-base::before{content:"";display:block;margin:auto;width:12px;height:12px;border-radius:50%;border:1.6px solid white;background:#c3212c;box-shadow:0 1px 3px #14284266}
+#terrain-targets button:focus-visible{outline:3px solid #ffda52;box-shadow:0 0 0 5px #102d48}
 .is-terrain-3d .map-space{visibility:hidden}
 #terrain-sprites{position:absolute;inset:0;width:100%;height:100%}
 .is-terrain-3d .layers-menu{max-height:calc(100dvh - 155px - var(--safe-top,0px));overflow:auto;overscroll-behavior:contain}
@@ -231,9 +232,6 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .is-terrain-3d .terrain-guide{display:block;max-width:205px;white-space:normal;font-size:12px;line-height:1.38;color:#34556b;padding:8px}
 .terrain-guide p{margin:6px 0}
 @media(max-width:760px), (max-width:1000px) and (max-height:560px) and (pointer:coarse){
-  .terrain-toggle,.terrain-status{right:max(12px,env(safe-area-inset-right,0px))}
-  .terrain-toggle{top:calc(var(--safe-top) + 58px)}
-  .terrain-status{top:calc(var(--safe-top) + 104px)}
   .terrain-credit{bottom:calc(var(--nav-clearance) + 9px);border-radius:0 6px 6px 0}
 }
 

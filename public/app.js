@@ -1,5 +1,5 @@
-import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=95';
-import {installSky} from './night.js?v=95';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=96';
+import {installSky} from './night.js?v=96';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -92,7 +92,8 @@ let labelFrame = null;
 let labelLayout = null;
 let spriteScene;
 let spriteDelay;
-let terrainMode = false;
+// The painted renderer is retained for development. No runtime switch.
+const terrainMode = board.classList.contains('is-terrain-3d');
 
 function key(name) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -872,6 +873,7 @@ function alternativeParkPositions(path, x, y) {
 }
 
 function scheduleLabelPlacement(refresh = false) {
+  if (terrainMode) return;
   if (refresh) labelLayout = null;
   if (labelFrame === null && labelAnchors.size) {
     labelFrame = requestAnimationFrame(placeLabels);
@@ -1024,18 +1026,18 @@ function updateLayers() {
     badge.setAttribute('aria-label', name + description);
   }
   mapSpace.classList.toggle('blank', !$('#layer-art').checked);
-  if (terrainMode) terrainScene.render();
+  terrainScene?.render();
   scheduleLabelPlacement(true);
   scheduleMountainSprites();
 }
 
 function select(item, type, focus) {
   if (focus && phoneLayout.matches && phoneView !== 'map') setPhoneView('map');
-  if (!selected) {
+  if (!selected && !terrainMode) {
     viewBeforeSelection = {x: view.x + view.width / 2, y: view.y + view.height * frame.center, scale: scaleNow()};
   }
   selected = {item, type};
-  if (focus && terrainMode) terrainScene.focus(type, item.name);
+  if (focus && terrainMode) terrainScene?.focus(type, item.name);
   else if (focus && item.bounds) focusFeature(item.bounds);
   focusButton.classList.toggle('hidden', !item.bounds);
   focusButton.lastElementChild.textContent = item.name + ' · Details';
@@ -1048,7 +1050,7 @@ function select(item, type, focus) {
 
 function clearSelection() {
   if (!selected) return;
-  if (terrainMode) terrainScene.restore();
+  terrainScene?.restore();
   selected = null;
   focusButton.classList.add('hidden');
   for (const row of $$('.trail-row.selected')) row.classList.remove('selected');
@@ -1154,7 +1156,7 @@ function openDetail() {
     ? gondolaServiceBadges(base?.status ?? status.status, {showUnlisted: true, opening}) : badge;
   meta.append(difficulty, statusDisplay);
   if (status.groomed) meta.append(element('span', 'state groomed', 'Groomed'));
-  if (terrainMode && terrainScene.estimated.has(item.name)) {
+  if (terrainScene?.estimated.has(item.name)) {
     meta.append(element('span', 'state', 'Estimated location'));
   }
   body.replaceChildren(meta);
@@ -1203,11 +1205,11 @@ function paintView() {
 }
 
 function scheduleMountainSprites() {
-  if (!spriteScene) return;
   clearTimeout(spriteDelay);
   const enabled = spritesEnabled && !document.hidden && (!phoneLayout.matches || phoneView === 'map') && $('#layer-art').checked;
-  terrainScene?.setSprites(enabled && terrainMode);
-  if (!enabled || terrainMode) {
+  if (terrainMode) return terrainScene?.setSprites(enabled);
+  if (!spriteScene) return;
+  if (!enabled) {
     spriteScene.stop();
     return;
   }
@@ -1360,35 +1362,33 @@ mapSpace.addEventListener('click', () => {
 });
 
 const detailDialog = $('#detail-dialog');
-const terrainToggle = $('#terrain-toggle');
 let terrainScene;
-terrainToggle.addEventListener('click', async () => {
+const retryTerrain = $('#terrain-retry');
+async function startTerrain() {
   const message = $('#terrain-status');
-  if (!terrainScene) {
-    terrainToggle.disabled = true;
-    message.hidden = false;
-    message.textContent = 'Loading terrain…';
-    try {
-      const {createTerrain} = await import('./terrain-3d.js' + assetQuery);
-      terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-labels'), assetQuery, features,
-        parkFeatures, createSprites, mountainSpriteOpacity,
-        (item, type) => item ? select(item, type, true) : clearSelection());
-    } catch (error) {
-      console.warn(error);
-      message.textContent = '3D terrain unavailable on this device';
-      return;
-    } finally {
-      terrainToggle.disabled = false;
-    }
+  message.hidden = false;
+  retryTerrain.hidden = true;
+  message.querySelector('span').textContent = 'Loading terrain…';
+  try {
+    const {createTerrain} = await import('./terrain-3d.js' + assetQuery);
+    terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-labels'), assetQuery, features,
+      parkFeatures, createSprites, mountainSpriteOpacity,
+      (item, type) => item ? select(item, type, true) : clearSelection());
+    if (selected && detailDialog.open) terrainScene.focus(selected.type, selected.item.name);
+    scheduleMountainSprites();
+    terrainScene.render();
+    message.hidden = true;
+  } catch (error) {
+    console.warn(error);
+    // A failed module import can remain cached for the life of this page.
+    if (error instanceof TypeError && /import|module/i.test(error.message)) retryTerrain.dataset.reload = 'true';
+    message.querySelector('span').textContent = 'Couldn’t load the 3D map.';
+    retryTerrain.hidden = false;
   }
-  message.hidden = true;
-  terrainMode = !terrainMode;
-  terrainToggle.setAttribute('aria-pressed', String(terrainMode));
-  terrainToggle.textContent = terrainMode ? '2D' : '3D';
-  $('#terrain-view').hidden = !terrainMode;
-  board.classList.toggle('is-terrain-3d', terrainMode);
-  scheduleMountainSprites();
-  if (terrainMode) terrainScene.render();
+}
+retryTerrain.addEventListener('click', () => {
+  if (retryTerrain.dataset.reload) location.reload();
+  else startTerrain();
 });
 document.addEventListener('visibilitychange', scheduleMountainSprites);
 detailDialog.addEventListener('close', () => {
@@ -1404,10 +1404,11 @@ detailDialog.addEventListener('click', event => {
   detailDialog.close();
 });
 
-$('#zoom-in').addEventListener('click', () => terrainMode ? terrainScene.zoom(1.42) : zoomAt(1.42));
-$('#zoom-out').addEventListener('click', () => terrainMode ? terrainScene.zoom(1 / 1.42) : zoomAt(1 / 1.42));
-$('#zoom-reset').addEventListener('click', () => terrainMode ? terrainScene.reset() : resizeMap(true));
+$('#zoom-in').addEventListener('click', () => terrainMode ? terrainScene?.zoom(1.42) : zoomAt(1.42));
+$('#zoom-out').addEventListener('click', () => terrainMode ? terrainScene?.zoom(1 / 1.42) : zoomAt(1 / 1.42));
+$('#zoom-reset').addEventListener('click', () => terrainMode ? terrainScene?.reset() : resizeMap(true));
 function resizeMap(reset = false) {
+  if (terrainMode) return terrainScene?.render();
   const {top, width, height} = mapSpace.getBoundingClientRect();
   if (!width || !height) return;
   const previousX = view.x + view.width / 2;
@@ -1584,7 +1585,7 @@ function syncSpriteHours() {
   const delay = (next - now) * 60000 - date.getSeconds() * 1000 - date.getMilliseconds();
   spriteHoursTimer = setTimeout(syncSpriteHours, delay);
   if (wasOpen !== duringSkiHours) {
-    if (terrainMode) terrainScene.render();
+    terrainScene?.render();
     scheduleMountainSprites();
   }
 }
@@ -1604,9 +1605,16 @@ async function load() {
   for (const type of ['trails', 'lifts']) {
     for (const item of assets[type]) makeFeature(item, type);
   }
-  installSky(svg);
-  terrainToggle.disabled = false;
-  spriteScene = createSprites($('#mountain-sprites'));
+  installSky(svg, !terrainMode);
+  if (terrainMode) {
+    defineSprites($('#terrain-sprites'), svg);
+  } else {
+    mapSpace.inert = false;
+    mapSpace.removeAttribute('aria-hidden');
+    for (const image of $$('#terrain [data-href]')) image.setAttribute('href', image.dataset.href);
+    $('#terrain-view').hidden = $('#terrain-status').hidden = true;
+    spriteScene = createSprites($('#mountain-sprites'));
+  }
   for (const park of assets.parks ?? []) makePark(park);
   for (const {name, kind, art} of features.places) {
     if (!art) continue;
@@ -1618,6 +1626,7 @@ async function load() {
   if (!navigator.onLine && report) dataMode = 'saved';
   renderReport();
   renderForecast();
+  if (terrainMode) startTerrain();
   refreshReport();
   refreshForecast();
   window.addEventListener('online', () => refreshReport());
@@ -1708,9 +1717,11 @@ async function load() {
 load().catch((error) => {
   console.error(error);
   reportLabel.textContent = 'Map data could not be loaded. Refresh to try again.';
+  $('#terrain-status span').textContent = 'Couldn’t load map data.';
+  retryTerrain.dataset.reload = 'true';
+  retryTerrain.hidden = false;
 });
 
-$('#sources').addEventListener('click', () => $('#asset-dialog').showModal());
 for (const button of $$('[data-dismiss]')) button.addEventListener('click', () => button.closest('dialog').close());
 
 async function enableOffline() {

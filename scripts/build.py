@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import json
 from pathlib import Path
-from shutil import copytree
+from shutil import copytree, ignore_patterns
 from urllib.error import URLError
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
@@ -54,7 +54,11 @@ def main():
     parser.add_argument("--published-base", default="")
     args = parser.parse_args()
     # A new build directory contains only the public site assets and generated JSON.
-    copytree(SOURCE / "public", args.output)
+    # Retain the painted map sources in the repository only.
+    copytree(SOURCE / "public", args.output, ignore=ignore_patterns(
+        "terrain.webp", "terrain-overlay.webp", "terrain-surround.webp",
+        "snowbowl-terrain-original.jpg", "snowbowl-markings.svg",
+    ))
     built_at = datetime.now(ZoneInfo("America/Phoenix"))
     build_label = f"Built {built_at:%b} {built_at.day}, {built_at.hour % 12 or 12}:{built_at:%M %p} AZ"
     index = args.output / "index.html"

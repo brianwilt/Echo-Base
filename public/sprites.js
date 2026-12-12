@@ -1,4 +1,4 @@
-import {defineNightSprites, nightWalkers} from './night.js?v=95';
+import {defineNightSprites, nightWalkers} from './night.js?v=96';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -204,7 +204,7 @@ function actorKey(route, slot = 0) {
   return `${route.type}/${route.feature.item.name}/${route.track ?? ''}/${slot}`;
 }
 
-function defineSprites(layer, svg) {
+export function defineSprites(layer, svg) {
   const definitions = svg('defs');
   layer.append(definitions);
   defineNightSprites(definitions,svg);

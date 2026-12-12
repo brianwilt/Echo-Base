@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=95';
+import {batchSize,scenery} from './scenery.js?v=96';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -90,7 +90,9 @@ void main() {
       }
     }
   } else surface = mix(surface,vec3(.71,.85,.96),.65*haze);
-  color = vec4(surface,1.-horizon);
+  // The night sky contains the moon and stars. Keep haze in the surface
+  // color so no sky can show through the distant mountains.
+  color = vec4(surface,night ? 1. : 1.-horizon);
 }`;
 
 function buildProgram(gl,vertexShader,fragmentShader) {
@@ -258,7 +260,15 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
   }
   for (const route of routes) {
     const path = route.primary;
-    track(route,path);
+    if (route.feature.item.zone && path.length===1) {
+      // These areas have a center but no surveyed route. Give the skiers
+      // a short downhill animation without drawing a fictitious trail.
+      const [x,y] = path[0];
+      const dx = field.point([x+35,y])[2]-field.point([x-35,y])[2];
+      const dy = field.point([x,y+35])[2]-field.point([x,y-35])[2];
+      const length = Math.hypot(dx,dy) || 1;
+      track(route,[58,0,-58].map(t=>[x+t*dx/length,y+t*dy/length]));
+    } else track(route,path);
     if (route.feature.item.name==='Aspen Meadows') {
       for (const [i,offset] of [30,57,83,-28].entries()) {
         track(route,path.map(([x,y],j)=>[x,y+offset*Math.sin(Math.PI*j/path.length)]),i);
@@ -354,13 +364,15 @@ function labelPlanner(ctx) {
       const pts = r.primary.map(home.project);
       const length = pts.slice(1).reduce((d,p,i)=>d+distance(p,pts[i]),0);
       const priority = (r.closed ? -10000 : 0) +
-        (r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : 0) + length;
+        (r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.feature.zoneHit ? 1800 : 0) + length;
       const w = Math.max(...r.text.split('\n').map(line=>ctx.measureText(line).width))+
         (r.lift ? 32 : r.park ? 12 : 6);
       return {...r,pts,length,priority,w,h:r.lift ? 23 : r.kind==='lodge' ? 32 : 17};
     }).sort((a,b)=>b.priority-a.priority);
     for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5]) {
-      const occupied = [];
+      const occupied = rows.filter(r=>r.feature?.baseMarker).map(r=>({
+        x:r.pts[0][0]*level,y:r.pts[0][1]*level,dx:8,dy:8,
+      }));
       function reserve(slot) {
         occupied.push({...slot,x:slot.px*level+slot.ox,y:slot.py*level+slot.oy});
       }
@@ -379,6 +391,7 @@ function labelPlanner(ctx) {
           const a = Math.sin(angle), b = Math.cos(angle);
           const dx = (w*Math.abs(b)+h*Math.abs(a))/2, dy = (w*Math.abs(a)+h*Math.abs(b))/2;
           let shifts = pts.length===1 ? [0] : [-10,10];
+          if (r.feature?.zoneHit && pts.length===1) shifts = [0,14,-14];
           if (r.kind==='peak') shifts = [py<60 ? 47 : -11];
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
@@ -505,7 +518,10 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     stroke(outline,'#ffe47b',1.8,.94);
   }
   for (const park of parks) {
-    if (park.feature.path.classList.contains('hidden')) continue;
+    if (park.feature.path.classList.contains('hidden')) {
+      park.target.hidden = true;
+      continue;
+    }
     const closed = park.feature.path.classList.contains('is-closed');
     const path = polygon(park.points,project);
     ctx.fillStyle = closed ? '#70839388' : '#ff902c9c';
@@ -525,7 +541,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
       path.moveTo(...project(part[0]));
       for (let i=1; i<part.length; i++) path.lineTo(...project(part[i]));
     }
-    const groomed = !!group.querySelector('.groomed:not(.hidden)');
+    const groomed = label.classList.contains('is-groomed') || !!group.querySelector('.groomed:not(.hidden)');
     lines.push({...r, active, closed, hidden, named, path, groomed});
   }
   lines.sort((a,b) => a.active-b.active || b.closed-a.closed || a.lift-b.lift);
@@ -537,20 +553,43 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     if (r.active) stroke(r.path,'#ffd755',10);
     if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 4.4 : 5.2,.94);
     stroke(r.path,r.color,r.lift ? 2.4 : 3,r.closed ? .5 : 1);
-    if (r.lift) {
-      for (const p of [project(r.primary[0]),project(r.primary.at(-1))]) {
-        ctx.beginPath(); ctx.arc(...p,3.8,0,Math.PI*2);
-        ctx.fillStyle = r.color; ctx.fill();
-        ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5; ctx.stroke();
-      }
-    }
   }
   const hits = drawLabels([...places,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
+  const targets = [];
+  for (const r of [...routes,...parkAreas]) {
+    if (!r.target) continue;
+    const {baseMarker,zoneHit,badge,label} = r.feature;
+    const source = baseMarker || badge || label;
+    const hit = hits.find(h=>h.r.id===r.id);
+    const anchor = r.primary[Math.floor(r.primary.length/2)];
+    const [x,y] = baseMarker ? project(r.primary[0]) :
+      badge && hit ? [hit.x,hit.y] : project(anchor);
+    const hidden = source.classList.contains('hidden') || x<0 || x>width || y<0 || y>height;
+    r.target.hidden = hidden;
+    if (hidden) continue;
+    r.target.style.transform = 'translate('+(x-16)+'px,'+(y-16)+'px)';
+    r.target.setAttribute('aria-label',source.getAttribute('aria-label'));
+    if (badge) continue;
+    const radius = baseMarker ? 16 : clamp(85*view.perspective(anchor),18,96);
+    targets.push({r,x,y,radius});
+    if (zoneHit && !hit && r.primary.length===1) {
+      ctx.globalAlpha = label.classList.contains('is-closed') ? .52 : 1;
+      ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle=r.color; ctx.fill();
+      ctx.strokeStyle='white'; ctx.lineWidth=1.6; ctx.stroke();
+      ctx.globalAlpha=1;
+    }
+  }
   return (x,y) => {
+    // Keep a camera or area center tappable even beside a line or park.
+    const nearest = targets.map(t=>({...t,d:Math.hypot(t.x-x,t.y-y)})).sort((a,b)=>a.d-b.d);
+    if (nearest[0]?.d<=9) return nearest[0].r;
     for (const hit of hits) {
       const dx = x-hit.x, dy = y-hit.y, c = Math.cos(hit.angle), s = Math.sin(hit.angle);
       if (Math.abs(dx*c+dy*s)<hit.w/2+3 && Math.abs(dy*c-dx*s)<hit.h/2+4) return hit.r;
     }
+    const camera = nearest.find(t=>t.r.feature.baseMarker && t.d<=t.radius);
+    if (camera) return camera.r;
     ctx.save();
     ctx.resetTransform();
     for (const park of parkAreas) {
@@ -558,6 +597,10 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     }
     const ordered = [...lines].reverse();
     for (const size of [8,24]) {
+      if (size===24) {
+        const zone = nearest.find(t=>t.r.feature.zoneHit && t.d<=t.radius);
+        if (zone) { ctx.restore(); return zone.r; }
+      }
       ctx.lineWidth = size;
       const hit = ordered.find(r => !r.hidden && ctx.isPointInStroke(r.path,x,y));
       if (hit) { ctx.restore(); return hit; }
@@ -611,6 +654,25 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     const center = [0,1].map(k=>points.reduce((sum,p)=>sum+p[k],0)/points.length);
     return {feature,id:name,park:true,points,text:sizes.join('/'),primary:[field.point(center)]};
   });
+  // Reuse the painted map's accessible names. The canvas handles touch
+  // so a one-finger drag can start on any of these keyboard targets.
+  const targetLayer = document.querySelector('#terrain-targets');
+  targetLayer.replaceChildren();
+  function activate(route) {
+    if (route?.park) route.feature.open();
+    else select(route?.feature.item,route?.type);
+  }
+  for (const route of [...routes,...parks]) {
+    const {baseMarker,zoneHit,badge} = route.feature;
+    if (!baseMarker && !zoneHit && !badge) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.hidden = true;
+    if (baseMarker) button.className = 'camera-base';
+    button.addEventListener('click',()=>activate(route));
+    targetLayer.append(button);
+    route.target = button;
+  }
   const boundary = drape(data.boundary,field);
   const crowd = terrainCrowd(routes,field,createSprites,spriteOpacity);
   let sprites = false;
@@ -697,7 +759,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   function restore() { if (previous) state = previous; previous = null; render(); }
   const pointers = new Map();
-  let start, pair;
+  let start, pair, tap;
   function local(e) {
     const rect = canvas.getBoundingClientRect();
     return [e.clientX-rect.left,e.clientY-rect.top];
@@ -731,7 +793,8 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   canvas.addEventListener('pointerdown',e=>{
     state ??= initial();
-    start = pointers.size ? null : local(e);
+    tap = null;
+    start = pointers.size || e.button!==0 ? null : local(e);
     pointers.set(e.pointerId,local(e));
     if (pointers.size===2) pair = {...pairPose(),camera:{...state},moved:new Set()};
     else if (pointers.size>2) {
@@ -768,14 +831,16 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       }
       pair = null;
       pointers.delete(e.pointerId);
-      if (event==='pointerup' && start && hitTest) {
-        const route = hitTest(...start);
-        if (route?.park) route.feature.open();
-        else select(route?.feature.item,route?.type);
-      }
+      tap = event==='pointerup' && start && distance(start,local(e))<5 ? start : null;
       start = null;
     });
   }
+  // Opening on pointerup sent the subsequent click to the new dialog's
+  // backdrop, dismissing it immediately on phones.
+  canvas.addEventListener('click',()=>{
+    if (tap && hitTest) activate(hitTest(...tap));
+    tap = null;
+  });
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
