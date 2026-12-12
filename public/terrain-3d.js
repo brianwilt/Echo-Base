@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=94';
+import {batchSize,scenery} from './scenery.js?v=95';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -501,10 +501,8 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   }
   if (document.querySelector('#layer-boundary').checked) {
     const outline = polygon(boundary,project);
-    ctx.setLineDash([9,9]);
-    stroke(outline,'#3f361f',4,.48);
-    stroke(outline,'#ffe47b',2.5);
-    ctx.setLineDash([]);
+    stroke(outline,'#3f361f',3,.46);
+    stroke(outline,'#ffe47b',1.8,.94);
   }
   for (const park of parks) {
     if (park.feature.path.classList.contains('hidden')) continue;

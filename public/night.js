@@ -150,6 +150,36 @@ export function defineNightSprites(defs,svg) {
       patch('M12 3h3v2h-3zM16 5h3v2h-3z',wool);
       path('M9 7h15v3H9zM3 7h4v4H3z',snow);
     });
+    pose('waddle',step,(path,patch)=>{
+      const orange = '#ff982b';
+      path(step ? 'M9 25h6v4H7zM17 25h6v3h-6z' : 'M10 25h5v3H9zM17 25h5l3 4h-8z',orange);
+      path('M7 22l3-12 3-4h7l4 4v5l2 8-4 3H11z','#223054');
+      patch('M12 23l3-7-1-4 3-2h5v6l2 7-3 2h-7z',snow);
+      path('M8 16l-5 5 3 1 5-4zM22 13h6l-5 3z',orange);
+      path('M9 12l1-4 4-3h6l4 4v2z','#38cebc');
+      path('M10 10h9v4h-9z','#387f98');
+      patch('M14 11h4v2h-4zM20 11h2v2h-2z',ink);
+      path('M11 17l-3 6h3l4-5z','#263956');
+    });
+    pose('bernard',step,(path,patch)=>{
+      const chestnut = '#bb542a', ear = '#703727';
+      // White blaze, floppy ears and a little oak keg on a red collar.
+      path(step ? 'M7 21h4v8H6zM15 21h3l5 7h-5z' :
+        'M7 21h4l4 7h-5zM15 21h4l-1 8h-5z','#beaa98');
+      path(step ? 'M7 17L2 11v5l4 5z' : 'M7 19l-5-4 1 6 4 1z',snow);
+      path('M5 18l4-4h8l3-4h5v10l-5 5H7z',snow);
+      patch('M6 19l3-4h6v4l-3 3H7z',chestnut);
+      path(step ? 'M6 21h4l3 6v2H9zM17 22h4v7h-6z' :
+        'M6 21h4l-2 8H4zM17 22h3l4 7h-5z',snow);
+      path('M16 10l3-4h7l3 4v4l2 1-1 3H19z',chestnut);
+      path('M17 8l-4 3v6h4l3-8z',ear);
+      patch('M23 7h2l1 6h4v4h-8v-4h2z',snow);
+      patch('M21 10h2v2h-2zM27 10h1v2h-1zM28 13h3v2h-3z',ink);
+      path('M17 17h10v3H17z','#ee3448');
+      path('M17 21l2-2h8l2 2v4l-2 1h-8l-2-2z','#d28943');
+      patch('M19 20h8v1h-8z','#ffcb72');
+      patch('M19 20h1.5v6H19zM25 20h1.5v6H25z',ink);
+    });
     pose('bear',step,(path,patch)=>{
       const fur = '#3d3740';
       path(step ? 'M8 21h4l3 8H9zM19 19h4l-1 9h-5z' : 'M8 20h4l-2 8H5zM18 20h4l4 8h-5z','#211e2c');
@@ -191,18 +221,20 @@ const habitats = [
   ['pajamas',638,440,-195,-57], ['deer',523,361,353,74],
   ['bear',735,351,275,-362], ['fox',498,502,-428,209],
   ['deer',683,532,-780,97], ['bear',849,463,-814,-434],
-  ['pajamas',763,655,-1360,0], ['fox',593,752,-1390,275],
+  ['bernard',779,651,-1348,-52], ['fox',593,752,-1390,275],
   ['deer',936,531,-1040,-590], ['bear',449,628,-1020,367],
   ['fox',555,236,919,-99], ['deer',689,261,688,-411],
   ['bear',431,413,125,303], ['fox',782,403,-242,-473],
+  ['penguin',712,744,-1432,222],
 ];
 
 export function nightWalkers(layer,svg,terrain,place,visible) {
-  const animals = habitats.map(([kind,x,y,east,north])=>({
-    kind,x,y,ground:[east,north],phase:Math.random()*Math.PI*2,
-    speed:kind==='fox' ? .54 : kind==='bear' ? .21 : .32,
-    node:svg('use',{width:64,height:64,'data-sprite':kind==='pajamas' ? 'yeti' : kind,'data-night':kind}),
-  }));
+  const animals = habitats.flatMap(([kind,x,y,east,north])=>
+    Array.from({length:kind==='penguin' ? 3 : 1},(_,index)=>({
+      index,kind,x,y,ground:[east,north],phase:Math.random()*Math.PI*2,
+      speed:kind==='fox' ? .54 : kind==='bear' ? .21 : .32,
+      node:svg('use',{width:64,height:64,'data-sprite':kind==='pajamas' ? 'yeti' : kind,'data-night':kind}),
+    })));
   function clear() {
     for (const {node} of animals) node.remove();
   }
@@ -210,10 +242,20 @@ export function nightWalkers(layer,svg,terrain,place,visible) {
     for (const a of animals) {
       const [x,y] = terrain ? terrain.position(a.ground) : [a.x,a.y];
       if (!visible({x,y},30)) { a.node.remove(); continue; }
+      if (!a.node.parentNode) layer.append(a.node);
+      if (a.kind==='penguin') {
+        // Follow the leader across Aspen Meadows, sliding on the fast leg.
+        const t = now/1000*.68-a.index*.28;
+        const step = Math.floor(t*9)&1;
+        const slide = Math.cos(t)>.63;
+        const point = {x:x+Math.sin(t)*22, y:y+a.index*7+Math.sin(t)*4-step*.65};
+        place(a.node,slide ? 'penguin' : 'waddle-'+step,point,
+          Math.cos(t)>0 ? 1 : -1,slide ? 0 : step ? 8 : -8);
+        continue;
+      }
       const t = a.phase + now/1000*a.speed;
       const step = Math.floor(Math.sin(t)*10) & 1;
       const point = {x:x+Math.sin(t)*19,y:y+Math.sin(t*2)*2-step*.5};
-      if (!a.node.parentNode) layer.append(a.node);
       place(a.node,a.kind+'-'+step,point,Math.cos(t)>0 ? 1 : -1);
     }
   }

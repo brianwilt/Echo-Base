@@ -1,4 +1,4 @@
-import {defineNightSprites, nightWalkers} from './night.js?v=94';
+import {defineNightSprites, nightWalkers} from './night.js?v=95';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -7,7 +7,7 @@ const trailHalfWidth = {green: 7.6, blue: 8.2, black: 6.3, expert: 5.1};
 const trailWidthOverrides = {'Lodge Run': 11, 'Logjam': 9.5, 'Midway Catwalk': 3.5, 'Round Up': 5};
 const cellSize = 64;
 const personSize = 13.5;
-const wildlifeScale = {fox: .48, deer: .68, bear: .76, pajamas: .9};
+const wildlifeScale = {fox: .48, deer: .68, bear: .76, pajamas: .9, penguin: .51, bernard: .82};
 const sittingPoses = ['sit-upright', 'sit-back', 'sit-binding', 'sit-wave'];
 const sheets = [
   ['./assets/pixel-skiers.webp?v=84', 3, ['wedge', 'wedge-step', 'carve', 'board', 'tuck', 'fall', 'chair', 'yeti', 'yeti-step']],
@@ -292,6 +292,13 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
   let nextYeti = performance.now() + 12000 + Math.random() * 18000;
   let nextSidekick = performance.now() + 7000 + Math.random() * 9000;
   let nextLiftCameo = 0;
+  // Passenger 7 is the yeti in both the chair and gondola sheets.
+  const yetiSeat = 7;
+  function yetiOnLift() {
+    for (const actor of actors.values()) if (actor.passengers===yetiSeat) return true;
+    return false;
+  }
+  let nightScene = false;
   let roaming;
   let sidekick;
 
@@ -341,6 +348,9 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
   }
 
   function show(nextView, pixelsPerUnit, opacity) {
+    // Switch the whole cast together, even if closing time falls between
+    // the 80 ms animation tick and a debounced map refresh.
+    nightScene = afterHours();
     view = nextView;
     size = Math.min(personSize, 40 / pixelsPerUnit) / cellSize;
     setOpacity(opacity);
@@ -410,7 +420,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       sidekick.node.remove();
       sidekick = null;
     }
-    if (afterHours()) {
+    if (nightScene) {
       roaming?.node.remove();
       roaming = null;
     } else wildlife.clear();
@@ -427,7 +437,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     const lift = pose === 'chair' || pose === 'gondola';
     const anchor = lift ? 8 : 58;
     const spriteSize = node.dataset.night ? size * wildlifeScale[node.dataset.night] :
-      node.dataset.activity==='dj' ? size * (terrain ? 1.01 : 1.24) :
+      node.dataset.activity==='dj' ? size * .62 :
       terrain && node.dataset.lodge ? size * .73 :
       lift ? size * 1.47 : pose.startsWith('yeti') ? size * 1.1 :
       (/^(kid|dog|penguin)/.test(pose) || node.dataset.character === 'kid') ? size * .85 : size;
@@ -457,7 +467,8 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
           const roll = Math.random();
           const cameo = now >= nextLiftCameo && roll < .13;
           const previous = actor.passengers < 6 ? actor.passengers : undefined;
-          actor.passengers = cameo ? (roll < .03 ? 7 : 6) : differentIndex(6, previous);
+          const yeti = cameo && roll < .03 && !roaming && !yetiOnLift();
+          actor.passengers = yeti ? yetiSeat : cameo ? 6 : differentIndex(6, previous);
           if (cameo) nextLiftCameo = now + randomBetween(32000, 52000);
           actor.lap = lap;
         }
@@ -541,7 +552,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     const wanted = new Set();
     if (pixelsPerUnit >= .86) {
       for (const {name, guests, night, facing: lodgeFacing} of lodgeScenes) {
-        const party = afterHours();
+        const party = nightScene;
         const cast = party ? night : guests;
         for (const [index, [x, y, activity, toX = x, toY = y]] of cast.entries()) {
           const locate = (x,y) => terrain ? terrain.guest(name,x,y) : {x,y};
@@ -614,7 +625,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
         node.setAttribute('opacity', Math.min(1, t * 7, (1 - t) * 7));
       }
     }
-    if (!roaming && now >= nextYeti) {
+    if (!roaming && now >= nextYeti && !yetiOnLift()) {
       const spots = terrain ? terrain.clearings() : clearings;
       const clearing = spots.find(([x, y]) => visible({x: x - 18, y}) && visible({x: x + 18, y}));
       if (clearing) {
@@ -643,7 +654,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     const now = performance.now();
     for (const actor of actors.values()) drawActor(actor, now);
     for (const guest of lodgeGuests.values()) drawLodgeGuest(guest, now);
-    if (afterHours()) wildlife.draw(reducedMotion.matches ? 0 : now);
+    if (nightScene) wildlife.draw(reducedMotion.matches ? 0 : now);
     else if (!reducedMotion.matches) drawCameos(now);
   }
 
