@@ -92,6 +92,10 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .lift-base-marker:focus-visible .lift-base-dot{stroke:#ffdc66;stroke-width:2.5px}
 .resort-conditions{background:#f0f5f8;border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:15px}
 .resort-conditions .forecast-heading{padding:0}
+@media(max-width:760px){
+  .map-controls:has(#exit-preview:not([hidden])) .map-pill{padding-inline:8px;gap:4px}
+  .map-controls:has(#exit-preview:not([hidden])) :is(#groom-toggle,#closed-toggle,#sprites-toggle) svg{display:none}
+}
 #exit-preview{background:#ffdf82;border-color:#ffe8ac;color:#432f00}
 #map-alerts{background:#fff2d6;color:#8a4b0b;border-color:#eac887}
 .resort-alerts{background:#fff8e8;border:1px solid #ecd29e;border-radius:9px;padding:12px;margin-bottom:12px}

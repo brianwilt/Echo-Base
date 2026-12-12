@@ -1,5 +1,5 @@
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=98';
-import {installSky, snowbowlSunlight} from './night.js?v=98';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=99';
+import {installSky, snowbowlSunlight} from './night.js?v=99';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -86,7 +86,7 @@ const features = {
   ],
 };
 const parkFeatures = [];
-const indexedReport = {trails: new Map(), lifts: new Map(), parks: new Map()};
+let indexedReport, skiDayReport;
 const labelAnchors = new Map();
 let labelFrame = null;
 let labelLayout = null;
@@ -123,27 +123,27 @@ function readStored(storageKey = cacheKey) {
   catch { return null; }
 }
 
-function activeAlerts() {
-  const now = Date.now();
-  return (report?.alerts ?? []).filter(alert => !alert.expiresAt || Date.parse(alert.expiresAt) > now);
+function activeAlerts(snapshot = report) {
+  const now = snapshot === report ? Date.now() : snapshotTime(snapshot);
+  return (snapshot?.alerts ?? []).filter(alert => !alert.expiresAt || Date.parse(alert.expiresAt) > now);
 }
 
-function statusFor(item, kind) {
+function statusFor(item, kind, source = indexedReport) {
   const id = key(item.name);
-  const reported = indexedReport[kind].get(id);
+  const reported = source[kind].get(id);
   if (kind === 'lifts' && reported?.status !== 'closed') {
-    const alertStatus = activeAlerts().map(alert => alert.lifts?.[id]).find(Boolean);
+    const alertStatus = activeAlerts(source.snapshot).map(alert => alert.lifts?.[id]).find(Boolean);
     if (alertStatus) return {...reported, status: alertStatus};
   }
   const access = reported?.access ?? item.access;
   if (kind === 'trails' && access && reported?.status !== 'closed') {
-    const liftStatus = statusFor({name: access}, 'lifts').status;
+    const liftStatus = statusFor({name: access}, 'lifts', source).status;
     if (unavailableLifts.has(liftStatus)) {
       return {...reported, status: 'closed', groomed: false, inferredFromLift: true, access, liftStatus};
     }
   }
   if (!reported?.status && kind === 'trails' && item.accessTrails?.length &&
-      item.accessTrails.every(name => statusFor({name}, 'trails').status === 'closed')) {
+      item.accessTrails.every(name => statusFor({name}, 'trails', source).status === 'closed')) {
     return {...reported, status: 'closed', inferredFromAccess: true};
   }
   return reported ?? {};
@@ -178,9 +178,19 @@ function liftDetailStatus(item) {
 }
 
 function indexReport() {
-  for (const type of Object.keys(indexedReport)) {
-    indexedReport[type] = new Map((report?.[type] ?? []).map(item => [key(item.name), item]));
+  function index(snapshot) {
+    const source = {snapshot};
+    for (const type of ['trails','lifts','parks']) {
+      source[type] = new Map((snapshot?.[type] ?? []).map(item => [key(item.name), item]));
+    }
+    return source;
   }
+  indexedReport = index(report);
+  skiDayReport = report?.skiDay ? index(report.skiDay) : indexedReport;
+}
+
+function mapReport() {
+  return dayPreview ? skiDayReport : indexedReport;
 }
 
 function refreshReport(force = false) {
@@ -280,8 +290,8 @@ function stateBadge(status) {
   return element('span', 'state ' + (status ?? ''), status?.replaceAll('-', ' ') ?? 'Unknown');
 }
 
-function gondolaServiceNotice() {
-  const services = activeAlerts().map(alert => alert.gondolaServices);
+function gondolaServiceNotice(snapshot) {
+  const services = activeAlerts(snapshot).map(alert => alert.gondolaServices);
   return {
     scenic: services.find(service => service?.scenic)?.scenic,
     chairsOnly: services.some(service => service?.chairsOnly),
@@ -769,8 +779,8 @@ function makeFeature(item, type) {
   addMapLabel(label, x, y, angle, type === 'lifts' ? group.querySelector('.visible') : null);
 }
 
-function parkTrailStatus(park) {
-  return park.hostTrail ? statusFor({name: park.hostTrail}, 'trails').status : undefined;
+function parkTrailStatus(park, source) {
+  return park.hostTrail ? statusFor({name: park.hostTrail}, 'trails', source).status : undefined;
 }
 
 function makePark(park) {
@@ -990,23 +1000,24 @@ function placeLabels() {
 }
 
 function updateLayers() {
+  const source = mapReport();
   const liftsHidden = !$('#layer-lifts').checked;
   for (const type of ['trails', 'lifts']) {
     for (const [id, {group, label, item, zoneHit, baseMarker}] of features[type]) {
-      const status = statusFor(item, type);
-      const hidden = (!dayPreview && !closed && status.status === 'closed') || (type === 'lifts' && liftsHidden);
+      const status = statusFor(item, type, source);
+      const hidden = (!closed && status.status === 'closed') || (type === 'lifts' && liftsHidden);
       baseMarker?.classList.toggle('hidden', liftsHidden);
       const labelHidden = hidden || (type === 'trails' && !$('#layer-labels').checked);
       const active = selected?.type === type && key(selected.item.name) === id;
       group.classList.toggle('hidden', hidden || (type === 'trails' && !$('#layer-trails').checked));
       group.classList.toggle('is-selected', active);
-      group.classList.toggle('is-closed', !dayPreview && status.status === 'closed');
+      group.classList.toggle('is-closed', status.status === 'closed');
       const showGrooming = grooming && status.groomed && status.status === 'open';
       group.querySelector('.groomed')?.classList.toggle('hidden', !showGrooming);
       label.classList.toggle('hidden', labelHidden);
       zoneHit?.classList.toggle('hidden', labelHidden);
-      if (item.zone) label.setAttribute('aria-label', item.name + (dayPreview ? ' · Preview' : status.inferredFromAccess || status.inferredFromLift ? ' · Likely closed' : ''));
-      label.classList.toggle('is-closed', !dayPreview && status.status === 'closed');
+      if (item.zone) label.setAttribute('aria-label', item.name + (status.inferredFromAccess || status.inferredFromLift ? ' · Likely closed' : ''));
+      label.classList.toggle('is-closed', status.status === 'closed');
       label.classList.toggle('is-selected', active);
       label.classList.toggle('is-groomed', Boolean(item.marker && showGrooming));
     }
@@ -1016,13 +1027,13 @@ function updateLayers() {
   const parksHidden = !$('#layer-parks').checked;
   $('#park-shapes').classList.toggle('hidden', parksHidden);
   for (const {park, path, badge, name} of parkFeatures) {
-    const reported = statusFor(park, 'parks').status;
-    const parkClosed = !dayPreview && (reported === 'closed' || (!reported && parkTrailStatus(park) === 'closed'));
+    const reported = statusFor(park, 'parks', source).status;
+    const parkClosed = reported === 'closed' || (!reported && parkTrailStatus(park, source) === 'closed');
     for (const feature of [path, badge]) {
       feature.classList.toggle('is-closed', parkClosed);
       feature.classList.toggle('hidden', parksHidden || (parkClosed && !closed));
     }
-    const description = dayPreview ? ' · Preview' : reported ? ' · ' + reported.replaceAll('-', ' ') : parkClosed ? ' · Likely closed' : '';
+    const description = reported ? ' · ' + reported.replaceAll('-', ' ') : parkClosed ? ' · Likely closed' : '';
     badge.setAttribute('aria-label', name + description);
   }
   mapSpace.classList.toggle('blank', !$('#layer-art').checked);
@@ -1590,11 +1601,11 @@ function syncMapTime() {
   nightMode = previewMode ? previewMode === 'night' : sun.night;
   dayPreview = previewMode === 'day';
   $('#exit-preview').hidden = !dayPreview;
-  $('#closed-toggle').hidden = dayPreview;
+
   board.classList.toggle('night-mode', nightMode);
   lightingToggle.disabled = false;
   lightingToggle.querySelector('use').setAttribute('href', nightMode ? '#weather-sun' : '#moon');
-  lightingToggle.title = nightMode ? 'Preview a ski day with everything open' : 'Switch to night view';
+  lightingToggle.title = nightMode ? 'Preview daytime conditions' : 'Switch to night view';
   lightingToggle.setAttribute('aria-label', lightingToggle.title);
 
   const {opens, closes, now} = liftHoursNow(date);
@@ -1623,11 +1634,12 @@ $('#exit-preview').addEventListener('click', () => {
 });
 
 function createSprites(layer, terrain) {
-  // Preview changes only the map. Report data, grooming and details stay real.
-  const active = (feature, type) => !feature.group.classList.contains('hidden') &&
-    (dayPreview || (!nightMode && duringSkiHours && statusFor(feature.item, type).status === 'open'));
+  // Preview overrides the clock only. Every skier and moving lift still
+  // needs an open status in the same report that draws the trail lines.
+  const active = (feature, type) => !nightMode && (dayPreview || duringSkiHours) &&
+    !feature.group.classList.contains('hidden') && statusFor(feature.item, type, mapReport()).status === 'open';
   const liftPose = lift => key(lift.name) === gondolaLiftId &&
-    (dayPreview || !gondolaServiceNotice().chairsOnly) ? 'gondola' : 'chair';
+    !gondolaServiceNotice(mapReport().snapshot).chairsOnly ? 'gondola' : 'chair';
   return mountainSprites(layer, svg, active, features, liftPose, terrain, () => nightMode);
 }
 

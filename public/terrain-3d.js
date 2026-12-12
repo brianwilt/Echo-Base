@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=98';
+import {batchSize,scenery} from './scenery.js?v=99';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -512,23 +512,6 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     ctx.stroke(path);
     ctx.globalAlpha = 1;
   }
-  if (document.querySelector('#layer-boundary').checked) {
-    const outline = polygon(boundary,project);
-    stroke(outline,'#3f361f',3,.46);
-    stroke(outline,'#ffe47b',1.8,.94);
-  }
-  for (const park of parks) {
-    if (park.feature.path.classList.contains('hidden')) {
-      park.target.hidden = true;
-      continue;
-    }
-    const closed = park.feature.path.classList.contains('is-closed');
-    const path = polygon(park.points,project);
-    ctx.fillStyle = closed ? '#70839388' : '#ff902c9c';
-    ctx.fill(path);
-    stroke(path,closed ? '#677482' : '#e9781e',1.4,.9);
-    parkAreas.push({...park,closed,path});
-  }
   for (const r of routes) {
     const {group,label} = r.feature;
     const active = group.classList.contains('is-selected');
@@ -543,6 +526,41 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     }
     const groomed = label.classList.contains('is-groomed') || !!group.querySelector('.groomed:not(.hidden)');
     lines.push({...r, active, closed, hidden, named, path, groomed});
+  }
+  for (const park of parks) {
+    if (park.feature.path.classList.contains('hidden')) {
+      park.target.hidden = true;
+      continue;
+    }
+    const closed = park.feature.path.classList.contains('is-closed');
+    const path = polygon(park.points,project);
+    parkAreas.push({...park,closed,path});
+  }
+  const hits = drawLabels([...places,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
+  if (document.querySelector('#layer-boundary').checked) {
+    const outline = polygon(boundary,project);
+    stroke(outline,'#3f361f',3,.46);
+    stroke(outline,'#ffe47b',1.8,.94);
+    // Foreshortening can project the far edge onto a nearer trail. Knock
+    // out just the outline underneath, including under translucent closures.
+    const clearance = new Path2D();
+    for (const line of lines) if (!line.hidden) clearance.addPath(line.path);
+    ctx.globalCompositeOperation = 'destination-out';
+    stroke(clearance,'black',9);
+    ctx.globalCompositeOperation = 'source-over';
+    // Names sit on a separate canvas. Leave room for their rotated text.
+    for (const {x,y,w,h,angle} of hits) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(angle);
+      ctx.clearRect(-w/2-1,-h/2-1,w+2,h+2);
+      ctx.restore();
+    }
+  }
+  for (const {path,closed} of parkAreas) {
+    ctx.fillStyle = closed ? '#70839388' : '#ff902c9c';
+    ctx.fill(path);
+    stroke(path,closed ? '#677482' : '#e9781e',1.4,.9);
   }
   lines.sort((a,b) => a.active-b.active || b.closed-a.closed || a.lift-b.lift);
   for (const r of lines) {
@@ -561,7 +579,6 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 4.4 : 5.2,.94);
     stroke(r.path,r.color,r.lift ? 2.4 : 3,r.closed ? .5 : 1);
   }
-  const hits = drawLabels([...places,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
   const targets = [];
   for (const r of [...routes,...parkAreas]) {
     if (!r.target) continue;

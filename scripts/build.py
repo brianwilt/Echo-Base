@@ -4,13 +4,13 @@ from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import json
+import re
 from pathlib import Path
 from shutil import copytree, ignore_patterns
 from urllib.error import URLError
 from urllib.request import urlopen
-from zoneinfo import ZoneInfo
 
-from snowbowl import forecast, report
+from snowbowl import ARIZONA, forecast, report
 
 SOURCE = Path(__file__).resolve().parents[1]
 
@@ -27,11 +27,36 @@ def previous_snapshot(base, name):
     return None
 
 
+def retain_ski_day(data, previous):
+    """Keep the last in-hours map for this Arizona date after lifts stop."""
+    if not previous:
+        return
+    candidate = previous.get("skiDay") or previous
+    now = datetime.fromisoformat(data["fetchedAt"]).astimezone(ARIZONA)
+    then = datetime.fromisoformat(candidate["fetchedAt"]).astimezone(ARIZONA)
+    if then.date() != now.date():
+        return
+    # Match the resort's stated ski hours, defaulting to 9 AM to 4 PM.
+    hours = re.search(
+        r"\blifts\b[^.!?]*?\b(?:open|operate|run)\s+from\s+(\d{1,2})(?::(\d{2}))?\s*a\.?m\.?\s*"
+        r"(?:[-–—]|to)\s*(\d{1,2})(?::(\d{2}))?\s*p\.?m",
+        " ".join(candidate.get("mountainUpdate", [])), re.I,
+    )
+    opens, closes = 9 * 60, 16 * 60
+    if hours:
+        opens = int(hours[1]) * 60 + int(hours[2] or 0)
+        closes = (int(hours[3]) % 12 + 12) * 60 + int(hours[4] or 0)
+    if opens <= then.hour * 60 + then.minute < closes <= now.hour * 60 + now.minute:
+        fields = ("fetchedAt", "trails", "lifts", "parks", "alerts", "mountainUpdate")
+        data["skiDay"] = {k: candidate[k] for k in fields if k in candidate}
+
+
 def collect(destination, name, base):
     previous = previous_snapshot(base, name)
     try:
         if name == "report":
             data = report(force=True)
+            retain_ski_day(data, previous)
             if data["alerts"] is None and previous and previous.get("alerts") is not None:
                 data["alerts"] = previous["alerts"]
                 data["alertsSaved"] = True
@@ -59,7 +84,7 @@ def main():
         "terrain.webp", "terrain-overlay.webp", "terrain-surround.webp",
         "snowbowl-terrain-original.jpg", "snowbowl-markings.svg",
     ))
-    built_at = datetime.now(ZoneInfo("America/Phoenix"))
+    built_at = datetime.now(ARIZONA)
     build_label = f"Built {built_at:%b} {built_at.day}, {built_at.hour % 12 or 12}:{built_at:%M %p} AZ"
     index = args.output / "index.html"
     stamp = f'<time id="app-built-at" datetime="{built_at.isoformat()}">{build_label}</time>'
