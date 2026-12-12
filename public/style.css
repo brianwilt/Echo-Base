@@ -92,6 +92,7 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .lift-base-marker:focus-visible .lift-base-dot{stroke:#ffdc66;stroke-width:2.5px}
 .resort-conditions{background:#f0f5f8;border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:15px}
 .resort-conditions .forecast-heading{padding:0}
+#exit-preview{background:#ffdf82;border-color:#ffe8ac;color:#432f00}
 #map-alerts{background:#fff2d6;color:#8a4b0b;border-color:#eac887}
 .resort-alerts{background:#fff8e8;border:1px solid #ecd29e;border-radius:9px;padding:12px;margin-bottom:12px}
 .resort-notice{font-size:13px;margin-top:8px;line-height:1.45}
@@ -236,6 +237,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 }
 
 .night-sky{display:none;pointer-events:none}
+#find-family{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:6px 0;padding:10px;border-radius:8px;border:0;background:#e5f1f7;color:#1b4056;font-size:13px;font-weight:700}
+#find-family svg{width:18px;height:18px}
 #lighting-toggle{margin-bottom:6px}
 #lighting-toggle svg{width:20px;height:20px}
 .night-mode .night-sky{display:block}

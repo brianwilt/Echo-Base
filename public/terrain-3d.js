@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=97';
+import {batchSize,scenery} from './scenery.js?v=98';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -318,7 +318,7 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
     scene.show({x:0,y:0,width,height},pixels,opacity);
     running = true;
   }
-  return {update,stop};
+  return {update,stop,familyAnchor:scene.familyAnchor};
 }
 
 // Sample the long edges as well as the vertices so the boundary hugs the ridges.
@@ -750,6 +750,15 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     }
     render();
   }
+  function findFamily() {
+    const target = field.point(crowd.familyAnchor());
+    state = {...initial(),pitch:38,zoom:5.6};
+    const v = view();
+    const [x,y] = v.project(target);
+    state.x = v.width/2-x;
+    state.y = v.height/2-y;
+    render();
+  }
   function focus(type,name) {
     const route = routes.find(r=>r.type===type && r.feature.item.name===name);
     if (!route) return;
@@ -865,5 +874,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {render,zoom,reset,focus,restore,setSprites,estimated:new Set(data.estimated)};
+  return {render,zoom,reset,focus,restore,setSprites,findFamily,estimated:new Set(data.estimated)};
 }

@@ -1,5 +1,5 @@
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=97';
-import {installSky, snowbowlSunlight} from './night.js?v=97';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=98';
+import {installSky, snowbowlSunlight} from './night.js?v=98';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -994,19 +994,19 @@ function updateLayers() {
   for (const type of ['trails', 'lifts']) {
     for (const [id, {group, label, item, zoneHit, baseMarker}] of features[type]) {
       const status = statusFor(item, type);
-      const hidden = (!closed && status.status === 'closed') || (type === 'lifts' && liftsHidden);
+      const hidden = (!dayPreview && !closed && status.status === 'closed') || (type === 'lifts' && liftsHidden);
       baseMarker?.classList.toggle('hidden', liftsHidden);
       const labelHidden = hidden || (type === 'trails' && !$('#layer-labels').checked);
       const active = selected?.type === type && key(selected.item.name) === id;
       group.classList.toggle('hidden', hidden || (type === 'trails' && !$('#layer-trails').checked));
       group.classList.toggle('is-selected', active);
-      group.classList.toggle('is-closed', status.status === 'closed');
+      group.classList.toggle('is-closed', !dayPreview && status.status === 'closed');
       const showGrooming = grooming && status.groomed && status.status === 'open';
       group.querySelector('.groomed')?.classList.toggle('hidden', !showGrooming);
       label.classList.toggle('hidden', labelHidden);
       zoneHit?.classList.toggle('hidden', labelHidden);
-      if (item.zone) label.setAttribute('aria-label', item.name + (status.inferredFromAccess || status.inferredFromLift ? ' · Likely closed' : ''));
-      label.classList.toggle('is-closed', status.status === 'closed');
+      if (item.zone) label.setAttribute('aria-label', item.name + (dayPreview ? ' · Preview' : status.inferredFromAccess || status.inferredFromLift ? ' · Likely closed' : ''));
+      label.classList.toggle('is-closed', !dayPreview && status.status === 'closed');
       label.classList.toggle('is-selected', active);
       label.classList.toggle('is-groomed', Boolean(item.marker && showGrooming));
     }
@@ -1017,12 +1017,12 @@ function updateLayers() {
   $('#park-shapes').classList.toggle('hidden', parksHidden);
   for (const {park, path, badge, name} of parkFeatures) {
     const reported = statusFor(park, 'parks').status;
-    const parkClosed = reported === 'closed' || (!reported && parkTrailStatus(park) === 'closed');
+    const parkClosed = !dayPreview && (reported === 'closed' || (!reported && parkTrailStatus(park) === 'closed'));
     for (const feature of [path, badge]) {
       feature.classList.toggle('is-closed', parkClosed);
       feature.classList.toggle('hidden', parksHidden || (parkClosed && !closed));
     }
-    const description = reported ? ' · ' + reported.replaceAll('-', ' ') : parkClosed ? ' · Likely closed' : '';
+    const description = dayPreview ? ' · Preview' : reported ? ' · ' + reported.replaceAll('-', ' ') : parkClosed ? ' · Likely closed' : '';
     badge.setAttribute('aria-label', name + description);
   }
   mapSpace.classList.toggle('blank', !$('#layer-art').checked);
@@ -1374,6 +1374,7 @@ async function startTerrain() {
     terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-labels'), assetQuery, features,
       parkFeatures, createSprites, mountainSpriteOpacity,
       (item, type) => item ? select(item, type, true) : clearSelection());
+    $('#find-family').hidden = false;
     if (selected && detailDialog.open) terrainScene.focus(selected.type, selected.item.name);
     scheduleMountainSprites();
     terrainScene.render();
@@ -1575,20 +1576,25 @@ const lightingToggle = $('#lighting-toggle');
 let duringSkiHours = false;
 let nightMode = false;
 let previewUntil = 0;
+let previewMode = null;
+let dayPreview = false;
 let mapTimeTimer;
 
 function syncMapTime() {
   clearTimeout(mapTimeTimer);
   const date = new Date();
   const sun = snowbowlSunlight(date);
-  const preview = date < previewUntil;
   const wasNight = nightMode;
-  nightMode = preview ? !sun.night : sun.night;
+  const wasPreview = dayPreview;
+  if (date >= previewUntil) previewMode = null;
+  nightMode = previewMode ? previewMode === 'night' : sun.night;
+  dayPreview = previewMode === 'day';
+  $('#exit-preview').hidden = !dayPreview;
+  $('#closed-toggle').hidden = dayPreview;
   board.classList.toggle('night-mode', nightMode);
   lightingToggle.disabled = false;
   lightingToggle.querySelector('use').setAttribute('href', nightMode ? '#weather-sun' : '#moon');
-  const target = nightMode ? 'day' : 'night';
-  lightingToggle.title = preview ? 'Return to automatic lighting (' + target + ')' : 'Switch to ' + target + ' view';
+  lightingToggle.title = nightMode ? 'Preview a ski day with everything open' : 'Switch to night view';
   lightingToggle.setAttribute('aria-label', lightingToggle.title);
 
   const {opens, closes, now} = liftHoursNow(date);
@@ -1597,22 +1603,32 @@ function syncMapTime() {
   const next = now < opens ? opens : duringSkiHours ? closes : 1440 + opens;
   const delay = (next - now) * 60000 - date.getSeconds() * 1000 - date.getMilliseconds();
   mapTimeTimer = setTimeout(syncMapTime, Math.min(delay, sun.next - date));
-  if (wasOpen !== duringSkiHours || wasNight !== nightMode) {
+  if (wasPreview !== dayPreview) updateLayers();
+  else if (wasOpen !== duringSkiHours || wasNight !== nightMode) {
     terrainScene?.render();
     scheduleMountainSprites();
   }
 }
 
 lightingToggle.addEventListener('click', () => {
-  const now = new Date();
-  previewUntil = now < previewUntil ? 0 : snowbowlSunlight(now).next;
+  const sun = snowbowlSunlight(new Date());
+  previewMode = nightMode ? 'day' : sun.night ? null : 'night';
+  previewUntil = sun.next;
+  syncMapTime();
+});
+
+$('#exit-preview').addEventListener('click', () => {
+  previewMode = null;
   syncMapTime();
 });
 
 function createSprites(layer, terrain) {
-  return mountainSprites(layer, svg, (feature, type) => duringSkiHours && !nightMode &&
-    !feature.group.classList.contains('hidden') && statusFor(feature.item, type).status === 'open',
-    features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair', terrain, () => nightMode);
+  // Preview changes only the map. Report data, grooming and details stay real.
+  const active = (feature, type) => !feature.group.classList.contains('hidden') &&
+    (dayPreview || (!nightMode && duringSkiHours && statusFor(feature.item, type).status === 'open'));
+  const liftPose = lift => key(lift.name) === gondolaLiftId &&
+    (dayPreview || !gondolaServiceNotice().chairsOnly) ? 'gondola' : 'chair';
+  return mountainSprites(layer, svg, active, features, liftPose, terrain, () => nightMode);
 }
 
 async function load() {
@@ -1730,6 +1746,13 @@ async function load() {
     spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
     try { localStorage.setItem(spritesPreferenceKey, String(spritesEnabled)); } catch {}
     scheduleMountainSprites();
+  });
+  $('#find-family').addEventListener('click', () => {
+    $('.layers').open = false;
+    if (!spritesEnabled) spritesToggle.click();
+    if (!$('#layer-art').checked) $('#layer-art').click();
+    terrainScene.findFamily();
+    $('#terrain-canvas').focus({preventScroll:true});
   });
   focusButton.addEventListener('click', openDetail);
 }

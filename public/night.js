@@ -131,29 +131,35 @@ export function defineNightSprites(defs,svg) {
     draw(path,patch,step);
     defs.append(frame);
   }
+  // Both beats of the DJ animation share an outfit for the whole session.
+  const djKits = [
+    ['#ff499f','#56ffdf','#9d77ff'], ['#ff9135','#88ecff','#ff4775'],
+    ['#27dcb4','#ffdb52','#2589ff'], ['#886dff','#a2ff56','#ff9654'],
+  ];
+  const [jacket,neon,beanie] = djKits[Math.floor(Math.random()*djKits.length)];
   for (const step of [0,1]) {
     pose('dj',step,(path,patch)=>{
-      const magenta = '#ff499f', mint = '#56ffdf', vinyl = '#181535';
+      const vinyl = '#181535';
       // Headphones, a pom-pom beanie and a hand on the mixer.
-      path('M8 21v-5l5-3h7l4 4v4z',magenta);
-      path(step ? 'M8 18l-5-4v-4h3v2l5 3z' : 'M9 15l-4 4 3 3 4-4z',magenta);
+      path('M8 21v-5l5-3h7l4 4v4z',jacket);
+      path(step ? 'M8 18l-5-4v-4h3v2l5 3z' : 'M9 15l-4 4 3 3 4-4z',jacket);
       path(step ? 'M3 11V7h3v4z' : 'M5 19h4v3H5z',snow);
       path('M10 8h12v5l-3 3h-6l-3-3z','#f7ae72');
       path('M10 8h12v4H10z',vinyl);
-      patch('M12 9h3v2h-3zM17 9h3v2h-3z',mint);
-      path('M9 8V6l4-3h6l4 3v2zM14 3V1h4v2z','#9d77ff');
-      path('M7 9h3v5H7zM22 9h3v5h-3z',mint);
+      patch('M12 9h3v2h-3zM17 9h3v2h-3z',neon);
+      path('M9 8V6l4-3h6l4 3v2zM14 3V1h4v2z',beanie);
+      path('M7 9h3v5H7zM22 9h3v5h-3z',neon);
       // Twin decks and a little spectrum display on the front of the booth.
       path('M2 19h28v10H2z',vinyl);
       path('M1 18h30v4H1z','#67628d');
       for (const x of [8,24]) {
         path('M'+(x-4)+' 19h8v2h-8z',ink);
-        patch('M'+(x-1)+' 19h2v1h-2z',mint);
+        patch('M'+(x-1)+' 19h2v1h-2z',neon);
       }
       path(step ? 'M21 17h4v3h-4z' : 'M17 17h4v3h-4z',snow);
       for (let i=0;i<8;i++) {
         const h = 1+(i*3+step*2)%5;
-        patch('M'+(5+3*i)+' 28v-'+h+'h2v'+h+'z',i%2 ? mint : magenta);
+        patch('M'+(5+3*i)+' 28v-'+h+'h2v'+h+'z',i%2 ? neon : jacket);
       }
     });
     pose('pajamas',step,(path,patch)=>{
