@@ -1,4 +1,5 @@
-import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=92';
+import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=93';
+import {installSky} from './night.js?v=93';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -71,7 +72,19 @@ let forecastMode = forecast ? 'saved' : 'unavailable';
 let assets;
 let catalog;
 let notes;
-const features = {trails: new Map(), lifts: new Map()};
+// Each place has a position in the painting and local east/north metres
+// for the terrain. Humphreys Peak lies beyond the illustrated map.
+const features = {
+  trails: new Map(), lifts: new Map(),
+  places: [
+    {name: 'Agassiz Peak', kind: 'peak', art: [615,49], ground: [1661,-558]},
+    {name: 'Humphreys Peak', kind: 'peak', ground: [1640,1715]},
+    {name: 'Agassiz Lodge', kind: 'lodge', art: [731,574], ground: [-891,-37], side: -1},
+    {name: 'Hart Prairie Lodge', kind: 'lodge', art: [756,617], ground: [-1297,-11], side: 0},
+    {name: 'Fremont Bar/Restaurant', kind: 'lodge', art: [879,612], ground: [-1284,-174], side: 1},
+    {name: 'Upper Bowl', kind: 'area', art: [521,122], ground: [1385,95]},
+  ],
+};
 const parkFeatures = [];
 const indexedReport = {trails: new Map(), lifts: new Map(), parks: new Map()};
 const labelAnchors = new Map();
@@ -144,12 +157,16 @@ function skiLiftHours() {
   return opens < closes ? [opens, closes] : regularLiftHours;
 }
 
+function liftHoursNow(date = new Date()) {
+  const [opens, closes] = skiLiftHours();
+  const [hour, minute] = liftClock.format(date).split(':').map(Number);
+  return {opens, closes, now: hour * 60 + minute};
+}
+
 function liftDetailStatus(item) {
   const status = statusFor(item, 'lifts').status;
   if (dataMode !== 'live' || !navigator.onLine || !status || unavailableLifts.has(status)) return {status};
-  const [opens, closes] = skiLiftHours();
-  const [hour, minute] = liftClock.format(new Date()).split(':').map(Number);
-  const now = hour * 60 + minute;
+  const {opens, closes, now} = liftHoursNow();
   if (now < opens) {
     const openingHour = Math.floor(opens / 60);
     const openingMinute = opens % 60;
@@ -232,6 +249,7 @@ function renderReportStatus() {
 }
 
 function renderReport() {
+  syncSpriteHours();
   renderReportStatus();
   const trails = report?.trails.map(item => statusFor(item, 'trails')) ?? [];
   const lifts = report?.lifts.map(item => statusFor(item, 'lifts')) ?? [];
@@ -1551,10 +1569,30 @@ function enableConditionsPull() {
   }, {passive: true});
 }
 
+// The downloaded report can still say "open" overnight. Switch the scene at
+// the Arizona opening and closing times even if the phone stays offline.
+let duringSkiHours = false;
+let spriteHoursTimer;
+function syncSpriteHours() {
+  clearTimeout(spriteHoursTimer);
+  const date = new Date();
+  const {opens, closes, now} = liftHoursNow(date);
+  const wasOpen = duringSkiHours;
+  duringSkiHours = now >= opens && now < closes;
+  board.classList.toggle('after-hours', !duringSkiHours);
+  const next = now < opens ? opens : duringSkiHours ? closes : 1440 + opens;
+  const delay = (next - now) * 60000 - date.getSeconds() * 1000 - date.getMilliseconds();
+  spriteHoursTimer = setTimeout(syncSpriteHours, delay);
+  if (wasOpen !== duringSkiHours) {
+    if (terrainMode) terrainScene.render();
+    scheduleMountainSprites();
+  }
+}
+
 function createSprites(layer, terrain) {
-  return mountainSprites(layer, svg, (feature, type) => !feature.group.classList.contains('hidden') &&
-    (type === 'lifts' ? liftDetailStatus(feature.item) : statusFor(feature.item, type)).status === 'open',
-    features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair', terrain);
+  return mountainSprites(layer, svg, (feature, type) => duringSkiHours &&
+    !feature.group.classList.contains('hidden') && statusFor(feature.item, type).status === 'open',
+    features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair', terrain, () => !duringSkiHours);
 }
 
 async function load() {
@@ -1566,22 +1604,15 @@ async function load() {
   for (const type of ['trails', 'lifts']) {
     for (const item of assets[type]) makeFeature(item, type);
   }
+  installSky(svg);
   terrainToggle.disabled = false;
   spriteScene = createSprites($('#mountain-sprites'));
   for (const park of assets.parks ?? []) makePark(park);
-  for (const [name, x, y] of [
-    ['Agassiz Peak', 615, 29], ['Agassiz Lodge', 731, 574],
-    ['Hart Prairie Lodge', 756, 617], ['Fremont Bar/Restaurant', 879, 612],
-  ]) {
-    const label = svg('text', {x, y, class: 'map-label poi', 'text-anchor': 'middle'});
+  for (const {name, kind, art} of features.places) {
+    if (!art) continue;
+    const [x,y] = art;
+    const label = svg('text', {x, y, class: 'map-label ' + (kind === 'area' ? 'area' : 'poi'), 'text-anchor': 'middle'});
     mapLabelText(label, name, name === 'Fremont Bar/Restaurant');
-    addMapLabel(label, x, y);
-  }
-  for (const [name, x, y] of [
-    ['Upper Bowl', 521, 122],
-  ]) {
-    const label = svg('text', {x, y, class: 'map-label area', 'text-anchor': 'middle'});
-    label.textContent = name;
     addMapLabel(label, x, y);
   }
   if (!navigator.onLine && report) dataMode = 'saved';
@@ -1598,6 +1629,7 @@ async function load() {
   window.addEventListener('online', refreshLiftDetail);
   const refreshOnResume = () => {
     if (document.visibilityState !== 'visible') return;
+    syncSpriteHours();
     if (!navigator.onLine) return;
     const cutoff = Date.now() - 300000;
     if (Date.parse(report?.fetchedAt ?? '1970-01-01') < cutoff) refreshReport();

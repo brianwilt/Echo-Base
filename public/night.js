@@ -1,0 +1,182 @@
+// These sky layers live behind the map markings. The 2D silhouette follows
+// the painting in print coordinates. In 3D the mesh itself hides the sky.
+const skyline = 'M-603 -889 H1949 V260 L1250 246 1160 243 1120 230 1082 229 1060 217 1043 222 1016 210 944 226 920 216 860 174 795 138 750 106 712 74 691 64 680 50 655 34 644 28 621 46 578 62 556 62 502 83 455 94 417 83 390 94 362 88 351 103 327 110 302 125 229 130 193 105 158 129 107 138 48 157 0 170 -603 265Z';
+
+function sky(svg, painted) {
+  const id = painted ? 'print' : 'relief';
+  const layer = svg(painted ? 'g' : 'svg', {class:'night-sky','aria-hidden':'true'});
+  const defs = svg('defs');
+  layer.append(defs);
+  const gradient = (name, type, attrs, stops) => {
+    const fill = svg(type,{id:id+name,...attrs});
+    for (const [offset,color,opacity=1] of stops) {
+      fill.append(svg('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
+    }
+    defs.append(fill);
+    return 'url(#'+id+name+')';
+  };
+  const fill = gradient('dusk','linearGradient',painted ?
+    {gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:-185,y2:251} : {x1:0,x2:0,y1:0,y2:.39},[
+    [0,'#060e27'],[.36,'#13274c'],[.71,'#395186'],[1,'#b99abb'],
+  ]);
+  if (painted) {
+    layer.append(svg('rect',{x:-603,y:-889,width:2552,height:2708,fill:'#091942',opacity:.49}));
+    const clip = svg('clipPath',{id:'painted-ridge'});
+    clip.append(svg('path',{d:skyline}));
+    defs.append(clip);
+  } else {
+    layer.id = 'relief-sky';
+    layer.setAttribute('preserveAspectRatio','none');
+  }
+  const stars = svg('g', painted ? {'clip-path':'url(#painted-ridge)'} : {});
+  layer.append(stars);
+  stars.append(svg('rect',painted ? {x:-603,y:-889,width:2552,height:1200,fill} : {width:'100%',height:'100%',fill}));
+  let seed = 157;
+  const random = () => (seed = seed*16807 % 2147483647)/2147483647;
+  // A fixed star field stays still during a pan. Group faint stars into paths.
+  for (let i=0;i<3;i++) {
+    const count = (painted ? 1550 : 2200)/[1,4,19][i];
+    const radius = [.88,1.4,1.7][i];
+    let d = '';
+    for (let j=0;j<count;j++) {
+      const x = Math.round(painted ? -603+random()*2552 : random()*2200);
+      const y = Math.round(painted ? -889+random()*1140 : random()*1200);
+      d += 'M'+x+' '+y+(i===2 ? 'l.65 2.6 2.3 .5 -2.3 .5 -.65 2.6 -.65 -2.6 -2.3 -.5 2.3 -.5Z' :
+        'h'+radius+'v'+radius+'h-'+radius+'Z');
+    }
+    stars.append(svg('path',{d,fill:'#f3f8ff',opacity:[.67,.91,.95][i]}));
+  }
+  const glow = gradient('moonlight','radialGradient',{},[
+    [0,'#fffad9',.55],[.3,'#dceaff',.27],[.64,'#aecfff',.09],[1,'#92bcff',0],
+  ]);
+  const lunar = gradient('moon','radialGradient',{cx:'.32',cy:'.3',r:'.75'},[
+    [0,'#fffff6'],[.8,'#fff2cd'],[1,'#eedebc'],
+  ]);
+  const moon = svg('g',{class:'moon'});
+  moon.append(svg('circle',{r:77,fill:glow}),svg('circle',{r:18,fill:lunar}));
+  for (const [cx,cy,r] of [[-8,-6,4],[-2,-9,2],[-11,2,1.8],[3,7,3.5],[8,4,2.1],[-3,12,1.5]]) {
+    moon.append(svg('circle',{cx,cy,r,fill:'#bdb39c',opacity:.24}));
+  }
+  moon.append(svg('path',{d:'M-2 -17.9 A18 18 0 0 1 3 17.75 C18 11 16 -10 -2 -17.9',fill:'#8c90a9',opacity:.36}));
+  stars.append(moon);
+  if (painted) moon.setAttribute('transform','translate(808 46) scale(1.13)');
+  else {
+    const resize = () => {
+      const {clientWidth:w,clientHeight:h} = layer.parentElement;
+      if (!w || !h) return;
+      layer.setAttribute('viewBox','0 0 '+w+' '+h);
+      const portrait = w<h;
+      moon.setAttribute('transform','translate('+w*(portrait ? .79 : .41)+' '+h*(portrait ? .066 : .044)+') scale('+Math.min(1,w/490,h/850)+')');
+    };
+    new ResizeObserver(resize).observe(document.querySelector('#terrain-view'));
+  }
+  return layer;
+}
+
+export function installSky(svg) {
+  document.querySelector('#terrain').append(sky(svg,true));
+  document.querySelector('#terrain-view').prepend(sky(svg,false));
+}
+
+// Original 32-pixel characters. Draw each pose once, then reuse it in both maps.
+export function defineNightSprites(defs,svg) {
+  const ink = '#131f34', snow = '#fff9df', shadow = '#6597bb';
+  function pose(name,step,draw) {
+    const frame = svg('symbol',{id:'sprite-'+name+'-'+step,viewBox:'0 0 32 32'});
+    const path = (d,fill,stroke=ink,width=1.25) =>
+      frame.append(svg('path',{d,fill,stroke,'stroke-width':width,'stroke-linejoin':'round'}));
+    const patch = (d,fill) => path(d,fill,'none');
+    frame.append(svg('ellipse',{cx:16,cy:29,rx:11,ry:1.5,fill:'#1b376a',opacity:.27}));
+    draw(path,patch,step);
+    defs.append(frame);
+  }
+  for (const step of [0,1]) {
+    pose('pajamas',step,(path,patch)=>{
+      const red = '#db344d', wool = '#fff0d7';
+      // Bunny slippers and alternating steps.
+      for (const x of [step ? 8 : 10, step ? 18 : 16]) {
+        path('M'+x+' 22h6v5h2v2h-8z',red);
+        path('M'+x+' 27h4v-2h1v1h2v-1h1v2h1v3h-9z','#ff9fa9');
+        patch('M'+(x+6)+' 27h1v1h-1z',ink);
+      }
+      path('M9 13h13l2 4v6h-2v2H10v-1H8v-7z',red);
+      patch('M9 16h14v2H9zM9 20h14v2H9zM11 24h10v1H11z',wool);
+      path('M10 15H7l-2 3v5h4v-3h2z',red);
+      patch('M6 19h4v2H6z',wool);
+      path('M5 22h4v3H5zM23 17h4v4h-4z',snow);
+      path('M10 7h12l2 3v4l-3 2h-2v1h-7v-2H9v-2H7v-3h2z',snow);
+      path('M14 9h9v5h-2v1h-6v-1h-2v-4z','#76cfeb');
+      patch('M15 11h3v1h-3zM20 11h3v1h-3zM18 13h2v1h-2z',ink);
+      path('M5 8V5l4-2h4V2h5v1h3v2h2v3H10V6H8v2z',red);
+      patch('M12 3h3v2h-3zM16 5h3v2h-3z',wool);
+      path('M9 7h15v3H9zM3 7h4v4H3z',snow);
+    });
+    pose('bear',step,(path,patch)=>{
+      const fur = '#3d3740';
+      path(step ? 'M8 21h4l3 8H9zM19 19h4l-1 9h-5z' : 'M8 20h4l-2 8H5zM18 20h4l4 8h-5z','#211e2c');
+      path('M3 18l3-4h4v-2h7l3 2h2v-3h3v3l3 2v3h3v3l-3 2h-5l-2-2h-2v2H8l-4-2z',fur);
+      patch('M5 18l3-3h4v-2h5v2h-4v1H9v2z','#71616a');
+      path(step ? 'M5 20h5l-2 7h2v2H4zM17 20h4l2 7h2v2h-6z' :
+        'M5 20h5l2 7h2v2H8zM17 20h4l-2 7h2v2h-6z',fur);
+      path('M19 16v-4h3v3',fur);
+      patch('M24 20h6v2h-2v1h-4z','#e3aa74');
+      patch('M24 17h2v2h-2z',snow);
+      patch('M29 19h2v2h-2zM25 17h1v2h-1z',ink);
+    });
+    pose('deer',step,(path,patch)=>{
+      const fur = '#bc723b';
+      path(step ? 'M8 20l4 8h2M17 20l-3 8h2' : 'M8 20l-3 8h2M17 20l4 8h2','none','#543425',2);
+      path(step ? 'M9 20l-2 4-4 5h2M16 20l2 4 5 5h2' : 'M6 20l5 9h2M18 20l-3 9h2','none',ink,2.5);
+      path('M4 17l4-2h9l4-6h4l2 3h3v3h-6l-3 5-4 2H7l-3-2z',fur);
+      patch('M7 20h10l3-1-3 2H8zM21 16l3-4 2 2h-3l-2 5zM5 17h3v3H5z',snow);
+      path('M4 19l-2-4 4 1 1 2',snow);
+      path('M22 10l-5-3 1 4 4 1M24 10l3-4 1 3-3 3',fur);
+      path('M22 10l-2-4h-3V3m3 3V2m4 8 1-5h3V2m-3 3V1','none','#603720',1.55);
+      patch('M24 11h1.6v1.6H24zM28 12h2v2h-2z',ink);
+    });
+    pose('fox',step,(path,patch)=>{
+      path('M13 22L7 18H1l4 5 7 2z','#8c8793');
+      patch('M2 19h4l-1 3z',ink);
+      path(step ? 'M13 22l-3 7h2M21 22l4 7h2M16 22l2 6M23 22l-4 6' :
+        'M13 22l3 7h2M21 22l-1 7h2M16 22l-4 6M23 22l4 6','none',ink,2);
+      path('M10 22l4-4h6l2-2-1-5 4 3 3-3v6l3 2-3 2h-3l-3 4H12z','#d86629');
+      patch('M11 22l3-3h7l2-2-1-3 3 3-2 3-6 1-4 2z','#9ba8b9');
+      patch('M14 23h7l2-3 2-2 4 2h-4l-3 4h-8z',snow);
+      patch('M25 16h2v2h-2zM29 18h2v2h-2z',ink);
+    });
+  }
+}
+
+// A pair of anchors for each clearing, in map points and in terrain metres.
+const habitats = [
+  ['pajamas',638,440,-195,-57], ['deer',523,361,353,74],
+  ['bear',735,351,275,-362], ['fox',498,502,-428,209],
+  ['deer',683,532,-780,97], ['bear',849,463,-814,-434],
+  ['pajamas',763,655,-1360,0], ['fox',593,752,-1390,275],
+  ['deer',936,531,-1040,-590], ['bear',449,628,-1020,367],
+  ['fox',555,236,919,-99], ['deer',689,261,688,-411],
+  ['bear',431,413,125,303], ['fox',782,403,-242,-473],
+];
+
+export function nightWalkers(layer,svg,terrain,place,visible) {
+  const animals = habitats.map(([kind,x,y,east,north])=>({
+    kind,x,y,ground:[east,north],phase:Math.random()*Math.PI*2,
+    speed:kind==='fox' ? .54 : kind==='bear' ? .21 : .32,
+    node:svg('use',{width:64,height:64,'data-sprite':kind==='pajamas' ? 'yeti' : kind,'data-night':kind}),
+  }));
+  function clear() {
+    for (const {node} of animals) node.remove();
+  }
+  function draw(now) {
+    for (const a of animals) {
+      const [x,y] = terrain ? terrain.position(a.ground) : [a.x,a.y];
+      if (!visible({x,y},30)) { a.node.remove(); continue; }
+      const t = a.phase + now/1000*a.speed;
+      const step = Math.floor(Math.sin(t)*10) & 1;
+      const point = {x:x+Math.sin(t)*19,y:y+Math.sin(t*2)*2-step*.5};
+      if (!a.node.parentNode) layer.append(a.node);
+      place(a.node,a.kind+'-'+step,point,Math.cos(t)>0 ? 1 : -1);
+    }
+  }
+  return {draw,clear};
+}

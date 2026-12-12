@@ -1,3 +1,5 @@
+import {defineNightSprites, nightWalkers} from './night.js?v=93';
+
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
 const downhillSpeed = {green: 8, blue: 14, black: 22, expert: 24};
@@ -196,6 +198,7 @@ function actorKey(route, slot = 0) {
 function defineSprites(layer, svg) {
   const definitions = svg('defs');
   layer.append(definitions);
+  defineNightSprites(definitions,svg);
   for (const [atlas, columns, poses] of sheets) {
     poses.forEach((pose, index) => {
       const frame = svg('symbol', {id: 'sprite-' + pose, viewBox: `0 0 ${cellSize} ${cellSize}`, overflow: 'hidden'});
@@ -251,9 +254,10 @@ function paintedRoutes(featureMaps, svg) {
 
 // Share the same atlas, physics and cast between both views. The 3D camera
 // supplies projected samples in place of the static paths on the painting.
-export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terrain) {
+export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terrain, afterHours) {
   if (!terrain) defineSprites(layer, svg);
   const routes = terrain?.routes ?? paintedRoutes(featureMaps, svg);
+  const wildlife = nightWalkers(layer,svg,terrain,place,visible);
   const actors = new Map();
   const lodgeGuests = new Map();
   const lodgeScenes = lodges.map(lodge => ({...lodge, facing: Math.random() < .5 ? -1 : 1}));
@@ -299,6 +303,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     timer = null;
     for (const {node} of actors.values()) node.remove();
     actors.clear();
+    wildlife.clear();
     for (const {node} of lodgeGuests.values()) node.remove();
     lodgeGuests.clear();
     showSnowboardBreaks(0);
@@ -396,6 +401,10 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       sidekick.node.remove();
       sidekick = null;
     }
+    if (afterHours()) {
+      roaming?.node.remove();
+      roaming = null;
+    } else wildlife.clear();
     showLodgeGuests(pixelsPerUnit);
     showSnowboardBreaks(pixelsPerUnit);
 
@@ -408,7 +417,8 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     if (node.getAttribute('href') !== href) node.setAttribute('href', href);
     const lift = pose === 'chair' || pose === 'gondola';
     const anchor = lift ? 8 : 58;
-    const spriteSize = lift ? size * 1.47 : pose.startsWith('yeti') ? size * 1.1 :
+    const spriteSize = node.dataset.night ? size * (node.dataset.night==='fox' ? 1.12 : 1.47) :
+      lift ? size * 1.47 : pose.startsWith('yeti') ? size * 1.1 :
       (/^(kid|dog|penguin)/.test(pose) || node.dataset.character === 'kid') ? size * .85 : size;
     const tumble = spin ? `rotate(${spin.toFixed(1)} 0 ${(-26 * spriteSize).toFixed(2)}) ` : '';
     const transform = `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) ` + tumble +
@@ -620,7 +630,8 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     const now = performance.now();
     for (const actor of actors.values()) drawActor(actor, now);
     for (const guest of lodgeGuests.values()) drawLodgeGuest(guest, now);
-    if (!reducedMotion.matches) drawCameos(now);
+    if (afterHours()) wildlife.draw(reducedMotion.matches ? 0 : now);
+    else if (!reducedMotion.matches) drawCameos(now);
   }
 
   return {show, stop, setOpacity};

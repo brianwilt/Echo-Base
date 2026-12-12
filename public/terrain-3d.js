@@ -19,7 +19,7 @@ void main() {
 const fragmentShader = `#version 300 es
 precision highp float;
 uniform sampler2D regional, local;
-uniform bool imagery;
+uniform bool imagery, night;
 in vec3 ground;
 in vec2 slope;
 in float depth;
@@ -42,7 +42,11 @@ void main() {
   surface *= mix(vec3(.51,.69,.94),vec3(1.12,1.07,1.03),smoothstep(-.27,.91,light));
   float haze = smoothstep(600.,7100.,depth);
   float horizon = smoothstep(5150.,6550.,max(abs(ground.x),abs(ground.y)));
-  color = vec4(mix(surface,vec3(.71,.85,.96),.65*haze),1.-horizon);
+  if (night) {
+    surface = surface * vec3(.46,.56,.72) + vec3(.01,.02,.07);
+    surface = mix(surface,vec3(.26,.34,.54),.7*haze);
+  } else surface = mix(surface,vec3(.71,.85,.96),.65*haze);
+  color = vec4(surface,1.-horizon);
 }`;
 
 function buildProgram(gl) {
@@ -131,6 +135,7 @@ function renderer(gl, {vertices,triangles}, images) {
     gl.uniform3fv(uniform('awayAxis'),away);
     gl.uniform2f(uniform('scale'),2*scale/width,2*scale/height);
     gl.uniform2f(uniform('offset'),2*cx/width-1,1-2*cy/height);
+    gl.uniform1i(uniform('night'),document.querySelector('#map-board').classList.contains('after-hours'));
     gl.uniform1i(uniform('imagery'),document.querySelector('#layer-art').checked);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.drawElements(gl.TRIANGLES,triangles.length,gl.UNSIGNED_INT,0);
@@ -154,7 +159,6 @@ function camera(width,height,{yaw,pitch,zoom,x,y}) {
 }
 
 const distance = ([x,y],[u,v]) => Math.hypot(x-u,y-v);
-const peaks = [['Agassiz Peak',[1661,-558]],['Humphreys Peak',[1640,1715]]];
 
 // Geographic points stay fixed for the lifetime of each actor. Reproject them
 // when the camera moves, leaving animation ticks independent of WebGL draws.
@@ -200,6 +204,7 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
   let project;
   const positions = {
     routes:tracks,
+    position:xy=>project(field.point(xy)),
     guest(name,x,y) {
       const [east,north,u,v] = lodges[name];
       const [px,py] = project(field.point([east-(y-v)*2,north-(x-u)*2]));
@@ -263,6 +268,12 @@ function polygon(points,project) {
 function labelPlanner(ctx) {
   let key, plan;
   const fractions = [.5,.35,.65,.22,.78,.1,.9];
+  function lodgeOffsets(side,dx) {
+    // Keep the two base lodges clear of the lift bases and park badges.
+    const below = [[28,36],[36,43],[0,44],[12,56]];
+    const beside = [0,18,-18,32,-32].map(d=>[(side || -1)*(dx+12),d]);
+    return side ? [...beside,...below] : [...below,...beside];
+  }
   function layout(home, entries, font) {
     const nextKey = [home.width,home.height,...entries.map(r=>r.id+Number(r.closed))].join('/');
     if (nextKey===key) return plan;
@@ -272,9 +283,11 @@ function labelPlanner(ctx) {
     const rows = entries.map(r=>{
       const pts = r.primary.map(home.project);
       const length = pts.slice(1).reduce((d,p,i)=>d+distance(p,pts[i]),0);
-      const priority = (r.closed ? -10000 : 0) + (r.peak ? 5000 : r.park ? 3500 : r.lift ? 2500 : 0) + length;
-      const w = ctx.measureText(r.text).width+(r.lift ? 32 : r.park ? 12 : 6);
-      return {...r,pts,length,priority,w,h:r.lift ? 23 : 17};
+      const priority = (r.closed ? -10000 : 0) +
+        (r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : 0) + length;
+      const w = Math.max(...r.text.split('\n').map(line=>ctx.measureText(line).width))+
+        (r.lift ? 32 : r.park ? 12 : 6);
+      return {...r,pts,length,priority,w,h:r.lift ? 23 : r.kind==='lodge' ? 32 : 17};
     }).sort((a,b)=>b.priority-a.priority);
     for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5]) {
       const occupied = [];
@@ -283,7 +296,8 @@ function labelPlanner(ctx) {
       }
       for (const slot of plan.values()) reserve(slot);
       for (const r of rows) {
-        if (plan.has(r.id) || (r.pts.length>1 && r.length*level<(r.lift?50:36))) continue;
+        // Short carpets can remain below the length threshold even at maximum zoom.
+        if (plan.has(r.id) || (level<4.6 && r.pts.length>1 && r.length*level<(r.lift?50:36))) continue;
         const {pts,w,h} = r;
         search: for (const fraction of pts.length===1 ? [0] : fractions) {
           const index = Math.round((pts.length-1)*fraction);
@@ -294,9 +308,12 @@ function labelPlanner(ctx) {
           angle = clamp(angle,-1.22,1.22);
           const a = Math.sin(angle), b = Math.cos(angle);
           const dx = (w*Math.abs(b)+h*Math.abs(a))/2, dy = (w*Math.abs(a)+h*Math.abs(b))/2;
-          const shifts = r.peak ? [-11] : r.park ? [0,12,-12,20,-20] : r.lift || pts.length===1 ? [0] : [-10,10];
-          for (const d of shifts) {
-            const ox = -d*a, oy = d*b;
+          let shifts = pts.length===1 ? [0] : [-10,10];
+          if (r.kind==='peak') shifts = [py<60 ? 47 : -11];
+          if (r.park) shifts = [0,12,-12,20,-20];
+          if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
+          const offsets = r.kind==='lodge' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
+          for (const [ox,oy] of offsets) {
             const x = px*level+ox, y = py*level+oy;
             if (occupied.some(o=>Math.abs(x-o.x)<dx+o.dx+3 && Math.abs(y-o.y)<dy+o.dy+2)) continue;
             const slot = {index,w,h,px,py,angle,dx,dy,ox,oy,level};
@@ -361,21 +378,36 @@ function labelPlanner(ctx) {
         ctx.roundRect(-5,-2,10,7,2); ctx.stroke();
         ctx.restore();
         ctx.translate(8,0);
-      } else {
-        ctx.lineWidth = 3.4;
-        ctx.strokeStyle = r.active ? '#ffdb66' : '#f3fbff';
-        ctx.strokeText(r.text,0,0);
-        ctx.fillStyle = r.color || '#183b4e';
+      } else if (r.kind==='lodge') {
+        // A short leader points to the building without obscuring its entrance.
+        ctx.beginPath();
+        ctx.moveTo(-ox,-oy);
+        ctx.lineTo(clamp(-ox,-dx,dx),clamp(-oy,-dy,dy));
+        ctx.strokeStyle = '#f3fbff'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = '#183b4e'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(-ox,-oy,3.5,0,Math.PI*2);
+        ctx.fillStyle = '#183b4e'; ctx.fill();
+        ctx.strokeStyle = '#f3fbff'; ctx.lineWidth = 1.5; ctx.stroke();
       }
-      ctx.fillText(r.text,0,0);
+      const rows = r.text.split('\n');
+      rows.forEach((line,i)=>{
+        const y = (i-(rows.length-1)/2)*14;
+        if (!r.lift && !r.park) {
+          ctx.lineWidth = 3.4;
+          ctx.strokeStyle = r.active ? '#ffdb66' : '#f3fbff';
+          ctx.strokeText(line,0,y);
+          ctx.fillStyle = r.color || '#183b4e';
+        }
+        ctx.fillText(line,0,y);
+      });
       ctx.restore();
-      if (!r.peak && opacity>.5) hits.push({r,x,y,w,h,angle});
+      if (!r.kind && opacity>.5) hits.push({r,x,y,w,h,angle});
     }
     return hits;
   };
 }
 
-function drawRoutes(ctx, view, routes, summits, parks, boundary, drawLabels, home, zoom) {
+function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom) {
   const {project,width,height} = view;
   const lines = [], parkAreas = [];
   ctx.clearRect(0,0,width,height);
@@ -437,7 +469,7 @@ function drawRoutes(ctx, view, routes, summits, parks, boundary, drawLabels, hom
       }
     }
   }
-  const hits = drawLabels([...summits,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
+  const hits = drawLabels([...places,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
   return (x,y) => {
     for (const hit of hits) {
       const dx = x-hit.x, dy = y-hit.y, c = Math.cos(hit.angle), s = Math.sin(hit.angle);
@@ -486,11 +518,14 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     for (const feature of features[type].values()) {
       const parts = data[type][feature.item.name].map(path=>path.map(field.point));
       const primary = parts.reduce((a,b)=>a.length>b.length?a:b);
-      const text = (feature.item.grade==='expert' ? '◆◆ ' : '')+feature.item.name;
+      const text = feature.label.textContent;
       routes.push({feature,type,parts,primary,id:type+'/'+feature.item.name,text,lift:type==='lifts',color:colors[feature.item.grade]});
     }
   }
-  const summits = peaks.map(([name,xy])=>({id:name,peak:true,text:'▲ '+name,primary:[field.point(xy)]}));
+  const places = features.places.map(({name,kind,ground,side})=>{
+    const text = kind==='peak' ? '▲ '+name : kind==='lodge' ? name.replace(/ (\S+)$/, '\n$1') : name;
+    return {id:name,kind,side,text,primary:[field.point(ground)]};
+  });
   const parks = parkFeatures.map(feature=>{
     const {name,sizes} = feature.park;
     const points = drape(data.parks[name],field);
@@ -523,7 +558,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     paint(v);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,summits,parks,boundary,drawLabels,camera(v.width,v.height,initial()),state.zoom);
+    hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,initial()),state.zoom);
     if (sprites) crowd.update(v,state.zoom);
   }
   function render() {

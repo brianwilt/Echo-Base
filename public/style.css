@@ -236,3 +236,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
   .terrain-status{top:calc(var(--safe-top) + 104px)}
   .terrain-credit{bottom:calc(var(--nav-clearance) + 9px);border-radius:0 6px 6px 0}
 }
+
+.night-sky{display:none;pointer-events:none}
+.after-hours .night-sky{display:block}
+.after-hours .terrain-view{background:#101e3a}
+#relief-sky{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
