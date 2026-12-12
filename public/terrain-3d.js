@@ -156,16 +156,228 @@ function camera(width,height,{yaw,pitch,zoom,x,y}) {
 const distance = ([x,y],[u,v]) => Math.hypot(x-u,y-v);
 const peaks = [['Agassiz Peak',[1661,-558]],['Humphreys Peak',[1640,1715]]];
 
-function drawRoutes(ctx, view, routes, summits) {
-  const {project,width,height} = view;
-  const occupied = [], hits = [], lines = [];
-  const origin = ctx.canvas.getBoundingClientRect();
-  for (const control of document.querySelectorAll('.map-controls button,.layers summary,#terrain-toggle,.terrain-credit,.zoom,.mobile-nav')) {
-    const rect = control.getBoundingClientRect();
-    if (rect.width) occupied.push({x:rect.left-origin.left+rect.width/2,y:rect.top-origin.top+rect.height/2,
-      dx:rect.width/2,dy:rect.height/2});
+// Geographic points stay fixed for the lifetime of each actor. Reproject them
+// when the camera moves, leaving animation ticks independent of WebGL draws.
+function terrainCrowd(routes, field, createSprites, spriteOpacity) {
+  const layer = document.querySelector('#terrain-sprites');
+  const carpets = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
+  const tracks = [];
+  const metres = 2.6;
+  function track(route, path, lane) {
+    const {feature,type,lift} = route;
+    const {name} = feature.item;
+    const points = [];
+    let length = 0;
+    for (let i=1; i<path.length; i++) {
+      const a = path[i-1], b = path[i], span = distance(a,b);
+      const count = Math.ceil(span/10);
+      length += span;
+      for (let j=0; j<count; j++) points.push(field.point([
+        a[0]+(b[0]-a[0])*j/count, a[1]+(b[1]-a[1])*j/count,
+      ]));
+    }
+    if (!points.length) return;
+    points.push(field.point(path.at(-1)));
+    tracks.push({feature,type,points,length:length/metres,phase:Math.random(),
+      track:lane,carpet:lift && carpets.has(name),catwalk:!lift && (name.includes('Catwalk') || name==='Ridgeway'),
+      samples:points.map(()=>({x:0,y:0}))});
   }
-  const phone = width < 600;
+  for (const route of routes) {
+    const path = route.primary;
+    track(route,path);
+    if (route.feature.item.name==='Aspen Meadows') {
+      for (const [i,offset] of [30,57,83,-28].entries()) {
+        track(route,path.map(([x,y],j)=>[x,y+offset*Math.sin(Math.PI*j/path.length)]),i);
+      }
+    }
+  }
+  const lodges = {
+    'Agassiz Lodge': [-881,-29,710,565],
+    'Hart Prairie Lodge': [-1282,6,737,635],
+    'Fremont Bar/Restaurant': [-1326,-122,847,615],
+  };
+  const clearings = [[-750,216],[-1320,240],[652,-86],[-1012,-211]].map(field.point);
+  let project;
+  const positions = {
+    routes:tracks,
+    guest(name,x,y) {
+      const [east,north,u,v] = lodges[name];
+      const [px,py] = project(field.point([east-(y-v)*2,north-(x-u)*2]));
+      return {x:px,y:py};
+    },
+    clearings:()=>clearings.map(project),
+    clearing:i=>project(clearings[i]),
+  };
+  const scene = createSprites(layer,positions);
+  let running = false;
+  function stop() {
+    if (running) scene.stop();
+    running = false;
+  }
+  function update(view, zoom) {
+    const pixels = view.scale*metres;
+    const opacity = spriteOpacity(pixels,zoom,view.width<760);
+    if (opacity < .005) return stop();
+    project = point => {
+      const [x,y] = view.project(point);
+      return [x/pixels,y/pixels];
+    };
+    for (const {points,samples} of tracks) {
+      for (let i=0;i<points.length;i++) {
+        const p = samples[i];
+        [p.x,p.y] = project(points[i]);
+      }
+    }
+    const width = view.width/pixels, height = view.height/pixels;
+    layer.setAttribute('viewBox', '0 0 '+width+' '+height);
+    scene.show({x:0,y:0,width,height},pixels,opacity);
+    running = true;
+  }
+  return {update,stop};
+}
+
+// Sample the long edges as well as the vertices so the boundary hugs the ridges.
+function drape(points,field) {
+  const result = [];
+  for (let i=0;i<points.length;i++) {
+    const a = points[i], b = points[(i+1)%points.length];
+    const n = Math.ceil(distance(a,b)/18);
+    for (let j=0;j<n;j++) result.push(field.point([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]));
+  }
+  return result;
+}
+
+function polygon(points,project) {
+  const path = new Path2D();
+  points.forEach((point,i)=>{
+    const [x,y] = project(point);
+    if (i) path.lineTo(x,y);
+    else path.moveTo(x,y);
+  });
+  path.closePath();
+  return path;
+}
+
+// Solve for the entire mountain at a few zoom levels, always in the home
+// orientation. No screen-edge tests or placement searches during gestures.
+function labelPlanner(ctx) {
+  let key, plan;
+  const fractions = [.5,.35,.65,.22,.78,.1,.9];
+  function layout(home, entries, font) {
+    const nextKey = [home.width,home.height,...entries.map(r=>r.id+Number(r.closed))].join('/');
+    if (nextKey===key) return plan;
+    key = nextKey;
+    plan = new Map();
+    ctx.font = font;
+    const rows = entries.map(r=>{
+      const pts = r.primary.map(home.project);
+      const length = pts.slice(1).reduce((d,p,i)=>d+distance(p,pts[i]),0);
+      const priority = (r.closed ? -10000 : 0) + (r.peak ? 5000 : r.park ? 3500 : r.lift ? 2500 : 0) + length;
+      const w = ctx.measureText(r.text).width+(r.lift ? 32 : r.park ? 12 : 6);
+      return {...r,pts,length,priority,w,h:r.lift ? 23 : 17};
+    }).sort((a,b)=>b.priority-a.priority);
+    for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5]) {
+      const occupied = [];
+      function reserve(slot) {
+        occupied.push({...slot,x:slot.px*level+slot.ox,y:slot.py*level+slot.oy});
+      }
+      for (const slot of plan.values()) reserve(slot);
+      for (const r of rows) {
+        if (plan.has(r.id) || (r.pts.length>1 && r.length*level<(r.lift?50:36))) continue;
+        const {pts,w,h} = r;
+        search: for (const fraction of pts.length===1 ? [0] : fractions) {
+          const index = Math.round((pts.length-1)*fraction);
+          const [px,py] = pts[index];
+          const before = pts[Math.max(0,index-2)], after = pts[Math.min(pts.length-1,index+2)];
+          let angle = r.lift ? 0 : Math.atan2(after[1]-before[1],after[0]-before[0]);
+          if (Math.abs(angle)>Math.PI/2) angle -= Math.sign(angle)*Math.PI;
+          angle = clamp(angle,-1.22,1.22);
+          const a = Math.sin(angle), b = Math.cos(angle);
+          const dx = (w*Math.abs(b)+h*Math.abs(a))/2, dy = (w*Math.abs(a)+h*Math.abs(b))/2;
+          const shifts = r.peak ? [-11] : r.park ? [0,12,-12,20,-20] : r.lift || pts.length===1 ? [0] : [-10,10];
+          for (const d of shifts) {
+            const ox = -d*a, oy = d*b;
+            const x = px*level+ox, y = py*level+oy;
+            if (occupied.some(o=>Math.abs(x-o.x)<dx+o.dx+3 && Math.abs(y-o.y)<dy+o.dy+2)) continue;
+            const slot = {index,w,h,px,py,angle,dx,dy,ox,oy,level};
+            plan.set(r.id,slot);
+            reserve(slot);
+            break search;
+          }
+        }
+      }
+    }
+    return plan;
+  }
+  return (entries,home,view,zoom)=>{
+    const font = 'bold '+(view.width<600 ? 13 : 12)+'px system-ui, sans-serif';
+    const slots = layout(home,entries,font);
+    const hits = [], placed = [];
+    ctx.clearRect(0,0,view.width,view.height);
+    ctx.font = font;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const byId = new Map(entries.map(r=>[r.id,r]));
+    for (const [id,slot] of slots) {
+      const r = byId.get(id);
+      const {index,w,h,angle,dx,dy,ox,oy,level} = slot;
+      const [px,py] = view.project(r.primary[index]);
+      const x = px+ox, y = py+oy;
+      // Fade in additional names progressively. A partial label stays attached
+      // to the same point even as it passes under controls or off the screen.
+      let opacity = r.active || level===1 ? 1 : clamp((zoom/level-.83)/.17,0,1);
+      if (!r.active) {
+        for (const o of placed) {
+          const gap = Math.max(Math.abs(x-o.x)-dx-o.dx,Math.abs(y-o.y)-dy-o.dy);
+          if (gap<0) opacity = Math.min(opacity,1-o.opacity*clamp(-gap/12,0,1));
+        }
+      }
+      if (!opacity) continue;
+      placed.push({x,y,dx,dy,opacity});
+      if (x+dx<0 || y+dy<0 || x-dx>view.width || y-dy>view.height) continue;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(angle);
+      ctx.globalAlpha = opacity*(r.closed && !r.park ? .52 : 1);
+      if (r.park) {
+        ctx.fillStyle = r.closed ? '#536671' : '#bd520b';
+        ctx.strokeStyle = '#ffedd7';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 11px system-ui,sans-serif';
+      } else if (r.lift) {
+        ctx.fillStyle = r.active ? '#ffdb66' : '#112d45';
+        ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,6); ctx.fill();
+        ctx.fillStyle = r.active ? '#17283e' : '#fff';
+        ctx.save();
+        ctx.translate(-w/2+13,0);
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(-6,-4); ctx.lineTo(6,-7);
+        ctx.moveTo(0,-5.5); ctx.lineTo(0,5);
+        ctx.roundRect(-5,-2,10,7,2); ctx.stroke();
+        ctx.restore();
+        ctx.translate(8,0);
+      } else {
+        ctx.lineWidth = 3.4;
+        ctx.strokeStyle = r.active ? '#ffdb66' : '#f3fbff';
+        ctx.strokeText(r.text,0,0);
+        ctx.fillStyle = r.color || '#183b4e';
+      }
+      ctx.fillText(r.text,0,0);
+      ctx.restore();
+      if (!r.peak && opacity>.5) hits.push({r,x,y,w,h,angle});
+    }
+    return hits;
+  };
+}
+
+function drawRoutes(ctx, view, routes, summits, parks, boundary, drawLabels, home, zoom) {
+  const {project,width,height} = view;
+  const lines = [], parkAreas = [];
   ctx.clearRect(0,0,width,height);
   ctx.lineJoin = ctx.lineCap = 'round';
   ctx.textAlign = 'center';
@@ -177,6 +389,22 @@ function drawRoutes(ctx, view, routes, summits) {
     ctx.stroke(path);
     ctx.globalAlpha = 1;
   }
+  if (document.querySelector('#layer-boundary').checked) {
+    const outline = polygon(boundary,project);
+    ctx.setLineDash([9,9]);
+    stroke(outline,'#3f361f',4,.48);
+    stroke(outline,'#ffe47b',2.5);
+    ctx.setLineDash([]);
+  }
+  for (const park of parks) {
+    if (park.feature.path.classList.contains('hidden')) continue;
+    const closed = park.feature.path.classList.contains('is-closed');
+    const path = polygon(park.points,project);
+    ctx.fillStyle = closed ? '#70839388' : '#ff902c9c';
+    ctx.fill(path);
+    stroke(path,closed ? '#677482' : '#e9781e',1.4,.9);
+    parkAreas.push({...park,closed,path});
+  }
   for (const r of routes) {
     const {group,label} = r.feature;
     const active = group.classList.contains('is-selected');
@@ -185,19 +413,12 @@ function drawRoutes(ctx, view, routes, summits) {
     if (hidden && !named) continue;
     const closed = group.classList.contains('is-closed') && !active;
     const path = new Path2D();
-    let longest = [], length = -1;
     for (const part of r.parts) {
-      const pts = part.map(project);
-      let len = 0;
-      path.moveTo(...pts[0]);
-      for (let i=1; i<pts.length; i++) {
-        path.lineTo(...pts[i]);
-        len += distance(pts[i],pts[i-1]);
-      }
-      if (len > length) { length = len; longest = pts; }
+      path.moveTo(...project(part[0]));
+      for (let i=1; i<part.length; i++) path.lineTo(...project(part[i]));
     }
     const groomed = !!group.querySelector('.groomed:not(.hidden)');
-    lines.push({...r, active, closed, hidden, named, path, groomed, length, pts:longest});
+    lines.push({...r, active, closed, hidden, named, path, groomed});
   }
   lines.sort((a,b) => a.active-b.active || b.closed-a.closed || a.lift-b.lift);
   for (const r of lines) {
@@ -209,74 +430,14 @@ function drawRoutes(ctx, view, routes, summits) {
     if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 4.4 : 5.2,.94);
     stroke(r.path,r.color,r.lift ? 2.4 : 3,r.closed ? .5 : 1);
     if (r.lift) {
-      for (const p of [r.pts[0],r.pts.at(-1)]) {
+      for (const p of [project(r.primary[0]),project(r.primary.at(-1))]) {
         ctx.beginPath(); ctx.arc(...p,3.8,0,Math.PI*2);
         ctx.fillStyle = r.color; ctx.fill();
         ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5; ctx.stroke();
       }
     }
   }
-  function labelAt(text,x,y,angle,r) {
-    const lift = r?.lift;
-    ctx.font = 'bold '+(phone ? 13 : 12)+'px system-ui, sans-serif';
-    const w = ctx.measureText(text).width + (lift ? 32 : 6);
-    const h = lift ? 23 : 17;
-    const a = Math.abs(Math.sin(angle)), b = Math.abs(Math.cos(angle));
-    const dx = (w*b+h*a)/2, dy = (w*a+h*b)/2;
-    if (x < dx || x > width-dx || y < dy || y > height-dy) return false;
-    if (occupied.some(o => Math.abs(x-o.x)<dx+o.dx+3 && Math.abs(y-o.y)<dy+o.dy+2)) return false;
-    occupied.push({x,y,dx,dy});
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.rotate(angle);
-    if (r?.closed) ctx.globalAlpha = .52;
-    if (lift) {
-      ctx.fillStyle = r.active ? '#ffdb66' : '#112d45';
-      ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,6); ctx.fill();
-      ctx.fillStyle = r.active ? '#17283e' : '#fff';
-      ctx.save();
-      ctx.translate(-w/2+13,0);
-      ctx.strokeStyle = ctx.fillStyle;
-      ctx.lineWidth = 1.35;
-      ctx.beginPath();
-      ctx.moveTo(-6,-4); ctx.lineTo(6,-7);
-      ctx.moveTo(0,-5.5); ctx.lineTo(0,5);
-      ctx.roundRect(-5,-2,10,7,2); ctx.stroke();
-      ctx.restore();
-      ctx.translate(8,0);
-    } else {
-      ctx.lineWidth = 3.4;
-      ctx.strokeStyle = r?.active ? '#ffdb66' : '#f3fbff';
-      ctx.strokeText(text,0,0);
-      ctx.fillStyle = r?.color || '#183b4e';
-    }
-    ctx.fillText(text,0,0);
-    ctx.restore();
-    if (r) hits.push({r,x,y,w,h,angle});
-    return true;
-  }
-  for (const [name,point] of summits) {
-    const [x,y] = project(point);
-    if (!labelAt('▲ '+name,x,y-10,0) && y > 0 && y < height) {
-      labelAt('▲ '+name,x,y+36,0);
-    }
-  }
-  const priority = r => (r.active ? 1e5 : 0) + (r.closed ? -1e4 : 0) + (r.lift ? 2500 : 0) + r.length;
-  for (const r of [...lines].sort((a,b)=>priority(b)-priority(a))) {
-    if (!r.named) continue;
-    const text = (r.feature.item.grade === 'expert' ? '◆◆ ' : '') + r.feature.item.name;
-    if (r.pts.length === 1) { labelAt(text,...r.pts[0],0,r); continue; }
-    if (!r.active && r.length < (r.lift ? 50 : 36)) continue;
-    for (const fraction of [.5,.35,.65,.22,.78,.1,.9]) {
-      const i = Math.round((r.pts.length-1)*fraction);
-      const before = r.pts[Math.max(0,i-2)], after = r.pts[Math.min(r.pts.length-1,i+2)];
-      let angle = r.lift ? 0 : Math.atan2(after[1]-before[1],after[0]-before[0]);
-      if (Math.abs(angle)>Math.PI/2) angle -= Math.sign(angle)*Math.PI;
-      const [x,y] = r.pts[i];
-      const shifts = r.lift ? [0] : [-10,10];
-      if (shifts.some(d => labelAt(text,x-d*Math.sin(angle),y+d*Math.cos(angle),angle,r))) break;
-    }
-  }
+  const hits = drawLabels([...summits,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
   return (x,y) => {
     for (const hit of hits) {
       const dx = x-hit.x, dy = y-hit.y, c = Math.cos(hit.angle), s = Math.sin(hit.angle);
@@ -284,7 +445,10 @@ function drawRoutes(ctx, view, routes, summits) {
     }
     ctx.save();
     ctx.resetTransform();
-    const ordered = lines.reverse();
+    for (const park of parkAreas) {
+      if (ctx.isPointInPath(park.path,x,y)) { ctx.restore(); return park; }
+    }
+    const ordered = [...lines].reverse();
     for (const size of [8,24]) {
       ctx.lineWidth = size;
       const hit = ordered.find(r => !r.hidden && ctx.isPointInStroke(r.path,x,y));
@@ -294,10 +458,13 @@ function drawRoutes(ctx, view, routes, summits) {
   };
 }
 
-export async function createTerrain(canvas, overlay, version, features, select) {
+export async function createTerrain(canvas, overlay, version, features, parkFeatures, createSprites, spriteOpacity, select) {
   const gl = canvas.getContext('webgl2',{alpha:true, premultipliedAlpha:false, antialias:false});
   if (!gl) throw new Error('3D terrain requires WebGL');
-  const ctx = overlay.getContext('2d');
+  const lineLayer = document.querySelector('#terrain-lines');
+  const ctx = lineLayer.getContext('2d');
+  const labels = overlay.getContext('2d');
+  const drawLabels = labelPlanner(labels);
   const url = file => './assets/'+file+version;
   async function load(file) {
     const response = await fetch(url(file));
@@ -318,10 +485,27 @@ export async function createTerrain(canvas, overlay, version, features, select) 
   for (const type of ['trails','lifts']) {
     for (const feature of features[type].values()) {
       const parts = data[type][feature.item.name].map(path=>path.map(field.point));
-      routes.push({feature,type,parts,lift:type==='lifts',color:colors[feature.item.grade]});
+      const primary = parts.reduce((a,b)=>a.length>b.length?a:b);
+      const text = (feature.item.grade==='expert' ? '◆◆ ' : '')+feature.item.name;
+      routes.push({feature,type,parts,primary,id:type+'/'+feature.item.name,text,lift:type==='lifts',color:colors[feature.item.grade]});
     }
   }
-  const summits = peaks.map(([name,xy])=>[name,field.point(xy)]);
+  const summits = peaks.map(([name,xy])=>({id:name,peak:true,text:'▲ '+name,primary:[field.point(xy)]}));
+  const parks = parkFeatures.map(feature=>{
+    const {name,sizes} = feature.park;
+    const points = drape(data.parks[name],field);
+    const center = [0,1].map(k=>points.reduce((sum,p)=>sum+p[k],0)/points.length);
+    return {feature,id:name,park:true,points,text:sizes.join('/'),primary:[field.point(center)]};
+  });
+  const boundary = drape(data.boundary,field);
+  const crowd = terrainCrowd(routes,field,createSprites,spriteOpacity);
+  let sprites = false;
+  function setSprites(enabled) {
+    if (enabled===sprites) return;
+    sprites = enabled;
+    if (!enabled) crowd.stop();
+    else render();
+  }
   let paint = renderer(gl,field,images);
   const initial = () => ({yaw:canvas.clientHeight > canvas.clientWidth ? 95 : 76,pitch:22,zoom:1,x:0,y:0});
   let state, previous, frame, hitTest;
@@ -332,13 +516,15 @@ export async function createTerrain(canvas, overlay, version, features, select) 
     state ??= initial();
     const v = view();
     const density = Math.min(devicePixelRatio,2);
-    for (const c of [canvas,overlay]) {
+    for (const c of [canvas,lineLayer,overlay]) {
       const w = Math.round(v.width*density), h = Math.round(v.height*density);
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     }
     paint(v);
     ctx.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,summits);
+    labels.setTransform(density,0,0,density,0,0);
+    hitTest = drawRoutes(ctx,v,routes,summits,parks,boundary,drawLabels,camera(v.width,v.height,initial()),state.zoom);
+    if (sprites) crowd.update(v,state.zoom);
   }
   function render() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -354,10 +540,28 @@ export async function createTerrain(canvas, overlay, version, features, select) 
     state.y = clamp(state.y+(y-v.cy)*(1-ratio)+dy,-v.height*next,v.height*next);
     render();
   }
-  function orbit(dx,dy) {
+  function pivotAt(v,x,y) {
+    // Rotate around the part of the resort under the fingers, even at high zoom.
+    let anchor, best = Infinity;
+    for (const {primary} of routes) {
+      for (const point of primary) {
+        const [px,py] = v.project(point);
+        const d = (px-x)**2+(py-y)**2;
+        if (d < best) { best = d; anchor = point; }
+      }
+    }
+    return anchor;
+  }
+  function orbit(dx,dy,anchor) {
+    const before = anchor && view().project(anchor);
     // Keep the camera on the ski side of the range with a gentle orbit.
     state.yaw = clamp(state.yaw-dx*.105, 34, 149);
     state.pitch = clamp(state.pitch+dy*.07,12,66);
+    if (anchor) {
+      const after = view().project(anchor);
+      state.x += before[0]-after[0];
+      state.y += before[1]-after[1];
+    }
     render();
   }
   function focus(type,name) {
@@ -377,36 +581,81 @@ export async function createTerrain(canvas, overlay, version, features, select) 
   }
   function restore() { if (previous) state = previous; previous = null; render(); }
   const pointers = new Map();
-  let start;
+  let start, pair;
   function local(e) {
     const rect = canvas.getBoundingClientRect();
     return [e.clientX-rect.left,e.clientY-rect.top];
   }
+  function pairPose() {
+    const [a,b] = pointers.values();
+    return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:distance(a,b),angle:Math.atan2(b[1]-a[1],b[0]-a[0])};
+  }
+  function movePair() {
+    if (!pair || pointers.size!==2) return;
+    const p = pairPose();
+    const delta = p.angle-pair.angle;
+    const turn = Math.atan2(Math.sin(delta),Math.cos(delta));
+    const dy = p.y-pair.y, spread = Math.abs(p.d-pair.d);
+    const twist = Math.abs(turn)*Math.max(pair.d,90)*.55;
+    // Measure both fingers together. A pinch should never tip the horizon
+    // because the browser delivered the first finger's event a frame earlier.
+    if (!pair.mode) {
+      if (Math.max(spread,twist,Math.abs(dy))<9) return;
+      if (pair.moved.size===1 && spread<16 && twist<12) return;
+      pair.mode = spread>=Math.max(twist,Math.abs(dy)) ? 'zoom' : twist>Math.abs(dy) ? 'turn' : 'tilt';
+    }
+    Object.assign(state,pair.camera);
+    if (pair.mode==='zoom') {
+      zoom(p.d/Math.max(1,pair.d),pair.x,pair.y,p.x-pair.x,dy);
+    } else {
+      pair.pivot ??= pivotAt(view(),pair.x,pair.y);
+      if (pair.mode==='turn') orbit(turn/rad/.105,0,pair.pivot);
+      else orbit(0,dy*1.7,pair.pivot);
+    }
+  }
   canvas.addEventListener('pointerdown',e=>{
+    state ??= initial();
     start = pointers.size ? null : local(e);
     pointers.set(e.pointerId,local(e));
+    if (pointers.size===2) pair = {...pairPose(),camera:{...state},moved:new Set()};
+    else if (pointers.size>2) {
+      if (pair?.frame) cancelAnimationFrame(pair.frame);
+      pair = null;
+    }
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
     const a = pointers.get(e.pointerId);
-    if (!a || !state) return;
+    if (!a) return;
     const b = local(e);
     if (start && distance(start,b)<5) return;
     start = null;
     pointers.set(e.pointerId,b);
     const dx = b[0]-a[0], dy = b[1]-a[1];
-    if (pointers.size===2) {
-      const other = [...pointers.values()].find(p=>p!==b);
-      zoom(distance(other,b)/Math.max(1,distance(other,a)),(other[0]+a[0])/2,(other[1]+a[1])/2,dx/2,dy/2);
-    } else if (e.shiftKey || e.buttons===2) zoom(1,...a,dx,dy);
-    else if (pointers.size===1) orbit(dx,dy);
+    if (pointers.size===2 && pair) {
+      pair.moved.add(e.pointerId);
+      if (!pair.frame) pair.frame = requestAnimationFrame(()=>{
+        pair.frame = 0;
+        movePair();
+      });
+    } else if (pointers.size===1) {
+      if (e.shiftKey || e.buttons===2) orbit(dx,dy);
+      else zoom(1,...a,dx,dy);
+    }
   });
   for (const event of ['pointerup','pointercancel','lostpointercapture']) {
     canvas.addEventListener(event,e=>{
-      if (!pointers.delete(e.pointerId)) return;
+      if (!pointers.has(e.pointerId)) return;
+      if (pair?.frame) {
+        cancelAnimationFrame(pair.frame);
+        if (event==='pointerup') movePair();
+      }
+      pair = null;
+      pointers.delete(e.pointerId);
       if (event==='pointerup' && start && hitTest) {
         const route = hitTest(...start);
-        select(route?.feature.item,route?.type);
+        if (route?.park) route.feature.open();
+        else select(route?.feature.item,route?.type);
       }
       start = null;
     });
@@ -427,5 +676,5 @@ export async function createTerrain(canvas, overlay, version, features, select) 
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {render,zoom,reset,focus,restore,estimated:new Set(data.estimated)};
+  return {render,zoom,reset,focus,restore,setSprites,estimated:new Set(data.estimated)};
 }

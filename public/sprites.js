@@ -193,7 +193,7 @@ function actorKey(route, slot = 0) {
   return `${route.type}/${route.feature.item.name}/${route.track ?? ''}/${slot}`;
 }
 
-export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
+function defineSprites(layer, svg) {
   const definitions = svg('defs');
   layer.append(definitions);
   for (const [atlas, columns, poses] of sheets) {
@@ -217,7 +217,9 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
       definitions.append(frame);
     }
   });
+}
 
+function paintedRoutes(featureMaps, svg) {
   const routes = [];
   for (const type of ['trails', 'lifts']) {
     for (const feature of featureMaps[type].values()) {
@@ -244,6 +246,14 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     }
   }
 
+  return routes;
+}
+
+// Share the same atlas, physics and cast between both views. The 3D camera
+// supplies projected samples in place of the static paths on the painting.
+export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terrain) {
+  if (!terrain) defineSprites(layer, svg);
+  const routes = terrain?.routes ?? paintedRoutes(featureMaps, svg);
   const actors = new Map();
   const lodgeGuests = new Map();
   const lodgeScenes = lodges.map(lodge => ({...lodge, facing: Math.random() < .5 ? -1 : 1}));
@@ -256,7 +266,8 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
       point: {x, y}, pose: sittingPoses[(firstPose + index) % sittingPoses.length],
       facing: index % 2 ? -facing : facing,
     }));
-    return [{feature, riders}];
+    const route = routes.find(r => r.feature === feature);
+    return [{feature, riders, route}];
   });
   const steps = Array.from({length: 13}, (_, i) => i / 12);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -485,17 +496,22 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
   }
 
   function showSnowboardBreaks(pixelsPerUnit) {
-    for (const {feature, riders} of restingGroups) {
+    for (const {feature, riders, route} of restingGroups) {
       const onOpenRun = pixelsPerUnit >= .92 && isOpen(feature, 'trails');
-      for (const rider of riders) {
-        if (!onOpenRun || !visible(rider.point, 12)) {
+      for (const [i, rider] of riders.entries()) {
+        let point = rider.point;
+        if (terrain && onOpenRun && route) {
+          point = pointOn(route, .33 + .36 * i / riders.length);
+          point.x += 8;
+        }
+        if (!onOpenRun || !visible(point, 12)) {
           rider.node?.remove();
           continue;
         }
         rider.node ??= svg('use', {width: cellSize, height: cellSize,
           'data-sprite': 'seated-boarder', 'data-run': feature.item.name});
         if (rider.node.parentNode !== layer) layer.append(rider.node);
-        place(rider.node, rider.pose, rider.point, rider.facing);
+        place(rider.node, rider.pose, point, rider.facing);
       }
     }
   }
@@ -505,11 +521,18 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
     if (pixelsPerUnit >= .86) {
       for (const {name, guests, facing: lodgeFacing} of lodgeScenes) {
         for (const [index, [x, y, activity, toX = x, toY = y]] of guests.entries()) {
-          const position = {x, y}, destination = {x: toX, y: toY};
+          const locate = (x,y) => terrain ? terrain.guest(name,x,y) : {x,y};
+          const position = locate(x,y), destination = locate(toX,toY);
           if (!visible(position, 14) && !visible(destination, 14)) continue;
           const key = `${name}/${index}`;
           wanted.add(key);
-          if (lodgeGuests.has(key)) continue;
+          if (lodgeGuests.has(key)) {
+            const guest = lodgeGuests.get(key);
+            const reverse = activity === 'carry' && guest.facing < 0;
+            guest.start = reverse ? destination : position;
+            guest.end = reverse ? position : destination;
+            continue;
+          }
           const node = svg('use', {width: cellSize, height: cellSize,
             'data-sprite': 'lodge-guest', 'data-lodge': name, 'data-activity': activity});
           const facing = index % 2 ? -lodgeFacing : lodgeFacing;
@@ -569,11 +592,12 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
       }
     }
     if (!roaming && now >= nextYeti) {
-      const clearing = clearings.find(([x, y]) => visible({x: x - 18, y}) && visible({x: x + 18, y}));
+      const spots = terrain ? terrain.clearings() : clearings;
+      const clearing = spots.find(([x, y]) => visible({x: x - 18, y}) && visible({x: x + 18, y}));
       if (clearing) {
         const node = svg('use', {width: cellSize, height: cellSize, 'data-sprite': 'yeti'});
         layer.append(node);
-        roaming = {node, clearing, start: now};
+        roaming = {node, clearing: terrain ? spots.indexOf(clearing) : clearing, start: now};
       }
       nextYeti = now + 42000 + Math.random() * 55000;
     }
@@ -583,7 +607,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose) {
         roaming.node.remove();
         roaming = null;
       } else {
-        const [x, y] = roaming.clearing;
+        const [x, y] = terrain ? terrain.clearing(roaming.clearing) : roaming.clearing;
         const step = Math.floor(t * 26) % 2;
         place(roaming.node, step ? 'yeti-step' : 'yeti', {x: x + (t - .5) * 36, y: y + 5 * t + step * size * 3});
         roaming.node.setAttribute('opacity', Math.min(1, t * 8, (1 - t) * 7));

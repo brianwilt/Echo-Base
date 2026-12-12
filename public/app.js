@@ -1,4 +1,4 @@
-import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=91';
+import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=92';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -782,6 +782,7 @@ function makePark(park) {
       badge, element('p', '', reason), element('p', '', features.join('  /  ')),
       sourceLink(reported ? 'Snowbowl park report' : 'Snowbowl terrain park map', reported ? snowbowlReportUrl : parkMapUrl),
     );
+    if (terrainMode) body.append(element('p', '', 'Approximate park location.'));
     $('#detail-dialog').showModal();
   };
   for (const target of [badge, path]) {
@@ -797,7 +798,7 @@ function makePark(park) {
     }
   });
   $('#park-shapes').append(path);
-  parkFeatures.push({park, path, badge, name});
+  parkFeatures.push({park, path, badge, name, open});
   addMapLabel(badge, x, y, 0, path);
 }
 
@@ -1186,7 +1187,9 @@ function paintView() {
 function scheduleMountainSprites() {
   if (!spriteScene) return;
   clearTimeout(spriteDelay);
-  if (!spritesEnabled || terrainMode || document.hidden || (phoneLayout.matches && phoneView !== 'map') || !$('#layer-art').checked) {
+  const enabled = spritesEnabled && !document.hidden && (!phoneLayout.matches || phoneView === 'map') && $('#layer-art').checked;
+  terrainScene?.setSprites(enabled && terrainMode);
+  if (!enabled || terrainMode) {
     spriteScene.stop();
     return;
   }
@@ -1350,6 +1353,7 @@ terrainToggle.addEventListener('click', async () => {
     try {
       const {createTerrain} = await import('./terrain-3d.js' + assetQuery);
       terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-labels'), assetQuery, features,
+        parkFeatures, createSprites, mountainSpriteOpacity,
         (item, type) => item ? select(item, type, true) : clearSelection());
     } catch (error) {
       console.warn(error);
@@ -1547,6 +1551,12 @@ function enableConditionsPull() {
   }, {passive: true});
 }
 
+function createSprites(layer, terrain) {
+  return mountainSprites(layer, svg, (feature, type) => !feature.group.classList.contains('hidden') &&
+    (type === 'lifts' ? liftDetailStatus(feature.item) : statusFor(feature.item, type)).status === 'open',
+    features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair', terrain);
+}
+
 async function load() {
   [assets, catalog, notes] = await Promise.all(
     ['features', 'catalog', 'notes'].map(async name => (await fetch('./assets/' + name + '.json' + assetQuery)).json()),
@@ -1557,9 +1567,7 @@ async function load() {
     for (const item of assets[type]) makeFeature(item, type);
   }
   terrainToggle.disabled = false;
-  spriteScene = mountainSprites($('#mountain-sprites'), svg, (feature, type) =>
-    !feature.group.classList.contains('hidden') && (type === 'lifts' ? liftDetailStatus(feature.item) : statusFor(feature.item, type)).status === 'open',
-  features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair');
+  spriteScene = createSprites($('#mountain-sprites'));
   for (const park of assets.parks ?? []) makePark(park);
   for (const [name, x, y] of [
     ['Agassiz Peak', 615, 29], ['Agassiz Lodge', 731, 574],

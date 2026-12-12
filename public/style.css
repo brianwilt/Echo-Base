@@ -1,5 +1,5 @@
 :root{color-scheme:light;--ink:#142736;--muted:#556978;--line:#dce5e9;--blue:#245a75;--wash:#e9f1f5;--paper:#fff;--bg:#f5f7f8;--green:#14845b;--intermediate:#1475a4;--black:#243140;--lift:#a23b66;font-family:"Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
-*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{color:inherit;cursor:pointer}a{color:var(--blue);text-underline-offset:3px}.icons,.hidden,[hidden]{display:none!important}svg:has(use):not(#map, #map *){width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #1275a4;outline-offset:3px}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{color:inherit;cursor:pointer}a{color:var(--blue);text-underline-offset:3px}.icons,.hidden,[hidden]{display:none!important}svg:has(use):not(#map, #map *, #terrain-sprites){width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #1275a4;outline-offset:3px}
 .shell{width:min(100% - 84px,1490px);margin-inline:auto}.topbar{background:#fff;border-bottom:1px solid var(--line)}.topbar-inner,.intro{display:flex;align-items:center;justify-content:space-between}.topbar-inner{height:70px}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-weight:760;font-size:17px;letter-spacing:-.025em;line-height:1.1}.brand-mark{background:#1d4054;color:white;width:41px;height:41px;display:grid;place-items:center;border-radius:11px}.brand-mark svg{width:25px;height:25px}.status-dot{width:7px;height:7px;border-radius:50%;background:#a98032;flex:none}.status-dot.live{background:#159066}.icon-button:hover{background:var(--wash)}
 .intro{padding:26px 0 21px;align-items:end;gap:12px}.location{font-size:10px;font-weight:780;letter-spacing:.16em;color:#58728a;margin:0 0 5px}h1,h2,p{margin:0}h1{font-size:clamp(32px,4vw,53px);line-height:1.04;letter-spacing:-.06em;font-weight:780}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:17px;align-items:stretch}.map-board,.report{height:clamp(560px,calc(100dvh - 201px),860px);border:1px solid #cfdae1;border-radius:17px;min-width:0;overflow:hidden}.map-board{position:relative;background:#dfeaf0}.map-space{position:absolute;inset:0;overflow:hidden;background:#738e9e}.map-space.blank{background:#f2f7f9}.map-space.blank::before{content:"";position:absolute;inset:0;background:radial-gradient(#afc6d2 1px,transparent 1px) 0 0/16px 16px;opacity:.55;pointer-events:none}
@@ -145,8 +145,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .dragging #map{will-change:transform}
 .map-controls{right:106px;flex-wrap:wrap;pointer-events:none}
 .map-controls>button{pointer-events:auto}
-#mountain-sprites{transition:opacity 140ms linear}
-@media(prefers-reduced-motion:reduce){#mountain-sprites{transition:none}}
+#mountain-sprites,#terrain-sprites{transition:opacity 140ms linear}
+@media(prefers-reduced-motion:reduce){#mountain-sprites,#terrain-sprites{transition:none}}
 .mobile-nav{display:none}
 .trail-row.is-closed{color:#657783}
 .trail-row.is-closed .grade{filter:grayscale(1);opacity:.75}
@@ -219,11 +219,12 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .layers[open] ~ .terrain-toggle{visibility:hidden}
 .terrain-status{top:108px;padding:7px 10px;border-radius:8px;background:#f6f9fb;color:var(--ink);font-size:12px}
 .is-terrain-3d .map-space{visibility:hidden}
-.is-terrain-3d :is(#sprites-toggle,label:has(#layer-parks),label:has(#layer-boundary)){display:none}
+#terrain-sprites{position:absolute;inset:0;width:100%;height:100%}
+.is-terrain-3d .layers-menu{max-height:calc(100dvh - 155px - var(--safe-top,0px));overflow:auto;overscroll-behavior:contain}
 .terrain-view{position:absolute;inset:0;background:linear-gradient(#589bcc,#bddff2 37%,#e7f5ff)}
 .terrain-view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .terrain-view canvas:active{cursor:grabbing}
-#terrain-labels{pointer-events:none}
+#terrain-lines,#terrain-labels,#terrain-sprites{pointer-events:none}
 .terrain-credit{position:absolute;bottom:0;left:0;padding:3px 6px;background:#edf7ffda;color:#244258;font-size:10px;border-radius:0 6px 0 0}
 .terrain-credit a,.terrain-guide a{color:inherit}
 .terrain-guide{display:none}
