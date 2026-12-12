@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=100';
+import {batchSize,scenery} from './scenery.js?v=101';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -712,6 +712,39 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const initial = () => ({yaw:canvas.clientHeight > canvas.clientWidth ? 95 : 76,pitch:22,zoom:1,x:0,y:0});
   let state, previous, frame, hitTest;
   const view = () => camera(canvas.clientWidth,canvas.clientHeight,state);
+  const dot = document.querySelector('#location-dot');
+  let position;
+  function projectLocation(v) {
+    if (!position) return;
+    const [x,y] = v.project(position.point);
+    dot.style.transform = 'translate('+(x-9)+'px,'+(y-9)+'px)';
+    dot.style.setProperty('--accuracy',Math.max(32,2*position.accuracy*v.perspective(position.point))+'px');
+    dot.hidden = false;
+  }
+  function center(point) {
+    const v = view();
+    const [x,y] = v.project(point);
+    state.x += v.width/2-x;
+    state.y += v.height/2-y;
+    render();
+  }
+  function setLocation(coords, recenter=false) {
+    position = null;
+    dot.hidden = true;
+    if (!coords) return;
+    // Same local coordinates as terrain_mesh.py. Use ground elevation, since
+    // phone altitude can be missing or use a different vertical datum.
+    const east = (coords.longitude-data.origin[0])*90880;
+    const north = (coords.latitude-data.origin[1])*110946;
+    if (!(Math.abs(east)<=3000 && Math.abs(north)<=2300)) return false;
+    position = {point:field.point([east,north]),accuracy:coords.accuracy};
+    state ??= initial();
+    if (recenter) {
+      state.zoom = Math.max(state.zoom,2.5);
+      center(position.point);
+    } else projectLocation(view());
+    return true;
+  }
   function draw() {
     frame = 0;
     if (!canvas.clientWidth || !canvas.clientHeight || gl.isContextLost()) return;
@@ -728,6 +761,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     labels.setTransform(density,0,0,density,0,0);
     hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,initial()),state.zoom,night);
     if (sprites) crowd.update(v,state.zoom);
+    projectLocation(v);
   }
   function render() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -770,11 +804,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function findFamily() {
     const target = field.point(crowd.familyAnchor());
     state = {...initial(),pitch:38,zoom:5.6};
-    const v = view();
-    const [x,y] = v.project(target);
-    state.x = v.width/2-x;
-    state.y = v.height/2-y;
-    render();
+    center(target);
   }
   function focus(type,name) {
     const route = routes.find(r=>r.type===type && r.feature.item.name===name);
@@ -891,5 +921,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {render,zoom,reset,focus,restore,setSprites,findFamily,estimated:new Set(data.estimated)};
+  return {render,zoom,reset,focus,restore,setSprites,findFamily,setLocation,estimated:new Set(data.estimated)};
 }

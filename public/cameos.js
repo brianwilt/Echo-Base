@@ -37,43 +37,44 @@ export function defineCameos(defs,svg) {
       const skiing = action==='ski' || action==='passenger';
       pose(kit+'-'+action,(path,detail,symbol)=>{
         if (skiing) {
-          path(adult ? 'M3 25l23 1 3-2-1 4H5zM2 28l25 1 3-2-1 4H5z' :
-            'M2 24l24 3 3-2-1 4L3 26zM2 30l23-3 4 1-25 4z',adult ? '#d1e0e0' : '#24bdec');
-          if (adult) path('M3 26l8-10m15 9 1-10','none',ink,1);
+          path(adult ? 'M3 26l23 1 3-2-1 3H5zM2 29l25 1 3-2-1 3H5z' :
+            'M2 25l24 2 3-2-1 4L3 27zM2 30l23-3 4 1-25 4z',adult ? '#d1e0e0' : '#24bdec');
+          if (adult) path('M4 26l6-10m13 10 1-11','none',ink,.85);
         }
-        path(skiing ? 'M11 18h10l3 4-2 4h-5l1-4-3 1-1 5H9l1-5z' :
-          'M11 18h11v9h-5l-1-5-1 6h-5z','#29304a');
-        if (kit==='camo') detail('M11 20h4v2h-2v2h-3v-2h1zm6 1h3v-2h2v4h-3v2h-2zm-7 4h4v2h-4z',white);
-        path('M9 26h5l3 1v2H8zM18 25h4l3 1v1h-8z','#19243a');
-        detail('M10 26h3v1h-3zm9-1h2v1h-2z',white);
+        // Longer legs and a separate bent knee keep the downhill pose readable.
+        path(skiing ? 'M13 17h7l3 4-2 5h-3l1-4-2-2-2 3-1 5h-3l1-6z' :
+          'M13 17h7l1 9h-3l-2-6-2 8h-3z','#29304a');
+        if (kit==='camo') detail('M13 19h3v2h-2v2h-2zm5 0h2l2 3h-3zm-7 6h3v2h-3zm8-2h2v2h-2z',white);
+        path('M11 26h3l2 2v1h-6zM18 25h3l2 2v1h-6z','#19243a');
+        detail('M11 27h2v1h-2zm8-1h2v1h-2z',white);
         if (kit==='pack') {
-          path('M5 10h7l2 11-8 1-3-4z','#394455');
-          detail('M4 14h5v2H4z','#869caf');
+          path('M9 9h6v9H8l-1-4z','#394455');
+          detail('M8 13h3v2H8z','#869caf');
         }
-        path('M10 13l3-3h8l3 3-2 8H10z',shell);
-        detail('M10 13l3-2h8l3 3H10z',adult ? '#d4e4c0' : '#f0fbff');
-        detail('M11 14h3v5h7v2H11zM18 13h1v6h-1z',shade);
-        if (kit==='pack') detail('M13 12h2v3h6v-3h1v4h-9z','#27323b');
-        path('M11 12l-4 3-1 5h4l4-5z',shell);
-        path('M6 18h4v4H6z',ink);
+        path('M12 11l2-3h6l2 3-2 7h-8z',shell);
+        detail('M12 11l2-2h6l2 2z',adult ? '#d4e4c0' : '#f0fbff');
+        detail('M13 12h1v4h6v2h-7zM18 11h1v5h-1z',shade);
+        if (kit==='pack') detail('M14 10h1v3h5v-3h1v4h-7z','#27323b');
+        path('M13 10l-3 3-2 4 3 1 4-6z',shell);
+        path('M8 16l3 1-1 3H7z',ink);
         const wave = action==='wave';
-        path(wave ? 'M22 12l3 1 1-5h4l-1 8-5 2-3-3z' :
-          'M22 12l3 3 2-1 1 4-4 1-4-4z',shell);
-        if (!adult && kit!=='teal') detail('M7 15h5l-2 3H6zm15-1 2 3 2-1-2-3z',red);
-        path(wave ? 'M26 9V5h4v5z' : 'M25 14h4v4h-4z',ink);
+        path(wave ? 'M21 10l2 2 1-6h3l-1 9-3 1-4-4z' :
+          'M21 10l2 3 2-1 1 3-4 2-3-5z',shell);
+        if (!adult && kit!=='teal') detail('M10 13l3 1-1 2-3-1zm10-1 2 3 2-1-2-3z',red);
+        path(wave ? 'M24 7V3h3v4z' : 'M24 12h3v4h-3z',ink);
         if (action==='cocoa') {
-          path('M24 14h6l-1 5h-4z','#ed5346');
-          detail('M24 14h6v1h-6zm1-2v-2h1v2zm3-1V8h1v3z',white);
+          path('M23 13h5l-1 4h-3z','#ed5346');
+          detail('M23 13h5v1h-5zm1-2V9h1v2zm3-1V7h1v3z',white);
         }
-        path('M11 6l3-4h7l3 3v5l-3 3h-7l-3-3z',helmet);
-        detail('M13 5l2-2h5v1h-4l-1 1z',adult ? '#798798' : '#96f7ff');
-        path('M11 7l13-1v4l-3 2-2-1-3 1-3-2z',adult ? (kit==='pack' ? '#343346' : '#b47187') : '#ffcb2a');
-        detail('M14 8h4l-2 2h-2zM21 7h2l-1 2h-2z',adult ? '#a6d6e9' : '#fffaa3');
-        if (!adult) detail('M17 8h2l-2 2h-2zM22 8h2l-2 2h-2z','#00c9cf');
+        path('M13 4l2-3h6l2 3v4l-2 2h-6l-2-2z',helmet);
+        detail('M14 4l2-2h4v1h-4l-1 1z',adult ? '#798798' : '#96f7ff');
+        path('M13 5l10-1v3l-2 2-2-1-3 1-2-1z',adult ? (kit==='pack' ? '#343346' : '#b47187') : '#ffcb2a');
+        detail('M15 6h3l-2 2h-1zM21 5h1l-1 2h-1z',adult ? '#a6d6e9' : '#fffaa3');
+        if (!adult) detail('M18 6h2l-2 2h-2z','#00c9cf');
         if (action==='passenger') {
-          detail('M3 10h8l-3 7z',red);
-          path('M3 13h7v2H3z','#64758a');
-          symbol.append(curls('translate(0 3) scale(.66)'));
+          detail('M5 9h7l-2 5z',red);
+          path('M6 12h6v2H6z','#64758a');
+          symbol.append(curls('translate(3 3) scale(.55)'));
         }
       });
     }

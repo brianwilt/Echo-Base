@@ -1,5 +1,5 @@
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=100';
-import {installSky, snowbowlSunlight} from './night.js?v=100';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=101';
+import {installSky, snowbowlSunlight} from './night.js?v=101';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1418,6 +1418,7 @@ async function startTerrain() {
       parkFeatures, createSprites, mountainSpriteOpacity,
       (item, type) => item ? select(item, type, true) : clearSelection());
     $('#find-family').hidden = false;
+    $('#show-location').disabled = $('#locate').disabled = false;
     if (selected && detailDialog.open) terrainScene.focus(selected.type, selected.item.name);
     scheduleMountainSprites();
     terrainScene.render();
@@ -1447,6 +1448,93 @@ detailDialog.addEventListener('click', event => {
   if (within(detailDialog.getBoundingClientRect()) || !within(mapSpace.getBoundingClientRect())) return;
   detailDialog.close();
 });
+
+// Coordinates live only in the terrain scene. Stop using GPS when the map
+// is hidden, and discard fixes rather than showing a stale dot after resume.
+const locate = $('#locate');
+const showLocation = $('#show-location');
+const locationStatus = $('#location-status');
+let locationWatch = null, locationTimeout, messageTimeout, centerNextFix = false;
+function locationMessage(text, duration = 0) {
+  clearTimeout(messageTimeout);
+  locationStatus.hidden = !text;
+  locationStatus.textContent = text;
+  if (duration) messageTimeout = setTimeout(() => locationMessage(''), duration);
+}
+function stopLocation() {
+  if (locationWatch !== null) navigator.geolocation.clearWatch(locationWatch);
+  locationWatch = null;
+  clearTimeout(locationTimeout);
+  terrainScene?.setLocation(null);
+  locate.classList.remove('active');
+  locate.title = 'Show my location';
+  locate.setAttribute('aria-label', locate.title);
+  locationMessage('');
+}
+function locationError(text) {
+  stopLocation();
+  showLocation.checked = false;
+  locationMessage(text, 10000);
+}
+function syncLocation() {
+  if (!showLocation.checked || document.hidden || (phoneLayout.matches && phoneView !== 'map')) {
+    stopLocation();
+    return;
+  }
+  if (locationWatch !== null) return;
+  if (!navigator.geolocation) return locationError('Location unavailable. Open Echo Base in Safari over HTTPS.');
+  locationMessage('Finding your location…');
+  let waitingForPrecision = false;
+  const id = navigator.geolocation.watchPosition(({coords, timestamp}) => {
+    if (id !== locationWatch) return;
+    const age = Math.max(0, Date.now()-timestamp);
+    if (age >= 45000) return locationError('Location is out of date. Tap the arrow to retry.');
+    if (!(coords.accuracy >= 0 && coords.accuracy <= 250)) {
+      // iOS can give us a coarse network fix before GPS settles.
+      if (!waitingForPrecision) {
+        waitingForPrecision = true;
+        terrainScene.setLocation(null);
+        locationMessage('Waiting for a more precise location…');
+        clearTimeout(locationTimeout);
+        locationTimeout = setTimeout(() => locationError(
+          'Location too imprecise. Enable Precise Location and tap the arrow again.'), 15000);
+      }
+      return;
+    }
+    if (!terrainScene.setLocation(coords, centerNextFix)) {
+      return locationError('Your location is outside the Snowbowl map.');
+    }
+    if (centerNextFix || waitingForPrecision) locationMessage('GPS accuracy ±'+Math.ceil(coords.accuracy)+' m', 3500);
+    centerNextFix = waitingForPrecision = false;
+    locate.classList.add('active');
+    locate.title = 'Center on my location';
+    locate.setAttribute('aria-label', locate.title);
+    clearTimeout(locationTimeout);
+    locationTimeout = setTimeout(() => {
+      // A stationary phone may stop sending updates. Ask for a fresh fix.
+      stopLocation();
+      syncLocation();
+    }, 45000-age);
+  }, error => {
+    if (id !== locationWatch) return;
+    locationError(error.code === 1
+      ? 'Location blocked. Allow location for this site in Safari and check iPhone Location Services.'
+      : 'No GPS fix. Move into open sky and tap the arrow to retry.');
+  }, {enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  locationWatch = id;
+}
+function requestLocation() {
+  stopLocation();
+  showLocation.checked = true;
+  centerNextFix = true;
+  syncLocation();
+}
+locate.addEventListener('click', requestLocation);
+showLocation.addEventListener('change', () => showLocation.checked ? requestLocation() : stopLocation());
+document.addEventListener('visibilitychange', syncLocation);
+window.addEventListener('pagehide', stopLocation);
+window.addEventListener('pageshow', syncLocation);
+phoneLayout.addEventListener('change', syncLocation);
 
 $('#zoom-in').addEventListener('click', () => terrainMode ? terrainScene?.zoom(1.42) : zoomAt(1.42));
 $('#zoom-out').addEventListener('click', () => terrainMode ? terrainScene?.zoom(1 / 1.42) : zoomAt(1 / 1.42));
@@ -1508,6 +1596,7 @@ function setReportTab(next, resetFilter = false) {
 function setPhoneView(next) {
   phoneView = next;
   document.body.dataset.phoneView = next;
+  syncLocation();
   syncMapZoomGuard();
   for (const button of $$('.mobile-nav button')) {
     button.setAttribute('aria-pressed', String(button.dataset.phoneView === next));
