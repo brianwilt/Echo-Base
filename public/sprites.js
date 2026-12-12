@@ -1,4 +1,4 @@
-import {defineNightSprites, nightWalkers} from './night.js?v=93';
+import {defineNightSprites, nightWalkers} from './night.js?v=94';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -7,6 +7,7 @@ const trailHalfWidth = {green: 7.6, blue: 8.2, black: 6.3, expert: 5.1};
 const trailWidthOverrides = {'Lodge Run': 11, 'Logjam': 9.5, 'Midway Catwalk': 3.5, 'Round Up': 5};
 const cellSize = 64;
 const personSize = 13.5;
+const wildlifeScale = {fox: .48, deer: .68, bear: .76, pajamas: .9};
 const sittingPoses = ['sit-upright', 'sit-back', 'sit-binding', 'sit-wave'];
 const sheets = [
   ['./assets/pixel-skiers.webp?v=84', 3, ['wedge', 'wedge-step', 'carve', 'board', 'tuck', 'fall', 'chair', 'yeti', 'yeti-step']],
@@ -55,17 +56,25 @@ const areaTracks = {
 };
 
 const lodges = [
-  {name: 'Agassiz Lodge', guests: [
+  {name: 'Agassiz Lodge', night: [
+    [708,565,'drink'], [722,572,'dance'], [695,572,'dance'],
+  ], guests: [
     [704, 557, 'drink'], [718, 564, 'wave'], [696, 570, 'carry', 721, 569],
   ]},
-  {name: 'Hart Prairie Lodge', guests: [
+  {name: 'Hart Prairie Lodge', night: [
+    [735,632,'dance'], [721,628,'drink'], [730,648,'drink'], [747,640,'dance'],
+  ], guests: [
     [734, 632, 'eat'], [747, 639, 'drink'], [723, 625, 'carry', 749, 637], [735, 651, 'board'],
   ]},
-  {name: 'Fremont Bar/Restaurant', guests: [
+  {name: 'Fremont Bar/Restaurant', night: [
+    [847,617,'dj'], [830,620,'dance'], [864,621,'drink'],
+    [840,633,'drink'], [855,635,'dance'],
+  ], guests: [
     [840, 610, 'drink'], [863, 618, 'dance'], [851, 619, 'eat'], [821, 604, 'carry', 840, 619],
   ]},
 ];
 const guestPoses = {
+  dj: ['dj-0', 'dj-1'],
   drink: ['mug-idle', 'mug-idle', 'mug-sip', 'mug-idle'],
   eat: ['pizza-bite'],
   dance: ['dance-left', 'dance-right'],
@@ -417,7 +426,9 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     if (node.getAttribute('href') !== href) node.setAttribute('href', href);
     const lift = pose === 'chair' || pose === 'gondola';
     const anchor = lift ? 8 : 58;
-    const spriteSize = node.dataset.night ? size * (node.dataset.night==='fox' ? 1.12 : 1.47) :
+    const spriteSize = node.dataset.night ? size * wildlifeScale[node.dataset.night] :
+      node.dataset.activity==='dj' ? size * (terrain ? 1.01 : 1.24) :
+      terrain && node.dataset.lodge ? size * .73 :
       lift ? size * 1.47 : pose.startsWith('yeti') ? size * 1.1 :
       (/^(kid|dog|penguin)/.test(pose) || node.dataset.character === 'kid') ? size * .85 : size;
     const tumble = spin ? `rotate(${spin.toFixed(1)} 0 ${(-26 * spriteSize).toFixed(2)}) ` : '';
@@ -529,12 +540,14 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
   function showLodgeGuests(pixelsPerUnit) {
     const wanted = new Set();
     if (pixelsPerUnit >= .86) {
-      for (const {name, guests, facing: lodgeFacing} of lodgeScenes) {
-        for (const [index, [x, y, activity, toX = x, toY = y]] of guests.entries()) {
+      for (const {name, guests, night, facing: lodgeFacing} of lodgeScenes) {
+        const party = afterHours();
+        const cast = party ? night : guests;
+        for (const [index, [x, y, activity, toX = x, toY = y]] of cast.entries()) {
           const locate = (x,y) => terrain ? terrain.guest(name,x,y) : {x,y};
           const position = locate(x,y), destination = locate(toX,toY);
           if (!visible(position, 14) && !visible(destination, 14)) continue;
-          const key = `${name}/${index}`;
+          const key = `${name}/${party}/${index}`;
           wanted.add(key);
           if (lodgeGuests.has(key)) {
             const guest = lodgeGuests.get(key);
@@ -573,7 +586,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       place(node, poses[Math.floor(age * 4) % poses.length], point, end.x < start.x ? -1 : 1);
       return;
     }
-    const beat = activity === 'dance' ? 3 : .62;
+    const beat = activity === 'dance' || activity === 'dj' ? 3 : .62;
     const pose = poses[Math.floor(age * beat) % poses.length];
     const lean = !reducedMotion.matches && activity === 'dance' ? Math.sin(age * 7) * 7 : 0;
     place(node, pose, start, facing, lean);

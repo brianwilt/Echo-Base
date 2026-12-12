@@ -8,7 +8,7 @@ To build locally, run `python3 scripts/build.py` from a clean checkout and serve
 
 ## Offline 3D map
 
-The terrain uses USGS 3DEP elevations and USDA NAIP aerial imagery from The National Map. The snow cover is simulated for illustration and does not represent current conditions. Run `python3 scripts/terrain_mesh.py` with NumPy, SciPy and Pillow to rebuild the committed height field and aerial textures. The site uses WebGL 2 and makes no runtime requests to a map service.
+The terrain uses USGS 3DEP elevations and USDA NAIP aerial imagery from The National Map. The snow cover is simulated for illustration and does not represent current conditions. Run `python3 scripts/terrain_mesh.py` with NumPy, SciPy and Pillow to rebuild the committed height field and aerial textures. Run `python3 scripts/forest.py` afterward to rebuild the illustrative [forest positions](public/assets/forest.bin) from the cached NAIP texture, elevation grid and ODbL route data below. This file uses signed little-endian 16-bit east/north pairs in metres and is shared under the same ODbL license. Individual trees, lodge shapes, heights and lighting are artistic estimates. The site uses WebGL 2 and makes no runtime requests to a map service.
 
 [3D route data](public/assets/routes.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Steep Seeker](https://steepseeker.com/), with local estimates, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Coordinates are metres east and north of the file's longitude/latitude origin, using 90,880 m and 110,946 m per degree respectively. The estimated list identifies added or approximated locations. All routes are illustrative. Follow posted signs on the mountain.
 

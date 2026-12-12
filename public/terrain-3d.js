@@ -1,14 +1,10 @@
-const vertexShader = `#version 300 es
-in vec3 position;
-in vec2 gradient;
+import {batchSize,scenery} from './scenery.js?v=94';
+
+const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
 uniform vec2 scale, offset;
-out vec3 ground;
-out vec2 slope;
 out float depth;
-void main() {
-  ground = position;
-  slope = gradient;
+void project(vec3 position) {
   vec3 p = position - vec3(0., -100., 3290.);
   depth = dot(p,awayAxis);
   float w = 1. + depth / 5200.;
@@ -16,10 +12,51 @@ void main() {
   gl_Position = vec4(screen*scale + offset*w, depth/15500., w);
 }`;
 
+const vertexShader = `#version 300 es
+${projection}
+in vec3 position;
+in vec2 gradient;
+out vec3 ground;
+out vec2 slope;
+void main() {
+  ground = position;
+  slope = gradient;
+  project(position);
+}`;
+
+const sceneryVertex = `#version 300 es
+${projection}
+layout(location=0) in vec3 position;
+layout(location=1) in vec4 tint;
+uniform vec4 roots[${batchSize}];
+uniform bool night;
+out vec3 paint;
+void main() {
+  bool pine = tint.a>1.;
+  vec4 root = pine ? roots[int(tint.a)-2] : vec4(0.,0.,0.,1.);
+  project(root.xyz + position*root.w);
+  paint = tint.rgb;
+  if (pine) paint *= .77 + .025*root.w;
+  if (night) {
+    paint = paint*vec3(.43,.55,.76)+vec3(.02,.035,.095);
+    if (!pine && tint.a>0.) paint = mix(vec3(.91,.36,.08),vec3(1.,.86,.49),tint.a);
+    else if (!pine && tint.r > tint.b) paint += vec3(.15,.045,.005);
+  }
+  float haze = smoothstep(600.,4500.,depth);
+  paint = mix(paint,night ? vec3(.23,.33,.56) : vec3(.71,.85,.96),.67*haze);
+}`;
+
+const sceneryFragment = `#version 300 es
+precision highp float;
+in vec3 paint;
+out vec4 color;
+void main() { color = vec4(paint,1.); }`;
+
 const fragmentShader = `#version 300 es
 precision highp float;
 uniform sampler2D regional, local;
 uniform bool imagery, night;
+uniform vec3 lodge[3];
 in vec3 ground;
 in vec2 slope;
 in float depth;
@@ -45,11 +82,18 @@ void main() {
   if (night) {
     surface = surface * vec3(.46,.56,.72) + vec3(.01,.02,.07);
     surface = mix(surface,vec3(.26,.34,.54),.7*haze);
+    if (imagery && ground.x < -760. && abs(ground.y)<300.) {
+      for (int i=0;i<3;i++) {
+        vec2 d = (ground.xy-lodge[i].xy)/vec2(43.,52.);
+        float lightPool = exp2(-dot(d,d)*1.55);
+        surface = mix(surface,vec3(1.,.69,.34),lightPool*.72);
+      }
+    }
   } else surface = mix(surface,vec3(.71,.85,.96),.65*haze);
   color = vec4(surface,1.-horizon);
 }`;
 
-function buildProgram(gl) {
+function buildProgram(gl,vertexShader,fragmentShader) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertexShader], [gl.FRAGMENT_SHADER, fragmentShader]]) {
     const shader = gl.createShader(type);
@@ -107,8 +151,11 @@ function heightField(buffer) {
   return {vertices,triangles,point};
 }
 
-function renderer(gl, {vertices,triangles}, images) {
-  const program = buildProgram(gl);
+function renderer(gl, field, images, forest, lodges) {
+  const {vertices,triangles} = field;
+  const objects = buildProgram(gl,sceneryVertex,sceneryFragment);
+  const drawScenery = scenery(gl,objects,field,forest,lodges);
+  const program = buildProgram(gl,vertexShader,fragmentShader);
   const uniform = name => gl.getUniformLocation(program, name);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
@@ -128,17 +175,35 @@ function renderer(gl, {vertices,triangles}, images) {
     gl.uniform1i(uniform(i ? 'local' : 'regional'),i);
   });
   gl.enable(gl.DEPTH_TEST);
-  return ({right,up,away,scale,cx,cy,width,height}) => {
+  gl.uniform3fv(uniform('lodge[0]'),lodges.flat());
+  function cameraUniforms(shader) {
+    const loc = name=>gl.getUniformLocation(shader,name);
+    const rightAxis = loc('rightAxis'), upAxis = loc('upAxis'), awayAxis = loc('awayAxis');
+    const scaling = loc('scale'), offset = loc('offset'), moonlight = loc('night');
+    return ({right,up,away,scale,cx,cy,width,height},night)=>{
+      gl.useProgram(shader);
+      gl.uniform3fv(rightAxis,right);
+      gl.uniform3fv(upAxis,up);
+      gl.uniform3fv(awayAxis,away);
+      gl.uniform2f(scaling,2*scale/width,2*scale/height);
+      gl.uniform2f(offset,2*cx/width-1,1-2*cy/height);
+      gl.uniform1i(moonlight,night);
+    };
+  }
+  const terrainCamera = cameraUniforms(program), objectCamera = cameraUniforms(objects);
+  const artwork = uniform('imagery');
+  return view=>{
+    const night = document.querySelector('#map-board').classList.contains('after-hours');
+    const visible = document.querySelector('#layer-art').checked;
     gl.viewport(0,0,gl.canvas.width,gl.canvas.height);
-    gl.uniform3fv(uniform('rightAxis'),right);
-    gl.uniform3fv(uniform('upAxis'),up);
-    gl.uniform3fv(uniform('awayAxis'),away);
-    gl.uniform2f(uniform('scale'),2*scale/width,2*scale/height);
-    gl.uniform2f(uniform('offset'),2*cx/width-1,1-2*cy/height);
-    gl.uniform1i(uniform('night'),document.querySelector('#map-board').classList.contains('after-hours'));
-    gl.uniform1i(uniform('imagery'),document.querySelector('#layer-art').checked);
+    terrainCamera(view,night);
+    gl.uniform1i(artwork,visible);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.drawElements(gl.TRIANGLES,triangles.length,gl.UNSIGNED_INT,0);
+    if (visible) {
+      objectCamera(view,night);
+      drawScenery(view);
+    }
   };
 }
 
@@ -150,12 +215,17 @@ function camera(width,height,{yaw,pitch,zoom,x,y}) {
   const portrait = height > width;
   const scale = Math.min(width/(portrait ? 1630 : 1940),height/(portrait ? 3120 : 2550))*zoom;
   const cx = width/2+x, cy = height*(portrait ? .404 : .425)+y;
-  function project([east,north,z]) {
+  function perspective([east,north,z]) {
+    const depth = east*away[0]+(north+100)*away[1]+(z-3290)*away[2];
+    return scale/(1+depth/5200);
+  }
+  function project(point) {
+    const [east,north,z] = point;
     const dot = axis => east*axis[0]+(north+100)*axis[1]+(z-3290)*axis[2];
-    const k = scale/(1+dot(away)/5200);
+    const k = perspective(point);
     return [cx+k*dot(right), cy-k*dot(up)];
   }
-  return {right,up,away,scale,cx,cy,width,height,project};
+  return {right,up,away,scale,cx,cy,width,height,project,perspective};
 }
 
 const distance = ([x,y],[u,v]) => Math.hypot(x-u,y-v);
@@ -196,9 +266,9 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
     }
   }
   const lodges = {
-    'Agassiz Lodge': [-881,-29,710,565],
-    'Hart Prairie Lodge': [-1282,6,737,635],
-    'Fremont Bar/Restaurant': [-1326,-122,847,615],
+    'Agassiz Lodge': [-848,6,710,565],
+    'Hart Prairie Lodge': [-1246,22,737,635],
+    'Fremont Bar/Restaurant': [-1329,-152,847,615,1.48],
   };
   const clearings = [[-750,216],[-1320,240],[652,-86],[-1012,-211]].map(field.point);
   let project;
@@ -206,8 +276,8 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
     routes:tracks,
     position:xy=>project(field.point(xy)),
     guest(name,x,y) {
-      const [east,north,u,v] = lodges[name];
-      const [px,py] = project(field.point([east-(y-v)*2,north-(x-u)*2]));
+      const [east,north,u,v,spacing=2] = lodges[name];
+      const [px,py] = project(field.point([east-(y-v)*spacing,north-(x-u)*spacing]));
       return {x:px,y:py};
     },
     clearings:()=>clearings.map(project),
@@ -340,7 +410,15 @@ function labelPlanner(ctx) {
       const r = byId.get(id);
       const {index,w,h,angle,dx,dy,ox,oy,level} = slot;
       const [px,py] = view.project(r.primary[index]);
-      const x = px+ox, y = py+oy;
+      // Let the lodge leader start at the edge of the building as its
+      // footprint grows. The label stays on the same side during a turn.
+      let ax = 0, ay = 0;
+      if (r.kind==='lodge' && document.querySelector('#layer-art').checked) {
+        const metres = view.perspective(r.primary[0]);
+        if (Math.abs(ox)>Math.abs(oy)) ax = Math.sign(ox)*metres*29;
+        else ay = metres*27;
+      }
+      const x = px+ax+ox, y = py+ay+oy;
       // Fade in additional names progressively. A partial label stays attached
       // to the same point even as it passes under controls or off the screen.
       let opacity = r.active || level===1 ? 1 : clamp((zoom/level-.83)/.17,0,1);
@@ -491,7 +569,9 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
 }
 
 export async function createTerrain(canvas, overlay, version, features, parkFeatures, createSprites, spriteOpacity, select) {
-  const gl = canvas.getContext('webgl2',{alpha:true, premultipliedAlpha:false, antialias:false});
+  // The map draws only when the camera changes. Keep the completed frame
+  // available to WebKit while it composites the moving SVG and label layers.
+  const gl = canvas.getContext('webgl2',{alpha:true, premultipliedAlpha:false, antialias:false, preserveDrawingBuffer:true});
   if (!gl) throw new Error('3D terrain requires WebGL');
   const lineLayer = document.querySelector('#terrain-lines');
   const ctx = lineLayer.getContext('2d');
@@ -508,9 +588,10 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     image.src = url(name);
     return image;
   });
-  const [field,data] = await Promise.all([
+  const [field,data,forest] = await Promise.all([
     load('peaks.bin').then(r=>r.arrayBuffer()).then(heightField),
     load('routes.json').then(r=>r.json()),
+    load('forest.bin').then(r=>r.arrayBuffer()).then(buffer=>new Int16Array(buffer)),
     ...images.map(image=>image.decode()),
   ]);
   const routes = [];
@@ -541,7 +622,9 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     if (!enabled) crowd.stop();
     else render();
   }
-  let paint = renderer(gl,field,images);
+  const lodges = ['Agassiz Lodge','Hart Prairie Lodge','Fremont Bar/Restaurant']
+    .map(name=>places.find(place=>place.id===name).primary[0]);
+  let paint = renderer(gl,field,images,forest,lodges);
   const initial = () => ({yaw:canvas.clientHeight > canvas.clientWidth ? 95 : 76,pitch:22,zoom:1,x:0,y:0});
   let state, previous, frame, hitTest;
   const view = () => camera(canvas.clientWidth,canvas.clientHeight,state);
@@ -709,7 +792,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     if (Object.hasOwn(actions,e.key)) { e.preventDefault(); actions[e.key](); }
   });
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
-  canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images); render(); });
+  canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
   return {render,zoom,reset,focus,restore,setSprites,estimated:new Set(data.estimated)};
 }

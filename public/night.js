@@ -70,6 +70,21 @@ function sky(svg, painted) {
     };
     new ResizeObserver(resize).observe(document.querySelector('#terrain-view'));
   }
+  if (painted) {
+    const glow = gradient('windows','radialGradient',{},[
+      [0,'#ffb849',.55],[.36,'#ffad3d',.31],[1,'#ffbb5d',0],
+    ]);
+    // Window rows follow the painted façades of Agassiz, Hart and Fremont.
+    for (const [x,y,angle,count] of [[730,555,-6,9],[766,628,-16,9],[848,602,13,6]]) {
+      const row = svg('g',{transform:'translate('+x+' '+y+') rotate('+angle+')'});
+      row.append(svg('ellipse',{cy:1.1,rx:count*2.45,ry:count*1.52,fill:glow}));
+      for (let i=0;i<count;i++) row.append(svg('rect',{
+        x:(i-count/2)*1.85,y:-.8,width:1.2,height:1.65,rx:.16,
+        fill:i%3 ? '#ffedaa' : '#ffb349',
+      }));
+      layer.append(row);
+    }
+  }
   return layer;
 }
 
@@ -91,6 +106,30 @@ export function defineNightSprites(defs,svg) {
     defs.append(frame);
   }
   for (const step of [0,1]) {
+    pose('dj',step,(path,patch)=>{
+      const magenta = '#ff499f', mint = '#56ffdf', vinyl = '#181535';
+      // Headphones, a pom-pom beanie and a hand on the mixer.
+      path('M8 21v-5l5-3h7l4 4v4z',magenta);
+      path(step ? 'M8 18l-5-4v-4h3v2l5 3z' : 'M9 15l-4 4 3 3 4-4z',magenta);
+      path(step ? 'M3 11V7h3v4z' : 'M5 19h4v3H5z',snow);
+      path('M10 8h12v5l-3 3h-6l-3-3z','#f7ae72');
+      path('M10 8h12v4H10z',vinyl);
+      patch('M12 9h3v2h-3zM17 9h3v2h-3z',mint);
+      path('M9 8V6l4-3h6l4 3v2zM14 3V1h4v2z','#9d77ff');
+      path('M7 9h3v5H7zM22 9h3v5h-3z',mint);
+      // Twin decks and a little spectrum display on the front of the booth.
+      path('M2 19h28v10H2z',vinyl);
+      path('M1 18h30v4H1z','#67628d');
+      for (const x of [8,24]) {
+        path('M'+(x-4)+' 19h8v2h-8z',ink);
+        patch('M'+(x-1)+' 19h2v1h-2z',mint);
+      }
+      path(step ? 'M21 17h4v3h-4z' : 'M17 17h4v3h-4z',snow);
+      for (let i=0;i<8;i++) {
+        const h = 1+(i*3+step*2)%5;
+        patch('M'+(5+3*i)+' 28v-'+h+'h2v'+h+'z',i%2 ? mint : magenta);
+      }
+    });
     pose('pajamas',step,(path,patch)=>{
       const red = '#db344d', wool = '#fff0d7';
       // Bunny slippers and alternating steps.

@@ -1,5 +1,5 @@
-import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=93';
-import {installSky} from './night.js?v=93';
+import {mountainSpriteOpacity, mountainSprites} from './sprites.js?v=94';
+import {installSky} from './night.js?v=94';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
