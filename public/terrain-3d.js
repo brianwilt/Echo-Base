@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=101';
+import {batchSize,scenery} from './scenery.js?v=102';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -717,7 +717,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function projectLocation(v) {
     if (!position) return;
     const [x,y] = v.project(position.point);
-    dot.style.transform = 'translate('+(x-9)+'px,'+(y-9)+'px)';
+    dot.style.transform = 'translate3d('+(x-9)+'px,'+(y-9)+'px,0)';
     dot.style.setProperty('--accuracy',Math.max(32,2*position.accuracy*v.perspective(position.point))+'px');
     dot.hidden = false;
   }
@@ -729,9 +729,11 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     render();
   }
   function setLocation(coords, recenter=false) {
-    position = null;
-    dot.hidden = true;
-    if (!coords) return;
+    if (!coords) {
+      position = null;
+      dot.hidden = true;
+      return;
+    }
     // Same local coordinates as terrain_mesh.py. Use ground elevation, since
     // phone altitude can be missing or use a different vertical datum.
     const east = (coords.longitude-data.origin[0])*90880;

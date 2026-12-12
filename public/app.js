@@ -1,5 +1,5 @@
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=101';
-import {installSky, snowbowlSunlight} from './night.js?v=101';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=102';
+import {installSky, snowbowlSunlight} from './night.js?v=102';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1423,6 +1423,7 @@ async function startTerrain() {
     scheduleMountainSprites();
     terrainScene.render();
     message.hidden = true;
+    syncLocation();
   } catch (error) {
     console.warn(error);
     // A failed module import can remain cached for the life of this page.
@@ -1449,88 +1450,118 @@ detailDialog.addEventListener('click', event => {
   detailDialog.close();
 });
 
-// Coordinates live only in the terrain scene. Stop using GPS when the map
-// is hidden, and discard fixes rather than showing a stale dot after resume.
+// Persist only the opt-in. Each visible map session requests a fresh fix.
+const locationKey = 'snowbowl-show-location';
 const locate = $('#locate');
 const showLocation = $('#show-location');
 const locationStatus = $('#location-status');
-let locationWatch = null, locationTimeout, messageTimeout, centerNextFix = false;
+showLocation.checked = readStored(locationKey) === true;
+let gpsSession, messageTimeout;
 function locationMessage(text, duration = 0) {
   clearTimeout(messageTimeout);
   locationStatus.hidden = !text;
   locationStatus.textContent = text;
   if (duration) messageTimeout = setTimeout(() => locationMessage(''), duration);
 }
-function stopLocation() {
-  if (locationWatch !== null) navigator.geolocation.clearWatch(locationWatch);
-  locationWatch = null;
-  clearTimeout(locationTimeout);
-  terrainScene?.setLocation(null);
-  locate.classList.remove('active');
-  locate.title = 'Show my location';
+function locationButton(active) {
+  locate.classList.toggle('active',active);
+  locate.title = active ? 'Center on my location' : 'Show my location';
   locate.setAttribute('aria-label', locate.title);
+}
+function stopLocation() {
+  const session = gpsSession;
+  gpsSession = null;
+  if (session?.watch != null) navigator.geolocation.clearWatch(session.watch);
+  clearTimeout(session?.timer);
+  terrainScene?.setLocation(null);
+  locationButton(false);
   locationMessage('');
 }
-function locationError(text) {
-  stopLocation();
+function disableLocation(reason = '') {
   showLocation.checked = false;
-  locationMessage(text, 10000);
+  try { localStorage.removeItem(locationKey); } catch {}
+  stopLocation();
+  if (reason) locationMessage(reason, 14000);
 }
 function syncLocation() {
-  if (!showLocation.checked || document.hidden || (phoneLayout.matches && phoneView !== 'map')) {
+  if (!terrainScene || !showLocation.checked || document.hidden || (phoneLayout.matches && phoneView !== 'map')) {
     stopLocation();
     return;
   }
-  if (locationWatch !== null) return;
-  if (!navigator.geolocation) return locationError('Location unavailable. Open Echo Base in Safari over HTTPS.');
+  if (gpsSession) return;
+  if (!navigator.geolocation) return disableLocation('Location unavailable. Open Echo Base in Safari over HTTPS.');
+  const session = {center:true};
+  gpsSession = session;
   locationMessage('Finding your location…');
-  let waitingForPrecision = false;
-  const id = navigator.geolocation.watchPosition(({coords, timestamp}) => {
-    if (id !== locationWatch) return;
-    const age = Math.max(0, Date.now()-timestamp);
-    if (age >= 45000) return locationError('Location is out of date. Tap the arrow to retry.');
-    if (!(coords.accuracy >= 0 && coords.accuracy <= 250)) {
-      // iOS can give us a coarse network fix before GPS settles.
-      if (!waitingForPrecision) {
-        waitingForPrecision = true;
-        terrainScene.setLocation(null);
-        locationMessage('Waiting for a more precise location…');
-        clearTimeout(locationTimeout);
-        locationTimeout = setTimeout(() => locationError(
-          'Location too imprecise. Enable Precise Location and tap the arrow again.'), 15000);
-      }
+
+  function retry(message) {
+    // Preserve a recent fix during a brief dropout. The original expiry
+    // timer still removes it, even if more low-quality readings arrive.
+    if (session.fix) {
+      session.interrupted = true;
+      locationMessage('Last known position · Searching for GPS…');
       return;
     }
-    if (!terrainScene.setLocation(coords, centerNextFix)) {
-      return locationError('Your location is outside the Snowbowl map.');
+    locationMessage(message);
+    session.timer ??= setTimeout(restart, 12000);
+  }
+  function restart() {
+    if (session !== gpsSession) return;
+    stopLocation();
+    syncLocation();
+    if (gpsSession) gpsSession.center = session.center;
+  }
+  function receive(fix) {
+    if (session !== gpsSession) return;
+    const {coords, timestamp} = fix;
+    const age = Math.max(0, Date.now()-timestamp);
+    if (age >= 45000) return retry('Waiting for a current GPS reading…');
+    if (!(coords.accuracy >= 0 && coords.accuracy <= 250)) {
+      return retry('Waiting for a better fix. Check that Precise Location is on.');
     }
-    if (centerNextFix || waitingForPrecision) locationMessage('GPS accuracy ±'+Math.ceil(coords.accuracy)+' m', 3500);
-    centerNextFix = waitingForPrecision = false;
-    locate.classList.add('active');
-    locate.title = 'Center on my location';
-    locate.setAttribute('aria-label', locate.title);
-    clearTimeout(locationTimeout);
-    locationTimeout = setTimeout(() => {
-      // A stationary phone may stop sending updates. Ask for a fresh fix.
-      stopLocation();
-      syncLocation();
-    }, 45000-age);
-  }, error => {
-    if (id !== locationWatch) return;
-    locationError(error.code === 1
-      ? 'Location blocked. Allow location for this site in Safari and check iPhone Location Services.'
-      : 'No GPS fix. Move into open sky and tap the arrow to retry.');
-  }, {enableHighAccuracy:true,maximumAge:0,timeout:20000});
-  locationWatch = id;
+    if (session.fix && timestamp < session.fix.timestamp) return;
+    if (!terrainScene.setLocation(coords, session.center)) {
+      return disableLocation('Your location is outside the Snowbowl map.');
+    }
+    if (!session.fix) {
+      try { localStorage.setItem(locationKey, 'true'); } catch {}
+    }
+    if (session.center || !session.fix || session.interrupted) {
+      locationMessage('GPS accuracy ±'+Math.ceil(coords.accuracy)+' m', 3500);
+    }
+    session.fix = fix;
+    session.center = session.interrupted = false;
+    locationButton(true);
+    clearTimeout(session.timer);
+    session.timer = setTimeout(restart, 45000-age);
+  }
+  function failed(error) {
+    if (session !== gpsSession) return;
+    if (error.code === 1) {
+      disableLocation('Location blocked. Allow location for this site and check iPhone Settings → Privacy & Security → Location Services.');
+    } else retry('No GPS fix yet. Retrying automatically…');
+  }
+  try {
+    session.watch = navigator.geolocation.watchPosition(receive, failed,
+      {enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  } catch {
+    disableLocation('Location unavailable. Check location access for this site.');
+  }
 }
 function requestLocation() {
-  stopLocation();
+  const fix = gpsSession?.fix;
+  if (fix && Date.now()-fix.timestamp < 45000) {
+    // A second tap should never remove the dot or restart permission prompts.
+    terrainScene.setLocation(fix.coords, true);
+    locationMessage(gpsSession.interrupted ? 'Last known position · Searching for GPS…'
+      : 'GPS accuracy ±'+Math.ceil(fix.coords.accuracy)+' m', gpsSession.interrupted ? 0 : 3500);
+    return;
+  }
   showLocation.checked = true;
-  centerNextFix = true;
   syncLocation();
 }
 locate.addEventListener('click', requestLocation);
-showLocation.addEventListener('change', () => showLocation.checked ? requestLocation() : stopLocation());
+showLocation.addEventListener('change', () => showLocation.checked ? requestLocation() : disableLocation());
 document.addEventListener('visibilitychange', syncLocation);
 window.addEventListener('pagehide', stopLocation);
 window.addEventListener('pageshow', syncLocation);

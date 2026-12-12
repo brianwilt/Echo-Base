@@ -234,7 +234,7 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .is-terrain-3d .map-space{visibility:hidden}
 #terrain-sprites{position:absolute;inset:0;width:100%;height:100%}
 .is-terrain-3d .layers-menu{max-height:calc(100dvh - 155px - var(--safe-top,0px));overflow:auto;overscroll-behavior:contain}
-.terrain-view{position:absolute;inset:0;background:linear-gradient(#589bcc,#bddff2 37%,#e7f5ff)}
+.terrain-view{position:absolute;isolation:isolate;inset:0;background:linear-gradient(#589bcc,#bddff2 37%,#e7f5ff)}
 .terrain-view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .terrain-view canvas:active{cursor:grabbing}
 #terrain-lines,#terrain-labels,#terrain-sprites{pointer-events:none}
@@ -251,11 +251,12 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 #find-family{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:6px 0;padding:10px;border-radius:8px;border:0;background:#e5f1f7;color:#1b4056;font-size:13px;font-weight:700}
 #find-family svg{width:18px;height:18px}
 .location-control{position:relative;display:flex;margin-bottom:6px}
-#locate{color:#076bdc}
+#locate{color:#076bdc;flex-direction:column;gap:1px;font-size:10px;line-height:1;font-weight:750}
+#locate svg{width:17px;height:17px}
 #locate.active{background:#076bdb;color:white;border-color:#bbdeff}
 #locate:disabled{color:#81909e}
 #location-status{position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%);width:max-content;max-width:min(260px,100vw - 100px);padding:9px 12px;border-radius:10px;background:#102d48f5;color:white;box-shadow:0 2px 10px #14284235;font-size:13px;line-height:1.4;pointer-events:none}
-#location-dot{position:absolute;left:0;top:0;width:18px;height:18px;border:3px solid white;border-radius:50%;background:#087aff;box-shadow:0 1px 5px #06366eb0;pointer-events:none}
+#location-dot{position:absolute;z-index:1;left:0;top:0;width:18px;height:18px;border:3px solid white;border-radius:50%;background:#087aff;box-shadow:0 1px 5px #06366eb0;pointer-events:none}
 #location-dot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--accuracy);height:var(--accuracy);border-radius:50%;border:1px solid #057aff65;background:#087aff25}
 @media(max-height:480px){.zoom{grid-template-columns:auto auto}.zoom .location-control{margin:0}#zoom-reset{grid-column:2}}
 #lighting-toggle svg{width:20px;height:20px}
