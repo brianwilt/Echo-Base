@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=96">
-  <link rel="modulepreload" href="./terrain-3d.js?v=96">
-  <script type="module" src="./app.js?v=96"></script>
+  <link rel="stylesheet" href="./style.css?v=97">
+  <link rel="modulepreload" href="./terrain-3d.js?v=97">
+  <script type="module" src="./app.js?v=97"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -29,6 +29,7 @@
   <symbol id="sort-pitch" viewBox="0 0 24 24"><path d="M3 17h18V5L3 17Zm6 0a6 6 0 0 0-1-3.4"/></symbol>
   <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
   <symbol id="weather-wind" viewBox="0 0 24 24"><path d="M3 8h12a2.5 2.5 0 1 0-2.5-2.5M2 12h17a2 2 0 1 1-2 2M4 16h8a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/><path d="M17 3v5m-2.5-2.5h5"/></symbol>
   <symbol id="weather-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
   <symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 4.5a2 2 0 0 1 3.4 0l8 13A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3l8-13ZM12 9v4m0 3h.01"/></symbol>
   <symbol id="weather-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A5.5 5.5 0 0 1 17 8.6a4.7 4.7 0 1 1 .4 9.4H7Z"/></symbol>
@@ -86,7 +87,7 @@
             Drag to pan. Pinch to zoom. Slide two fingers up or down to tilt, or twist to rotate. On desktop, Shift + drag to orbit.
             <p>The yellow line shows the approximate OpenStreetMap ski area. Some upper runs cross it. Follow posted boundaries and closures.</p>
             <p>Illustrative snow. Trail and park locations are approximate.</p>
-            <a href="./assets/routes.json?v=96" download>Route data</a> via Steep Seeker and local estimates · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>
+            <a href="./assets/routes.json?v=97" download>Route data</a> via Steep Seeker and local estimates · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>
           </div>
           <div class="app-build">
             <button id="reload-app" type="button">Reload app</button>
@@ -107,6 +108,7 @@
         <div class="terrain-credit">USGS · USDA NAIP · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
       </div>
       <div class="zoom">
+        <button type="button" id="lighting-toggle" aria-label="Switch to night view" disabled><svg aria-hidden="true"><use href="#moon"/></svg></button>
         <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
         <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
         <button id="zoom-reset" title="Reset map view" aria-label="Reset map view"><svg><use href="#reset"/></svg></button>

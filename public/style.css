@@ -236,6 +236,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 }
 
 .night-sky{display:none;pointer-events:none}
-.after-hours .night-sky{display:block}
-.after-hours .terrain-view{background:#101e3a}
+#lighting-toggle{margin-bottom:6px}
+#lighting-toggle svg{width:20px;height:20px}
+.night-mode .night-sky{display:block}
+.night-mode .terrain-view{background:#101e3a}
 #relief-sky{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}

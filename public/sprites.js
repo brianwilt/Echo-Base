@@ -1,4 +1,4 @@
-import {defineNightSprites, nightWalkers} from './night.js?v=96';
+import {defineNightSprites, nightWalkers} from './night.js?v=97';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -7,7 +7,11 @@ const trailHalfWidth = {green: 7.6, blue: 8.2, black: 6.3, expert: 5.1};
 const trailWidthOverrides = {'Lodge Run': 11, 'Logjam': 9.5, 'Midway Catwalk': 3.5, 'Round Up': 5};
 const cellSize = 64;
 const personSize = 13.5;
-const wildlifeScale = {fox: .48, deer: .68, bear: .76, pajamas: .9, penguin: .51, bernard: .82};
+// The drawn figures occupy different fractions of their 64px cells.
+// A Saint Bernard fills 48px vs 55px for a standing guest. At .60 of
+// the guest's scale, its head reaches just over half the guest's height.
+const lodgeScale = .73;
+const wildlifeScale = {fox: .44, deer: .78, bear: .95, pajamas: 1.23, penguin: .5, bernard: .60};
 const sittingPoses = ['sit-upright', 'sit-back', 'sit-binding', 'sit-wave'];
 const sheets = [
   ['./assets/pixel-skiers.webp?v=84', 3, ['wedge', 'wedge-step', 'carve', 'board', 'tuck', 'fall', 'chair', 'yeti', 'yeti-step']],
@@ -263,7 +267,7 @@ function paintedRoutes(featureMaps, svg) {
 
 // Share the same atlas, physics and cast between both views. The 3D camera
 // supplies projected samples in place of the static paths on the painting.
-export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terrain, afterHours) {
+export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terrain, isNight) {
   if (!terrain) defineSprites(layer, svg);
   const routes = terrain?.routes ?? paintedRoutes(featureMaps, svg);
   const wildlife = nightWalkers(layer,svg,terrain,place,visible);
@@ -350,7 +354,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
   function show(nextView, pixelsPerUnit, opacity) {
     // Switch the whole cast together, even if closing time falls between
     // the 80 ms animation tick and a debounced map refresh.
-    nightScene = afterHours();
+    nightScene = isNight();
     view = nextView;
     size = Math.min(personSize, 40 / pixelsPerUnit) / cellSize;
     setOpacity(opacity);
@@ -436,11 +440,12 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     if (node.getAttribute('href') !== href) node.setAttribute('href', href);
     const lift = pose === 'chair' || pose === 'gondola';
     const anchor = lift ? 8 : 58;
-    const spriteSize = node.dataset.night ? size * wildlifeScale[node.dataset.night] :
+    const spriteSize = node.dataset.night ? size * lodgeScale * wildlifeScale[node.dataset.night] :
       node.dataset.activity==='dj' ? size * .62 :
-      terrain && node.dataset.lodge ? size * .73 :
+      terrain && node.dataset.lodge ? size * lodgeScale :
       lift ? size * 1.47 : pose.startsWith('yeti') ? size * 1.1 :
-      (/^(kid|dog|penguin)/.test(pose) || node.dataset.character === 'kid') ? size * .85 : size;
+      /^(dog|penguin)/.test(pose) ? size * .63 :
+      (pose.startsWith('kid') || node.dataset.character === 'kid') ? size * .85 : size;
     const tumble = spin ? `rotate(${spin.toFixed(1)} 0 ${(-26 * spriteSize).toFixed(2)}) ` : '';
     const transform = `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) ` + tumble +
       `rotate(${lean.toFixed(1)}) scale(${spriteSize * flip} ${spriteSize}) translate(-32 -${anchor})`;

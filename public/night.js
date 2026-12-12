@@ -1,3 +1,29 @@
+// NOAA solar equations for Snowbowl. Arizona stays on UTC-7 year-round.
+// Use the resort's calendar day even if the phone is in another time zone.
+export function snowbowlSunlight(date) {
+  const minute = 60000, day = 1440 * minute, offset = 7 * 60;
+  const midnight = Math.floor((date - offset*minute)/day)*day + offset*minute;
+  const rad = Math.PI/180, latitude = 35.331*rad, longitude = -111.696;
+  function events(start) {
+    const year = new Date(start).getUTCFullYear();
+    const jan1 = Date.UTC(year,0,1);
+    const phase = 2*Math.PI*(start - offset*minute - jan1)/(Date.UTC(year+1,0,1)-jan1);
+    const {cos,sin} = Math;
+    const equation = 229.18*(.000075 + .001868*cos(phase) - .032077*sin(phase)
+      - .014615*cos(2*phase) - .040849*sin(2*phase));
+    const declination = .006918 - .399912*cos(phase) + .070257*sin(phase)
+      - .006758*cos(2*phase) + .000907*sin(2*phase) - .002697*cos(3*phase) + .00148*sin(3*phase);
+    const halfDay = 4/rad*Math.acos((cos(90.833*rad) - sin(latitude)*sin(declination)) /
+      (cos(latitude)*cos(declination)));
+    const noon = 720 - 4*longitude - equation - offset;
+    return {rise:start + Math.round(noon-halfDay)*minute, set:start + Math.round(noon+halfDay)*minute};
+  }
+  const {rise,set} = events(midnight);
+  if (date < rise) return {night:true, next:rise};
+  if (date < set) return {night:false, next:set};
+  return {night:true, next:events(midnight+day).rise};
+}
+
 // These sky layers live behind the map markings. The 2D silhouette follows
 // the painting in print coordinates. In 3D the mesh itself hides the sky.
 const skyline = 'M-603 -889 H1949 V260 L1250 246 1160 243 1120 230 1082 229 1060 217 1043 222 1016 210 944 226 920 216 860 174 795 138 750 106 712 74 691 64 680 50 655 34 644 28 621 46 578 62 556 62 502 83 455 94 417 83 390 94 362 88 351 103 327 110 302 125 229 130 193 105 158 129 107 138 48 157 0 170 -603 265Z';

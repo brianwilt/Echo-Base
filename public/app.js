@@ -1,5 +1,5 @@
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=96';
-import {installSky} from './night.js?v=96';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=97';
+import {installSky, snowbowlSunlight} from './night.js?v=97';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -250,7 +250,7 @@ function renderReportStatus() {
 }
 
 function renderReport() {
-  syncSpriteHours();
+  syncMapTime();
   renderReportStatus();
   const trails = report?.trails.map(item => statusFor(item, 'trails')) ?? [];
   const lifts = report?.lifts.map(item => statusFor(item, 'lifts')) ?? [];
@@ -1570,30 +1570,49 @@ function enableConditionsPull() {
   }, {passive: true});
 }
 
-// The downloaded report can still say "open" overnight. Switch the scene at
-// the Arizona opening and closing times even if the phone stays offline.
+// Lighting follows the sun. Skiers and lift traffic also require open hours.
+const lightingToggle = $('#lighting-toggle');
 let duringSkiHours = false;
-let spriteHoursTimer;
-function syncSpriteHours() {
-  clearTimeout(spriteHoursTimer);
+let nightMode = false;
+let previewUntil = 0;
+let mapTimeTimer;
+
+function syncMapTime() {
+  clearTimeout(mapTimeTimer);
   const date = new Date();
+  const sun = snowbowlSunlight(date);
+  const preview = date < previewUntil;
+  const wasNight = nightMode;
+  nightMode = preview ? !sun.night : sun.night;
+  board.classList.toggle('night-mode', nightMode);
+  lightingToggle.disabled = false;
+  lightingToggle.querySelector('use').setAttribute('href', nightMode ? '#weather-sun' : '#moon');
+  const target = nightMode ? 'day' : 'night';
+  lightingToggle.title = preview ? 'Return to automatic lighting (' + target + ')' : 'Switch to ' + target + ' view';
+  lightingToggle.setAttribute('aria-label', lightingToggle.title);
+
   const {opens, closes, now} = liftHoursNow(date);
   const wasOpen = duringSkiHours;
   duringSkiHours = now >= opens && now < closes;
-  board.classList.toggle('after-hours', !duringSkiHours);
   const next = now < opens ? opens : duringSkiHours ? closes : 1440 + opens;
   const delay = (next - now) * 60000 - date.getSeconds() * 1000 - date.getMilliseconds();
-  spriteHoursTimer = setTimeout(syncSpriteHours, delay);
-  if (wasOpen !== duringSkiHours) {
+  mapTimeTimer = setTimeout(syncMapTime, Math.min(delay, sun.next - date));
+  if (wasOpen !== duringSkiHours || wasNight !== nightMode) {
     terrainScene?.render();
     scheduleMountainSprites();
   }
 }
 
+lightingToggle.addEventListener('click', () => {
+  const now = new Date();
+  previewUntil = now < previewUntil ? 0 : snowbowlSunlight(now).next;
+  syncMapTime();
+});
+
 function createSprites(layer, terrain) {
-  return mountainSprites(layer, svg, (feature, type) => duringSkiHours &&
+  return mountainSprites(layer, svg, (feature, type) => duringSkiHours && !nightMode &&
     !feature.group.classList.contains('hidden') && statusFor(feature.item, type).status === 'open',
-    features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair', terrain, () => !duringSkiHours);
+    features, lift => key(lift.name) === gondolaLiftId && !gondolaServiceNotice().chairsOnly ? 'gondola' : 'chair', terrain, () => nightMode);
 }
 
 async function load() {
@@ -1638,7 +1657,7 @@ async function load() {
   window.addEventListener('online', refreshLiftDetail);
   const refreshOnResume = () => {
     if (document.visibilityState !== 'visible') return;
-    syncSpriteHours();
+    syncMapTime();
     if (!navigator.onLine) return;
     const cutoff = Date.now() - 300000;
     if (Date.parse(report?.fetchedAt ?? '1970-01-01') < cutoff) refreshReport();

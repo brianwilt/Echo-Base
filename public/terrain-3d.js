@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=96';
+import {batchSize,scenery} from './scenery.js?v=97';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -114,6 +114,7 @@ function buildProgram(gl,vertexShader,fragmentShader) {
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const rad = Math.PI / 180;
 const colors = {green:'#008550', blue:'#086ab9', black:'#172737', expert:'#060e19', lift:'#dc412a'};
+const nightGrooming = {green:'#53f7a0', blue:'#61dfff', black:'#e0e4fc', expert:'#e0e4fc'};
 
 function heightField(buffer) {
   const n = 401;
@@ -194,8 +195,7 @@ function renderer(gl, field, images, forest, lodges) {
   }
   const terrainCamera = cameraUniforms(program), objectCamera = cameraUniforms(objects);
   const artwork = uniform('imagery');
-  return view=>{
-    const night = document.querySelector('#map-board').classList.contains('after-hours');
+  return (view,night)=>{
     const visible = document.querySelector('#layer-art').checked;
     gl.viewport(0,0,gl.canvas.width,gl.canvas.height);
     terrainCamera(view,night);
@@ -498,7 +498,7 @@ function labelPlanner(ctx) {
   };
 }
 
-function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom) {
+function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom, night) {
   const {project,width,height} = view;
   const lines = [], parkAreas = [];
   ctx.clearRect(0,0,width,height);
@@ -546,7 +546,14 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   }
   lines.sort((a,b) => a.active-b.active || b.closed-a.closed || a.lift-b.lift);
   for (const r of lines) {
-    if (!r.hidden && r.groomed) stroke(r.path,r.color,11,.39);
+    if (r.hidden || !r.groomed) continue;
+    if (night) {
+      // Bright shoulders over dark snow, under the usual difficulty line.
+      // Two flat strokes avoid a blur pass on every pan and pinch.
+      const tint = nightGrooming[r.feature.item.grade] ?? nightGrooming.black;
+      stroke(r.path,tint,16,.19);
+      stroke(r.path,tint,11,.77);
+    } else stroke(r.path,r.color,11,.39);
   }
   for (const r of lines) {
     if (r.hidden) continue;
@@ -698,10 +705,11 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       const w = Math.round(v.width*density), h = Math.round(v.height*density);
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     }
-    paint(v);
+    const night = document.querySelector('#map-board').classList.contains('night-mode');
+    paint(v,night);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,initial()),state.zoom);
+    hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,initial()),state.zoom,night);
     if (sprites) crowd.update(v,state.zoom);
   }
   function render() {
