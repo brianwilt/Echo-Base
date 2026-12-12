@@ -419,6 +419,35 @@ def retain_today(days, saved_days, local_now, history, sky):
         day["skiHours"] = hours
 
 
+def forecast_days(rows, updated, ski_hours):
+    # OpenSnow gives weekdays only. After local midnight the first row can
+    # still be yesterday's night, which supplies today's overnight snow.
+    # Anchor all rows to one week so a leading Friday never sends Saturday
+    # a week beyond its NWS temperatures.
+    first_date = updated.astimezone(ARIZONA).date() - timedelta(days=1)
+    days = []
+    for row in rows[:6]:
+        if row.get("day") not in WEEKDAYS:
+            continue
+        offset = (WEEKDAYS.index(row["day"]) - first_date.weekday()) % 7
+        date = (first_date + timedelta(days=offset)).isoformat()
+        if days and date <= days[-1]["date"]:
+            continue
+        days.append({
+            "date": date,
+            "high": row.get("temp_max"),
+            "low": row.get("temp_min"),
+            "dayWeather": row.get("day_forecast"),
+            "nightWeather": row.get("night_forecast"),
+            "daySnow": snow_range(row, "day"),
+            "nightSnow": snow_range(row, "night"),
+            "skiHours": ski_hours.get(date),
+        })
+    if not days:
+        raise ValueError("The resort weather file did not contain dated forecasts")
+    return days
+
+
 def forecast(force=False, previous=None):
     global _forecast, _forecast_at
     if not force and _forecast is not None and monotonic() - _forecast_at < 300:
@@ -440,26 +469,7 @@ def forecast(force=False, previous=None):
 
     checked = datetime.now(timezone.utc)
     updated = datetime.fromtimestamp(weather["time"] / 1000, timezone.utc)
-    next_day = updated.astimezone(ARIZONA).date()
-    days = []
-    for row in weather["forecast"][:6]:
-        if row.get("day") not in WEEKDAYS:
-            continue
-        offset = (WEEKDAYS.index(row["day"]) - next_day.weekday()) % 7
-        date = next_day + timedelta(days=offset)
-        next_day = date + timedelta(days=1)
-        days.append({
-            "date": date.isoformat(),
-            "high": row.get("temp_max"),
-            "low": row.get("temp_min"),
-            "dayWeather": row.get("day_forecast"),
-            "nightWeather": row.get("night_forecast"),
-            "daySnow": snow_range(row, "day"),
-            "nightSnow": snow_range(row, "night"),
-            "skiHours": ski_hours.get(date.isoformat()),
-        })
-    if not days:
-        raise ValueError("The resort weather file did not contain dated forecasts")
+    days = forecast_days(weather["forecast"], updated, ski_hours)
     retain_today(days, (previous or _forecast or {}).get("days", []), started.astimezone(ARIZONA), history, sky)
     _forecast = {
         "source": "OpenSnow",
