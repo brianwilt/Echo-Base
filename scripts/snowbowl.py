@@ -38,6 +38,10 @@ CAMERA_NAMES = {
 }
 YOUTUBE_EMBED = re.compile(r"https://(?:www\.)?youtube(?:-nocookie)?\.com/embed/([\w-]{11})(?:[?#]|$)", re.ASCII)
 OPERATION_ALERT = re.compile(r"\b(?:operations?|weather|winds?|closures?|safety|parking|roads?|terrain|lift (?:status|update))\b", re.I)
+ROAD_NOTICE = re.compile(
+    r"\b(?:snowbowl\s+(?:road|rd)|road\s+(?:conditions?|restrictions?|closures?|requirements?|updates?|closed|reopened)|"
+    r"chains?|4\s*[x×]\s*4|[4a]\s*wd|(?:4|four|all)[\s-]*wheel[\s-]*drive|traction\s+(?:devices?|laws?))\b", re.I,
+)
 LIFT_NOUN = r"\s+(?:lift|chairlift|chair)\b"
 SCENIC_RIDES = re.compile(r"\bscenic (?:gondola )?rides?\b", re.I)
 GONDOLA_CHAIRS_ONLY = re.compile(
@@ -213,6 +217,11 @@ def lift_alert_effects(text, lifts):
     return effects
 
 
+def road_notice(text):
+    """Quote the resort, including qualifiers like 'may', 'not' and 'recommended'."""
+    return " ".join(line for line in text.splitlines() if ROAD_NOTICE.search(line)) or None
+
+
 def operational_alerts(raw, lifts, now):
     alerts = []
     for entry in raw:
@@ -223,7 +232,8 @@ def operational_alerts(raw, lifts, now):
             continue
         title, text = (" ".join(unescape(re.sub(r"<[^>]+>", " ", str(entry.get(field) or ""))).split())
                        for field in ("headline", "content"))
-        if not title or not OPERATION_ALERT.search(title):
+        road = road_notice(" · ".join(filter(None, [title, text])))
+        if not title or not (road or OPERATION_ALERT.search(title)):
             continue
         try:
             start, end = (alert_time(entry.get(field)) for field in ("starts", "expires"))
@@ -232,7 +242,7 @@ def operational_alerts(raw, lifts, now):
         if (start and now < start) or (end and now >= end):
             continue
         wording = f"{title}. {text}"
-        alerts.append({"title": title, "text": text, "startsAt": start.isoformat() if start else None,
+        alerts.append({"title": title, "text": text, "roadNotice": road, "startsAt": start.isoformat() if start else None,
                        "expiresAt": end.isoformat() if end else None, "lifts": lift_alert_effects(wording, lifts),
                        "gondolaServices": gondola_service_note(wording)})
     return sorted(alerts, key=lambda alert: alert["startsAt"] or "", reverse=True)
@@ -267,6 +277,8 @@ def report(force=False):
     if not parser.trails or not parser.lifts:
         raise ValueError("The Snowbowl report did not contain trails and lifts")
     now = datetime.now(timezone.utc)
+    update = [text for part in re.split(r"\n\s*\n", "".join(parser.message))
+              if (text := " ".join(part.split()))]
     _cached = {
         "fetchedAt": now.isoformat(),
         "trails": parser.trails,
@@ -274,8 +286,8 @@ def report(force=False):
         "parks": parser.parks,
         "webcams": parser.webcams,
         "alerts": operational_alerts(raw_alerts, parser.lifts, now) if raw_alerts is not None else None,
-        "mountainUpdate": [text for part in re.split(r"\n\s*\n", "".join(parser.message))
-                           if (text := " ".join(part.split()))],
+        "mountainUpdate": update,
+        "roadNotice": road_notice("\n".join(update)),
     }
     _cached_at = monotonic()
     return _cached
@@ -509,15 +521,22 @@ def reported_snow(weather):
     if not table.get("conditions_table_live"):
         return None
     values = {}
+    road = None
     for row in table.get("table") or []:
         field = SNOW_FIELDS.get(row.get("field_type"))
         value = row.get("value")
-        if field and isinstance(value, str) and value.strip() not in {"", "—", "-", "N/A"}:
+        if not isinstance(value, str) or value.strip() in {"", "—", "-", "N/A"}:
+            continue
+        if field:
             values[field] = value.strip().replace('"', "″")
-    if not values:
+        elif ROAD_NOTICE.search(f"{row.get('field_type')} {row.get('label')} {value}"):
+            label = row.get("label") or row.get("field_type")
+            road = f"{label} · {value.strip()}" if label else value.strip()
+    if not values and not road:
         return None
     return {
         "values": values,
+        "roadNotice": road,
         "updatedAt": resort_time(table.get("conditions_table_updated_at") or weather.get("conditions_table_updated")),
     }
 

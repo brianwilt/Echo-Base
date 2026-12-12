@@ -1,5 +1,5 @@
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=99';
-import {installSky, snowbowlSunlight} from './night.js?v=99';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=100';
+import {installSky, snowbowlSunlight} from './night.js?v=100';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -535,6 +535,35 @@ function weatherReading(weather) {
   return row;
 }
 
+function snowbowlRoad(alert) {
+  const table = forecast?.reportedSnow;
+  const notice = alert?.roadNotice || report?.roadNotice || table?.roadNotice;
+  const fromTable = !alert && !report?.roadNotice && !!table?.roadNotice;
+  const source = fromTable ? forecast : report;
+  const published = alert ? alert.startsAt : fromTable ? table.updatedAt : forecast?.mountainUpdateAt;
+  const saved = !navigator.onLine || (fromTable ? forecastMode : dataMode) !== 'live' ||
+    (alert && report.alertsSaved);
+  const checked = report?.roadNotice !== undefined && report.alerts != null &&
+    !report.alertsSaved && report.mountainUpdate?.length && !saved;
+  const card = element('section', 'road-report');
+  const heading = element('div', 'forecast-heading');
+  const title = element('h3', '', 'Snowbowl Road');
+  title.prepend(icon('road-car'));
+  heading.append(title, sourceLink('Snow report', snowbowlReportUrl));
+  card.append(heading);
+  if (notice) {
+    card.classList.add('has-notice');
+    const stamp = Date.parse(published) <= snapshotTime(source) ? published : source.fetchedAt;
+    const label = saved ? 'Saved notice' : stamp === published ? 'Posted' : 'Checked';
+    card.append(element('small', '', label + ' · ' + clock(stamp) + (saved ? ' · Verify before driving' : '')),
+      element('p', '', notice));
+  } else {
+    const status = checked ? 'No notice posted' : 'Status unconfirmed';
+    card.append(element('p', '', '4WD or chains · ' + status));
+  }
+  return card;
+}
+
 function snowbowlConditions() {
   const snow = forecast?.reportedSnow;
   const update = report?.mountainUpdate ?? [];
@@ -543,7 +572,7 @@ function snowbowlConditions() {
   const heading = element('div', 'forecast-heading');
   heading.append(element('h3', '', 'Snowbowl report'), sourceLink('Snowbowl', snowbowlReportUrl));
   card.append(heading);
-  if (snow) {
+  if (snow && Object.keys(snow.values).length) {
     const totals = element('dl', 'resort-snow-totals');
     for (const [field, name] of [['last24', '24 hr'], ['last48', '48 hr'], ['last72', '72 hr'],
       ['base', 'Base'], ['season', 'Season']]) {
@@ -569,8 +598,7 @@ function snowbowlConditions() {
   return card;
 }
 
-function snowbowlAlerts() {
-  const alerts = activeAlerts();
+function snowbowlAlerts(alerts) {
   if (!alerts.length) return null;
   const section = element('section', 'resort-alerts');
   section.id = 'resort-alerts';
@@ -593,7 +621,11 @@ function snowbowlAlerts() {
 
 function renderForecast() {
   const panel = $('#forecast');
-  const alerts = snowbowlAlerts();
+  const notices = activeAlerts();
+  const road = notices.find(item => item.roadNotice);
+  // Keep lift service badges even when a single notice covers both topics.
+  const alerts = snowbowlAlerts(notices.filter(item => item !== road ||
+    Object.keys(item.lifts ?? {}).length || Object.keys(item.gondolaServices ?? {}).length));
   const reportCard = snowbowlConditions();
   const header = element('div', 'forecast-heading');
   const sources = element('div', 'forecast-sources');
@@ -609,7 +641,7 @@ function renderForecast() {
     sources.append(station);
   }
   header.append(element('h3', '', 'Mid-mountain'), sources);
-  panel.replaceChildren(...[alerts, reportCard, header].filter(Boolean));
+  panel.replaceChildren(snowbowlRoad(road), ...[alerts, reportCard, header].filter(Boolean));
   const freshness = element('p', 'forecast-freshness');
   if (!forecast) {
     freshness.textContent = forecastRequest ? 'Checking the forecast…'
@@ -1704,8 +1736,7 @@ async function load() {
   $('#map-alerts').addEventListener('click', () => {
     if (phoneLayout.matches) setPhoneView('conditions');
     else setReportTab('forecast');
-    const section = $('#resort-alerts');
-    if (section) section.parentElement.scrollTop = 0;
+    $('#forecast').scrollTop = 0;
   });
   enableConditionsPull();
   for (const button of sortButtons) {

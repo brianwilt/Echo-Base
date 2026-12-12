@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=99';
+import {batchSize,scenery} from './scenery.js?v=100';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;

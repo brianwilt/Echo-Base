@@ -90,6 +90,13 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .lift-base-hit{fill:transparent;pointer-events:all}
 .lift-base-dot{fill:#c3212c;stroke:white;stroke-width:1.6px}
 .lift-base-marker:focus-visible .lift-base-dot{stroke:#ffdc66;stroke-width:2.5px}
+.road-report{border:1px solid var(--line);border-radius:9px;margin-bottom:10px;padding:10px 12px;background:#f8fbfc;overflow-wrap:anywhere}
+.road-report h3{display:flex;align-items:center;gap:7px}
+.road-report svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.road-report p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.road-report.has-notice{background:#fff8e8;border-color:#ecd29e}
+.road-report.has-notice p{color:#673b0b;font-weight:600;font-size:14px}
+.road-report small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
 .resort-conditions{background:#f0f5f8;border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:15px}
 .resort-conditions .forecast-heading{padding:0}
 @media(max-width:760px){
