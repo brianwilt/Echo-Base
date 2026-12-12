@@ -1,4 +1,4 @@
-import {batchSize,scenery} from './scenery.js?v=102';
+import {batchSize,scenery} from './scenery.js?v=103';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -825,7 +825,32 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   function restore() { if (previous) state = previous; previous = null; render(); }
   const pointers = new Map();
-  let start, pair, tap;
+  let start, pair, pendingTap, secondTap;
+  const tapWindow = 300;
+  function cancelTap() {
+    clearTimeout(pendingTap?.timer);
+    pendingTap = null;
+  }
+  // A first tap may land on a trail or lift. Give the second press a
+  // chance to claim it before a detail dialog covers the map.
+  function finishTap(point, event) {
+    if (secondTap) {
+      zoom(2,...point);
+      return;
+    }
+    const route = hitTest(...point);
+    pendingTap = {
+      point, type:event.pointerType, time:event.timeStamp,
+      timer:setTimeout(()=>{
+        pendingTap = null;
+        activate(route);
+      },tapWindow),
+    };
+  }
+  document.addEventListener('pointerdown',e=>{
+    if (e.target !== canvas) cancelTap();
+  },true);
+  document.addEventListener('visibilitychange',cancelTap);
   function local(e) {
     const rect = canvas.getBoundingClientRect();
     return [e.clientX-rect.left,e.clientY-rect.top];
@@ -859,9 +884,13 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   canvas.addEventListener('pointerdown',e=>{
     state ??= initial();
-    tap = null;
-    start = pointers.size || e.button!==0 ? null : local(e);
-    pointers.set(e.pointerId,local(e));
+    const point = local(e);
+    start = pointers.size || e.button!==0 ? null : point;
+    secondTap = start && pendingTap?.type===e.pointerType &&
+      e.timeStamp-pendingTap.time<=tapWindow &&
+      distance(point,pendingTap.point)<=(e.pointerType==='touch' ? 30 : 8);
+    cancelTap();
+    pointers.set(e.pointerId,point);
     if (pointers.size===2) pair = {...pairPose(),camera:{...state},moved:new Set()};
     else if (pointers.size>2) {
       if (pair?.frame) cancelAnimationFrame(pair.frame);
@@ -897,18 +926,18 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       }
       pair = null;
       pointers.delete(e.pointerId);
-      tap = event==='pointerup' && start && distance(start,local(e))<5 ? start : null;
+      if (event==='pointerup' && start && distance(start,local(e))<5 && hitTest) {
+        finishTap(start,e);
+      }
       start = null;
     });
   }
-  // Opening on pointerup sent the subsequent click to the new dialog's
-  // backdrop, dismissing it immediately on phones.
-  canvas.addEventListener('click',()=>{
-    if (tap && hitTest) activate(hitTest(...tap));
-    tap = null;
-  });
+  // Pointer events handle both mouse and touch. Ignore the extra browser
+  // double-click event so the same gesture never zooms twice.
+  canvas.addEventListener('dblclick',e=>e.preventDefault());
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('wheel',e=>{
+    cancelTap();
     e.preventDefault();
     zoom(Math.exp(-e.deltaY*.0015),...local(e));
   },{passive:false});
@@ -918,7 +947,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       ArrowLeft:()=>orbit(40,0),ArrowRight:()=>orbit(-40,0),
       '+':()=>zoom(1.42),'-':()=>zoom(1/1.42),'0':reset,
     };
-    if (Object.hasOwn(actions,e.key)) { e.preventDefault(); actions[e.key](); }
+    if (Object.hasOwn(actions,e.key)) { cancelTap(); e.preventDefault(); actions[e.key](); }
   });
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
