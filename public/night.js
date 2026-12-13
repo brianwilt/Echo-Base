@@ -1,4 +1,4 @@
-import {largeMap,zone,origin,vail} from './resort.js?v=115';
+import {largeMap,zone,origin,vail} from './resort.js?v=116';
 // NOAA solar equations with the resort's current UTC offset.
 // Use the resort's calendar day even if the phone is in another time zone.
 export function snowbowlSunlight(date) {

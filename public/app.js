@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=115';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=115';
-import {installSky, snowbowlSunlight} from './night.js?v=115';
+} from './resort.js?v=116';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=116';
+import {installSky, snowbowlSunlight} from './night.js?v=116';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -892,11 +892,9 @@ function makeFeature(item, type) {
     // Keep shared state hooks for resorts without a painted SVG map.
     const label = svg('text');
     label.textContent = (item.grade === 'expert' ? '◆◆ ' : item.doubleBlue ? '■■ ' : '') + item.name;
-    const camera = type === 'lifts' && liftCameras[id];
-    const baseMarker = camera ? svg('g', {'aria-label':camera.name + ' camera'}) : null;
     const zoneHit = item.zone ? svg('g') : null;
     group.append(svg('path',{class:'groomed'}));
-    features[type].set(id,{group,label,item,zoneHit,baseMarker});
+    features[type].set(id,{group,label,item,zoneHit});
     return;
   }
   const allPaths = item.paths.join(' ');
@@ -1191,7 +1189,7 @@ function updateLayers() {
       const isClosed = status.status === 'closed' || (isLift && status.status === 'delayed');
       group.classList.toggle('is-held', held);
       const hidden = isLift ? liftsHidden || (mapFilter !== 'all' && isClosed) : !matchesMapFilter(status);
-      baseMarker?.classList.toggle('hidden', liftsHidden);
+      baseMarker?.classList.toggle('hidden', hidden);
       const labelHidden = hidden || (type === 'trails' && !$('#layer-labels').checked);
       const active = selected?.type === type && key(selected.item.name) === id;
       group.classList.toggle('hidden', hidden || (type === 'trails' && !$('#layer-trails').checked));

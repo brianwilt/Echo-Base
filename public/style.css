@@ -233,7 +233,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .terrain-status{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:80%;padding:10px 14px;border-radius:10px;background:#f6f9fb;color:var(--ink);font-size:14px;box-shadow:0 2px 12px #112d4533}
 #terrain-retry{margin-left:10px;padding:8px 12px;border-radius:8px;border:0;color:white;background:#183b4e}
 #terrain-targets button{position:absolute;top:0;left:0;width:32px;height:32px;border:none;padding:0;border-radius:50%;background:transparent;pointer-events:none}
-#terrain-targets .camera-base:not(.lift-hold)::before{content:"";display:block;margin:auto;width:12px;height:12px;border-radius:50%;border:1.6px solid white;background:#c3212c;box-shadow:0 1px 3px #14284266}
+#terrain-targets .lift-base.is-closed{opacity:.55}
+#terrain-targets .lift-base:not(.lift-hold)::before{content:"";display:block;margin:auto;width:10px;height:10px;border-radius:50%;border:1.6px solid white;background:#c3212c;box-shadow:0 1px 3px #14284266}
 .state.on-hold{background:#ffebc8;color:#744000}
 #terrain-targets .lift-hold{z-index:1;background:center/22px 22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' stroke-linecap='round'%3E%3Cpath d='M5 5L17 17M5 17L17 5' stroke='white' stroke-width='7'/%3E%3Cpath d='M5 5L17 17M5 17L17 5' stroke='%23c3212c' stroke-width='4'/%3E%3C/svg%3E")}
 #terrain-targets button:focus-visible{outline:3px solid #ffda52;box-shadow:0 0 0 5px #102d48}

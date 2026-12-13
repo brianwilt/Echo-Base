@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=115';
-import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=115';
+import {pairMotion} from './map-gesture.js?v=116';
+import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=116';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=115';
+import {batchSize,scenery} from './scenery.js?v=116';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -411,7 +411,7 @@ function labelPlanner(ctx) {
       return {...r,pts,length,priority,w,h:r.kind==='hotel' ? 37 : r.lift ? 23 : 17+14*(rows.length-1)};
     }).sort((a,b)=>b.priority-a.priority);
     for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5,...(largeMap ? [12,17,24,34] : [])]) {
-      const occupied = rows.filter(r=>r.held || r.feature?.baseMarker).map(r=>({
+      const occupied = rows.filter(r=>r.lift).map(r=>({
         x:r.pts[0][0]*level,y:r.pts[0][1]*level,dx:r.held ? 11 : 8,dy:r.held ? 11 : 8,
       }));
       function reserve(slot) {
@@ -578,6 +578,47 @@ function labelPlanner(ctx) {
   };
 }
 
+// Adjacent loading areas can project to the same pixel. Move the two
+// markers apart equally until their white rims clear, then reconnect them
+// to their actual terminals. As the camera zooms in, the offset falls to zero.
+function spaceLiftBases(lines, project, stroke) {
+  const bases = [];
+  for (const line of lines) {
+    if (!line.lift || line.hidden) continue;
+    const [x,y] = project(line.primary[0]);
+    line.base = [x,y];
+    bases.push(line);
+  }
+  for (let pass=0;pass<4;pass++) {
+    let moved = false;
+    for (let i=1;i<bases.length;i++) {
+      const a = bases[i].base;
+      for (let j=0;j<i;j++) {
+        const b = bases[j].base;
+        const gap = 14 + (bases[i].held ? 4 : 0) + (bases[j].held ? 4 : 0);
+        if (Math.abs(a[0]-b[0])>=gap || Math.abs(a[1]-b[1])>=gap) continue;
+        const d = distance(a,b);
+        if (d>=gap-.05) continue;
+        const shift = (gap-d)/2;
+        const dx = d ? (a[0]-b[0])*shift/d : shift;
+        const dy = d ? (a[1]-b[1])*shift/d : 0;
+        a[0]+=dx; a[1]+=dy;
+        b[0]-=dx; b[1]-=dy;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  for (const r of bases) {
+    const terminal = project(r.primary[0]);
+    if (distance(terminal,r.base)<4) continue;
+    const leader = new Path2D();
+    leader.moveTo(...terminal);
+    leader.lineTo(...r.base);
+    stroke(leader,r.held ? '#677684' : r.color,2.4,r.closed ? .5 : 1);
+  }
+}
+
 function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom, night) {
   const {project,width,height} = view;
   // A resort-wide view can contain several hundred paths. Keep fine runs distinct.
@@ -600,7 +641,10 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     const active = group.classList.contains('is-selected');
     const hidden = group.classList.contains('hidden') && !active;
     const named = !label.classList.contains('hidden') || active;
-    if (hidden && !named) continue;
+    if (hidden && !named) {
+      if (r.target) r.target.hidden = true;
+      continue;
+    }
     const closed = group.classList.contains('is-closed') && !active;
     const path = new Path2D();
     for (const part of r.parts) {
@@ -662,28 +706,30 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 4.4 : r.groomed ? 7.5 : 5.2,.98);
     stroke(r.path,r.held ? '#677684' : r.color,r.lift ? 2.4 : r.groomed ? 4 : 3,r.closed ? .5 : 1);
   }
+  spaceLiftBases(lines,project,stroke);
   const targets = [];
-  for (const r of [...routes,...parkAreas]) {
+  for (const r of [...lines,...parkAreas]) {
     if (!r.target) continue;
-    const {baseMarker,zoneHit,badge,label} = r.feature;
-    if (r.lift) {
-      r.target.classList.toggle('lift-hold', r.held);
-      if (!r.held && !baseMarker && !zoneHit) { r.target.hidden = true; continue; }
-    }
-    const source = r.held ? label : baseMarker || badge || label;
-    const hit = hits.find(h=>h.r.id===r.id);
-    const anchor = r.primary[Math.floor(r.primary.length/2)];
-    const [x,y] = r.lift ? project(r.primary[0]) :
-      badge && hit ? [hit.x,hit.y] : project(anchor);
-    const hidden = source.classList.contains('hidden') || x<0 || x>width || y<0 || y>height;
+    const {zoneHit,badge,label} = r.feature;
+    // Use the same filtered lift as the line, including selection and hold state.
+    const hit = !r.lift && hits.find(h=>h.r.id===r.id);
+    const anchor = r.primary[r.lift ? 0 : Math.floor(r.primary.length/2)];
+    const [x,y] = r.base ?? (badge && hit ? [hit.x,hit.y] : project(anchor));
+    const filtered = r.lift ? r.hidden : (badge || label).classList.contains('hidden');
+    const hidden = filtered || x<0 || x>width || y<0 || y>height;
     r.target.hidden = hidden;
     if (hidden) continue;
     r.target.style.transform = 'translate('+(x-16)+'px,'+(y-16)+'px)';
-    r.target.setAttribute('aria-label',r.held ? r.feature.item.name+' · On hold' : source.getAttribute('aria-label'));
+    if (r.lift) {
+      r.target.classList.toggle('lift-hold', r.held);
+      r.target.classList.toggle('is-closed', r.closed);
+      const status = r.held ? ' · On hold' : r.closed ? ' · Closed' : '';
+      r.target.setAttribute('aria-label',r.feature.item.name + status);
+    } else r.target.setAttribute('aria-label',(badge || label).getAttribute('aria-label'));
     if (badge) continue;
-    const radius = r.held ? 20 : baseMarker ? 16 : clamp(85*view.perspective(anchor),18,96);
+    const radius = r.held ? 20 : r.lift ? 16 : clamp(85*view.perspective(anchor),18,96);
     targets.push({r,x,y,radius});
-    if (zoneHit && !hit && r.primary.length===1) {
+    if (!r.lift && zoneHit && !hit && r.primary.length===1) {
       ctx.globalAlpha = label.classList.contains('is-closed') ? .52 : 1;
       ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
       ctx.fillStyle=r.color; ctx.fill();
@@ -692,7 +738,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     }
   }
   return (x,y) => {
-    // Keep a camera or area center tappable even beside a line or park.
+    // Keep a lift base or area center tappable even beside a line or park.
     const nearest = targets.map(t=>({...t,d:Math.hypot(t.x-x,t.y-y)})).sort((a,b)=>a.d-b.d);
     if (nearest[0]?.d<=9) return nearest[0].r;
     for (const hit of hits) {
@@ -779,12 +825,12 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     else select(route?.feature.item,route?.type);
   }
   for (const route of [...routes,...parks]) {
-    const {baseMarker,zoneHit,badge} = route.feature;
+    const {zoneHit,badge} = route.feature;
     if (!route.lift && !zoneHit && !badge) continue;
     const button = document.createElement('button');
     button.type = 'button';
     button.hidden = true;
-    if (baseMarker) button.className = 'camera-base';
+    if (route.lift) button.className = 'lift-base';
     button.addEventListener('click',()=>activate(route));
     targetLayer.append(button);
     route.target = button;
