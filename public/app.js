@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=112';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=112';
-import {installSky, snowbowlSunlight} from './night.js?v=112';
+} from './resort.js?v=113';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=113';
+import {installSky, snowbowlSunlight} from './night.js?v=113';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -47,6 +47,16 @@ const reportLabel = $('#report-status');
 const reloadButton = $('#reload-app');
 const spritesToggle = $('#sprites-toggle');
 if (location.pathname.endsWith('/reload.html')) history.replaceState(history.state, '', './?resort=' + resort);
+const layers = $('.layers');
+document.addEventListener('pointerdown', event => {
+  if (layers.open && !layers.contains(event.target)) layers.open = false;
+});
+layers.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && layers.open) {
+    layers.open = false;
+    layers.querySelector('summary').focus();
+  }
+});
 const resortPicker = $('#resort-choice');
 resortPicker.value = resort;
 resortPicker.addEventListener('change', () => location.assign('./?resort=' + resortPicker.value));
@@ -1768,9 +1778,6 @@ window.addEventListener('pagehide', stopLocation);
 window.addEventListener('pageshow', syncLocation);
 phoneLayout.addEventListener('change', syncLocation);
 
-$('#zoom-in').addEventListener('click', () => terrainMode ? terrainScene?.zoom(1.42) : zoomAt(1.42));
-$('#zoom-out').addEventListener('click', () => terrainMode ? terrainScene?.zoom(1 / 1.42) : zoomAt(1 / 1.42));
-$('#zoom-reset').addEventListener('click', () => terrainMode ? terrainScene?.reset() : resizeMap(true));
 function resizeMap(reset = false) {
   if (terrainMode) return terrainScene?.render();
   const {top, width, height} = mapSpace.getBoundingClientRect();
@@ -2115,7 +2122,7 @@ async function load() {
     scheduleMountainSprites();
   });
   $('#find-family').addEventListener('click', () => {
-    $('.layers').open = false;
+    layers.open = false;
     if (!spritesEnabled) spritesToggle.click();
     if (!$('#layer-art').checked) $('#layer-art').click();
     terrainScene.findFamily();
