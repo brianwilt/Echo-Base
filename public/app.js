@@ -1,6 +1,10 @@
-import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=111';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=111';
-import {installSky, snowbowlSunlight} from './night.js?v=111';
+import {
+  largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
+  reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
+  landmarks, presets, parkCity, deerValley, vail,
+} from './resort.js?v=112';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=112';
+import {installSky, snowbowlSunlight} from './night.js?v=112';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -10,11 +14,11 @@ const cacheKey = resort + '-report-v1';
 const forecastCacheKey = resort + '-forecast-v1';
 const spritesPreferenceKey = 'snowbowl-sprites';
 const openSnowUrl = 'https://opensnow.com/location/arizonasnowbowl/snow-summary?units=imperial';
-const resortReportUrl = pc ? conditions+'terrain-and-lift-status.aspx' : 'https://www.snowbowl.ski/the-mountain/weather-conditions-webcams/';
+const resortReportUrl = largeMap ? reportUrl : 'https://www.snowbowl.ski/the-mountain/weather-conditions-webcams/';
 const snowbowlWebcamsUrl = resortReportUrl + 'webcams/';
 const liftSpecsUrl = 'https://www.skiresort.com/en/ski-resort/arizona-snowbowl/ski-lifts/';
 const gondolaLiftId = 'arizonagondola';
-const liftCameras = pc ? parkCameras : {
+const liftCameras = largeMap ? resortCameras : {
   arizonagondola: {name: 'Arizona Gondola', video: 'PF7oFF3_qTE', ride: '7 min', specs: 'l108104/', base: [743.35, 548.14]},
   grandcanyonexpress: {name: 'Grand Canyon Express', video: 'TQwlCPGw-7s', ride: '6½ min', specs: 'l103461/', base: [799.95, 601.19]},
   hartprairie: {name: 'Hart Prairie', video: 'Uppii4hIVQs', ride: '8 min', specs: 'l97583/', base: [721.84, 653.46],
@@ -48,14 +52,23 @@ resortPicker.value = resort;
 resortPicker.addEventListener('change', () => location.assign('./?resort=' + resortPicker.value));
 window.addEventListener('pageshow', () => { resortPicker.value = resort; });
 let forecastSide = 'days';
-if (pc) {
-  document.title = 'Echo Base · Park City';
-  $('.location').textContent = 'PARK CITY, UTAH';
-  $('h1').textContent = 'Park City Mountain';
-  $('footer span').textContent = 'Trail information © Park City Mountain.';
+if (largeMap) {
+  document.title = 'Echo Base · ' + resortName;
+  $('.location').textContent = ((vail ? 'Vail' : 'Park City') + ', ' + resortState).toUpperCase();
+  $('h1').textContent = parkCity ? 'Park City Mountain' : resortName;
+  $('footer span').textContent = 'Trail information © ' + $('h1').textContent + '.';
   $('.terrain-guide a').href = assetRoot + 'routes.json' + assetQuery;
-  $('#terrain-canvas').setAttribute('aria-label', $('#terrain-canvas').getAttribute('aria-label').replace('Snowbowl','Park City'));
-  reportLabel.textContent = 'Checking Park City’s report…';
+  $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
+  reportLabel.textContent = 'Checking ' + resortName + '’s report…';
+  if (deerValley) $('#layer-parks').closest('label').hidden = true;
+  if (presets) {
+    $('#village-views').replaceChildren(...Object.entries(presets).map(([id, preset]) => {
+      const button = element('button','',preset.name);
+      button.dataset.village = id;
+      button.setAttribute('aria-pressed', String(id==='mountain'));
+      return button;
+    }));
+  }
   for (const button of $$('[data-village]')) button.addEventListener('click', () => {
     clearSelection();
     terrainScene?.village(button.dataset.village);
@@ -96,7 +109,7 @@ let notes;
 // for the terrain. Humphreys Peak lies beyond the illustrated map.
 const features = {
   trails: new Map(), lifts: new Map(),
-  places: pc ? landmarks : [
+  places: largeMap ? landmarks : [
     {name: 'Agassiz Peak', kind: 'peak', art: [615,49], ground: [1661,-558], feet: 12356},
     {name: 'Humphreys Peak', kind: 'peak', ground: [1640,1715], feet: 12633},
     {name: 'Agassiz Lodge', kind: 'lodge', art: [731,574], ground: [-891,-37], side: -1},
@@ -261,7 +274,7 @@ async function fetchReport(force) {
 
 async function fetchSnapshot(name, force) {
   const refresh = force ? '?refresh=' + Math.floor(Date.now() / 60000) : '';
-  const result = await fetch('./api/' + (pc ? 'park-city/' : '') + name + '.json' + refresh, {
+  const result = await fetch('./api/' + (largeMap ? resort+'/' : '') + name + '.json' + refresh, {
     cache: 'no-store', signal: AbortSignal.timeout(11000),
   });
   if (!result.ok) throw new Error('Conditions unavailable');
@@ -354,7 +367,7 @@ function sortValue(item, type) {
   switch (sortColumn) {
     case 'grooming': return status.groomed ? 1 : 0;
     case 'pitch': return notes.runs?.[key(item.name)]?.pitch?.short ?? null;
-    default: return gradeOrder[item.grade] ?? 4;
+    default: return item.doubleBlue ? 1.5 : gradeOrder[item.grade] ?? 4;
   }
 }
 
@@ -369,7 +382,7 @@ function compareListings(a, b, type) {
 }
 
 function waitText(item) {
-  if (!pc || item.status !== 'open' || !Number.isFinite(item.wait) || !navigator.onLine ||
+  if (!largeMap || item.status !== 'open' || !Number.isFinite(item.wait) || !navigator.onLine ||
       dataMode !== 'live' || snapshotMode(report) !== 'live') return '';
   return item.wait + ' min';
 }
@@ -410,7 +423,8 @@ function renderListings(type, list, listingFilter) {
     row.dataset.type = type;
     const difficulty = element('i', 'grade ' + grade);
     difficulty.setAttribute('role', 'img');
-    difficulty.setAttribute('aria-label', grades[grade] ?? 'Trail');
+    difficulty.setAttribute('aria-label', item.doubleBlue ? 'Advanced intermediate' : grades[grade] ?? 'Trail');
+    difficulty.classList.toggle('double-blue', Boolean(item.doubleBlue));
     row.append(difficulty, element('strong', '', item.name));
     if (type === 'trails') {
       if (current.status === 'closed') {
@@ -551,7 +565,7 @@ function skiDayTemperatures(skiHours) {
   if (air.every(value => value === null)) return null;
   const chill = samples.map(hour => feelsLikeTemperature(hour?.temperature, hour?.wind));
   const table = element('table', 'forecast-day-temperatures');
-  table.setAttribute('aria-label', 'Mid-mountain temperatures in ' + (pc ? 'Utah' : 'Arizona') + ' time');
+  table.setAttribute('aria-label', 'Ski-hour temperatures in ' + resortState + ' time');
   const header = table.createTHead().insertRow();
   header.append(element('td'));
   for (const [index, time] of ['9 AM', 'Noon', '4 PM'].entries()) {
@@ -594,12 +608,13 @@ function weatherReading(weather) {
 }
 
 function roadReport(alert) {
-  if (pc) {
+  if (largeMap) {
     const card = element('section','road-report');
     const head = element('div','forecast-heading');
-    head.append(element('h3','','Roads & parking'), sourceLink('UDOT','https://www.udottraffic.utah.gov/'),
-      sourceLink('Parking','https://www.parkcitymountain.com/explore-the-resort/about-the-resort/getting-here.aspx'));
+    head.append(element('h3','','Roads & parking'), vail ? sourceLink('COtrip','https://www.cotrip.org/') : sourceLink('UDOT','https://www.udottraffic.utah.gov/'),
+      sourceLink('Parking',parkingUrl));
     card.append(head);
+    for (const road of report?.roads ?? []) card.append(element('p','',road));
     return card;
   }
   const table = forecast?.reportedSnow;
@@ -640,7 +655,7 @@ function resortConditions() {
   card.append(heading);
   if (snow && Object.keys(snow.values).length) {
     const totals = element('dl', 'resort-snow-totals');
-    for (const [field, name] of [['last24', '24 hr'], ['last48', '48 hr'], pc ? ['last7', '7 days'] : ['last72', '72 hr'],
+    for (const [field, name] of [['last24', '24 hr'], ['last48', '48 hr'], largeMap ? ['last7', '7 days'] : ['last72', '72 hr'],
       ['base', 'Base'], ['season', 'Season']]) {
       const value = snow.values[field];
       if (!value) continue;
@@ -681,7 +696,7 @@ function resortAlerts(alerts) {
   for (const alert of alerts) {
     const notice = element('div', 'resort-notice');
     notice.append(element('strong', '', (alert.saved ? 'Saved · ' : '') + alert.title), element('p', '', alert.text));
-    if (pc && alert.weather) notice.append(sourceLink('National Weather Service','https://forecast.weather.gov/MapClick.php?lat=40.654&lon=-111.549'));
+    if (largeMap && alert.weather) notice.append(sourceLink('National Weather Service','https://forecast.weather.gov/MapClick.php?lat='+origin[1]+'&lon='+origin[0]));
     section.append(notice);
   }
   return section;
@@ -698,8 +713,8 @@ function renderForecast() {
   const header = element('div', 'forecast-heading');
   const sources = element('div', 'forecast-sources');
   const days = forecast?.[forecastSide] ?? forecast?.days ?? [];
-  const nwsUrl = pc ? forecast?.[forecastSide + 'Nws'] : forecast?.windChillSourceUrl;
-  sources.append(sourceLink(pc ? 'Park City' : 'OpenSnow', forecast?.sourceUrl ?? (pc ? conditions+'snow-and-weather-report.aspx' : openSnowUrl)));
+  const nwsUrl = largeMap ? forecast?.[forecastSide + 'Nws'] : forecast?.windChillSourceUrl;
+  sources.append(sourceLink(largeMap ? resortName : 'OpenSnow', forecast?.sourceUrl ?? (largeMap ? forecastUrl : openSnowUrl)));
   if (nwsUrl && days.some(day => day.skiHours?.length)) {
     const nws = sourceLink('NWS', nwsUrl);
     nws.title = 'National Weather Service ski-hours temperatures and wind chill';
@@ -710,7 +725,7 @@ function renderForecast() {
     station.title = 'Snowbowl weather station observations';
     sources.append(station);
   }
-  header.append(element('h3', '', 'Mid-mountain'), sources);
+  header.append(element('h3', '', vail ? 'Vail Summit' : 'Mid-mountain'), sources);
   panel.replaceChildren(roadReport(road), ...[alerts, reportCard, header].filter(Boolean));
   const freshness = element('p', 'forecast-freshness');
   if (!forecast) {
@@ -719,7 +734,7 @@ function renderForecast() {
     panel.append(freshness);
     return;
   }
-  if (pc) {
+  if (parkCity) {
     const picker = element('div','weather-side');
     for (const [id, name] of [['days','Mountain'],['canyons','Canyons']]) {
       const button = element('button','',name);
@@ -793,7 +808,7 @@ function showElevation(body, type, name) {
 
 function showRunNotes(body, item) {
   const guide = notes.runs?.[key(item.name)];
-  if (!guide && pc) return;
+  if (!guide && largeMap) return;
   body.append(element('h3', 'notes-title', 'What to expect'));
   if (!guide) {
     body.append(element('p', '', 'No terrain notes yet for this run.'));
@@ -819,7 +834,7 @@ function showRunNotes(body, item) {
     }
     const credit = element('p', 'pitch-source');
     credit.append(document.createTextNode(pitch.comparison ? `Compared with ${notes.blueCount} mapped ${resortName} blues. ` : 'Elevation estimate. '),
-      sourceLink('Steep Seeker', pitch.url));
+      sourceLink(pitch.derived ? 'USGS terrain' : 'Steep Seeker', pitch.url));
     profile.append(readings, credit);
     body.append(profile);
   }
@@ -860,10 +875,10 @@ function makeFeature(item, type) {
   const group = svg('g', {class: `trail ${item.grade}`, 'data-key': id});
   group.append(svg('title'));
   group.firstChild.textContent = item.name;
-  if (pc) {
-    // The Utah map has only a terrain view. Keep the same state hooks without a second SVG map.
+  if (largeMap) {
+    // Keep shared state hooks for resorts without a painted SVG map.
     const label = svg('text');
-    label.textContent = (item.grade === 'expert' ? '◆◆ ' : '') + item.name;
+    label.textContent = (item.grade === 'expert' ? '◆◆ ' : item.doubleBlue ? '■■ ' : '') + item.name;
     const camera = type === 'lifts' && liftCameras[id];
     const baseMarker = camera ? svg('g', {'aria-label':camera.name + ' camera'}) : null;
     const zoneHit = item.zone ? svg('g') : null;
@@ -937,7 +952,7 @@ function makePark(park) {
   const open = () => {
     $('#detail-title').textContent = park.name;
     const body = $('#detail-body');
-    const features = park.sizes.map(size => size + ' · ' + parkSizes[size]);
+    const features = park.sizes.filter(size => parkSizes[size]).map(size => size + ' · ' + parkSizes[size]);
     const reported = statusFor(park, 'parks').status;
     const status = reported ? undefined : parkTrailStatus(park);
     const likelyClosed = status === 'closed';
@@ -948,12 +963,12 @@ function makePark(park) {
     const badge = reported ? stateBadge(reported)
       : element('span', likelyClosed ? 'state closed' : 'state', likelyClosed ? 'Likely closed' : 'Park status unconfirmed');
     body.replaceChildren(
-      badge, element('p', '', reason), element('p', '', features.join('  /  ')),
-      sourceLink(pc ? 'Park City terrain parks' : reported ? 'Snowbowl park report' : 'Snowbowl terrain park map', pc ? 'https://www.parkcitymountain.com/the-mountain/about-the-mountain/terrain-parks.aspx' : reported ? resortReportUrl : parkMapUrl),
+      badge, element('p', '', reason), ...(features.length ? [element('p', '', features.join('  /  '))] : []),
+      sourceLink(largeMap ? resortName+' terrain parks' : reported ? 'Snowbowl park report' : 'Snowbowl terrain park map', largeMap ? parksUrl : reported ? resortReportUrl : parkMapUrl),
     );
     showElevation(body, 'parks', park.name);
     if (terrainMode) body.append(element('p', '', 'Approximate park location.'));
-    if (pc && notes.runs[key(park.name)]?.observations) showRunNotes(body,park);
+    if (largeMap && notes.runs[key(park.name)]?.observations) showRunNotes(body,park);
     $('#detail-dialog').showModal();
   };
   for (const target of [badge, path]) {
@@ -970,7 +985,7 @@ function makePark(park) {
   });
   $('#park-shapes').append(path);
   parkFeatures.push({park, path, badge, name, open});
-  if (!pc) addMapLabel(badge, x, y, 0, path);
+  if (!largeMap) addMapLabel(badge, x, y, 0, path);
 }
 
 function mapLabelText(label, name, multiline = false) {
@@ -1234,7 +1249,7 @@ function clearSelection() {
 }
 
 function cameraVideoId(id) {
-  if (pc) return liftCameras[id].video;
+  if (largeMap) return liftCameras[id].video;
   const video = report?.webcams?.[id];
   return /^[\w-]{11}$/.test(video) ? video : liftCameras[id].video;
 }
@@ -1245,8 +1260,10 @@ function liftCameraPlayer(camera, video) {
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen = true;
-  if (pc) frame.loading = 'lazy';
-  frame.src = pc ? 'https://player.brownrice.com/embed/'+video : `https://www.youtube.com/embed/${video}?playsinline=1&rel=0&autoplay=1&mute=1`;
+  if (largeMap) frame.loading = 'lazy';
+  if (deerValley) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
+  else if (largeMap) frame.src = 'https://player.brownrice.com/embed/'+video;
+  else frame.src = `https://www.youtube.com/embed/${video}?playsinline=1&rel=0&autoplay=1&mute=1`;
   return frame;
 }
 
@@ -1279,8 +1296,8 @@ function renderCameras() {
   panel.replaceChildren(...feeds.map(({camera, video}) => {
     const card = element('section', 'camera-card');
     const heading = element('div', 'forecast-heading');
-    const link = pc ? sourceLink('Park City', conditions+'mountain-cams.aspx') : sourceLink('YouTube', `https://www.youtube.com/watch?v=${video}`);
-    link.setAttribute('aria-label', `Watch ${camera.name} on ${pc ? 'Park City' : 'YouTube'}`);
+    const link = largeMap ? sourceLink(resortName, cameraUrl) : sourceLink('YouTube', `https://www.youtube.com/watch?v=${video}`);
+    link.setAttribute('aria-label', `Watch ${camera.name} on ${largeMap ? resortName : 'YouTube'}`);
     heading.append(element('h3', '', camera.name), link);
     card.append(heading);
     if (key(camera.name) === gondolaLiftId) {
@@ -1288,7 +1305,7 @@ function renderCameras() {
       services.append(gondolaServiceBadges(ski));
       card.append(services);
     }
-    if (pc && 'IntersectionObserver' in window) {
+    if (largeMap && 'IntersectionObserver' in window) {
       const slot = element('div','lift-camera');
       card.append(slot);
       const observer = new IntersectionObserver(([entry]) => {
@@ -1309,7 +1326,7 @@ function showLiftDetails(body, item) {
     if (Object.hasOwn(alert.lifts ?? {}, id)) body.append(element('p', 'lift-alert', alert.text || alert.title));
   }
   const camera = liftCameras[id];
-  if (pc) {
+  if (largeMap) {
     const status = statusFor(item, 'lifts');
     const info = [];
     if (status.liftType) info.push(status.liftType==='gondola' ? 'Gondola' : ['conveyor','t-bar'].includes(status.liftType) ? status.liftType : 'Chairlift');
@@ -1320,10 +1337,10 @@ function showLiftDetails(body, item) {
     }
     body.append(element('p','',info.join(' · ')));
     if (waitText(status)) body.append(element('p','',waitText(status) + ' wait · ' + clock(report.fetchedAt)));
-    body.append(sourceLink('Park City lift report',resortReportUrl));
+    body.append(sourceLink(resortName+' lift report',resortReportUrl));
     if (camera) {
       const heading = element('div','forecast-heading');
-      heading.append(element('h3','notes-title',camera.name),sourceLink('Cameras',conditions+'mountain-cams.aspx'));
+      heading.append(element('h3','notes-title',camera.name),sourceLink('Cameras',cameraUrl));
       body.append(heading);
       body.append(navigator.onLine ? liftCameraPlayer(camera,camera.video) : element('p','','Live webcam available when you’re online.'));
     }
@@ -1356,8 +1373,9 @@ function openDetail() {
   const grade = item.grade === 'double-black' ? 'expert' : item.grade;
   const difficulty = element('i', 'grade ' + (type === 'lifts' ? 'lift' : grade));
   difficulty.setAttribute('role', 'img');
-  difficulty.setAttribute('aria-label', grades[grade] ?? 'Trail');
-  const base = !pc && type === 'lifts' && liftCameras[key(item.name)] ? liftDetailStatus(item) : null;
+  difficulty.setAttribute('aria-label', item.doubleBlue ? 'Advanced intermediate' : grades[grade] ?? 'Trail');
+  difficulty.classList.toggle('double-blue', Boolean(item.doubleBlue));
+  const base = !largeMap && type === 'lifts' && liftCameras[key(item.name)] ? liftDetailStatus(item) : null;
   const opening = base?.opening;
   const badge = status.inferredFromAccess || status.inferredFromLift ? element('span', 'state closed', 'Likely closed')
     : stateBadge(base?.status ?? status.status ?? (item.zone && report ? 'status unlisted' : undefined));
@@ -1365,15 +1383,18 @@ function openDetail() {
   const statusDisplay = type === 'lifts' && key(item.name) === gondolaLiftId
     ? gondolaServiceBadges(base?.status ?? status.status, {showUnlisted: true, opening}) : badge;
   meta.append(difficulty, statusDisplay);
+  if (item.doubleBlue) meta.append(element('span', 'state', 'Double blue'));
   if (status.groomed) meta.append(element('span', 'state groomed', 'Groomed'));
   if (terrainScene?.estimated.has(item.name)) {
     meta.append(element('span', 'state', 'Estimated location'));
   }
   body.replaceChildren(meta);
   showElevation(body, type, item.name);
-  if (pc) {
+  if (largeMap) {
     if (status.area || item.area) body.append(element('p','',status.area ?? item.area));
-    if (!features[type].has(key(item.name))) body.append(element('p','','Location unavailable on this map.'));
+    if (!features[type].has(key(item.name))) {
+      body.append(element('p','','Location unavailable on this map.'), sourceLink('Official trail map',trailMapUrl));
+    }
   }
   if (type === 'trails') {
     if (status.inferredFromLift) {
@@ -1593,7 +1614,7 @@ async function startTerrain() {
       parkFeatures, createSprites, mountainSpriteOpacity,
       (item, type) => item ? select(item, type, true) : clearSelection());
     $('#find-family').hidden = false;
-    $('#village-views').hidden = !pc;
+    $('#village-views').hidden = !largeMap;
     $('#show-location').disabled = $('#locate').disabled = false;
     if (selected && detailDialog.open) terrainScene.focus(selected.type, selected.item.name);
     scheduleMountainSprites();
@@ -1970,7 +1991,7 @@ function createSprites(layer, terrain) {
   // needs an open status in the same report that draws the trail lines.
   const active = (feature, type) => !nightMode && (dayPreview || duringSkiHours) &&
     !feature.group.classList.contains('hidden') && statusFor(feature.item, type, mapReport()).status === 'open';
-  const liftPose = lift => pc ? (lift.liftType === 'gondola' ? 'gondola' : 'chair') : key(lift.name) === gondolaLiftId &&
+  const liftPose = lift => largeMap ? (lift.liftType === 'gondola' ? 'gondola' : 'chair') : key(lift.name) === gondolaLiftId &&
     !gondolaServiceNotice(mapReport().snapshot).chairsOnly ? 'gondola' : 'chair';
   return mountainSprites(layer, svg, active, features, liftPose, terrain, () => nightMode);
 }
@@ -1980,13 +2001,13 @@ async function load() {
     ['features', 'catalog', 'notes'].map(async name => (await fetch(assetRoot + name + '.json' + assetQuery)).json()),
   );
   indexReport();
-  if (pc) {
+  if (largeMap) {
     const areas = $('#area-filter');
-    for (const area of new Set(catalog.trails.map(item=>item.area))) areas.add(new Option(area,area));
+    for (const area of new Set([...catalog.trails,...catalog.lifts].map(item=>item.area).filter(Boolean))) areas.add(new Option(area,area));
     areas.hidden = false;
     areas.addEventListener('change', renderCatalog);
   }
-  if (!pc) $('#boundary').append(svg('path', {d: assets.boundary, class: 'boundary-line'}));
+  if (!largeMap) $('#boundary').append(svg('path', {d: assets.boundary, class: 'boundary-line'}));
   for (const type of ['trails', 'lifts']) {
     for (const item of assets[type]) makeFeature(item, type);
   }

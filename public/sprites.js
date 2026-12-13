@@ -1,5 +1,6 @@
-import {createCameos, defineCameos} from './cameos.js?v=111';
-import {defineNightSprites, nightWalkers} from './night.js?v=111';
+import {deerValley} from './resort.js?v=112';
+import {createCameos, defineCameos} from './cameos.js?v=112';
+import {defineNightSprites, nightWalkers} from './night.js?v=112';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -137,6 +138,13 @@ const styles = {
     {poses: ['cruise', 'wedge-step'], pace: 1.08, turns: 1.6},
   ],
 };
+
+// Deer Valley is ski-only.
+if (deerValley) {
+  for (const [name, choices] of Object.entries(styles)) {
+    styles[name] = choices.filter(choice=>!choice.poses.some(pose=>pose.includes('board')));
+  }
+}
 
 const randomBetween = (low, high) => low + Math.random() * (high - low);
 
@@ -309,8 +317,8 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       phase:randomBetween(0,8), tempo:randomBetween(.8,1.25),
     }));
   }
-  const lodgeScenes = lodges.map(({name,guests,night})=>({name,guests:cast(guests),night:cast(night)}));
-  const restingGroups = snowboardBreaks.flatMap(([name, spots]) => {
+  const lodgeScenes = lodges.map(({name,guests,night})=>({name,guests:cast(deerValley ? guests.filter(spot=>spot[2]!=='board') : guests),night:cast(night)}));
+  const restingGroups = (deerValley ? [] : snowboardBreaks).flatMap(([name, spots]) => {
     const feature = featureMaps.trails.get(name.toLowerCase().replace(/[^a-z0-9]/g, ''));
     if (!feature) return [];
     const firstPose = differentIndex(sittingPoses.length);
@@ -505,7 +513,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
         const palette = (Math.floor(route.phase * riderColors) + actor.slot * 3 + Math.floor(ride)) % riderColors;
         const edge = Math.min(progress, 1 - progress) * route.length;
         node.setAttribute('opacity', reducedMotion.matches ? 1 : ramp(edge, 0, 4));
-        const pose = role==='kid' ? 'pizza' : actor.slot%3===2 ? 'beginner-board' : 'cruise';
+        const pose = role==='kid' ? 'pizza' : !deerValley && actor.slot%3===2 ? 'beginner-board' : 'cruise';
         place(node, pose, point, point.dx < 0 ? -1 : 1, 0, palette);
       } else {
         const lap = Math.floor(ride);

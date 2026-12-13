@@ -1,4 +1,4 @@
-"""Public Park City Mountain status and mid-mountain weather for static hosting."""
+"""Vail Resorts public trail and weather reports for Park City and Vail."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import json
@@ -10,6 +10,7 @@ from snowbowl import MISSING_HOUR, SKI_HOURS, nws_data, nws_ski_hours, retain_to
 
 UTAH = ZoneInfo("America/Denver")
 BASE = "https://www.parkcitymountain.com/the-mountain/mountain-conditions/"
+VAIL = "https://www.vail.com/the-mountain/mountain-conditions/"
 STATUS = BASE + "terrain-and-lift-status.aspx"
 WEATHER = BASE + "weather-report.aspx"
 GRADES = {"Green": "green", "Blue": "blue", "Black": "black", "DoubleBlack": "expert", "TerrainPark": "park"}
@@ -35,9 +36,9 @@ def field(html, name):
     return json.JSONDecoder().raw_decode(html[last.end():])[0]
 
 
-def weather_alerts():
+def weather_alerts(point="40.654,-111.549"):
     # Fixed resort location. No client GPS data is collected.
-    data = nws_data("https://api.weather.gov/alerts/active?point=40.654,-111.549", [])
+    data = nws_data("https://api.weather.gov/alerts/active?point=" + point, [])
     if "features" not in data:
         return None
     notices = []
@@ -50,8 +51,9 @@ def weather_alerts():
     return notices
 
 
-def report(previous=None):
-    raw = field(page(STATUS), "TerrainStatusFeed")
+def report(previous=None, *, vail=False):
+    url = VAIL + "terrain-and-lift-status.aspx" if vail else STATUS
+    raw = field(page(url), "TerrainStatusFeed")
     trails, parks, lifts, alerts = [], [], [], []
     for area in raw["GroomingAreas"]:
         for row in area["Trails"]:
@@ -75,7 +77,7 @@ def report(previous=None):
         lifts.append(item)
     if not raw["IsSuccessful"] or not trails or not lifts:
         raise ValueError("Incomplete terrain feed")
-    weather = weather_alerts()
+    weather = weather_alerts("39.606,-106.36") if vail else weather_alerts()
     if weather is None:
         weather = [alert for alert in (previous or {}).get("alerts", []) if alert.get("weather")]
         for alert in weather:
@@ -90,7 +92,7 @@ def report(previous=None):
             item["name"].replace("Quicksilver MV Side", "Mountain Village").replace("Quicksilver CV Side", "Canyons")
             + " " + item["status"].replace("-", " ") for item in connection))
     return dict(fetchedAt=raw["Date"], trails=trails, parks=parks, lifts=lifts, alerts=alerts,
-                mountainUpdate=update, sourceUrl=STATUS)
+                mountainUpdate=update, sourceUrl=url)
 
 
 def inches(value):
@@ -123,15 +125,21 @@ def daily(site, hourly, previous, now):
     return days
 
 
-def forecast(previous=None):
+def forecast(previous=None, *, vail=False):
+    sites = {"Vail Summit": ("174,119", "39.606", "-106.36")} if vail else SITES
+    office = "GJT" if vail else "SLC"
+    url = VAIL + "snow-and-weather-report.aspx" if vail else WEATHER
     previous = previous or {}
     now = datetime.now(UTAH)
     with ThreadPoolExecutor(3) as pool:
-        hours = {name: pool.submit(nws_ski_hours, [], f"https://api.weather.gov/gridpoints/SLC/{grid}/forecast/hourly", UTAH)
-                 for name, (grid, _, _) in SITES.items()}
-        html = page(WEATHER)
+        hours = {name: pool.submit(nws_ski_hours, [], f"https://api.weather.gov/gridpoints/{office}/{grid}/forecast/hourly", UTAH)
+                 for name, (grid, _, _) in sites.items()}
+        html = page(url)
     names = re.findall(r'data-component-name="([^"]+)"', html)
-    names = [name for name in names if name in ("Canyons Village", "Mountain Village Base") or name.endswith(" Mid Mountain")]
+    if vail:
+        names = [n for n in names if n.endswith((" Base Area", " Summit"))]
+    else:
+        names = [n for n in names if n in ("Canyons Village", "Mountain Village Base") or n.endswith(" Mid Mountain")]
     models = field(html, "forecasts")
     if len(models) != len(names):
         raise ValueError("Changed forecast locations")
@@ -145,10 +153,10 @@ def forecast(previous=None):
         reported["updatedAt"] = datetime.strptime(stamp, "Updated %B %d, %Y at %I:%M %p").replace(tzinfo=UTAH).isoformat()
     except (TypeError, KeyError, ValueError):
         pass
-    result = dict(fetchedAt=now.isoformat(), reportedSnow=reported, sourceUrl=WEATHER)
-    for name, (_, lat, lon) in SITES.items():
-        site = forecasts[name + " Mid Mountain"]
-        key = "days" if name == "Mountain Village" else "canyons"
+    result = dict(fetchedAt=now.isoformat(), reportedSnow=reported, sourceUrl=url)
+    for name, (_, lat, lon) in sites.items():
+        site = forecasts[name if vail else name + " Mid Mountain"]
+        key = "canyons" if name == "Canyons Village" else "days"
         days = daily(site, hours[name].result(), previous.get(key, []), now)
         if reported.get("updatedAt", "")[:10] == days[0]["date"]:
             days[0]["overnight"] = inches(snow["OvernightSnowfall"]["Inches"])

@@ -1,4 +1,4 @@
-"""Build the GitHub Pages map and collect both resorts’ public conditions snapshots."""
+"""Build the GitHub Pages map and collect the resorts’ public conditions snapshots."""
 
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
@@ -11,6 +11,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 import parkcity
+import deervalley
 from snowbowl import ARIZONA, forecast, report
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -54,16 +55,20 @@ def retain_ski_day(data, previous, zone=ARIZONA):
 
 def collect(destination, name, base):
     previous = previous_snapshot(base, name)
-    if not previous and name.startswith("park-city/"):
+    resort, _, kind = name.rpartition("/")
+    if not previous and resort:
         # The first deployment has no previous snapshot. Keep the original
         # timestamp and stale flag if the resort is temporarily unavailable.
-        previous = json.loads((SOURCE / "scripts/park-city-saved" / (name.split("/")[-1]+".json")).read_text())
+        previous = json.loads((SOURCE / "scripts" / (resort + "-saved") / (kind+".json")).read_text())
     try:
-        if name == "park-city/report":
-            data = parkcity.report(previous)
-            retain_ski_day(data, previous, parkcity.UTAH)
-        elif name == "park-city/forecast":
-            data = parkcity.forecast(previous)
+        if resort:
+            if resort == "deer-valley":
+                data = deervalley.report(previous) if kind == "report" else deervalley.forecast(previous)
+            else:
+                read = parkcity.report if kind == "report" else parkcity.forecast
+                data = read(previous, vail=resort == "vail")
+            if kind == "report":
+                retain_ski_day(data, previous, parkcity.UTAH)
         elif name == "report":
             data = report(force=True)
             retain_ski_day(data, previous)
@@ -103,11 +108,14 @@ def main():
     (args.output / "reload.html").write_text(html, encoding="utf-8")
     (args.output / ".nojekyll").touch()
     destination = args.output / "api"
-    (destination / "park-city").mkdir(parents=True)
+    snapshots = ["report", "forecast"]
+    for resort in ("park-city", "vail", "deer-valley"):
+        (destination / resort).mkdir(parents=True)
+        snapshots.extend([resort + "/report", resort + "/forecast"])
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(
             lambda name: collect(destination, name, args.published_base.rstrip("/")),
-            ("report", "forecast", "park-city/report", "park-city/forecast"),
+            snapshots,
         ))
     if not all(results):
         raise SystemExit("Could not populate all conditions snapshots. The existing deployment stays live.")

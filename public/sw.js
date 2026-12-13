@@ -1,11 +1,12 @@
-const CACHE = 'snowbowl-static-111';
+const CACHE = 'snowbowl-static-112';
 const ASSETS = [
-  './resort.js?v=111', ...['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/park-city/'+file+'?v=111'),
-  './', './index.html', './app.js?v=111', './style.css?v=111', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './sprites.js?v=111', './cameos.js?v=111', './night.js?v=111', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
+  './resort.js?v=112', ...['park-city','deer-valley','vail'].flatMap(resort =>
+    ['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/'+resort+'/'+file+'?v=112')),
+  './', './index.html', './app.js?v=112', './style.css?v=112', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './sprites.js?v=112', './cameos.js?v=112', './night.js?v=112', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
   './assets/apres-ski.webp?v=88', './assets/lift-passengers.webp?v=88', './assets/sitting-snowboarders.webp?v=89',
-  './terrain-3d.js?v=111', './map-gesture.js?v=111', './scenery.js?v=111', './assets/forest.bin?v=111', './assets/peaks.bin?v=111', './assets/peaks.webp?v=111', './assets/snowbowl.webp?v=111', './assets/routes.json?v=111',
-  './assets/features.json?v=111', './assets/catalog.json?v=111', './assets/notes.json?v=111',
+  './terrain-3d.js?v=112', './map-gesture.js?v=112', './scenery.js?v=112', './assets/forest.bin?v=112', './assets/peaks.bin?v=112', './assets/peaks.webp?v=112', './assets/snowbowl.webp?v=112', './assets/routes.json?v=112',
+  './assets/features.json?v=112', './assets/catalog.json?v=112', './assets/notes.json?v=112',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));

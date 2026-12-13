@@ -113,10 +113,10 @@ export function defineCameos(defs,svg) {
 // Pick one real meadow lane, independent of the viewport. Reuse the existing
 // projected samples and animation clock, including when the camera moves.
 export function createCameos(layer,svg,terrain,isOpen,pointOn,place,visible) {
-  const patio = terrain.parkCity ? [-2390,2705] : [-1206,-22];
-  const meadow = terrain.routes.find(r=>r.feature.item.name===(terrain.parkCity ? 'Mellow Moose' : 'Aspen Meadows') && r.track===1);
+  const patio = terrain.patio;
+  const meadow = terrain.routes.find(r=>r.feature.item.name===terrain.meadow && r.track===1);
   const skiing = () => meadow && isOpen(meadow.feature,'trails');
-  const patrolRuns = new Set(terrain.parkCity ? ['Bonanza','Mellow Moose','Homerun (Lower)','Chicane','Georgeanna','Silver Skis','Pine Draw'] : ['Hart Prairie','Agassiz','Logjam','Lodge Run','Wild Turkey','Rattlesnake','Lower Northstar']);
+  const patrolRuns = new Set(terrain.patrolRuns);
   const routes = terrain.routes.filter(r=>r.type==='trails' && patrolRuns.has(r.feature.item.name));
   const family = svg('g',{'data-group':'family'});
   const actor = kind=>svg('use',{width:64,height:64,'data-sprite':kind});
