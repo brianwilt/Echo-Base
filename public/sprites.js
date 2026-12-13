@@ -1,6 +1,6 @@
-import {deerValley, vail} from './resort.js?v=117';
-import {createCameos, defineCameos} from './cameos.js?v=117';
-import {defineNightSprites, nightWalkers} from './night.js?v=117';
+import {deerValley} from './resort.js?v=118';
+import {createCameos, defineCameos} from './cameos.js?v=118';
+import {defineNightSprites, nightWalkers} from './night.js?v=118';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -189,16 +189,10 @@ function ramp(value, start, end) {
   return t * t * (3 - 2 * t);
 }
 
-// On Vail's wide Front Side view, drawing people at terrain scale made
-// them disappear. Ease down their size more slowly than the terrain.
-function spritePixels(pixelsPerUnit) {
-  return vail ? Math.max(pixelsPerUnit, Math.sqrt(4.8 * pixelsPerUnit)) : pixelsPerUnit;
-}
-
 export function mountainSpriteOpacity(pixelsPerUnit, zoom, phone) {
   // About six CSS pixels per millimeter on a recent iPhone Pro Max.
   const minimum = phone ? 6 : 4;
-  const height = personSize * .8 * spritePixels(pixelsPerUnit);
+  const height = personSize * .8 * pixelsPerUnit;
   return ramp(height, minimum, minimum + 6) * ramp(zoom, 1.23, 1.83);
 }
 
@@ -408,21 +402,36 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     // the 80 ms animation tick and a debounced map refresh.
     nightScene = isNight();
     view = nextView;
-    const displayPixels = spritePixels(pixelsPerUnit);
-    size = Math.min(personSize * displayPixels, 40) / (pixelsPerUnit * cellSize);
-    liftSize = vail ? size * Math.min(1.47, 1 + .35 * pixelsPerUnit) : size * 1.47;
-    const wide = vail && pixelsPerUnit < .65;
+    // Keep a readable screen size at any resort's opening scale. Thin the
+    // crowd in wide views instead of hiding the entire animation layer.
+    const cellPixels = terrain ? 15 + 12 * Math.sqrt(pixelsPerUnit) : personSize * pixelsPerUnit;
+    // Wildlife and lodge guests use smaller artwork than skiers.
+    const minimum = terrain && nightScene ? 28 : 0;
+    size = Math.max(minimum, Math.min(cellPixels, 40)) / (pixelsPerUnit * cellSize);
+    liftSize = size * Math.min(1.47, 1 + .35 * pixelsPerUnit);
+    const wide = terrain && pixelsPerUnit < .9;
     setOpacity(opacity);
     layer.setAttribute('visibility', 'visible');
     greenSpace = null;
     const wanted = new Set();
     // Allow room for the family at the lodge while the map is zoomed out.
-    cameos?.update(vail ? Math.max(0, 10 / pixelsPerUnit - 8) : 0);
-    const candidates = routes.filter(route => route!==cameos?.meadow && isOpen(route.feature, route.type))
+    cameos?.update(Math.max(0, 13 / pixelsPerUnit - 8));
+    // Skip projecting inactive trails, especially in the after-hours scene.
+    const active = nightScene ? [] : routes.filter(route => isOpen(route.feature, route.type));
+    if (terrain) for (const route of active) terrain.projectTrack(route);
+    const candidates = active.filter(route => route!==cameos?.meadow)
       .map(route => ({route, inside: steps.filter(progress => visible(pointOn(route, progress)))}))
       .filter(({inside}) => inside.length)
       .sort((a, b) => Number(actors.has(actorKey(b.route))) - Number(actors.has(actorKey(a.route))));
     const trails = candidates.filter(({route}) => route.type === 'trails' && route.track === undefined);
+    // Favor longer runs on a resort-wide view, keeping some skiers even
+    // when every run is short on screen.
+    if (wide && trails.length > 18) {
+      const short = ({route}) => Number(route.length * pixelsPerUnit < 55);
+      trails.sort((a,b) => short(a) - short(b));
+      const firstShort = trails.findIndex(short);
+      trails.length = Math.min(32, firstShort < 0 ? trails.length : Math.max(12, firstShort));
+    }
     const patrol = trails.find(({route}) => actors.get(actorKey(route))?.role === 'patrol') ??
       trails.find(({route}) => !actors.has(actorKey(route)) && route.feature.item.name === 'Agassiz') ??
       trails.find(({route}) => !actors.has(actorKey(route)) && route.feature.item.grade === 'blue' && !route.catwalk &&
@@ -432,7 +441,6 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       const {route, inside} = candidate;
       const green = route.feature.item.grade === 'green';
       const span = inside.at(-1) - inside[0];
-      if (wide && route.length * pixelsPerUnit < 55) continue;
       const baseline = !wide && route.length >= 90 && span >= .3 ? 2 : 1;
       const projected = span * route.length * pixelsPerUnit;
       const capacity = Math.min(5, Math.floor(projected / (route.catwalk ? 120 : 92)));
@@ -486,7 +494,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       roaming?.node.remove();
       roaming = null;
     } else wildlife.clear();
-    showLodgeGuests(pixelsPerUnit);
+    showLodgeGuests(pixelsPerUnit, wide);
     showSnowboardBreaks(pixelsPerUnit);
 
     draw();
@@ -616,18 +624,18 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     }
   }
 
-  function showLodgeGuests(pixelsPerUnit) {
+  function showLodgeGuests(pixelsPerUnit, wide) {
     const wanted = new Set();
-    if (spritePixels(pixelsPerUnit) >= .86) {
+    if (terrain || pixelsPerUnit >= .86) {
       for (const {name, guests, night} of lodgeScenes) {
         const party = nightScene;
         const cast = party ? night : guests;
         for (const [index,appearance] of cast.entries()) {
-          if (vail && pixelsPerUnit < .86 && index > 1) break;
+          if (wide && index > 1) break;
           const {x,y,activity,toX,toY,facing} = appearance;
           const locate = (x,y) => {
             const point = terrain ? terrain.guest(name,x,y) : {x,y};
-            if (vail && pixelsPerUnit < .86) {
+            if (wide) {
               // Separate the two visible guests from each other and the lodge marker.
               point.x += (index ? 11 : -11) / pixelsPerUnit;
               point.y -= 5 / pixelsPerUnit;

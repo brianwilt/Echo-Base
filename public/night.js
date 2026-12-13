@@ -1,4 +1,4 @@
-import {largeMap,zone,origin,vail} from './resort.js?v=117';
+import {largeMap,zone,origin} from './resort.js?v=118';
 // NOAA solar equations with the resort's current UTC offset.
 // Use the resort's calendar day even if the phone is in another time zone.
 export function snowbowlSunlight(date) {
@@ -131,12 +131,10 @@ export function defineNightSprites(defs,svg) {
     const patch = (d,fill) => path(d,fill,'none');
     frame.append(svg('ellipse',{cx:16,cy:29,rx:11,ry:1.5,fill:'#1b376a',opacity:.27}));
     draw(path,patch,step);
-    // Keep the small animals legible against Vail’s dark aerial imagery.
-    if (vail) {
-      const edges = [...frame.querySelectorAll('path')].filter(p=>p.getAttribute('stroke')===ink);
-      frame.prepend(...edges.map(p=>svg('path',{d:p.getAttribute('d'),fill:'none',
-        stroke:'#f5fbff','stroke-width':4,'stroke-linejoin':'round'})));
-    }
+    // Keep the small animals legible against dark aerial imagery.
+    const edges = [...frame.querySelectorAll('path')].filter(p=>p.getAttribute('stroke')===ink);
+    frame.prepend(...edges.map(p=>svg('path',{d:p.getAttribute('d'),fill:'none',
+      stroke:'#f5fbff','stroke-width':4,'stroke-linejoin':'round'})));
     defs.append(frame);
   }
   // Both beats of the DJ animation share an outfit for the whole session.
@@ -268,10 +266,26 @@ const habitats = [
   ['penguin',712,744,-1432,222],
 ];
 
+function mountainHabitats(terrain) {
+  const sites = [];
+  const species = ['deer','fox','bear','deer','bernard'];
+  for (const route of terrain.routes) {
+    if (route.type !== 'trails' || route.track !== undefined) continue;
+    const [x,y] = route.points[Math.floor(route.points.length/2)];
+    if (sites.some(site => Math.hypot(x-site[3],y-site[4]) < 780)) continue;
+    const kind = sites.length === 0 ? 'pajamas' : sites.length === 1 ? 'penguin' : species[sites.length % species.length];
+    sites.push([kind,0,0,x+36,y-34]);
+  }
+  return sites;
+}
+
 export function nightWalkers(layer,svg,terrain,place,visible) {
-  const animals = habitats.flatMap(([kind,x,y,east,north])=>
+  // Distribute wildlife along each resort's own slopes. Keep a single
+  // yeti and penguin family, even across the two sides of Park City.
+  const sites = largeMap && terrain ? mountainHabitats(terrain) : habitats;
+  const animals = sites.flatMap(([kind,x,y,east,north])=>
     Array.from({length:kind==='penguin' ? 3 : 1},(_,index)=>({
-      index,kind,x,y,ground:largeMap ? [east*2.1,north*4-east*1.6] : [east,north],phase:Math.random()*Math.PI*2,
+      index,kind,x,y,ground:[east,north],phase:Math.random()*Math.PI*2,
       speed:kind==='fox' ? .54 : kind==='bear' ? .21 : .32,
       node:svg('use',{width:64,height:64,'data-sprite':kind==='pajamas' ? 'yeti' : kind,'data-night':kind}),
     })));

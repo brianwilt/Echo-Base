@@ -264,6 +264,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 #location-status{position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%);width:max-content;max-width:min(260px,100vw - 100px);padding:9px 12px;border-radius:10px;background:#102d48f5;color:white;box-shadow:0 2px 10px #14284235;font-size:13px;line-height:1.4;pointer-events:none}
 #location-dot{position:absolute;z-index:1;left:0;top:0;width:18px;height:18px;border:3px solid white;border-radius:50%;background:#087aff;box-shadow:0 1px 5px #06366eb0;pointer-events:none}
 #location-dot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--accuracy);height:var(--accuracy);border-radius:50%;border:1px solid #057aff65;background:#087aff25}
+#sprites-toggle[aria-pressed=false] svg{opacity:.5}
+#sprites-toggle[aria-pressed=false]::after{content:"";position:absolute;width:22px;height:2px;background:currentColor;box-shadow:0 0 0 1px white;transform:translateY(-5px) rotate(-45deg)}
 #lighting-toggle svg{width:20px;height:20px}
 .night-mode .night-sky{display:block}
 .night-mode .terrain-view{background:#101e3a}

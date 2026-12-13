@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=117';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=117';
-import {installSky, snowbowlSunlight} from './night.js?v=117';
+} from './resort.js?v=118';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=118';
+import {installSky, snowbowlSunlight} from './night.js?v=118';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1456,7 +1456,7 @@ function paintView() {
 
 function scheduleMountainSprites() {
   clearTimeout(spriteDelay);
-  const enabled = spritesEnabled && !document.hidden && (!phoneLayout.matches || phoneView === 'map') && $('#layer-art').checked;
+  const enabled = spritesEnabled && !document.hidden && (!phoneLayout.matches || phoneView === 'map');
   if (terrainMode) return terrainScene?.setSprites(enabled);
   if (!spriteScene) return;
   if (!enabled) {
@@ -1622,7 +1622,7 @@ async function startTerrain() {
   try {
     const {createTerrain} = await import('./terrain-3d.js' + assetQuery);
     terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-labels'), assetQuery, features,
-      parkFeatures, createSprites, mountainSpriteOpacity,
+      parkFeatures, createSprites,
       (item, type) => item ? select(item, type, true) : clearSelection());
     $('#find-family').hidden = false;
     $('#village-views').hidden = false;
@@ -2002,7 +2002,7 @@ function createSprites(layer, terrain) {
     !feature.group.classList.contains('hidden') && statusFor(feature.item, type, mapReport()).status === 'open';
   const liftPose = lift => largeMap ? (lift.liftType === 'gondola' ? 'gondola' : 'chair') : key(lift.name) === gondolaLiftId &&
     !gondolaServiceNotice(mapReport().snapshot).chairsOnly ? 'gondola' : 'chair';
-  return mountainSprites(layer, svg, active, features, liftPose, terrain, () => vail ? !skiing() : nightMode);
+  return mountainSprites(layer, svg, active, features, liftPose, terrain, () => !skiing());
 }
 
 async function load() {
@@ -2134,7 +2134,6 @@ async function load() {
   $('#find-family').addEventListener('click', () => {
     layers.open = false;
     if (!spritesEnabled) spritesToggle.click();
-    if (!$('#layer-art').checked) $('#layer-art').click();
     terrainScene.findFamily();
     $('#terrain-canvas').focus({preventScroll:true});
   });

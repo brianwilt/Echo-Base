@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=117';
-import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=117';
+import {pairMotion} from './map-gesture.js?v=118';
+import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=118';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=117';
+import {batchSize,scenery} from './scenery.js?v=118';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -258,7 +258,7 @@ const distance = ([x,y],[u,v]) => Math.hypot(x-u,y-v);
 
 // Geographic points stay fixed for the lifetime of each actor. Reproject them
 // when the camera moves, leaving animation ticks independent of WebGL draws.
-function terrainCrowd(routes, field, createSprites, spriteOpacity) {
+function terrainCrowd(routes, field, createSprites) {
   const layer = document.querySelector('#terrain-sprites');
   const carpets = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
   const tracks = [];
@@ -324,6 +324,12 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
       largeMap ? ['Bonanza','Mellow Moose','Homerun (Lower)','Chicane','Georgeanna','Silver Skis','Pine Draw'] :
         ['Hart Prairie','Agassiz','Logjam','Lodge Run','Wild Turkey','Rattlesnake','Lower Northstar'],
     position:xy=>project(field.point(xy)),
+    projectTrack({points,samples}) {
+      for (let i=0;i<points.length;i++) {
+        const p = samples[i];
+        [p.x,p.y] = project(points[i]);
+      }
+    },
     guest(name,x,y) {
       const [east,north,u,v,spacing=2] = lodges[name];
       const [px,py] = project(field.point([east-(y-v)*spacing,north-(x-u)*spacing]));
@@ -338,23 +344,15 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
     if (running) scene.stop();
     running = false;
   }
-  function update(view, zoom) {
+  function update(view) {
     const pixels = view.scale*metres;
-    const opacity = spriteOpacity(pixels,zoom,view.width<760);
-    if (opacity < .005) return stop();
     project = point => {
       const [x,y] = view.project(point);
       return [x/pixels,y/pixels];
     };
-    for (const {points,samples} of tracks) {
-      for (let i=0;i<points.length;i++) {
-        const p = samples[i];
-        [p.x,p.y] = project(points[i]);
-      }
-    }
     const width = view.width/pixels, height = view.height/pixels;
     layer.setAttribute('viewBox', '0 0 '+width+' '+height);
-    scene.show({x:0,y:0,width,height},pixels,opacity);
+    scene.show({x:0,y:0,width,height},pixels,1);
     running = true;
   }
   return {update,stop,familyAnchor:scene.familyAnchor};
@@ -766,7 +764,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   };
 }
 
-export async function createTerrain(canvas, overlay, version, features, parkFeatures, createSprites, spriteOpacity, select) {
+export async function createTerrain(canvas, overlay, version, features, parkFeatures, createSprites, select) {
   // The map draws only when the camera changes. Keep the completed frame
   // available to WebKit while it composites the moving SVG and label layers.
   const gl = canvas.getContext('webgl2',{alpha:true, premultipliedAlpha:false, antialias:false, preserveDrawingBuffer:true});
@@ -836,7 +834,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     route.target = button;
   }
   const boundary = drape(data.boundary,field);
-  const crowd = terrainCrowd(routes,field,createSprites,spriteOpacity);
+  const crowd = terrainCrowd(routes,field,createSprites);
   let sprites = false;
   function setSprites(enabled) {
     if (enabled===sprites) return;
@@ -946,7 +944,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
     hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night);
-    if (sprites) crowd.update(v,state.zoom);
+    if (sprites) crowd.update(v);
     projectLocation(v);
   }
   function render() {
