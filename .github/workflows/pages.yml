@@ -36,7 +36,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     permissions:
       actions: read
       pages: write
@@ -54,7 +54,7 @@ jobs:
             exit 0
           fi
           # Legacy Pages can publish main independently. Publish the app after that run.
-          for attempt in {1..24}; do
+          for attempt in {1..96}; do
             status="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" \
               -f "head_sha=$GITHUB_SHA" -f event=dynamic \
               --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment")][0].status // empty')"
@@ -63,5 +63,7 @@ jobs:
             fi
             sleep 5
           done
+          echo "::error::Branch deployment still pending. Rerun Publish Echo Base after it finishes."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
