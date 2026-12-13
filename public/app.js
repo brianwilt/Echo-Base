@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=113';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=113';
-import {installSky, snowbowlSunlight} from './night.js?v=113';
+} from './resort.js?v=114';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=114';
+import {installSky, snowbowlSunlight} from './night.js?v=114';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -71,19 +71,22 @@ if (largeMap) {
   $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   if (deerValley) $('#layer-parks').closest('label').hidden = true;
-  if (presets) {
-    $('#village-views').replaceChildren(...Object.entries(presets).map(([id, preset]) => {
-      const button = element('button','',preset.name);
-      button.dataset.village = id;
-      button.setAttribute('aria-pressed', String(id==='mountain'));
-      return button;
-    }));
-  }
-  for (const button of $$('[data-village]')) button.addEventListener('click', () => {
-    clearSelection();
-    terrainScene?.village(button.dataset.village);
-  });
 }
+
+const areas = presets ?? (parkCity
+  ? {mountain: {name: 'Mountain'}, all: {name: 'Both'}, canyons: {name: 'Canyons'}}
+  : {mountain: {name: resortName}});
+for (const [id, area] of Object.entries(areas)) {
+  const button = element('button', '', area.name);
+  button.dataset.village = id;
+  button.setAttribute('aria-pressed', String(id === 'mountain'));
+  button.addEventListener('click', () => {
+    clearSelection();
+    terrainScene?.village(id);
+  });
+  $('#village-views').append(button);
+}
+
 reloadButton.addEventListener('click', () => {
   if (!navigator.onLine) {
     reloadButton.textContent = 'Go online to reload';
@@ -1624,7 +1627,7 @@ async function startTerrain() {
       parkFeatures, createSprites, mountainSpriteOpacity,
       (item, type) => item ? select(item, type, true) : clearSelection());
     $('#find-family').hidden = false;
-    $('#village-views').hidden = !largeMap;
+    $('#village-views').hidden = false;
     $('#show-location').disabled = $('#locate').disabled = false;
     if (selected && detailDialog.open) terrainScene.focus(selected.type, selected.item.name);
     scheduleMountainSprites();

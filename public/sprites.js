@@ -1,6 +1,6 @@
-import {deerValley} from './resort.js?v=113';
-import {createCameos, defineCameos} from './cameos.js?v=113';
-import {defineNightSprites, nightWalkers} from './night.js?v=113';
+import {deerValley} from './resort.js?v=114';
+import {createCameos, defineCameos} from './cameos.js?v=114';
+import {defineNightSprites, nightWalkers} from './night.js?v=114';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
