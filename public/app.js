@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=116';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=116';
-import {installSky, snowbowlSunlight} from './night.js?v=116';
+} from './resort.js?v=117';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=117';
+import {installSky, snowbowlSunlight} from './night.js?v=117';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -2096,7 +2096,15 @@ async function load() {
     button.addEventListener('click', () => setReportTab(button.dataset.tab, true));
   }
   for (const button of $$('.mobile-nav button')) {
-    button.addEventListener('click', () => setPhoneView(button.dataset.phoneView));
+    button.addEventListener('click', () => {
+      const next = button.dataset.phoneView;
+      setPhoneView(next);
+      // Only an explicit Map tap resets the view. List selections focus their own run.
+      if (next === 'map') {
+        clearSelection();
+        terrainScene?.reset();
+      }
+    });
   }
   phoneLayout.addEventListener('change', () => {
     if (phoneLayout.matches) setPhoneView(phoneView);
