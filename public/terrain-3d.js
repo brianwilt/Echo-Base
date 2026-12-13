@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=114';
-import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=114';
+import {pairMotion} from './map-gesture.js?v=115';
+import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=115';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=114';
+import {batchSize,scenery} from './scenery.js?v=115';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -318,7 +318,7 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
     : [[-750,216],[-1320,240],[652,-86],[-1012,-211]]).map(field.point);
   let project;
   const positions = {
-    routes:tracks, meadow, patio:presets ? landmarks[2].ground : largeMap ? [-2390,2705] : [-1206,-22],
+    routes:tracks, meadow, patio:vail ? [-1500,1500] : presets ? landmarks[2].ground : largeMap ? [-2390,2705] : [-1206,-22],
     patrolRuns:vail ? ['Gopher Hill','Swingsville','Born Free - Lower','Game Trail','Avanti - Upper'] :
       deerValley ? ['Success','Wide West','Birdseye','Green Monster (Lower)','Ontario (Lower)'] :
       largeMap ? ['Bonanza','Mellow Moose','Homerun (Lower)','Chicane','Georgeanna','Silver Skis','Pine Draw'] :

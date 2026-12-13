@@ -5,6 +5,7 @@ from unittest.mock import patch
 import json
 import re
 
+from build import retain_vail_day
 import deervalley
 import parkcity
 
@@ -51,6 +52,24 @@ class AddedResorts(TestCase):
         self.assertEqual([t["groomed"] for t in result["trails"]], [True, True, False, False])
         self.assertEqual(result["lifts"][0]["status"], "on-hold")
         self.assertEqual(result["lifts"][0]["capacity"], 4)
+
+    def test_vail_preview_preserves_actual_operations_after_close(self):
+        active = dict(fetchedAt="2027-01-02T15:10:00-07:00",
+                      lifts=[dict(status="open"), dict(status="closed")])
+        report = dict(fetchedAt="2027-01-02T15:35:00-07:00",
+                      lifts=[dict(status="scheduled", closes="15:30"), dict(status="closed")])
+        retain_vail_day(report, active)
+        self.assertEqual(report["lifts"][0]["status"], "scheduled")
+        self.assertEqual(report["skiDay"], active)
+        late = dict(fetchedAt="2027-01-02T19:00:00-07:00", lifts=report["lifts"])
+        retain_vail_day(late, report)
+        self.assertEqual(late["skiDay"], active)
+        tomorrow = dict(fetchedAt="2027-01-03T19:00:00-07:00", lifts=report["lifts"])
+        retain_vail_day(tomorrow, late)
+        self.assertNotIn("skiDay", tomorrow)
+        early = dict(fetchedAt="2027-01-02T15:20:00-07:00", lifts=report["lifts"])
+        retain_vail_day(early, active)
+        self.assertNotIn("skiDay", early)
 
     def test_vail_uses_summit_and_colorado_grid(self):
         html = ''.join(f'data-component-name="{name}"' for name in ["Vail Base Area", "Vail Summit"])

@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=114';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=114';
-import {installSky, snowbowlSunlight} from './night.js?v=114';
+} from './resort.js?v=115';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=115';
+import {installSky, snowbowlSunlight} from './night.js?v=115';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1999,11 +1999,12 @@ $('#exit-preview').addEventListener('click', () => {
 function createSprites(layer, terrain) {
   // Preview overrides the clock only. Every skier and moving lift still
   // needs an open status in the same report that draws the trail lines.
-  const active = (feature, type) => !nightMode && (dayPreview || duringSkiHours) &&
+  const skiing = () => !nightMode && (dayPreview || duringSkiHours);
+  const active = (feature, type) => skiing() &&
     !feature.group.classList.contains('hidden') && statusFor(feature.item, type, mapReport()).status === 'open';
   const liftPose = lift => largeMap ? (lift.liftType === 'gondola' ? 'gondola' : 'chair') : key(lift.name) === gondolaLiftId &&
     !gondolaServiceNotice(mapReport().snapshot).chairsOnly ? 'gondola' : 'chair';
-  return mountainSprites(layer, svg, active, features, liftPose, terrain, () => nightMode);
+  return mountainSprites(layer, svg, active, features, liftPose, terrain, () => vail ? !skiing() : nightMode);
 }
 
 async function load() {

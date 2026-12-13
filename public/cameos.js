@@ -131,12 +131,16 @@ export function createCameos(layer,svg,terrain,isOpen,pointOn,place,visible) {
     const [x,y] = terrain.position(xy);
     return {x,y};
   };
-  function update() {
+  function update(spacing = 0) {
     slope = skiing();
     family.dataset.scene = slope ? 'meadow' : 'lodge';
     if (!slope) {
       patioCenter = project(patio);
-      gathering = people.map((_,i)=>project([patio[0]+(i%2 ? 5 : -5),patio[1]+(2-i)*21]));
+      gathering = people.map((_,i)=>{
+        const p = project([patio[0]+(i%2 ? 5 : -5),patio[1]+(2-i)*21]);
+        p.x += (i-2)*spacing;
+        return p;
+      });
     }
     runs = routes.filter(r=>isOpen(r.feature,'trails'));
   }

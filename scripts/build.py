@@ -29,6 +29,9 @@ def previous_snapshot(base, name):
     return None
 
 
+PREVIEW_FIELDS = ("fetchedAt", "trails", "lifts", "parks", "alerts", "mountainUpdate")
+
+
 def retain_ski_day(data, previous, zone=ARIZONA):
     """Keep the last in-hours map for this local date after lifts stop."""
     if not previous:
@@ -49,8 +52,29 @@ def retain_ski_day(data, previous, zone=ARIZONA):
         opens = int(hours[1]) * 60 + int(hours[2] or 0)
         closes = (int(hours[3]) % 12 + 12) * 60 + int(hours[4] or 0)
     if opens <= then.hour * 60 + then.minute < closes <= now.hour * 60 + now.minute:
-        fields = ("fetchedAt", "trails", "lifts", "parks", "alerts", "mountainUpdate")
-        data["skiDay"] = {k: candidate[k] for k in fields if k in candidate}
+        data["skiDay"] = {k: candidate[k] for k in PREVIEW_FIELDS if k in candidate}
+
+
+def retain_vail_day(data, previous):
+    """Vail switches running lifts to Scheduled for tomorrow before 4 PM."""
+    now = datetime.fromisoformat(data["fetchedAt"]).astimezone(parkcity.UTAH)
+    if any(lift["status"] == "open" for lift in data["lifts"]):
+        return
+    closing = max((lift["closes"] for lift in data["lifts"]
+                   if lift["status"] == "scheduled" and re.fullmatch(r"\d\d:\d\d", lift.get("closes") or "")),
+                  default="16:00")
+    if now.strftime("%H:%M") < closing:
+        return
+    # Only replay verified operations from this same local day. The packaged
+    # report can supply the first preview when the first build is after close.
+    for candidate in (previous.get("skiDay"), previous,
+                      json.loads((SOURCE / "scripts/vail-saved/report.json").read_text())):
+        if not candidate or not any(lift["status"] == "open" for lift in candidate["lifts"]):
+            continue
+        then = datetime.fromisoformat(candidate["fetchedAt"]).astimezone(parkcity.UTAH)
+        if then.date() == now.date() and then <= now:
+            data["skiDay"] = {k: candidate[k] for k in PREVIEW_FIELDS if k in candidate}
+            return
 
 
 def collect(destination, name, base):
@@ -67,7 +91,9 @@ def collect(destination, name, base):
             else:
                 read = parkcity.report if kind == "report" else parkcity.forecast
                 data = read(previous, vail=resort == "vail")
-            if kind == "report":
+            if name == "vail/report":
+                retain_vail_day(data, previous)
+            elif kind == "report":
                 retain_ski_day(data, previous, parkcity.UTAH)
         elif name == "report":
             data = report(force=True)

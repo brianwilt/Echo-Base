@@ -1,6 +1,6 @@
-import {deerValley} from './resort.js?v=114';
-import {createCameos, defineCameos} from './cameos.js?v=114';
-import {defineNightSprites, nightWalkers} from './night.js?v=114';
+import {deerValley, vail} from './resort.js?v=115';
+import {createCameos, defineCameos} from './cameos.js?v=115';
+import {defineNightSprites, nightWalkers} from './night.js?v=115';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -189,10 +189,16 @@ function ramp(value, start, end) {
   return t * t * (3 - 2 * t);
 }
 
+// On Vail's wide Front Side view, drawing people at terrain scale made
+// them disappear. Ease down their size more slowly than the terrain.
+function spritePixels(pixelsPerUnit) {
+  return vail ? Math.max(pixelsPerUnit, Math.sqrt(4.8 * pixelsPerUnit)) : pixelsPerUnit;
+}
+
 export function mountainSpriteOpacity(pixelsPerUnit, zoom, phone) {
   // About six CSS pixels per millimeter on a recent iPhone Pro Max.
   const minimum = phone ? 6 : 4;
-  const height = personSize * .8 * pixelsPerUnit;
+  const height = personSize * .8 * spritePixels(pixelsPerUnit);
   return ramp(height, minimum, minimum + 6) * ramp(zoom, 1.23, 1.83);
 }
 
@@ -336,7 +342,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
   let timer;
   let view;
   let greenSpace;
-  let size;
+  let size, liftSize;
   let layerOpacity = '0.00';
   let nextYeti = performance.now() + 12000 + Math.random() * 18000;
   let nextSidekick = performance.now() + 7000 + Math.random() * 9000;
@@ -402,12 +408,16 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     // the 80 ms animation tick and a debounced map refresh.
     nightScene = isNight();
     view = nextView;
-    size = Math.min(personSize, 40 / pixelsPerUnit) / cellSize;
+    const displayPixels = spritePixels(pixelsPerUnit);
+    size = Math.min(personSize * displayPixels, 40) / (pixelsPerUnit * cellSize);
+    liftSize = vail ? size * Math.min(1.47, 1 + .35 * pixelsPerUnit) : size * 1.47;
+    const wide = vail && pixelsPerUnit < .65;
     setOpacity(opacity);
     layer.setAttribute('visibility', 'visible');
     greenSpace = null;
     const wanted = new Set();
-    cameos?.update();
+    // Allow room for the family at the lodge while the map is zoomed out.
+    cameos?.update(vail ? Math.max(0, 10 / pixelsPerUnit - 8) : 0);
     const candidates = routes.filter(route => route!==cameos?.meadow && isOpen(route.feature, route.type))
       .map(route => ({route, inside: steps.filter(progress => visible(pointOn(route, progress)))}))
       .filter(({inside}) => inside.length)
@@ -417,12 +427,13 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       trails.find(({route}) => !actors.has(actorKey(route)) && route.feature.item.name === 'Agassiz') ??
       trails.find(({route}) => !actors.has(actorKey(route)) && route.feature.item.grade === 'blue' && !route.catwalk &&
         route.feature.item.name !== 'Logjam');
-    let bonusRiders = 20;
+    let bonusRiders = wide ? 0 : 20;
     for (const candidate of trails) {
       const {route, inside} = candidate;
       const green = route.feature.item.grade === 'green';
       const span = inside.at(-1) - inside[0];
-      const baseline = route.length >= 90 && span >= .3 ? 2 : 1;
+      if (wide && route.length * pixelsPerUnit < 55) continue;
+      const baseline = !wide && route.length >= 90 && span >= .3 ? 2 : 1;
       const projected = span * route.length * pixelsPerUnit;
       const capacity = Math.min(5, Math.floor(projected / (route.catwalk ? 120 : 92)));
       const extra = Math.max(0, Math.min(bonusRiders, capacity - baseline));
@@ -439,14 +450,14 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     for (const {route, inside} of candidates.filter(({route}) => route.type === 'lifts')) {
       const start = inside[Math.floor(route.phase * inside.length)];
       const projected = (inside.at(-1) - inside[0]) * route.length * pixelsPerUnit;
-      const passengers = route.carpet ? Math.min(3, Math.max(1, Math.floor(route.length / 13))) :
+      const passengers = wide ? 1 : route.carpet ? Math.min(3, Math.max(1, Math.floor(route.length / 13))) :
         Math.min(3, Math.max(1, Math.floor(projected / 110)));
       for (let slot = 0; slot < passengers; slot++) {
         addActor(wanted, route, (start + slot / passengers) % 1, slot % 2 ? 'kid' : 'rider', slot);
       }
     }
     let meadowSlots = 10;
-    const meadows = candidates.filter(({route}) => route.track !== undefined);
+    const meadows = wide ? [] : candidates.filter(({route}) => route.track !== undefined);
     for (const {route, inside} of meadows) {
       const spread = inside.at(-1) - inside[0];
       const start = inside[0] + spread * (.14 + route.phase * .32);
@@ -491,7 +502,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       node.dataset.night ? size * lodgeScale * wildlifeScale[node.dataset.night] :
       node.dataset.activity==='dj' ? size * .62 :
       terrain && node.dataset.lodge ? size * lodgeScale :
-      lift ? size * 1.47 : pose.startsWith('yeti') ? size * 1.1 :
+      lift ? liftSize : pose.startsWith('yeti') ? size * 1.1 :
       /^(dog|penguin)/.test(pose) ? size * .63 :
       (pose.startsWith('kid') || node.dataset.character === 'kid') ? size * .85 : size;
     const tumble = spin ? `rotate(${spin.toFixed(1)} 0 ${(-26 * spriteSize).toFixed(2)}) ` : '';
@@ -607,13 +618,22 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
 
   function showLodgeGuests(pixelsPerUnit) {
     const wanted = new Set();
-    if (pixelsPerUnit >= .86) {
+    if (spritePixels(pixelsPerUnit) >= .86) {
       for (const {name, guests, night} of lodgeScenes) {
         const party = nightScene;
         const cast = party ? night : guests;
         for (const [index,appearance] of cast.entries()) {
+          if (vail && pixelsPerUnit < .86 && index > 1) break;
           const {x,y,activity,toX,toY,facing} = appearance;
-          const locate = (x,y) => terrain ? terrain.guest(name,x,y) : {x,y};
+          const locate = (x,y) => {
+            const point = terrain ? terrain.guest(name,x,y) : {x,y};
+            if (vail && pixelsPerUnit < .86) {
+              // Separate the two visible guests from each other and the lodge marker.
+              point.x += (index ? 11 : -11) / pixelsPerUnit;
+              point.y -= 5 / pixelsPerUnit;
+            }
+            return point;
+          };
           const position = locate(x,y), destination = locate(toX,toY);
           if (!visible(position, 14) && !visible(destination, 14)) continue;
           const key = `${name}/${party}/${index}`;

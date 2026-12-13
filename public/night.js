@@ -1,4 +1,4 @@
-import {largeMap,zone,origin} from './resort.js?v=114';
+import {largeMap,zone,origin,vail} from './resort.js?v=115';
 // NOAA solar equations with the resort's current UTC offset.
 // Use the resort's calendar day even if the phone is in another time zone.
 export function snowbowlSunlight(date) {
@@ -131,6 +131,12 @@ export function defineNightSprites(defs,svg) {
     const patch = (d,fill) => path(d,fill,'none');
     frame.append(svg('ellipse',{cx:16,cy:29,rx:11,ry:1.5,fill:'#1b376a',opacity:.27}));
     draw(path,patch,step);
+    // Keep the small animals legible against Vail’s dark aerial imagery.
+    if (vail) {
+      const edges = [...frame.querySelectorAll('path')].filter(p=>p.getAttribute('stroke')===ink);
+      frame.prepend(...edges.map(p=>svg('path',{d:p.getAttribute('d'),fill:'none',
+        stroke:'#f5fbff','stroke-width':4,'stroke-linejoin':'round'})));
+    }
     defs.append(frame);
   }
   // Both beats of the DJ animation share an outfit for the whole session.
