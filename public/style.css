@@ -101,7 +101,6 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .resort-conditions .forecast-heading{padding:0}
 @media(max-width:760px){
   .map-controls:has(#exit-preview:not([hidden])) .map-pill{padding-inline:8px;gap:4px}
-  .map-controls:has(#exit-preview:not([hidden])) :is(#groom-toggle,#closed-toggle,#sprites-toggle) svg{display:none}
 }
 #exit-preview{background:#ffdf82;border-color:#ffe8ac;color:#432f00}
 #map-alerts{background:#fff2d6;color:#8a4b0b;border-color:#eac887}
@@ -156,7 +155,14 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 #map{overflow:visible;transform-origin:0 0}
 .dragging #map{will-change:transform}
 .map-controls{right:106px;flex-wrap:wrap;pointer-events:none}
-.map-controls>button{pointer-events:auto}
+.map-controls>button,.run-filter{pointer-events:auto}
+.run-filter{display:flex;align-items:stretch;padding:3px;gap:2px;border-radius:24px;background:#f8fcfff5;box-shadow:0 2px 12px #11293c40}
+.run-filter button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:48px;min-height:36px;border:0;border-radius:22px;padding:0 14px;background:transparent;color:#224358;font:700 13px system-ui}
+.run-filter svg{width:17px;height:17px}
+.run-filter button[aria-pressed=true]{background:#1b4056;color:white}
+@media(hover:hover){.run-filter button[aria-pressed=false]:hover{background:#dceaf3}}
+@media(max-width:420px){.run-filter button{padding-inline:10px}}
+@media(max-width:360px){.run-filter button{padding-inline:8px;min-width:42px}.run-filter svg{display:none}}
 #mountain-sprites,#terrain-sprites{transition:opacity 140ms linear}
 @media(prefers-reduced-motion:reduce){#mountain-sprites,#terrain-sprites{transition:none}}
 .mobile-nav{display:none}
@@ -220,9 +226,6 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
   @media(max-width:390px){
     .map-controls{gap:5px}
     .map-controls .map-pill{padding-inline:7px;gap:5px}
-  }
-  @media(max-width:360px){
-    :is(#groom-toggle,#closed-toggle,#sprites-toggle) svg{display:none}
   }
 }
 

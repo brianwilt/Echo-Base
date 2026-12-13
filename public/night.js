@@ -1,4 +1,4 @@
-import {pc,zone} from './resort.js?v=109';
+import {pc,zone} from './resort.js?v=110';
 // NOAA solar equations with the resort's current UTC offset.
 // Use the resort's calendar day even if the phone is in another time zone.
 export function snowbowlSunlight(date) {

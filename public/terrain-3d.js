@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=109';
-import {pc, assetRoot} from './resort.js?v=109';
+import {pairMotion} from './map-gesture.js?v=110';
+import {pc, assetRoot} from './resort.js?v=110';
 const originY = pc ? 0 : -100, originZ = pc ? 2500 : 3290;
 const depthRange = pc ? 26000 : 5200;
 const metresPerDegree = pc ? [84600,111050] : [90880,110946];
 
-import {batchSize,scenery} from './scenery.js?v=109';
+import {batchSize,scenery} from './scenery.js?v=110';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -385,7 +385,7 @@ function labelPlanner(ctx) {
     return side ? [...beside,...below] : [...below,...beside];
   }
   function layout(home, entries, font) {
-    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+Number(r.closed))].join('/');
+    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
     if (nextKey===key) return plan;
     key = nextKey;
     plan = new Map();
@@ -394,11 +394,11 @@ function labelPlanner(ctx) {
       const pts = r.primary.map(home.project);
       const length = pts.slice(1).reduce((d,p,i)=>d+distance(p,pts[i]),0);
       const priority = (r.closed ? -10000 : 0) +
-        (r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.feature.zoneHit ? 1800 : 0) + length;
+        (r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.groomed ? 1200 : r.feature.zoneHit ? 1800 : 0) + length;
       const rows = r.text.split('\n');
       if (r.elevation) rows.push(r.elevation);
       const w = Math.max(...rows.map(line=>ctx.measureText(line).width))+
-        (r.lift ? 32 : r.park ? 12 : 6);
+        (r.lift ? 32 : r.park ? 12 : r.groomed ? 23 : 6);
       return {...r,pts,length,priority,w,h:r.lift ? 23 : 17+14*(rows.length-1)};
     }).sort((a,b)=>b.priority-a.priority);
     for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5,...(pc ? [12,17,24,34] : [])]) {
@@ -501,6 +501,21 @@ function labelPlanner(ctx) {
         ctx.roundRect(-5,-2,10,7,2); ctx.stroke();
         ctx.restore();
         ctx.translate(8,0);
+      } else if (r.groomed) {
+        // Match the Groomers icon, with a snow-white edge over busy terrain.
+        const left = -w/2+3;
+        ctx.beginPath();
+        for (let i=0;i<3;i++) {
+          ctx.moveTo(left+3.6*i,3.5);
+          ctx.lineTo(left+3.6*i+5,-3.5);
+        }
+        ctx.strokeStyle = r.active ? '#ffdb66' : '#f3fbff';
+        ctx.lineWidth = 4.6;
+        ctx.stroke();
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.translate(8.5,0);
       } else if (r.kind==='lodge') {
         // A short leader points to the building without obscuring its entrance.
         ctx.beginPath();
@@ -560,7 +575,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
       path.moveTo(...project(part[0]));
       for (let i=1; i<part.length; i++) path.lineTo(...project(part[i]));
     }
-    const groomed = label.classList.contains('is-groomed') || !!group.querySelector('.groomed:not(.hidden)');
+    const groomed = label.classList.contains('is-groomed');
     lines.push({...r, active, closed, hidden, named, path, groomed});
   }
   for (const park of parks) {
@@ -598,22 +613,22 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     ctx.fill(path);
     stroke(path,closed ? '#677482' : '#e9781e',1.4,.9);
   }
-  lines.sort((a,b) => a.active-b.active || b.closed-a.closed || a.lift-b.lift);
+  lines.sort((a,b) => a.active-b.active || b.closed-a.closed || a.lift-b.lift || a.groomed-b.groomed);
   for (const r of lines) {
     if (r.hidden || !r.groomed) continue;
     if (night) {
       // Bright shoulders over dark snow, under the usual difficulty line.
       // Two flat strokes avoid a blur pass on every pan and pinch.
       const tint = nightGrooming[r.feature.item.grade] ?? nightGrooming.black;
-      stroke(r.path,tint,16,.19);
-      stroke(r.path,tint,11,.77);
-    } else stroke(r.path,r.color,11,.39);
+      stroke(r.path,tint,19,.22);
+      stroke(r.path,tint,14,.83);
+    } else stroke(r.path,r.color,pc ? 16 : 14,.60);
   }
   for (const r of lines) {
     if (r.hidden) continue;
     if (r.active) stroke(r.path,'#ffd755',10);
-    if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 4.4 : 5.2,.94);
-    stroke(r.path,r.color,r.lift ? 2.4 : 3,r.closed ? .5 : 1);
+    if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 4.4 : r.groomed ? 7.5 : 5.2,.98);
+    stroke(r.path,r.color,r.lift ? 2.4 : r.groomed ? 4 : 3,r.closed ? .5 : 1);
   }
   const targets = [];
   for (const r of [...routes,...parkAreas]) {

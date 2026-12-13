@@ -1,6 +1,6 @@
-import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=109';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=109';
-import {installSky, snowbowlSunlight} from './night.js?v=109';
+import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=110';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=110';
+import {installSky, snowbowlSunlight} from './night.js?v=110';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -79,10 +79,10 @@ let tab = 'trails';
 let trailFilter = 'open';
 let sortColumn = 'difficulty';
 let sortDirection = 1;
-let grooming = true;
-let closed = false;
+let mapFilter = 'groomers';
+let mapFilterChosen = false;
 let spritesEnabled = readStored(spritesPreferenceKey) !== false;
-spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
+spritesToggle.checked = spritesEnabled;
 let report = readStored();
 let reportRequest = null;
 let dataMode = report ? 'saved' : 'unavailable';
@@ -164,6 +164,9 @@ function statusFor(item, kind, source = indexedReport) {
       return {...reported, status: 'closed', groomed: false, inferredFromLift: true, access, liftStatus};
     }
   }
+  if (kind === 'trails' && reported?.groomed && reported.status !== 'open') {
+    return {...reported, groomed: false};
+  }
   if (kind === 'trails' && !reported?.status && item.accessTrails?.length &&
       item.accessTrails.every(name => statusFor({name}, 'trails', source).status === 'closed')) {
     return {...reported, status: 'closed', inferredFromAccess: true};
@@ -218,12 +221,14 @@ function mapReport() {
 function refreshReport(force = false) {
   if (reportRequest) return reportRequest;
   if (!navigator.onLine) {
+    if (!mapFilterChosen && !report) setMapFilter('all');
     renderReport();
     return;
   }
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   reportRequest = fetchReport(force).finally(() => {
     reportRequest = null;
+    if (!mapFilterChosen) setMapFilter(report ? 'groomers' : 'all');
     indexReport();
     renderReport();
     if (detailDialog.open && selected?.type === 'trails') openDetail();
@@ -1132,27 +1137,40 @@ function placeLabels() {
   }
 }
 
+function setMapFilter(mode) {
+  mapFilter = mode;
+  for (const option of $$('[data-runs]')) {
+    option.setAttribute('aria-pressed', String(option.dataset.runs === mode));
+  }
+}
+
+function matchesMapFilter(status) {
+  return mapFilter === 'all' || (status.status === 'open' && (mapFilter === 'open' || status.groomed));
+}
+
 function updateLayers() {
   const source = mapReport();
   const liftsHidden = !$('#layer-lifts').checked;
   for (const type of ['trails', 'lifts']) {
     for (const [id, {group, label, item, zoneHit, baseMarker}] of features[type]) {
       const status = statusFor(item, type, source);
-      const hidden = (!closed && status.status === 'closed') || (type === 'lifts' && liftsHidden);
+      const isLift = type === 'lifts';
+      const isClosed = isLift ? unavailableLifts.has(status.status) : status.status === 'closed';
+      const hidden = isLift ? liftsHidden || (mapFilter !== 'all' && isClosed) : !matchesMapFilter(status);
       baseMarker?.classList.toggle('hidden', liftsHidden);
       const labelHidden = hidden || (type === 'trails' && !$('#layer-labels').checked);
       const active = selected?.type === type && key(selected.item.name) === id;
       group.classList.toggle('hidden', hidden || (type === 'trails' && !$('#layer-trails').checked));
       group.classList.toggle('is-selected', active);
-      group.classList.toggle('is-closed', status.status === 'closed');
-      const showGrooming = grooming && status.groomed && status.status === 'open';
+      group.classList.toggle('is-closed', isClosed);
+      const showGrooming = status.status === 'open' && Boolean(status.groomed);
       group.querySelector('.groomed')?.classList.toggle('hidden', !showGrooming);
       label.classList.toggle('hidden', labelHidden);
       zoneHit?.classList.toggle('hidden', labelHidden);
       if (item.zone) label.setAttribute('aria-label', item.name + (status.inferredFromAccess || status.inferredFromLift ? ' · Likely closed' : ''));
-      label.classList.toggle('is-closed', status.status === 'closed');
+      label.classList.toggle('is-closed', isClosed);
       label.classList.toggle('is-selected', active);
-      label.classList.toggle('is-groomed', Boolean(item.marker && showGrooming));
+      label.classList.toggle('is-groomed', showGrooming);
     }
   }
   $('#terrain').classList.toggle('hidden', !$('#layer-art').checked);
@@ -1160,11 +1178,14 @@ function updateLayers() {
   const parksHidden = !$('#layer-parks').checked;
   $('#park-shapes').classList.toggle('hidden', parksHidden);
   for (const {park, path, badge, name} of parkFeatures) {
-    const reported = statusFor(park, 'parks', source).status;
-    const parkClosed = reported === 'closed' || (!reported && parkTrailStatus(park, source) === 'closed');
+    const parkReport = statusFor(park, 'parks', source);
+    const reported = parkReport.status;
+    const status = reported ?? parkTrailStatus(park, source);
+    const parkClosed = status === 'closed';
+    const hidden = parksHidden || !matchesMapFilter({status, groomed: parkReport.groomed});
     for (const feature of [path, badge]) {
       feature.classList.toggle('is-closed', parkClosed);
-      feature.classList.toggle('hidden', parksHidden || (parkClosed && !closed));
+      feature.classList.toggle('hidden', hidden);
     }
     const description = reported ? ' · ' + reported.replaceAll('-', ' ') : parkClosed ? ' · Likely closed' : '';
     badge.setAttribute('aria-label', name + description);
@@ -2052,20 +2073,16 @@ async function load() {
       renderCatalog();
     });
   }
-  for (const input of $$('.layers input')) input.addEventListener('change', updateLayers);
-  $('#groom-toggle').addEventListener('click', (event) => {
-    grooming = !grooming;
-    event.currentTarget.setAttribute('aria-pressed', String(grooming));
-    updateLayers();
-  });
-  $('#closed-toggle').addEventListener('click', (event) => {
-    closed = !closed;
-    event.currentTarget.setAttribute('aria-pressed', String(closed));
-    updateLayers();
-  });
-  spritesToggle.addEventListener('click', () => {
-    spritesEnabled = !spritesEnabled;
-    spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
+  for (const input of $$('.layers input[id^=layer-]')) input.addEventListener('change', updateLayers);
+  for (const button of $$('[data-runs]')) {
+    button.addEventListener('click', () => {
+      mapFilterChosen = true;
+      setMapFilter(button.dataset.runs);
+      updateLayers();
+    });
+  }
+  spritesToggle.addEventListener('change', () => {
+    spritesEnabled = spritesToggle.checked;
     try { localStorage.setItem(spritesPreferenceKey, String(spritesEnabled)); } catch {}
     scheduleMountainSprites();
   });

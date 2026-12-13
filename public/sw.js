@@ -1,11 +1,11 @@
-const CACHE = 'snowbowl-static-109';
+const CACHE = 'snowbowl-static-110';
 const ASSETS = [
-  './resort.js?v=109', ...['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/park-city/'+file+'?v=109'),
-  './', './index.html', './app.js?v=109', './style.css?v=109', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './sprites.js?v=109', './cameos.js?v=109', './night.js?v=109', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
+  './resort.js?v=110', ...['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/park-city/'+file+'?v=110'),
+  './', './index.html', './app.js?v=110', './style.css?v=110', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './sprites.js?v=110', './cameos.js?v=110', './night.js?v=110', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
   './assets/apres-ski.webp?v=88', './assets/lift-passengers.webp?v=88', './assets/sitting-snowboarders.webp?v=89',
-  './terrain-3d.js?v=109', './map-gesture.js?v=109', './scenery.js?v=109', './assets/forest.bin?v=109', './assets/peaks.bin?v=109', './assets/peaks.webp?v=109', './assets/snowbowl.webp?v=109', './assets/routes.json?v=109',
-  './assets/features.json?v=109', './assets/catalog.json?v=109', './assets/notes.json?v=109',
+  './terrain-3d.js?v=110', './map-gesture.js?v=110', './scenery.js?v=110', './assets/forest.bin?v=110', './assets/peaks.bin?v=110', './assets/peaks.webp?v=110', './assets/snowbowl.webp?v=110', './assets/routes.json?v=110',
+  './assets/features.json?v=110', './assets/catalog.json?v=110', './assets/notes.json?v=110',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));
