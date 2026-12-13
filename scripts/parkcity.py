@@ -11,7 +11,7 @@ from snowbowl import MISSING_HOUR, SKI_HOURS, nws_data, nws_ski_hours, retain_to
 UTAH = ZoneInfo("America/Denver")
 BASE = "https://www.parkcitymountain.com/the-mountain/mountain-conditions/"
 STATUS = BASE + "terrain-and-lift-status.aspx"
-WEATHER = BASE + "snow-and-weather-report.aspx"
+WEATHER = BASE + "weather-report.aspx"
 GRADES = {"Green": "green", "Blue": "blue", "Black": "black", "DoubleBlack": "expert", "TerrainPark": "park"}
 TOTALS = {"last24": "TwentyFourHourSnowfall", "last48": "FortyEightHourSnowfall",
           "last7": "SevenDaySnowfall", "base": "BaseDepth", "season": "CurrentSeason"}
@@ -20,13 +20,18 @@ SITES = {"Mountain Village": ("112,169", "40.631", "-111.525"),
 
 
 def page(url):
-    return run(["curl", "-fsSL", "--max-time", "18", "--retry", "1", "-A", "Echo Base ski conditions",
+    return run(["curl", "-fsSL", "--max-time", "18", "--retry", "1", "--compressed", "-H", "Cache-Control: no-cache", "-H", "Accept: text/html",
                 url], check=True, capture_output=True, timeout=40).stdout.decode()
 
 
 def field(html, name):
     # Some pages first assign an empty object. Parse JSON only, never evaluate JS.
-    last = list(re.finditer(r"FR\." + name + r"\s*=\s*", html))[-1]
+    matches = list(re.finditer(r"FR\." + name + r"\s*=\s*", html))
+    if not matches:
+        title = re.search(r"<title>([^<]*)", html, re.I)
+        heading = re.sub(r"[^A-Za-z -]", "", title[1])[:64] if title else "untitled"
+        raise ValueError(f"Missing {name} in {len(html)} characters ({heading})")
+    last = matches[-1]
     return json.JSONDecoder().raw_decode(html[last.end():])[0]
 
 

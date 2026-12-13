@@ -54,6 +54,10 @@ def retain_ski_day(data, previous, zone=ARIZONA):
 
 def collect(destination, name, base):
     previous = previous_snapshot(base, name)
+    if not previous and name.startswith("park-city/"):
+        # The first deployment has no previous snapshot. Keep the original
+        # timestamp and stale flag if the resort is temporarily unavailable.
+        previous = json.loads((SOURCE / "scripts/park-city-saved" / (name.split("/")[-1]+".json")).read_text())
     try:
         if name == "park-city/report":
             data = parkcity.report(previous)
