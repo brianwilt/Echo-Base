@@ -305,9 +305,9 @@ def nws_data(url, headers):
         return {}
 
 
-def nws_ski_hours(headers):
+def nws_ski_hours(headers, url=NWS_HOURLY_URL, zone=ARIZONA):
     """Get temperatures and sustained winds for the available hours of each local ski day."""
-    periods = nws_data(NWS_HOURLY_URL, headers).get("properties", {}).get("periods", [])
+    periods = nws_data(url, headers).get("properties", {}).get("periods", [])
     if not isinstance(periods, list):
         return {}
     days = {}
@@ -319,7 +319,7 @@ def nws_ski_hours(headers):
                 continue
         except (ValueError, KeyError, TypeError):
             continue
-        local = start.astimezone(ARIZONA)
+        local = start.astimezone(zone)
         if local.hour in SKI_HOURS and not local.minute and isinstance(temperature, (int, float)) and isinstance(wind, str):
             days.setdefault(local.date().isoformat(), {})[local.hour] = {"temperature": temperature, "wind": wind}
     return {date: [hours.get(hour, MISSING_HOUR) for hour in SKI_HOURS] for date, hours in days.items()}

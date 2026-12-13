@@ -1,4 +1,4 @@
-"""Build the GitHub Pages map and collect the two public conditions snapshots."""
+"""Build the GitHub Pages map and collect both resorts’ public conditions snapshots."""
 
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
@@ -10,6 +10,7 @@ from shutil import copytree, ignore_patterns
 from urllib.error import URLError
 from urllib.request import urlopen
 
+import parkcity
 from snowbowl import ARIZONA, forecast, report
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -27,13 +28,13 @@ def previous_snapshot(base, name):
     return None
 
 
-def retain_ski_day(data, previous):
-    """Keep the last in-hours map for this Arizona date after lifts stop."""
+def retain_ski_day(data, previous, zone=ARIZONA):
+    """Keep the last in-hours map for this local date after lifts stop."""
     if not previous:
         return
     candidate = previous.get("skiDay") or previous
-    now = datetime.fromisoformat(data["fetchedAt"]).astimezone(ARIZONA)
-    then = datetime.fromisoformat(candidate["fetchedAt"]).astimezone(ARIZONA)
+    now = datetime.fromisoformat(data["fetchedAt"]).astimezone(zone)
+    then = datetime.fromisoformat(candidate["fetchedAt"]).astimezone(zone)
     if then.date() != now.date():
         return
     # Match the resort's stated ski hours, defaulting to 9 AM to 4 PM.
@@ -54,7 +55,12 @@ def retain_ski_day(data, previous):
 def collect(destination, name, base):
     previous = previous_snapshot(base, name)
     try:
-        if name == "report":
+        if name == "park-city/report":
+            data = parkcity.report(previous)
+            retain_ski_day(data, previous, parkcity.UTAH)
+        elif name == "park-city/forecast":
+            data = parkcity.forecast(previous)
+        elif name == "report":
             data = report(force=True)
             retain_ski_day(data, previous)
             if data["alerts"] is None and previous and previous.get("alerts") is not None:
@@ -93,14 +99,14 @@ def main():
     (args.output / "reload.html").write_text(html, encoding="utf-8")
     (args.output / ".nojekyll").touch()
     destination = args.output / "api"
-    destination.mkdir()
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    (destination / "park-city").mkdir(parents=True)
+    with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(
             lambda name: collect(destination, name, args.published_base.rstrip("/")),
-            ("report", "forecast"),
+            ("report", "forecast", "park-city/report", "park-city/forecast"),
         ))
     if not all(results):
-        raise SystemExit("Could not populate both conditions snapshots. The existing deployment stays live.")
+        raise SystemExit("Could not populate all conditions snapshots. The existing deployment stays live.")
 
 
 if __name__ == "__main__":

@@ -1,15 +1,20 @@
-import {batchSize,scenery} from './scenery.js?v=103';
+import {pc, assetRoot} from './resort.js?v=104';
+const originY = pc ? 0 : -100, originZ = pc ? 2500 : 3290;
+const depthRange = pc ? 26000 : 5200;
+const metresPerDegree = pc ? [84600,111050] : [90880,110946];
+
+import {batchSize,scenery} from './scenery.js?v=104';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
 uniform vec2 scale, offset;
 out float depth;
 void project(vec3 position) {
-  vec3 p = position - vec3(0., -100., 3290.);
+  vec3 p = position - vec3(0., ${originY}., ${originZ}.);
   depth = dot(p,awayAxis);
-  float w = 1. + depth / 5200.;
+  float w = 1. + depth / ${depthRange}.;
   vec2 screen = vec2(dot(p,rightAxis),dot(p,upAxis));
-  gl_Position = vec4(screen*scale + offset*w, depth/15500., w);
+  gl_Position = vec4(screen*scale + offset*w, depth/${pc ? 65000 : 15500}., w);
 }`;
 
 const vertexShader = `#version 300 es
@@ -42,7 +47,7 @@ void main() {
     if (!pine && tint.a>0.) paint = mix(vec3(.91,.36,.08),vec3(1.,.86,.49),tint.a);
     else if (!pine && tint.r > tint.b) paint += vec3(.15,.045,.005);
   }
-  float haze = smoothstep(600.,4500.,depth);
+  float haze = smoothstep(600.,4500.,depth/${pc ? 3 : 1}.);
   paint = mix(paint,night ? vec3(.23,.33,.56) : vec3(.71,.85,.96),.67*haze);
 }`;
 
@@ -62,10 +67,10 @@ in vec2 slope;
 in float depth;
 out vec4 color;
 void main() {
-  vec2 delta = ground.xy / vec2(90880., -110946.);
-  vec2 uv = (delta + vec2(.029,.029))/vec2(.061,.05);
+  vec2 delta = ground.xy / vec2(${metresPerDegree[0]}., -${metresPerDegree[1]}.);
+  vec2 uv = ${pc ? '(delta + vec2(.08))/.16' : '(delta + vec2(.029,.029))/vec2(.061,.05)'};
   vec2 edge = min(uv, 1.-uv);
-  vec3 wide = texture(regional, (delta + vec2(.074,.084))/.17).rgb;
+  vec3 wide = texture(regional, ${pc ? '(delta + vec2(.21))/.42' : '(delta + vec2(.074,.084))/.17'}).rgb;
   vec3 photo = mix(wide, texture(local, uv).rgb, smoothstep(.0,.07,min(edge.x,edge.y)));
   // Estimate open ground from NAIP reflectance. Preserve detail in the canopy.
   float level = dot(photo,vec3(.48,.4,.12));
@@ -77,12 +82,12 @@ void main() {
   vec3 n = normalize(vec3(-slope*1.4,1.));
   float light = dot(n,normalize(vec3(-.42,-.78,.54)));
   surface *= mix(vec3(.51,.69,.94),vec3(1.12,1.07,1.03),smoothstep(-.27,.91,light));
-  float haze = smoothstep(600.,7100.,depth);
-  float horizon = smoothstep(5150.,6550.,max(abs(ground.x),abs(ground.y)));
+  float haze = smoothstep(600.,7100.,depth/${pc ? 3 : 1}.);
+  float horizon = smoothstep(5150.,6550.,max(abs(ground.x),abs(ground.y))/${pc ? '2.3' : '1.'});
   if (night) {
     surface = surface * vec3(.46,.56,.72) + vec3(.01,.02,.07);
     surface = mix(surface,vec3(.26,.34,.54),.7*haze);
-    if (imagery && ground.x < -760. && abs(ground.y)<300.) {
+    if (imagery${pc ? '' : ' && ground.x < -760. && abs(ground.y)<300.'}) {
       for (int i=0;i<3;i++) {
         vec2 d = (ground.xy-lodge[i].xy)/vec2(43.,52.);
         float lightPool = exp2(-dot(d,d)*1.55);
@@ -215,15 +220,16 @@ function camera(width,height,{yaw,pitch,zoom,x,y}) {
   const a = Math.sin(pitch*rad), b = Math.cos(pitch*rad);
   const right = [c,-s,0], up = [s*a,c*a,b], away = [s*b,c*b,-a];
   const portrait = height > width;
-  const scale = Math.min(width/(portrait ? 1630 : 1940),height/(portrait ? 3120 : 2550))*zoom;
-  const cx = width/2+x, cy = height*(portrait ? .404 : .425)+y;
+  const scale = pc ? (portrait ? Math.min(width/7870,height/13900) : Math.min(width/13750,height/8200))*zoom
+    : Math.min(width/(portrait ? 1630 : 1940),height/(portrait ? 3120 : 2550))*zoom;
+  const cx = width/2+x, cy = height*(pc ? .50 : portrait ? .404 : .425)+y;
   function perspective([east,north,z]) {
-    const depth = east*away[0]+(north+100)*away[1]+(z-3290)*away[2];
-    return scale/(1+depth/5200);
+    const depth = east*away[0]+(north-originY)*away[1]+(z-originZ)*away[2];
+    return scale/(1+depth/depthRange);
   }
   function project(point) {
     const [east,north,z] = point;
-    const dot = axis => east*axis[0]+(north+100)*axis[1]+(z-3290)*axis[2];
+    const dot = axis => east*axis[0]+(north-originY)*axis[1]+(z-originZ)*axis[2];
     const k = perspective(point);
     return [cx+k*dot(right), cy-k*dot(up)];
   }
@@ -246,7 +252,7 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
     let length = 0;
     for (let i=1; i<path.length; i++) {
       const a = path[i-1], b = path[i], span = distance(a,b);
-      const count = Math.ceil(span/10);
+      const count = Math.ceil(span/(pc ? 24 : 10));
       length += span;
       for (let j=0; j<count; j++) points.push(field.point([
         a[0]+(b[0]-a[0])*j/count, a[1]+(b[1]-a[1])*j/count,
@@ -255,11 +261,12 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
     if (!points.length) return;
     points.push(field.point(path.at(-1)));
     tracks.push({feature,type,points,length:length/metres,phase:Math.random(),
-      track:lane,carpet:lift && carpets.has(name),catwalk:!lift && (name.includes('Catwalk') || name==='Ridgeway'),
+      track:lane,carpet:lift && (carpets.has(name) || ['conveyor','t-bar'].includes(feature.item.liftType)),catwalk:!lift && (name.includes('Catwalk') || name==='Ridgeway' || (pc && /Access|Cutoff|Traverse|Road/.test(name))),
       samples:points.map(()=>({x:0,y:0}))});
   }
   for (const route of routes) {
     const path = route.primary;
+    if (route.feature.item.zone && route.lift) continue;
     if (route.feature.item.zone && path.length===1) {
       // These areas have a center but no surveyed route. Give the skiers
       // a short downhill animation without drawing a fictitious trail.
@@ -269,21 +276,26 @@ function terrainCrowd(routes, field, createSprites, spriteOpacity) {
       const length = Math.hypot(dx,dy) || 1;
       track(route,[58,0,-58].map(t=>[x+t*dx/length,y+t*dy/length]));
     } else track(route,path);
-    if (route.feature.item.name==='Aspen Meadows') {
+    if (route.feature.item.name===(pc ? 'Mellow Moose' : 'Aspen Meadows')) {
       for (const [i,offset] of [30,57,83,-28].entries()) {
         track(route,path.map(([x,y],j)=>[x,y+offset*Math.sin(Math.PI*j/path.length)]),i);
       }
     }
   }
-  const lodges = {
+  const lodges = pc ? {
+    'Agassiz Lodge': [3460,-315,710,565],
+    'Hart Prairie Lodge': [-650,3535,737,635],
+    'Fremont Bar/Restaurant': [-2410,2630,847,615,1.48],
+  } : {
     'Agassiz Lodge': [-848,6,710,565],
     'Hart Prairie Lodge': [-1246,22,737,635],
     'Fremont Bar/Restaurant': [-1329,-152,847,615,1.48],
   };
-  const clearings = [[-750,216],[-1320,240],[652,-86],[-1012,-211]].map(field.point);
+  const clearings = (pc ? [[-2630,2700],[3110,-623],[1750,-1600],[-1580,2180]]
+    : [[-750,216],[-1320,240],[652,-86],[-1012,-211]]).map(field.point);
   let project;
   const positions = {
-    routes:tracks,
+    parkCity:pc, routes:tracks,
     position:xy=>project(field.point(xy)),
     guest(name,x,y) {
       const [east,north,u,v,spacing=2] = lodges[name];
@@ -355,7 +367,7 @@ function labelPlanner(ctx) {
     return side ? [...beside,...below] : [...below,...beside];
   }
   function layout(home, entries, font) {
-    const nextKey = [home.width,home.height,...entries.map(r=>r.id+Number(r.closed))].join('/');
+    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+Number(r.closed))].join('/');
     if (nextKey===key) return plan;
     key = nextKey;
     plan = new Map();
@@ -369,7 +381,7 @@ function labelPlanner(ctx) {
         (r.lift ? 32 : r.park ? 12 : 6);
       return {...r,pts,length,priority,w,h:r.lift ? 23 : r.kind==='lodge' ? 32 : 17};
     }).sort((a,b)=>b.priority-a.priority);
-    for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5]) {
+    for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5,...(pc ? [12,17,24,34] : [])]) {
       const occupied = rows.filter(r=>r.feature?.baseMarker).map(r=>({
         x:r.pts[0][0]*level,y:r.pts[0][1]*level,dx:8,dy:8,
       }));
@@ -500,6 +512,8 @@ function labelPlanner(ctx) {
 
 function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom, night) {
   const {project,width,height} = view;
+  // A resort-wide view can contain several hundred paths. Keep fine runs distinct.
+  const lineScale = pc ? clamp(view.scale*4,.57,1) : 1;
   const lines = [], parkAreas = [];
   ctx.clearRect(0,0,width,height);
   ctx.lineJoin = ctx.lineCap = 'round';
@@ -508,7 +522,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   function stroke(path,color,size,alpha=1) {
     ctx.strokeStyle = color;
     ctx.globalAlpha = alpha;
-    ctx.lineWidth = size;
+    ctx.lineWidth = size * lineScale;
     ctx.stroke(path);
     ctx.globalAlpha = 1;
   }
@@ -642,13 +656,13 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const ctx = lineLayer.getContext('2d');
   const labels = overlay.getContext('2d');
   const drawLabels = labelPlanner(labels);
-  const url = file => './assets/'+file+version;
+  const url = file => assetRoot+file+version;
   async function load(file) {
     const response = await fetch(url(file));
     if (!response.ok) throw new Error('Missing terrain data');
     return response;
   }
-  const images = ['peaks.webp','snowbowl.webp'].map(name => {
+  const images = ['peaks.webp',pc ? 'local.webp' : 'snowbowl.webp'].map(name => {
     const image = new Image();
     image.src = url(name);
     return image;
@@ -706,10 +720,14 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     if (!enabled) crowd.stop();
     else render();
   }
-  const lodges = ['Agassiz Lodge','Hart Prairie Lodge','Fremont Bar/Restaurant']
+  const lodges = pc ? places.slice(0,3).map(p=>p.primary[0]) : ['Agassiz Lodge','Hart Prairie Lodge','Fremont Bar/Restaurant']
     .map(name=>places.find(place=>place.id===name).primary[0]);
   let paint = renderer(gl,field,images,forest,lodges);
-  const initial = () => ({yaw:canvas.clientHeight > canvas.clientWidth ? 95 : 76,pitch:22,zoom:1,x:0,y:0});
+  const initial = () => {
+    const portrait = canvas.clientHeight > canvas.clientWidth;
+    return pc ? {yaw:portrait ? 326 : 228,pitch:portrait ? 62 : 54,zoom:1,x:0,y:0}
+      : {yaw:portrait ? 95 : 76,pitch:22,zoom:1,x:0,y:0};
+  };
   let state, previous, frame, hitTest;
   const view = () => camera(canvas.clientWidth,canvas.clientHeight,state);
   const dot = document.querySelector('#location-dot');
@@ -736,13 +754,13 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     }
     // Same local coordinates as terrain_mesh.py. Use ground elevation, since
     // phone altitude can be missing or use a different vertical datum.
-    const east = (coords.longitude-data.origin[0])*90880;
-    const north = (coords.latitude-data.origin[1])*110946;
-    if (!(Math.abs(east)<=3000 && Math.abs(north)<=2300)) return false;
+    const east = (coords.longitude-data.origin[0])*metresPerDegree[0];
+    const north = (coords.latitude-data.origin[1])*metresPerDegree[1];
+    if (!(Math.abs(east)<=(pc ? 5100 : 3000) && Math.abs(north)<=(pc ? 5500 : 2300))) return false;
     position = {point:field.point([east,north]),accuracy:coords.accuracy};
     state ??= initial();
     if (recenter) {
-      state.zoom = Math.max(state.zoom,2.5);
+      state.zoom = Math.max(state.zoom,pc ? 8 : 2.5);
       center(position.point);
     } else projectLocation(view());
     return true;
@@ -761,7 +779,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     paint(v,night);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,initial()),state.zoom,night);
+    hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? initial()),state.zoom,night);
     if (sprites) crowd.update(v,state.zoom);
     projectLocation(v);
   }
@@ -769,10 +787,17 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     if (!frame) frame = requestAnimationFrame(draw);
   }
   function reset() { state = initial(); render(); }
+  function village(side) {
+    if (side === 'all') return reset();
+    const mv = side === 'mountain';
+    state = {...initial(),yaw:mv ? 206 : 248,pitch:52,zoom:canvas.clientHeight>canvas.clientWidth ? 2.23 : 2.15};
+    state.labelView = {...state,zoom:1};
+    center(field.point(mv ? [2280,-2210] : [-2150,2420]));
+  }
   function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
     const v = view();
-    const next = clamp(state.zoom*factor,.8,9);
+    const next = clamp(state.zoom*factor,.8,pc ? 38 : 9);
     const ratio = next/state.zoom;
     state.zoom = next;
     state.x = clamp(state.x+(x-v.cx)*(1-ratio)+dx,-v.width*next,v.width*next);
@@ -794,8 +819,8 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function orbit(dx,dy,anchor) {
     const before = anchor && view().project(anchor);
     // Keep the camera on the ski side of the range with a gentle orbit.
-    state.yaw = clamp(state.yaw-dx*.105, 34, 149);
-    state.pitch = clamp(state.pitch+dy*.07,12,66);
+    state.yaw = pc ? state.yaw-dx*.105 : clamp(state.yaw-dx*.105, 34, 149);
+    state.pitch = clamp(state.pitch+dy*.07,pc ? 25 : 12,pc ? 77 : 66);
     if (anchor) {
       const after = view().project(anchor);
       state.x += before[0]-after[0];
@@ -805,8 +830,15 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   function findFamily() {
     const target = field.point(crowd.familyAnchor());
-    state = {...initial(),pitch:38,zoom:5.6};
+    state = {...initial(),pitch:38,zoom:pc ? 22 : 5.6};
     center(target);
+  }
+  function focusPark(name) {
+    const park = parks.find(p=>p.id===name);
+    if (!park) return;
+    previous ??= {...(state ?? initial())};
+    state = {...initial(),zoom:15};
+    center(park.primary[0]);
   }
   function focus(type,name) {
     const route = routes.find(r=>r.type===type && r.feature.item.name===name);
@@ -818,7 +850,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     const pts = route.parts.flat().map(v.project);
     const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
-    state.zoom = clamp(Math.min(v.width*.66/(right-left),v.height*.55/(bottom-top)),1,5);
+    state.zoom = clamp(Math.min(v.width*.66/(right-left),v.height*.55/(bottom-top)),1,pc ? 21 : 5);
     state.x = state.zoom*(v.cx-(left+right)/2);
     state.y = state.zoom*(v.cy-(top+bottom)/2);
     render();
@@ -952,5 +984,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {render,zoom,reset,focus,restore,setSprites,findFamily,setLocation,estimated:new Set(data.estimated)};
+  return {render,zoom,reset,village,focus,focusPark,restore,setSprites,findFamily,setLocation,estimated:new Set(data.estimated)};
 }

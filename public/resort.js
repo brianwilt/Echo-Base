@@ -1,0 +1,35 @@
+// An explicit link wins. Remember the last resort for standalone and offline launches.
+const chosen = new URLSearchParams(location.search).get('resort');
+let saved;
+try { saved = localStorage.getItem('echo-resort'); } catch {}
+export const pc = (chosen ?? saved) === 'park-city';
+export const resort = pc ? 'park-city' : 'snowbowl';
+if (chosen && chosen === resort) {
+  try { localStorage.setItem('echo-resort', resort); } catch {}
+}
+export const assetRoot = pc ? './assets/park-city/' : './assets/';
+export const name = pc ? 'Park City' : 'Snowbowl';
+export const zone = pc ? 'America/Denver' : 'America/Phoenix';
+export const conditions = 'https://www.parkcitymountain.com/the-mountain/mountain-conditions/';
+export const parkCameras = {
+  paydaylift: {name:'Mountain Village', video:'parkcitymtnvillage'},
+  crescentlift: {name:'Top of Crescent', video:'parkcitytopcrescent'},
+  ridge: {name:'Crescent Ridge', video:'parkcitycrescentridge'},
+  mvstake: {name:'Mountain Village Snow Stake', video:'parkcitymvsnowstake'},
+  redpinegondola: {name:'Canyons Village Ski Beach', video:'parkcitycnskibeach'},
+  highmeadow: {name:'High Meadow', video:'parkcityhighmeadow'},
+  orangebubbleexpress: {name:'Top of Orange Bubble Express', video:'parkcitytopobx'},
+  shortcut: {name:'Lookout Cabin', video:'parkcitylookoutcabin'},
+  cvstake: {name:'Canyons Village Snow Stake', video:'parkcitycvsnowstake'},
+};
+export const landmarks = [
+  {name:'Mountain Village',kind:'lodge',ground:[3505,-274],side:-1},
+  {name:'Canyons Village',kind:'lodge',ground:[-600,3525],side:1},
+  {name:'Red Pine Lodge',kind:'lodge',ground:[-2370,2670]},
+  {name:'Miners Camp',kind:'lodge',ground:[1660,-1460]},
+  {name:'Summit House',kind:'lodge',ground:[1590,-3080]},
+  {name:'Mid Mountain Lodge',kind:'lodge',ground:[2358,-3325]},
+  {name:'Jupiter Peak',kind:'peak',ground:[774,-4512]},
+  {name:'Ninety-Nine 90',kind:'peak',ground:[-3808,460]},
+  {name:'Old Town',kind:'area',ground:[4273,-734]},
+];

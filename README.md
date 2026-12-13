@@ -1,12 +1,20 @@
 # Echo Base
 
-Echo Base is an offline-friendly ski map for Arizona Snowbowl. Terrain artwork is credited to Arizona Snowbowl. Conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly ski map for Arizona Snowbowl and Park City Mountain. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves the app and read-only conditions snapshots. A workflow on standard public runners refreshes the snapshots roughly every 10 minutes during ski hours and hourly otherwise, subject to GitHub scheduling. Pull-to-refresh loads the latest published snapshot. GitHub can pause scheduled workflows in public repositories after 60 days without repository activity.
 
 To build locally, run `python3 scripts/build.py` from a clean checkout and serve `dist/` with a static server. The build requires Python 3 and curl. No application credentials or secrets are required.
 
-## Offline 3D map
+## Park City Mountain
+
+Use Layers → Resort or open `?resort=park-city` or `?resort=snowbowl`. The last explicit choice is saved on this device. Open each mountain online once for its own saved conditions. The service worker installs both maps. The three map shortcuts fit Mountain Village, both sides, or Canyons Village. Use All areas in the list to filter by the resort’s reporting areas.
+
+The [Park City lift and terrain report](https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) provides openings, grooming, lifts, and occasional wait estimates. A lift hold does not automatically close every run in its reporting area. Some have alternate access. The app uses individual run status and calls out the Quicksilver connection separately. Lift waits are snapshot estimates and are hidden offline and when stale. Weather uses the two mid-mountain feeds on the [resort weather page](https://www.parkcitymountain.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx), supplemented by NWS hourly grids and active NWS weather alerts at the resort. All ski hours are local to Utah. Live [camera players](https://www.parkcitymountain.com/the-mountain/mountain-conditions/mountain-cams.aspx) are hosted by Brownrice.
+
+The [Park City routes](public/assets/park-city/routes.json), derived forest positions and pitch data are credited to [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Steep Seeker](https://www.steepseeker.com/interactive-map/UT/Park%20City), with local estimates under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Park City uses 84,600 and 111,050 metres per degree around 111.549° W, 40.654° N. The 401 × 401 height field uses USGS 3DEP, with USDA NAIP textures covering 0.16° and 0.42° squares. The yellow outline is a buffered envelope of the mapped paths. Park footprints and split points are estimates. Point-only locations are flagged. Follow the [official trail map](https://www.parkcitymountain.com/the-mountain/about-the-mountain/trail-map.aspx) and posted signs. Blue run comparisons use quartiles of estimated maximum pitch over 150 feet, which do not account for width, obstacles or snow conditions.
+
+## Snowbowl and shared 3D controls
 
 The app opens directly in 3D and requires WebGL 2 for the map. List, Conditions and Cameras can still open if terrain loading fails. After the first successful online installation, the map and saved reports work offline. Live video requires a connection.
 

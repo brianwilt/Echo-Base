@@ -1,9 +1,11 @@
-// NOAA solar equations for Snowbowl. Arizona stays on UTC-7 year-round.
+import {pc,zone} from './resort.js?v=104';
+// NOAA solar equations with the resort's current UTC offset.
 // Use the resort's calendar day even if the phone is in another time zone.
 export function snowbowlSunlight(date) {
-  const minute = 60000, day = 1440 * minute, offset = 7 * 60;
+  const minute = 60000, day = 1440 * minute, offset = pc ?
+    (date.getUTCHours()-Number(new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).format(date))+24)%24*60 : 7*60;
   const midnight = Math.floor((date - offset*minute)/day)*day + offset*minute;
-  const rad = Math.PI/180, latitude = 35.331*rad, longitude = -111.696;
+  const rad = Math.PI/180, latitude = (pc ? 40.654 : 35.331)*rad, longitude = pc ? -111.549 : -111.696;
   function events(start) {
     const year = new Date(start).getUTCFullYear();
     const jan1 = Date.UTC(year,0,1);
@@ -263,7 +265,7 @@ const habitats = [
 export function nightWalkers(layer,svg,terrain,place,visible) {
   const animals = habitats.flatMap(([kind,x,y,east,north])=>
     Array.from({length:kind==='penguin' ? 3 : 1},(_,index)=>({
-      index,kind,x,y,ground:[east,north],phase:Math.random()*Math.PI*2,
+      index,kind,x,y,ground:pc ? [east*2.1,north*4-east*1.6] : [east,north],phase:Math.random()*Math.PI*2,
       speed:kind==='fox' ? .54 : kind==='bear' ? .21 : .32,
       node:svg('use',{width:64,height:64,'data-sprite':kind==='pajamas' ? 'yeti' : kind,'data-night':kind}),
     })));
