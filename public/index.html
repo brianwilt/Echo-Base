@@ -14,14 +14,15 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=110">
-  <link rel="modulepreload" href="./terrain-3d.js?v=110">
-  <script type="module" src="./app.js?v=110"></script>
+  <link rel="stylesheet" href="./style.css?v=111">
+  <link rel="modulepreload" href="./terrain-3d.js?v=111">
+  <script type="module" src="./app.js?v=111"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
   <symbol id="mountain" viewBox="0 0 24 24"><path d="m2 19 8-14 3.5 6 2-3.5L22 19H2Z M7.5 9.5l2.5 2 2.5-2"/></symbol>
   <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="sprites" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/><path d="m12 7 5 5-5 5-5-5Z"/></symbol>
   <symbol id="groom" viewBox="0 0 24 24"><path d="m5 17 9-10m-5 12 9-10m-5 12 9-10M4 13l7-8"/></symbol>
   <symbol id="sort-difficulty" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="sort-name" viewBox="0 0 24 24"><path d="m2 17 4-10 4 10M3.4 14h5.2M14 7h8l-8 10h8"/></symbol>
@@ -74,6 +75,7 @@
           <button type="button" data-runs="open" aria-pressed="false">Open</button>
           <button type="button" data-runs="all" aria-pressed="false">All</button>
         </div>
+        <button class="map-pill" id="sprites-toggle" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#sprites"/></svg> Sprites</button>
         <button type="button" class="map-pill" id="map-alerts" aria-label="Resort alerts" title="Resort alerts" hidden><svg aria-hidden="true"><use href="#alert"/></svg></button>
         <button class="map-pill" id="exit-preview" type="button" hidden title="End day preview" aria-label="End day preview">Preview <svg aria-hidden="true"><use href="#close"/></svg></button>
       </div>
@@ -91,7 +93,6 @@
           <label><input id="layer-labels" type="checkbox" checked>Trail names &amp; markers</label>
           <label><input id="layer-lifts" type="checkbox" checked>Lifts</label>
           <label><input id="layer-parks" type="checkbox" checked>Terrain parks</label>
-          <label><input id="sprites-toggle" type="checkbox" checked>Sprites</label>
           <label><input id="layer-boundary" type="checkbox" checked>Trail area outline</label>
           <label><input id="show-location" type="checkbox" disabled>Show my location</label>
           <button type="button" id="find-family" hidden>
@@ -99,7 +100,7 @@
             Find family
           </button>
           <div class="terrain-guide">
-            <a href="./assets/routes.json?v=110" download>Route data</a> via Steep Seeker and local estimates · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>
+            <a href="./assets/routes.json?v=111" download>Route data</a> via Steep Seeker and local estimates · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>
           </div>
           <div class="app-build">
             <button id="reload-app" type="button">Reload app</button>

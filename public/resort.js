@@ -36,5 +36,8 @@ export const landmarks = [
   {name:'Jupiter',kind:'peak',ground:[-350,-4970],feet:10026},
   {name:'Ninety-Nine 90',kind:'peak',ground:[-3955,455],feet:9990},
   {name:'Murdock Peak',kind:'peak',ground:[-4760,4375],feet:9602},
+  // Hyatt Place Park City, 4377 North Hwy 224. Hyatt's published hotel coordinates.
+  // https://www.hyatt.com/hyatt-place/en-US/slczp-hyatt-place-park-city
+  {name:'Hyatt Place',kind:'hotel',ground:[(-111.544833+111.549)*84600,(40.694268-40.654)*111050]},
   {name:'Old Town',kind:'area',ground:[4273,-734]},
 ];

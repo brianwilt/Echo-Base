@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=110';
-import {pc, assetRoot} from './resort.js?v=110';
+import {pairMotion} from './map-gesture.js?v=111';
+import {pc, assetRoot} from './resort.js?v=111';
 const originY = pc ? 0 : -100, originZ = pc ? 2500 : 3290;
 const depthRange = pc ? 26000 : 5200;
 const metresPerDegree = pc ? [84600,111050] : [90880,110946];
 
-import {batchSize,scenery} from './scenery.js?v=110';
+import {batchSize,scenery} from './scenery.js?v=111';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -385,7 +385,7 @@ function labelPlanner(ctx) {
     return side ? [...beside,...below] : [...below,...beside];
   }
   function layout(home, entries, font) {
-    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
+    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
     if (nextKey===key) return plan;
     key = nextKey;
     plan = new Map();
@@ -394,16 +394,16 @@ function labelPlanner(ctx) {
       const pts = r.primary.map(home.project);
       const length = pts.slice(1).reduce((d,p,i)=>d+distance(p,pts[i]),0);
       const priority = (r.closed ? -10000 : 0) +
-        (r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.groomed ? 1200 : r.feature.zoneHit ? 1800 : 0) + length;
+        (r.kind==='hotel' ? 5100 : r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.groomed ? 1200 : r.feature.zoneHit ? 1800 : 0) + length;
       const rows = r.text.split('\n');
       if (r.elevation) rows.push(r.elevation);
       const w = Math.max(...rows.map(line=>ctx.measureText(line).width))+
-        (r.lift ? 32 : r.park ? 12 : r.groomed ? 23 : 6);
-      return {...r,pts,length,priority,w,h:r.lift ? 23 : 17+14*(rows.length-1)};
+        (r.kind==='hotel' ? 35 : r.lift ? 32 : r.park ? 12 : r.groomed ? 23 : 6);
+      return {...r,pts,length,priority,w,h:r.kind==='hotel' ? 37 : r.lift ? 23 : 17+14*(rows.length-1)};
     }).sort((a,b)=>b.priority-a.priority);
     for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5,...(pc ? [12,17,24,34] : [])]) {
-      const occupied = rows.filter(r=>r.feature?.baseMarker).map(r=>({
-        x:r.pts[0][0]*level,y:r.pts[0][1]*level,dx:8,dy:8,
+      const occupied = rows.filter(r=>r.held || r.feature?.baseMarker).map(r=>({
+        x:r.pts[0][0]*level,y:r.pts[0][1]*level,dx:r.held ? 11 : 8,dy:r.held ? 11 : 8,
       }));
       function reserve(slot) {
         occupied.push({...slot,x:slot.px*level+slot.ox,y:slot.py*level+slot.oy});
@@ -427,7 +427,8 @@ function labelPlanner(ctx) {
           if (r.kind==='peak') shifts = py<60 ? [47,16,-19] : [-19,20,-52];
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
-          const offsets = r.kind==='lodge' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
+          const offsets = r.kind==='hotel' ? [[-16,-53],[-dx-14,0],[0,46]]
+            : r.kind==='lodge' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
           for (const [ox,oy] of offsets) {
             const x = px*level+ox, y = py*level+oy;
             if (occupied.some(o=>Math.abs(x-o.x)<dx+o.dx+3 && Math.abs(y-o.y)<dy+o.dy+2)) continue;
@@ -487,8 +488,25 @@ function labelPlanner(ctx) {
         ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#fff';
         ctx.font = 'bold 11px system-ui,sans-serif';
+      } else if (r.kind==='hotel') {
+        const purple = '#572d85';
+        ctx.strokeStyle = '#fff';
+        ctx.fillStyle = purple;
+        ctx.beginPath(); ctx.moveTo(-ox,-oy); ctx.lineTo(0,0);
+        ctx.lineWidth = 5; ctx.stroke();
+        ctx.strokeStyle = purple; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(-ox,-oy,5,0,2*Math.PI); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-dx,-dy,w,h,9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        const bed = -dx+8;
+        ctx.beginPath(); ctx.moveTo(bed,-5); ctx.lineTo(bed,5);
+        ctx.moveTo(bed,2); ctx.lineTo(bed+14,2); ctx.lineTo(bed+14,5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bed+3.7,-1.5,1.9,0,2*Math.PI); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(bed+7,-4,8,5,1.5); ctx.fill();
+        ctx.translate(9,0);
       } else if (r.lift) {
-        ctx.fillStyle = r.active ? '#ffdb66' : '#112d45';
+        ctx.fillStyle = r.active ? '#ffdb66' : r.held ? '#5b6875' : '#112d45';
         ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,6); ctx.fill();
         ctx.fillStyle = r.active ? '#17283e' : '#fff';
         ctx.save();
@@ -496,9 +514,13 @@ function labelPlanner(ctx) {
         ctx.strokeStyle = ctx.fillStyle;
         ctx.lineWidth = 1.35;
         ctx.beginPath();
-        ctx.moveTo(-6,-4); ctx.lineTo(6,-7);
-        ctx.moveTo(0,-5.5); ctx.lineTo(0,5);
-        ctx.roundRect(-5,-2,10,7,2); ctx.stroke();
+        if (r.held) {
+          ctx.roundRect(-4.5,-5,3,10,1); ctx.roundRect(1.5,-5,3,10,1); ctx.fill();
+        } else {
+          ctx.moveTo(-6,-4); ctx.lineTo(6,-7);
+          ctx.moveTo(0,-5.5); ctx.lineTo(0,5);
+          ctx.roundRect(-5,-2,10,7,2); ctx.stroke();
+        }
         ctx.restore();
         ctx.translate(8,0);
       } else if (r.groomed) {
@@ -532,7 +554,7 @@ function labelPlanner(ctx) {
       rows.forEach((line,i)=>{
         const y = (i-(rows.length-1)/2)*14;
         if (r.elevation && i===rows.length-1) ctx.font = '600 11px system-ui, sans-serif';
-        if (!r.lift && !r.park) {
+        if (!r.lift && !r.park && r.kind!=='hotel') {
           ctx.lineWidth = 3.4;
           ctx.strokeStyle = r.active ? '#ffdb66' : '#f3fbff';
           ctx.strokeText(line,0,y);
@@ -565,6 +587,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   }
   for (const r of routes) {
     const {group,label} = r.feature;
+    r.held = r.lift && group.classList.contains('is-held');
     const active = group.classList.contains('is-selected');
     const hidden = group.classList.contains('hidden') && !active;
     const named = !label.classList.contains('hidden') || active;
@@ -628,24 +651,28 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     if (r.hidden) continue;
     if (r.active) stroke(r.path,'#ffd755',10);
     if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 4.4 : r.groomed ? 7.5 : 5.2,.98);
-    stroke(r.path,r.color,r.lift ? 2.4 : r.groomed ? 4 : 3,r.closed ? .5 : 1);
+    stroke(r.path,r.held ? '#677684' : r.color,r.lift ? 2.4 : r.groomed ? 4 : 3,r.closed ? .5 : 1);
   }
   const targets = [];
   for (const r of [...routes,...parkAreas]) {
     if (!r.target) continue;
     const {baseMarker,zoneHit,badge,label} = r.feature;
-    const source = baseMarker || badge || label;
+    if (r.lift) {
+      r.target.classList.toggle('lift-hold', r.held);
+      if (!r.held && !baseMarker) { r.target.hidden = true; continue; }
+    }
+    const source = r.held ? label : baseMarker || badge || label;
     const hit = hits.find(h=>h.r.id===r.id);
     const anchor = r.primary[Math.floor(r.primary.length/2)];
-    const [x,y] = baseMarker ? project(r.primary[0]) :
+    const [x,y] = r.lift ? project(r.primary[0]) :
       badge && hit ? [hit.x,hit.y] : project(anchor);
     const hidden = source.classList.contains('hidden') || x<0 || x>width || y<0 || y>height;
     r.target.hidden = hidden;
     if (hidden) continue;
     r.target.style.transform = 'translate('+(x-16)+'px,'+(y-16)+'px)';
-    r.target.setAttribute('aria-label',source.getAttribute('aria-label'));
+    r.target.setAttribute('aria-label',r.held ? r.feature.item.name+' · On hold' : source.getAttribute('aria-label'));
     if (badge) continue;
-    const radius = baseMarker ? 16 : clamp(85*view.perspective(anchor),18,96);
+    const radius = r.held ? 20 : baseMarker ? 16 : clamp(85*view.perspective(anchor),18,96);
     targets.push({r,x,y,radius});
     if (zoneHit && !hit && r.primary.length===1) {
       ctx.globalAlpha = label.classList.contains('is-closed') ? .52 : 1;
@@ -663,8 +690,8 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
       const dx = x-hit.x, dy = y-hit.y, c = Math.cos(hit.angle), s = Math.sin(hit.angle);
       if (Math.abs(dx*c+dy*s)<hit.w/2+3 && Math.abs(dy*c-dx*s)<hit.h/2+4) return hit.r;
     }
-    const camera = nearest.find(t=>t.r.feature.baseMarker && t.d<=t.radius);
-    if (camera) return camera.r;
+    const liftBase = nearest.find(t=>t.r.lift && t.d<=t.radius);
+    if (liftBase) return liftBase.r;
     ctx.save();
     ctx.resetTransform();
     for (const park of parkAreas) {
@@ -744,7 +771,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   for (const route of [...routes,...parks]) {
     const {baseMarker,zoneHit,badge} = route.feature;
-    if (!baseMarker && !zoneHit && !badge) continue;
+    if (!route.lift && !zoneHit && !badge) continue;
     const button = document.createElement('button');
     button.type = 'button';
     button.hidden = true;
@@ -777,8 +804,16 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     const labelView = {yaw:mountain ? 206 : 248,pitch:52,zoom:1,x:0,y:0};
     const pose = {...labelView,zoom:height>width ? 2.23 : 2.15,labelView};
     const target = field.point(mountain ? [2280,-2210] : [-2150,2420]);
-    const [x,y] = camera(width,height,pose).project(target);
-    return {...pose,x:width/2-x,y:height/2-y};
+    // Keep the hotel above the lower controls in the Canyons preset.
+    const project = camera(width,height,labelView).project;
+    const [x,y] = project(target);
+    const lift = mountain ? 0 : height*.06;
+    if (!mountain && width && height) {
+      const [hx,hy] = project(places.find(p=>p.kind==='hotel').primary[0]);
+      const margin = height>width ? Math.min(180,height*.22) : 38;
+      pose.zoom = clamp(Math.min((height/2+lift-margin)/(hy-y),(width/2-78)/(hx-x)),.8,pose.zoom);
+    }
+    return {...pose,x:(width/2-x)*pose.zoom,y:(height/2-y)*pose.zoom-lift};
   }
   let state, previous, frame, hitTest;
   const view = () => camera(canvas.clientWidth,canvas.clientHeight,state);

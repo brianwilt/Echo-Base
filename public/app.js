@@ -1,6 +1,6 @@
-import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=110';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=110';
-import {installSky, snowbowlSunlight} from './night.js?v=110';
+import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=111';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=111';
+import {installSky, snowbowlSunlight} from './night.js?v=111';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -82,7 +82,7 @@ let sortDirection = 1;
 let mapFilter = 'groomers';
 let mapFilterChosen = false;
 let spritesEnabled = readStored(spritesPreferenceKey) !== false;
-spritesToggle.checked = spritesEnabled;
+spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
 let report = readStored();
 let reportRequest = null;
 let dataMode = report ? 'saved' : 'unavailable';
@@ -231,7 +231,11 @@ function refreshReport(force = false) {
     if (!mapFilterChosen) setMapFilter(report ? 'groomers' : 'all');
     indexReport();
     renderReport();
-    if (detailDialog.open && selected?.type === 'trails') openDetail();
+    if (detailDialog.open && selected) {
+      const lift = selected.type === 'lifts';
+      const wasHeld = Boolean($('#detail-body .state.on-hold'));
+      if (!lift || wasHeld !== (statusFor(selected.item, 'lifts').status === 'on-hold')) openDetail();
+    }
   });
   return reportRequest;
 }
@@ -1155,7 +1159,9 @@ function updateLayers() {
     for (const [id, {group, label, item, zoneHit, baseMarker}] of features[type]) {
       const status = statusFor(item, type, source);
       const isLift = type === 'lifts';
-      const isClosed = isLift ? unavailableLifts.has(status.status) : status.status === 'closed';
+      const held = isLift && status.status === 'on-hold';
+      const isClosed = status.status === 'closed' || (isLift && status.status === 'delayed');
+      group.classList.toggle('is-held', held);
       const hidden = isLift ? liftsHidden || (mapFilter !== 'all' && isClosed) : !matchesMapFilter(status);
       baseMarker?.classList.toggle('hidden', liftsHidden);
       const labelHidden = hidden || (type === 'trails' && !$('#layer-labels').checked);
@@ -2081,8 +2087,9 @@ async function load() {
       updateLayers();
     });
   }
-  spritesToggle.addEventListener('change', () => {
-    spritesEnabled = spritesToggle.checked;
+  spritesToggle.addEventListener('click', () => {
+    spritesEnabled = !spritesEnabled;
+    spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
     try { localStorage.setItem(spritesPreferenceKey, String(spritesEnabled)); } catch {}
     scheduleMountainSprites();
   });
