@@ -242,7 +242,6 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .terrain-credit a,.terrain-guide a{color:inherit}
 .terrain-guide{display:none}
 .is-terrain-3d .terrain-guide{display:block;max-width:205px;white-space:normal;font-size:12px;line-height:1.38;color:#34556b;padding:8px}
-.terrain-guide p{margin:6px 0}
 @media(max-width:760px), (max-width:1000px) and (max-height:560px) and (pointer:coarse){
   .terrain-credit{bottom:calc(var(--nav-clearance) + 9px);border-radius:0 6px 6px 0}
 }

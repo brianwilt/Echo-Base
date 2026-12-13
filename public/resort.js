@@ -1,11 +1,13 @@
 // An explicit link wins. Remember the last resort for standalone and offline launches.
 const chosen = new URLSearchParams(location.search).get('resort');
+// Start existing installations on Park City too, then honor subsequent choices.
+const preference = 'echo-resort-v2';
 let saved;
-try { saved = localStorage.getItem('echo-resort'); } catch {}
-export const pc = (chosen ?? saved) === 'park-city';
+try { saved = localStorage.getItem(preference); } catch {}
+export const pc = (chosen ?? saved) !== 'snowbowl';
 export const resort = pc ? 'park-city' : 'snowbowl';
 if (chosen && chosen === resort) {
-  try { localStorage.setItem('echo-resort', resort); } catch {}
+  try { localStorage.setItem(preference, resort); } catch {}
 }
 export const assetRoot = pc ? './assets/park-city/' : './assets/';
 export const name = pc ? 'Park City' : 'Snowbowl';

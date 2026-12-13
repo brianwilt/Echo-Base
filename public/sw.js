@@ -1,11 +1,11 @@
-const CACHE = 'snowbowl-static-104';
+const CACHE = 'snowbowl-static-105';
 const ASSETS = [
-  './resort.js?v=104', ...['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/park-city/'+file+'?v=104'),
-  './', './index.html', './app.js?v=104', './style.css?v=104', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './sprites.js?v=104', './cameos.js?v=104', './night.js?v=104', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
+  './resort.js?v=105', ...['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/park-city/'+file+'?v=105'),
+  './', './index.html', './app.js?v=105', './style.css?v=105', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './sprites.js?v=105', './cameos.js?v=105', './night.js?v=105', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
   './assets/apres-ski.webp?v=88', './assets/lift-passengers.webp?v=88', './assets/sitting-snowboarders.webp?v=89',
-  './terrain-3d.js?v=104', './scenery.js?v=104', './assets/forest.bin?v=104', './assets/peaks.bin?v=104', './assets/peaks.webp?v=104', './assets/snowbowl.webp?v=104', './assets/routes.json?v=104',
-  './assets/features.json?v=104', './assets/catalog.json?v=104', './assets/notes.json?v=104',
+  './terrain-3d.js?v=105', './scenery.js?v=105', './assets/forest.bin?v=105', './assets/peaks.bin?v=105', './assets/peaks.webp?v=105', './assets/snowbowl.webp?v=105', './assets/routes.json?v=105',
+  './assets/features.json?v=105', './assets/catalog.json?v=105', './assets/notes.json?v=105',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));

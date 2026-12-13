@@ -1,9 +1,9 @@
-import {pc, assetRoot} from './resort.js?v=104';
+import {pc, assetRoot} from './resort.js?v=105';
 const originY = pc ? 0 : -100, originZ = pc ? 2500 : 3290;
 const depthRange = pc ? 26000 : 5200;
 const metresPerDegree = pc ? [84600,111050] : [90880,110946];
 
-import {batchSize,scenery} from './scenery.js?v=104';
+import {batchSize,scenery} from './scenery.js?v=105';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -723,11 +723,21 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const lodges = pc ? places.slice(0,3).map(p=>p.primary[0]) : ['Agassiz Lodge','Hart Prairie Lodge','Fremont Bar/Restaurant']
     .map(name=>places.find(place=>place.id===name).primary[0]);
   let paint = renderer(gl,field,images,forest,lodges);
-  const initial = () => {
+  const overview = () => {
     const portrait = canvas.clientHeight > canvas.clientWidth;
     return pc ? {yaw:portrait ? 326 : 228,pitch:portrait ? 62 : 54,zoom:1,x:0,y:0}
       : {yaw:portrait ? 95 : 76,pitch:22,zoom:1,x:0,y:0};
   };
+  function initial(side = 'mountain') {
+    if (!pc || side === 'all') return overview();
+    const mountain = side === 'mountain';
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const labelView = {yaw:mountain ? 206 : 248,pitch:52,zoom:1,x:0,y:0};
+    const pose = {...labelView,zoom:height>width ? 2.23 : 2.15,labelView};
+    const target = field.point(mountain ? [2280,-2210] : [-2150,2420]);
+    const [x,y] = camera(width,height,pose).project(target);
+    return {...pose,x:width/2-x,y:height/2-y};
+  }
   let state, previous, frame, hitTest;
   const view = () => camera(canvas.clientWidth,canvas.clientHeight,state);
   const dot = document.querySelector('#location-dot');
@@ -779,21 +789,15 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     paint(v,night);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? initial()),state.zoom,night);
+    hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night);
     if (sprites) crowd.update(v,state.zoom);
     projectLocation(v);
   }
   function render() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
-  function reset() { state = initial(); render(); }
-  function village(side) {
-    if (side === 'all') return reset();
-    const mv = side === 'mountain';
-    state = {...initial(),yaw:mv ? 206 : 248,pitch:52,zoom:canvas.clientHeight>canvas.clientWidth ? 2.23 : 2.15};
-    state.labelView = {...state,zoom:1};
-    center(field.point(mv ? [2280,-2210] : [-2150,2420]));
-  }
+  function village(side) { state = initial(side); render(); }
+  function reset() { village('mountain'); }
   function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
     const v = view();
@@ -830,14 +834,14 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   function findFamily() {
     const target = field.point(crowd.familyAnchor());
-    state = {...initial(),pitch:38,zoom:pc ? 22 : 5.6};
+    state = {...overview(),pitch:38,zoom:pc ? 22 : 5.6};
     center(target);
   }
   function focusPark(name) {
     const park = parks.find(p=>p.id===name);
     if (!park) return;
     previous ??= {...(state ?? initial())};
-    state = {...initial(),zoom:15};
+    state = {...overview(),zoom:15};
     center(park.primary[0]);
   }
   function focus(type,name) {
