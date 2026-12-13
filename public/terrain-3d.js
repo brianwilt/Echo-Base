@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=106';
-import {pc, assetRoot} from './resort.js?v=106';
+import {pairMotion} from './map-gesture.js?v=107';
+import {pc, assetRoot} from './resort.js?v=107';
 const originY = pc ? 0 : -100, originZ = pc ? 2500 : 3290;
 const depthRange = pc ? 26000 : 5200;
 const metresPerDegree = pc ? [84600,111050] : [90880,110946];
 
-import {batchSize,scenery} from './scenery.js?v=106';
+import {batchSize,scenery} from './scenery.js?v=107';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -158,6 +158,23 @@ function heightField(buffer) {
     return [x,y,(1-v)*((1-u)*z(i)+u*z(i+1)) + v*((1-u)*z(i+n)+u*z(i+n+1))];
   }
   return {vertices,triangles,point};
+}
+
+// Sample the underlying terrain in metres, before the camera exaggerates relief.
+// Round to tens of feet to reflect the resolution of the local grid.
+const terrainFeet = metres => Math.round(metres / 3.048) * 10;
+const feetText = feet => feet.toLocaleString('en-US');
+function elevationRange(parts) {
+  let low = Infinity, high = -Infinity;
+  for (const part of parts) {
+    for (const point of part) {
+      low = Math.min(low, point[2]);
+      high = Math.max(high, point[2]);
+    }
+  }
+  if (!Number.isFinite(low)) return;
+  const min = terrainFeet(low), max = terrainFeet(high);
+  return (min === max ? feetText(min) : feetText(min)+'–'+feetText(max))+' ft';
 }
 
 function renderer(gl, field, images, forest, lodges) {
@@ -364,7 +381,7 @@ function labelPlanner(ctx) {
   function lodgeOffsets(side,dx) {
     // Keep the two base lodges clear of the lift bases and park badges.
     const below = [[28,36],[36,43],[0,44],[12,56]];
-    const beside = [0,18,-18,32,-32].map(d=>[(side || -1)*(dx+12),d]);
+    const beside = [0,18,-18,32,-32].map(d=>[(side || -1)*(dx+(pc ? 24 : 12)),d]);
     return side ? [...beside,...below] : [...below,...beside];
   }
   function layout(home, entries, font) {
@@ -378,9 +395,11 @@ function labelPlanner(ctx) {
       const length = pts.slice(1).reduce((d,p,i)=>d+distance(p,pts[i]),0);
       const priority = (r.closed ? -10000 : 0) +
         (r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.feature.zoneHit ? 1800 : 0) + length;
-      const w = Math.max(...r.text.split('\n').map(line=>ctx.measureText(line).width))+
+      const rows = r.text.split('\n');
+      if (r.elevation) rows.push(r.elevation);
+      const w = Math.max(...rows.map(line=>ctx.measureText(line).width))+
         (r.lift ? 32 : r.park ? 12 : 6);
-      return {...r,pts,length,priority,w,h:r.lift ? 23 : r.kind==='lodge' ? 32 : 17};
+      return {...r,pts,length,priority,w,h:r.lift ? 23 : 17+14*(rows.length-1)};
     }).sort((a,b)=>b.priority-a.priority);
     for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5,...(pc ? [12,17,24,34] : [])]) {
       const occupied = rows.filter(r=>r.feature?.baseMarker).map(r=>({
@@ -405,7 +424,7 @@ function labelPlanner(ctx) {
           const dx = (w*Math.abs(b)+h*Math.abs(a))/2, dy = (w*Math.abs(a)+h*Math.abs(b))/2;
           let shifts = pts.length===1 ? [0] : [-10,10];
           if (r.feature?.zoneHit && pts.length===1) shifts = [0,14,-14];
-          if (r.kind==='peak') shifts = [py<60 ? 47 : -11];
+          if (r.kind==='peak') shifts = py<60 ? [47,16,-19] : [-19,20,-52];
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
           const offsets = r.kind==='lodge' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
@@ -494,8 +513,10 @@ function labelPlanner(ctx) {
         ctx.strokeStyle = '#f3fbff'; ctx.lineWidth = 1.5; ctx.stroke();
       }
       const rows = r.text.split('\n');
+      if (r.elevation) rows.push(r.elevation);
       rows.forEach((line,i)=>{
         const y = (i-(rows.length-1)/2)*14;
+        if (r.elevation && i===rows.length-1) ctx.font = '600 11px system-ui, sans-serif';
         if (!r.lift && !r.park) {
           ctx.lineWidth = 3.4;
           ctx.strokeStyle = r.active ? '#ffdb66' : '#f3fbff';
@@ -674,22 +695,27 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     load('forest.bin').then(r=>r.arrayBuffer()).then(buffer=>new Int16Array(buffer)),
     ...images.map(image=>image.decode()),
   ]);
+  const elevations = new Map();
   const routes = [];
   for (const type of ['trails','lifts']) {
     for (const feature of features[type].values()) {
       const parts = data[type][feature.item.name].map(path=>path.map(field.point));
+      elevations.set(type+'/'+feature.item.name,elevationRange(parts));
       const primary = parts.reduce((a,b)=>a.length>b.length?a:b);
       const text = feature.label.textContent;
       routes.push({feature,type,parts,primary,id:type+'/'+feature.item.name,text,lift:type==='lifts',color:colors[feature.item.grade]});
     }
   }
-  const places = features.places.map(({name,kind,ground,side})=>{
+  const places = features.places.map(({name,kind,ground,side,feet})=>{
     const text = kind==='peak' ? '▲ '+name : kind==='lodge' ? name.replace(/ (\S+)$/, '\n$1') : name;
-    return {id:name,kind,side,text,primary:[field.point(ground)]};
+    const point = field.point(ground);
+    const elevation = (feet ? feetText(feet) : '≈ '+feetText(terrainFeet(point[2])))+' ft';
+    return {id:name,kind,side,text,elevation,primary:[point]};
   });
   const parks = parkFeatures.map(feature=>{
     const {name,sizes} = feature.park;
     const points = drape(data.parks[name],field);
+    elevations.set('parks/'+name,elevationRange([points]));
     const center = [0,1].map(k=>points.reduce((sum,p)=>sum+p[k],0)/points.length);
     return {feature,id:name,park:true,points,text:sizes.join('/'),primary:[field.point(center)]};
   });
@@ -774,7 +800,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       state.zoom = Math.max(state.zoom,pc ? 8 : 2.5);
       center(position.point);
     } else projectLocation(view());
-    return true;
+    return terrainFeet(position.point[2]);
   }
   function draw() {
     // Sample both pointers just before painting, without queuing a second frame.
@@ -799,7 +825,16 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function render() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
-  function village(side) { state = initial(side); render(); }
+  function village(side) {
+    previous = null;
+    state = initial(side);
+    if (pc) {
+      for (const button of document.querySelectorAll('[data-village]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.village === side));
+      }
+    }
+    render();
+  }
   function reset() { village('mountain'); }
   function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
@@ -980,5 +1015,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {render,zoom,reset,village,focus,focusPark,restore,setSprites,findFamily,setLocation,estimated:new Set(data.estimated)};
+  return {render,zoom,reset,village,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
 }

@@ -1,6 +1,6 @@
-import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=106';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=106';
-import {installSky, snowbowlSunlight} from './night.js?v=106';
+import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=107';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=107';
+import {installSky, snowbowlSunlight} from './night.js?v=107';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -97,8 +97,8 @@ let notes;
 const features = {
   trails: new Map(), lifts: new Map(),
   places: pc ? landmarks : [
-    {name: 'Agassiz Peak', kind: 'peak', art: [615,49], ground: [1661,-558]},
-    {name: 'Humphreys Peak', kind: 'peak', ground: [1640,1715]},
+    {name: 'Agassiz Peak', kind: 'peak', art: [615,49], ground: [1661,-558], feet: 12356},
+    {name: 'Humphreys Peak', kind: 'peak', ground: [1640,1715], feet: 12633},
     {name: 'Agassiz Lodge', kind: 'lodge', art: [731,574], ground: [-891,-37], side: -1},
     {name: 'Hart Prairie Lodge', kind: 'lodge', art: [756,617], ground: [-1297,-11], side: 0},
     {name: 'Fremont Bar/Restaurant', kind: 'lodge', art: [879,612], ground: [-1284,-174], side: 1},
@@ -774,6 +774,11 @@ function angleText(value) {
   return Math.round(value) + '°';
 }
 
+function showElevation(body, type, name) {
+  const elevation = terrainScene?.elevations.get(type+'/'+name);
+  if (elevation) body.append(element('p', 'detail-elevation', 'Elevation ≈ ' + elevation));
+}
+
 function showRunNotes(body, item) {
   const guide = notes.runs?.[key(item.name)];
   if (!guide && pc) return;
@@ -934,6 +939,7 @@ function makePark(park) {
       badge, element('p', '', reason), element('p', '', features.join('  /  ')),
       sourceLink(pc ? 'Park City terrain parks' : reported ? 'Snowbowl park report' : 'Snowbowl terrain park map', pc ? 'https://www.parkcitymountain.com/the-mountain/about-the-mountain/terrain-parks.aspx' : reported ? resortReportUrl : parkMapUrl),
     );
+    showElevation(body, 'parks', park.name);
     if (terrainMode) body.append(element('p', '', 'Approximate park location.'));
     if (pc && notes.runs[key(park.name)]?.observations) showRunNotes(body,park);
     $('#detail-dialog').showModal();
@@ -1334,6 +1340,7 @@ function openDetail() {
     meta.append(element('span', 'state', 'Estimated location'));
   }
   body.replaceChildren(meta);
+  showElevation(body, type, item.name);
   if (pc) {
     if (status.area || item.area) body.append(element('p','',status.area ?? item.area));
     if (!features[type].has(key(item.name))) body.append(element('p','','Location unavailable on this map.'));
@@ -1599,6 +1606,9 @@ function locationMessage(text, duration = 0) {
   locationStatus.textContent = text;
   if (duration) messageTimeout = setTimeout(() => locationMessage(''), duration);
 }
+function fixMessage(coords, feet) {
+  return 'Ground ≈ '+feet.toLocaleString('en-US')+' ft · GPS accuracy ±'+Math.ceil(coords.accuracy)+' m';
+}
 function locationButton(active) {
   locate.classList.toggle('active',active);
   locate.title = active ? 'Center on my location' : 'Show my location';
@@ -1656,14 +1666,15 @@ function syncLocation() {
       return retry('Waiting for a better fix. Check that Precise Location is on.');
     }
     if (session.fix && timestamp < session.fix.timestamp) return;
-    if (!terrainScene.setLocation(coords, session.center)) {
+    const feet = terrainScene.setLocation(coords, session.center);
+    if (feet === false) {
       return disableLocation('Your location is outside the ' + resortName + ' map.');
     }
     if (!session.fix) {
       try { localStorage.setItem(locationKey, 'true'); } catch {}
     }
     if (session.center || !session.fix || session.interrupted) {
-      locationMessage('GPS accuracy ±'+Math.ceil(coords.accuracy)+' m', 3500);
+      locationMessage(fixMessage(coords, feet), 3500);
     }
     session.fix = fix;
     session.center = session.interrupted = false;
@@ -1688,9 +1699,9 @@ function requestLocation() {
   const fix = gpsSession?.fix;
   if (fix && Date.now()-fix.timestamp < 45000) {
     // A second tap should never remove the dot or restart permission prompts.
-    terrainScene.setLocation(fix.coords, true);
+    const feet = terrainScene.setLocation(fix.coords, true);
     locationMessage(gpsSession.interrupted ? 'Last known position · Searching for GPS…'
-      : 'GPS accuracy ±'+Math.ceil(fix.coords.accuracy)+' m', gpsSession.interrupted ? 0 : 3500);
+      : fixMessage(fix.coords, feet), gpsSession.interrupted ? 0 : 3500);
     return;
   }
   showLocation.checked = true;

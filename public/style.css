@@ -271,7 +271,8 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 #village-views,.weather-side {display:flex;gap:2px;padding:3px;border-radius:21px;background:#f8fcffed;box-shadow:0 2px 12px #11293c36}
 #village-views {position:absolute;z-index:1;bottom:34px;left:14px}
 #village-views button,.weather-side button {font:700 12px system-ui;border:0;border-radius:18px;padding:9px 12px;color:#224358;background:transparent}
-#village-views button:hover,#village-views button:active,.weather-side [aria-pressed=true] {background:#d6eaf6}
+@media (hover:hover) {#village-views button[aria-pressed=false]:hover {background:#eaf3f9}}
+#village-views [aria-pressed=true],.weather-side [aria-pressed=true] {background:#d6eaf6}
 .weather-side {background:#edf4f8;box-shadow:none;margin:8px 0}
 .weather-side button {flex:1}
 @media(max-width:760px), (max-width:1000px) and (max-height:560px) and (pointer:coarse){
