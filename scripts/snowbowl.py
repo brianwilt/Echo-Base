@@ -195,6 +195,11 @@ def gondola_service_note(text):
 
 def lift_alert_effects(text, lifts):
     effects = {}
+    # A shared predicate can apply to both summit lifts in a wind notice.
+    pair = re.compile(
+        rf"\s+(?:and|&)\s+(?:the\s+)?(?:(?:(?:Arizona|AZ)\s+)?Gondola|Grand Canyon Express)\b(?:{LIFT_NOUN})?",
+        re.I,
+    )
     for lift in lifts:
         name = lift["name"]
         slug = re.sub(r"[^a-z0-9]", "", name.lower())
@@ -209,7 +214,8 @@ def lift_alert_effects(text, lifts):
             if re.search(r"\b(?:scenic|sightseeing|foot passengers)\b", sentence, re.I):
                 continue
             for mention in matches:
-                service = LIFT_SERVICE.match(sentence, mention.end())
+                partner = pair.match(sentence, mention.end()) if full_name else None
+                service = LIFT_SERVICE.match(sentence, partner.end() if partner else mention.end())
                 if service:
                     if service["future"] and not re.search(r"\b(?:today|this morning|this afternoon)\b", sentence, re.I):
                         continue

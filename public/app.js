@@ -1,6 +1,6 @@
-import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=107';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=107';
-import {installSky, snowbowlSunlight} from './night.js?v=107';
+import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=108';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=108';
+import {installSky, snowbowlSunlight} from './night.js?v=108';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -155,14 +155,16 @@ function statusFor(item, kind, source = indexedReport) {
     const alertStatus = activeAlerts(source.snapshot).map(alert => alert.lifts?.[id]).find(Boolean);
     if (alertStatus) return {...reported, status: alertStatus};
   }
-  const access = reported?.access ?? item.access;
+  // Snowbowl omits the tree zones from its lift-by-lift trail list.
+  // Use mapped access only while a zone has no direct resort status.
+  const access = reported?.access ?? (item.zone && reported?.status ? undefined : item.access);
   if (kind === 'trails' && access && reported?.status !== 'closed') {
     const liftStatus = statusFor({name: access}, 'lifts', source).status;
     if (unavailableLifts.has(liftStatus)) {
       return {...reported, status: 'closed', groomed: false, inferredFromLift: true, access, liftStatus};
     }
   }
-  if (!reported?.status && kind === 'trails' && item.accessTrails?.length &&
+  if (kind === 'trails' && !reported?.status && item.accessTrails?.length &&
       item.accessTrails.every(name => statusFor({name}, 'trails', source).status === 'closed')) {
     return {...reported, status: 'closed', inferredFromAccess: true};
   }
@@ -224,6 +226,7 @@ function refreshReport(force = false) {
     reportRequest = null;
     indexReport();
     renderReport();
+    if (detailDialog.open && selected?.type === 'trails') openDetail();
   });
   return reportRequest;
 }
@@ -1348,11 +1351,14 @@ function openDetail() {
   if (type === 'trails') {
     if (status.inferredFromLift) {
       const when = dataMode === 'live' && navigator.onLine ? 'reports' : 'last reported';
-      body.append(element('p', '', `Snowbowl ${when} ${status.access} as ${status.liftStatus.replaceAll('-', ' ')} and lists it as this trail’s access lift.`));
+      const lift = `Snowbowl ${when} ${status.access} as ${status.liftStatus.replaceAll('-', ' ')}.`;
+      body.append(element('p', '', item.zone
+        ? lift + ' This zone depends on that lift for access. Snowbowl does not report it separately.'
+        : lift + ' Snowbowl lists it as this trail’s access lift.'));
     } else if (status.inferredFromAccess) {
       const trails = new Intl.ListFormat('en-US').format(item.accessTrails);
       const source = dataMode === 'live' && navigator.onLine ? 'Snowbowl’s report' : 'the saved Snowbowl report';
-      body.append(element('p', '', `${trails} are marked closed in ${source}.`));
+      body.append(element('p', '', `${trails} ${item.accessTrails.length === 1 ? 'is' : 'are'} marked closed in ${source}.`));
     }
     const access = status.access ?? item.access ?? catalog.trails.find(t => key(t.name) === key(item.name))?.access;
     if (access && !status.inferredFromLift) body.append(element('p', '', 'Access via ' + access));

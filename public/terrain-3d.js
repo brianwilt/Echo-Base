@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=107';
-import {pc, assetRoot} from './resort.js?v=107';
+import {pairMotion} from './map-gesture.js?v=108';
+import {pc, assetRoot} from './resort.js?v=108';
 const originY = pc ? 0 : -100, originZ = pc ? 2500 : 3290;
 const depthRange = pc ? 26000 : 5200;
 const metresPerDegree = pc ? [84600,111050] : [90880,110946];
 
-import {batchSize,scenery} from './scenery.js?v=107';
+import {batchSize,scenery} from './scenery.js?v=108';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
