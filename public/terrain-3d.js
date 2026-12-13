@@ -1,9 +1,10 @@
-import {pc, assetRoot} from './resort.js?v=105';
+import {pairMotion} from './map-gesture.js?v=106';
+import {pc, assetRoot} from './resort.js?v=106';
 const originY = pc ? 0 : -100, originZ = pc ? 2500 : 3290;
 const depthRange = pc ? 26000 : 5200;
 const metresPerDegree = pc ? [84600,111050] : [90880,110946];
 
-import {batchSize,scenery} from './scenery.js?v=105';
+import {batchSize,scenery} from './scenery.js?v=106';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -776,6 +777,8 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     return true;
   }
   function draw() {
+    // Sample both pointers just before painting, without queuing a second frame.
+    if (pair?.dirty) movePair();
     frame = 0;
     if (!canvas.clientWidth || !canvas.clientHeight || gl.isContextLost()) return;
     state ??= initial();
@@ -861,7 +864,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   function restore() { if (previous) state = previous; previous = null; render(); }
   const pointers = new Map();
-  let start, pair, pendingTap, secondTap;
+  let start, pair, pendingTap, secondTap, mousePivot;
   const tapWindow = 300;
   function cancelTap() {
     clearTimeout(pendingTap?.timer);
@@ -891,31 +894,22 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     const rect = canvas.getBoundingClientRect();
     return [e.clientX-rect.left,e.clientY-rect.top];
   }
-  function pairPose() {
+  function beginPair() {
     const [a,b] = pointers.values();
-    return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:distance(a,b),angle:Math.atan2(b[1]-a[1],b[0]-a[0])};
+    pair = {points:[a,b],x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,camera:{...state}};
   }
   function movePair() {
-    if (!pair || pointers.size!==2) return;
-    const p = pairPose();
-    const delta = p.angle-pair.angle;
-    const turn = Math.atan2(Math.sin(delta),Math.cos(delta));
-    const dy = p.y-pair.y, spread = Math.abs(p.d-pair.d);
-    const twist = Math.abs(turn)*Math.max(pair.d,90)*.55;
-    // Measure both fingers together. A pinch should never tip the horizon
-    // because the browser delivered the first finger's event a frame earlier.
-    if (!pair.mode) {
-      if (Math.max(spread,twist,Math.abs(dy))<9) return;
-      if (pair.moved.size===1 && spread<16 && twist<12) return;
-      pair.mode = spread>=Math.max(twist,Math.abs(dy)) ? 'zoom' : twist>Math.abs(dy) ? 'turn' : 'tilt';
-    }
+    pair.dirty = false;
+    const motion = pairMotion(pair.points,pointers.values(),pair.mode);
+    pair.mode = motion.mode;
     Object.assign(state,pair.camera);
-    if (pair.mode==='zoom') {
-      zoom(p.d/Math.max(1,pair.d),pair.x,pair.y,p.x-pair.x,dy);
+    if (!motion.mode) return;
+    if (motion.mode==='zoom' || motion.mode==='pan') {
+      zoom(motion.factor,pair.x,pair.y,motion.dx,motion.dy);
     } else {
       pair.pivot ??= pivotAt(view(),pair.x,pair.y);
-      if (pair.mode==='turn') orbit(turn/rad/.105,0,pair.pivot);
-      else orbit(0,dy*1.7,pair.pivot);
+      if (motion.mode==='turn') orbit(motion.turn/rad/.105,0,pair.pivot);
+      else orbit(0,motion.dy*1.7,pair.pivot);
     }
   }
   canvas.addEventListener('pointerdown',e=>{
@@ -927,11 +921,9 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       distance(point,pendingTap.point)<=(e.pointerType==='touch' ? 30 : 8);
     cancelTap();
     pointers.set(e.pointerId,point);
-    if (pointers.size===2) pair = {...pairPose(),camera:{...state},moved:new Set()};
-    else if (pointers.size>2) {
-      if (pair?.frame) cancelAnimationFrame(pair.frame);
-      pair = null;
-    }
+    mousePivot = null;
+    if (pointers.size===2) beginPair();
+    else pair = null;
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
@@ -943,25 +935,25 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     pointers.set(e.pointerId,b);
     const dx = b[0]-a[0], dy = b[1]-a[1];
     if (pointers.size===2 && pair) {
-      pair.moved.add(e.pointerId);
-      if (!pair.frame) pair.frame = requestAnimationFrame(()=>{
-        pair.frame = 0;
-        movePair();
-      });
+      pair.dirty = true;
+      render();
     } else if (pointers.size===1) {
-      if (e.shiftKey || e.buttons===2) orbit(dx,dy);
-      else zoom(1,...a,dx,dy);
+      if (e.pointerType==='mouse' && (e.shiftKey || e.buttons===2)) {
+        mousePivot ??= pivotAt(view(),...a);
+        orbit(dx,dy,mousePivot);
+      } else {
+        mousePivot = null;
+        zoom(1,...a,dx,dy);
+      }
     }
   });
   for (const event of ['pointerup','pointercancel','lostpointercapture']) {
     canvas.addEventListener(event,e=>{
       if (!pointers.has(e.pointerId)) return;
-      if (pair?.frame) {
-        cancelAnimationFrame(pair.frame);
-        if (event==='pointerup') movePair();
-      }
+      if (pair?.dirty && event==='pointerup') movePair();
       pair = null;
       pointers.delete(e.pointerId);
+      if (pointers.size===2) beginPair();
       if (event==='pointerup' && start && distance(start,local(e))<5 && hitTest) {
         finishTap(start,e);
       }

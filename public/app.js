@@ -1,6 +1,6 @@
-import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=105';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=105';
-import {installSky, snowbowlSunlight} from './night.js?v=105';
+import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=106';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=106';
+import {installSky, snowbowlSunlight} from './night.js?v=106';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));

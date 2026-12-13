@@ -1,0 +1,36 @@
+// Positions are in CSS pixels. Measure from touch-down, so a shaky first
+// frame can't permanently decide what the rest of a gesture will do.
+export function pairMotion([a,b], [c,d], previous) {
+  const ax = c[0]-a[0], ay = c[1]-a[1], bx = d[0]-b[0], by = d[1]-b[1];
+  const dx = (ax+bx)/2, dy = (ay+by)/2;
+  const ux = b[0]-a[0], uy = b[1]-a[1], vx = d[0]-c[0], vy = d[1]-c[1];
+  const span = Math.max(1,Math.hypot(ux,uy)), distance = Math.hypot(vx,vy);
+  const spread = Math.abs(distance-span);
+  const turn = Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy);
+  const twist = Math.abs(turn)*Math.min(span,distance)/2;
+  const vertical = Math.abs(dy);
+  const parallel = ay*by>0 && Math.min(Math.abs(ay),Math.abs(by)) >= vertical*.5;
+
+  // Use a smaller threshold to continue a pinch than to start one.
+  // One thumb can stay planted. Parallel vertical motion is reserved for tilt.
+  if (spread >= (previous==='zoom' ? 3 : 7) &&
+      spread >= twist*(previous==='zoom' ? .65 : 1.1) &&
+      (!parallel || spread >= vertical*.65 || previous==='zoom')) {
+    return {mode:'zoom',factor:distance/span,dx,dy};
+  }
+  if (parallel && vertical>=12 && vertical>Math.abs(dx)*1.25 && vertical>twist*2) {
+    return {mode:'tilt',dy};
+  }
+  // A delayed second pointer during a tilt briefly looks like a rotation.
+  // For small turns require both fingers to move across the original axis.
+  const opposing = (ux*ay-uy*ax)*(ux*by-uy*bx)<0;
+  if (twist>=9 && Math.abs(turn)>=(opposing ? Math.PI/22 : Math.PI/8) &&
+      twist>Math.hypot(dx,dy)*.75) {
+    return {mode:'turn',turn};
+  }
+  if (Math.abs(dx)>=7 && ax*bx>0 && Math.abs(dx)>=vertical*.8) {
+    return {mode:'pan',factor:1,dx,dy};
+  }
+  // Return to the starting pose when the fingers return to their origin.
+  return {mode:null};
+}

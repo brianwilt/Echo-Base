@@ -1,11 +1,11 @@
-const CACHE = 'snowbowl-static-105';
+const CACHE = 'snowbowl-static-106';
 const ASSETS = [
-  './resort.js?v=105', ...['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/park-city/'+file+'?v=105'),
-  './', './index.html', './app.js?v=105', './style.css?v=105', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './sprites.js?v=105', './cameos.js?v=105', './night.js?v=105', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
+  './resort.js?v=106', ...['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/park-city/'+file+'?v=106'),
+  './', './index.html', './app.js?v=106', './style.css?v=106', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './sprites.js?v=106', './cameos.js?v=106', './night.js?v=106', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
   './assets/apres-ski.webp?v=88', './assets/lift-passengers.webp?v=88', './assets/sitting-snowboarders.webp?v=89',
-  './terrain-3d.js?v=105', './scenery.js?v=105', './assets/forest.bin?v=105', './assets/peaks.bin?v=105', './assets/peaks.webp?v=105', './assets/snowbowl.webp?v=105', './assets/routes.json?v=105',
-  './assets/features.json?v=105', './assets/catalog.json?v=105', './assets/notes.json?v=105',
+  './terrain-3d.js?v=106', './map-gesture.js?v=106', './scenery.js?v=106', './assets/forest.bin?v=106', './assets/peaks.bin?v=106', './assets/peaks.webp?v=106', './assets/snowbowl.webp?v=106', './assets/routes.json?v=106',
+  './assets/features.json?v=106', './assets/catalog.json?v=106', './assets/notes.json?v=106',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));
