@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=108';
-import {pc, assetRoot} from './resort.js?v=108';
+import {pairMotion} from './map-gesture.js?v=109';
+import {pc, assetRoot} from './resort.js?v=109';
 const originY = pc ? 0 : -100, originZ = pc ? 2500 : 3290;
 const depthRange = pc ? 26000 : 5200;
 const metresPerDegree = pc ? [84600,111050] : [90880,110946];
 
-import {batchSize,scenery} from './scenery.js?v=108';
+import {batchSize,scenery} from './scenery.js?v=109';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -709,7 +709,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const places = features.places.map(({name,kind,ground,side,feet})=>{
     const text = kind==='peak' ? '▲ '+name : kind==='lodge' ? name.replace(/ (\S+)$/, '\n$1') : name;
     const point = field.point(ground);
-    const elevation = (feet ? feetText(feet) : '≈ '+feetText(terrainFeet(point[2])))+' ft';
+    const elevation = feetText(feet ?? terrainFeet(point[2]))+' ft';
     return {id:name,kind,side,text,elevation,primary:[point]};
   });
   const parks = parkFeatures.map(feature=>{

@@ -1,5 +1,5 @@
-import {createCameos, defineCameos} from './cameos.js?v=108';
-import {defineNightSprites, nightWalkers} from './night.js?v=108';
+import {createCameos, defineCameos} from './cameos.js?v=109';
+import {defineNightSprites, nightWalkers} from './night.js?v=109';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];

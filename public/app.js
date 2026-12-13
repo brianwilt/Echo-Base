@@ -1,6 +1,6 @@
-import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=108';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=108';
-import {installSky, snowbowlSunlight} from './night.js?v=108';
+import {pc, resort, name as resortName, assetRoot, zone, conditions, parkCameras, landmarks} from './resort.js?v=109';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=109';
+import {installSky, snowbowlSunlight} from './night.js?v=109';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -779,7 +779,7 @@ function angleText(value) {
 
 function showElevation(body, type, name) {
   const elevation = terrainScene?.elevations.get(type+'/'+name);
-  if (elevation) body.append(element('p', 'detail-elevation', 'Elevation ≈ ' + elevation));
+  if (elevation) body.append(element('p', 'detail-elevation', 'Elevation ' + elevation));
 }
 
 function showRunNotes(body, item) {
@@ -1613,7 +1613,7 @@ function locationMessage(text, duration = 0) {
   if (duration) messageTimeout = setTimeout(() => locationMessage(''), duration);
 }
 function fixMessage(coords, feet) {
-  return 'Ground ≈ '+feet.toLocaleString('en-US')+' ft · GPS accuracy ±'+Math.ceil(coords.accuracy)+' m';
+  return 'Ground '+feet.toLocaleString('en-US')+' ft · GPS accuracy ±'+Math.ceil(coords.accuracy)+' m';
 }
 function locationButton(active) {
   locate.classList.toggle('active',active);
