@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=119';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=119';
-import {installSky, snowbowlSunlight} from './night.js?v=119';
+} from './resort.js?v=120';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=120';
+import {installSky, snowbowlSunlight} from './night.js?v=120';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));

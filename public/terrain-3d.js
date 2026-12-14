@@ -1,10 +1,10 @@
-import {pairMotion} from './map-gesture.js?v=119';
-import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=119';
+import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=120';
+import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=120';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=119';
+import {batchSize,scenery} from './scenery.js?v=120';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -891,7 +891,19 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     return {...pose,x:(width/2-x)*pose.zoom,y:(height/2-y)*pose.zoom-lift};
   }
   let state, previous, frame, hitTest;
-  const view = () => camera(canvas.clientWidth,canvas.clientHeight,state);
+  const view = (pose=state) => camera(canvas.clientWidth,canvas.clientHeight,pose);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let transition;
+  function travel(target, duration, path, area) {
+    transition = null;
+    if (!duration || !state || reduceMotion.matches || !canvas.clientWidth || !canvas.clientHeight ||
+        ['x','y','pitch','yaw','zoom'].every(k=>state[k]===target[k])) {
+      state = target;
+    } else {
+      transition = {sample:path(state,target,view,pivotAt), start:performance.now(), duration, area};
+    }
+    render();
+  }
   const dot = document.querySelector('#location-dot');
   let position;
   function projectLocation(v) {
@@ -902,6 +914,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     dot.hidden = false;
   }
   function center(point) {
+    transition = null;
     const v = view();
     const [x,y] = v.project(point);
     state.x += v.width/2-x;
@@ -933,6 +946,12 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     frame = 0;
     if (!canvas.clientWidth || !canvas.clientHeight || gl.isContextLost()) return;
     state ??= initial();
+    if (transition) {
+      const t = clamp((performance.now()-transition.start)/transition.duration,0,1);
+      state = transition.sample(t);
+      if (t===1) transition = null;
+      else render();
+    }
     const v = view();
     const density = Math.min(devicePixelRatio,2);
     for (const c of [canvas,lineLayer,overlay]) {
@@ -950,25 +969,31 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function render() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
-  function village(side) {
+  function village(side,instant=false) {
     previous = null;
-    state = initial(side);
+    // A second press on the destination finishes the flight immediately.
+    // This works even when mobile Safari sends two standalone clicks.
+    const skip = instant || transition?.area===side;
+    travel(initial(side),skip ? 0 : 2000,areaFlight,side);
     if (largeMap) {
       for (const button of document.querySelectorAll('[data-village]')) {
         button.setAttribute('aria-pressed', String(button.dataset.village === side));
       }
     }
-    render();
   }
-  function reset() { village('mountain'); }
-  function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
+  function reset() { village('mountain',true); }
+  function zoomTarget(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
     const v = view();
     const next = clamp(state.zoom*factor,.8,largeMap ? 38 : 9);
     const ratio = next/state.zoom;
-    state.zoom = next;
-    state.x = clamp(state.x+(x-v.cx)*(1-ratio)+dx,-v.width*next,v.width*next);
-    state.y = clamp(state.y+(y-v.cy)*(1-ratio)+dy,-v.height*next,v.height*next);
+    return {...state,zoom:next,
+      x:clamp(state.x+(x-v.cx)*(1-ratio)+dx,-v.width*next,v.width*next),
+      y:clamp(state.y+(y-v.cy)*(1-ratio)+dy,-v.height*next,v.height*next)};
+  }
+  function zoom(...args) {
+    transition = null;
+    state = zoomTarget(...args);
     render();
   }
   function pivotAt(v,x,y) {
@@ -984,6 +1009,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     return anchor;
   }
   function orbit(dx,dy,anchor) {
+    transition = null;
     const before = anchor && view().project(anchor);
     // Keep the camera on the ski side of the range with a gentle orbit.
     state.yaw = largeMap ? state.yaw-dx*.105 : clamp(state.yaw-dx*.105, 34, 149);
@@ -1010,6 +1036,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function focus(type,name) {
     const route = routes.find(r=>r.type===type && r.feature.item.name===name);
     if (!route) return;
+    transition = null;
     state ??= initial();
     previous ??= {...state};
     Object.assign(state,{x:0,y:0,zoom:1});
@@ -1034,7 +1061,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   // chance to claim it before a detail dialog covers the map.
   function finishTap(point, event) {
     if (secondTap) {
-      zoom(2,...point);
+      travel(zoomTarget(2,...point),260,tapZoom);
       return;
     }
     const route = hitTest(...point);
@@ -1073,6 +1100,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     }
   }
   canvas.addEventListener('pointerdown',e=>{
+    transition = null;
     state ??= initial();
     const point = local(e);
     start = pointers.size || e.button!==0 ? null : point;
