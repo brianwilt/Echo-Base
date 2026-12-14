@@ -1,6 +1,7 @@
-import {deerValley} from './resort.js?v=121';
-import {createCameos, defineCameos} from './cameos.js?v=121';
-import {defineNightSprites, nightWalkers} from './night.js?v=121';
+import {layoutCables, cableRide} from './lift-spacing.js?v=122';
+import {deerValley} from './resort.js?v=122';
+import {createCameos, defineCameos} from './cameos.js?v=122';
+import {defineNightSprites, nightWalkers} from './night.js?v=122';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -304,6 +305,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
   const wildlife = nightWalkers(layer,svg,terrain,place,visible);
   const cameos = terrain && createCameos(layer,svg,terrain,isOpen,pointOn,place,visible);
   const actors = new Map();
+  const liftEpoch = performance.now();
   const lodgeGuests = new Map();
   // Assign once so that leaving and re-entering the viewport keeps the
   // same guests. Neighbors wear different outfits and dancers face both ways.
@@ -419,7 +421,18 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     // Skip projecting inactive trails, especially in the after-hours scene.
     const active = nightScene ? [] : routes.filter(route => isOpen(route.feature, route.type));
     if (terrain) for (const route of active) terrain.projectTrack(route);
-    const candidates = active.filter(route => route!==cameos?.meadow)
+    // Chairs and gondolas use the full cable, independent of the visible
+    // stretch. The fractional slot stays the same across density changes.
+    const lifts = active.filter(route => route.type==='lifts' && !route.carpet);
+    for (const route of lifts) if (!route.samples) pointOn(route, 0);
+    for (const {route, ...cable} of layoutCables(lifts,view,liftSize*cellSize)) {
+      route.cable = cable;
+      for (let i = 0; i < cable.count; i++) {
+        const slot = i / cable.count;
+        addActor(wanted, route, slot, 'rider', slot);
+      }
+    }
+    const candidates = active.filter(route => route!==cameos?.meadow && (route.type==='trails' || route.carpet))
       .map(route => ({route, inside: steps.filter(progress => visible(pointOn(route, progress)))}))
       .filter(({inside}) => inside.length)
       .sort((a, b) => Number(actors.has(actorKey(b.route))) - Number(actors.has(actorKey(a.route))));
@@ -455,11 +468,9 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       }
       if (green && inside.length >= 5 && !greenSpace) greenSpace = candidate;
     }
-    for (const {route, inside} of candidates.filter(({route}) => route.type === 'lifts')) {
+    for (const {route, inside} of candidates.filter(({route}) => route.carpet)) {
       const start = inside[Math.floor(route.phase * inside.length)];
-      const projected = (inside.at(-1) - inside[0]) * route.length * pixelsPerUnit;
-      const passengers = wide ? 1 : route.carpet ? Math.min(3, Math.max(1, Math.floor(route.length / 13))) :
-        Math.min(3, Math.max(1, Math.floor(projected / 110)));
+      const passengers = wide ? 1 : Math.min(3, Math.max(1, Math.floor(route.length / 13)));
       for (let slot = 0; slot < passengers; slot++) {
         addActor(wanted, route, (start + slot / passengers) % 1, slot % 2 ? 'kid' : 'rider', slot);
       }
@@ -522,20 +533,22 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
   function drawActor(actor, now) {
     const {route, node, role} = actor;
     if (route.type === 'lifts') {
-      const elapsed = reducedMotion.matches ? 0 : (now - actor.createdAt) / 1000;
-      const speed = route.carpet ? 4 : 6;
-      const ride = actor.start + elapsed * speed / route.length;
-      const progress = ride % 1;
-      const point = pointOn(route, progress);
-      if (!showActor(node, point)) return;
       if (route.carpet) {
+        const elapsed = reducedMotion.matches ? 0 : (now-actor.createdAt)/1000;
+        const ride = actor.start + elapsed * 4 / route.length;
+        const progress = ride % 1;
+        const point = pointOn(route, progress);
+        if (!showActor(node,point)) return;
         const palette = (Math.floor(route.phase * riderColors) + actor.slot * 3 + Math.floor(ride)) % riderColors;
         const edge = Math.min(progress, 1 - progress) * route.length;
         node.setAttribute('opacity', reducedMotion.matches ? 1 : ramp(edge, 0, 4));
         const pose = role==='kid' ? 'pizza' : !deerValley && actor.slot%3===2 ? 'beginner-board' : 'cruise';
         place(node, pose, point, point.dx < 0 ? -1 : 1, 0, palette);
       } else {
-        const lap = Math.floor(ride);
+        // A common clock keeps new vehicles in step with the existing ones.
+        const elapsed = reducedMotion.matches ? 0 : (now-liftEpoch)/1000;
+        const {point,lap} = cableRide(route.cable,actor.slot,elapsed);
+        if (!showActor(node,point)) return;
         if (actor.lap !== lap) {
           const roll = Math.random();
           const cameo = now >= nextLiftCameo && roll < .13;
@@ -597,7 +610,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
 
   function showActor(node, point) {
     // Keep the same actor moving just offscreen during a pan.
-    const shown = visible(point, view.width * .35);
+    const shown = point && visible(point, view.width * .35);
     const visibility = shown ? 'visible' : 'hidden';
     if (node.getAttribute('visibility') !== visibility) node.setAttribute('visibility', visibility);
     return shown;
