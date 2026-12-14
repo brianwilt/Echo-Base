@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=118';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=118';
-import {installSky, snowbowlSunlight} from './night.js?v=118';
+} from './resort.js?v=119';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=119';
+import {installSky, snowbowlSunlight} from './night.js?v=119';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -67,7 +67,7 @@ if (largeMap) {
   $('.location').textContent = ((vail ? 'Vail' : 'Park City') + ', ' + resortState).toUpperCase();
   $('h1').textContent = parkCity ? 'Park City Mountain' : resortName;
   $('footer span').textContent = 'Trail information © ' + $('h1').textContent + '.';
-  $('.terrain-guide a').href = assetRoot + 'routes.json' + assetQuery;
+  $('.terrain-guide a[download]').href = assetRoot + 'routes.json' + assetQuery;
   $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   if (deerValley) $('#layer-parks').closest('label').hidden = true;
@@ -1625,7 +1625,8 @@ async function startTerrain() {
       parkFeatures, createSprites,
       (item, type) => item ? select(item, type, true) : clearSelection());
     $('#find-family').hidden = false;
-    $('#village-views').hidden = false;
+    $('.area-controls').hidden = false;
+    setTimeout(() => $('.terrain-credit').classList.add('faded'), 5000);
     $('#show-location').disabled = $('#locate').disabled = false;
     if (selected && detailDialog.open) terrainScene.focus(selected.type, selected.item.name);
     scheduleMountainSprites();

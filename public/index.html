@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=118">
-  <link rel="modulepreload" href="./terrain-3d.js?v=118">
-  <script type="module" src="./app.js?v=118"></script>
+  <link rel="stylesheet" href="./style.css?v=119">
+  <link rel="modulepreload" href="./terrain-3d.js?v=119">
+  <script type="module" src="./app.js?v=119"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -80,7 +80,10 @@
           <select id="resort-choice" aria-label="Resort"><option value="snowbowl">Snowbowl</option><option value="park-city">Park City</option><option value="vail">Vail</option><option value="deer-valley">Deer Valley</option></select>
         </label>
       </div>
-      <nav id="village-views" aria-label="Jump to a map area" hidden></nav>
+      <div class="area-controls" hidden>
+        <div class="terrain-credit">USGS · USDA NAIP · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
+        <nav id="village-views" aria-label="Jump to a map area"></nav>
+      </div>
       <div id="terrain-status" class="terrain-status" role="status">
         <span>Loading terrain…</span>
         <button type="button" id="terrain-retry" hidden>Retry</button>
@@ -92,7 +95,6 @@
         <canvas id="terrain-labels" aria-hidden="true"></canvas>
         <div id="terrain-targets"></div>
         <div id="location-dot" aria-hidden="true" hidden></div>
-        <div class="terrain-credit">USGS · USDA NAIP · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
       </div>
       <div class="map-tools">
         <details class="layers">
@@ -110,7 +112,10 @@
               Find family
             </button>
             <div class="terrain-guide">
-              <a href="./assets/routes.json?v=118" download>Route data</a> via Steep Seeker, OpenSkiMap and local estimates · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>
+              <strong>Map credits</strong><br>
+              USGS 3DEP · USDA NAIP<br>
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
+              <a href="./assets/routes.json?v=119" download>Route data</a> via Steep Seeker, OpenSkiMap and local estimates
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
