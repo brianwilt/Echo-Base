@@ -1,10 +1,10 @@
-import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=120';
-import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=120';
+import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=121';
+import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=121';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=120';
+import {batchSize,scenery} from './scenery.js?v=121';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -385,6 +385,11 @@ function polygon(points,project) {
 function labelPlanner(ctx) {
   let key, plan;
   const fractions = [.5,.35,.65,.22,.78,.1,.9];
+  function hotelOffsets(dx) {
+    // Cascade Village sits on the right edge of Vail's Front Side.
+    return vail ? [[14-dx,-53], [14-dx,-82], [14-dx,-102], [14-dx,-124]]
+      : [[-16,-53],[-dx-14,0],[0,46]];
+  }
   function lodgeOffsets(side,dx) {
     // Keep the two base lodges clear of the lift bases and park badges.
     const below = [[28,36],[36,43],[0,44],[12,56]];
@@ -434,11 +439,15 @@ function labelPlanner(ctx) {
           if (r.kind==='peak') shifts = py<60 ? [47,16,-19] : [-19,20,-52];
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
-          const offsets = r.kind==='hotel' ? [[-16,-53],[-dx-14,0],[0,46]]
+          const offsets = r.kind==='hotel' ? hotelOffsets(dx)
             : r.kind==='lodge' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
-          for (const [ox,oy] of offsets) {
-            const x = px*level+ox, y = py*level+oy;
-            if (occupied.some(o=>Math.abs(x-o.x)<dx+o.dx+3 && Math.abs(y-o.y)<dy+o.dy+2)) continue;
+          const clear = ([ox,oy]) => !occupied.some(o=>
+            Math.abs(px*level+ox-o.x)<dx+o.dx+3 && Math.abs(py*level+oy-o.y)<dy+o.dy+2);
+          // Keep the hotel visible even on phones where the lift markers
+          // leave no free slot at the planner's lowest zoom.
+          const offset = offsets.find(clear) ?? (vail && r.kind==='hotel' ? offsets[0] : null);
+          if (offset) {
+            const [ox,oy] = offset;
             const slot = {index,w,h,px,py,angle,dx,dy,ox,oy,level};
             plan.set(r.id,slot);
             reserve(slot);
@@ -970,6 +979,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     if (!frame) frame = requestAnimationFrame(draw);
   }
   function village(side,instant=false) {
+    resetGesture();
     previous = null;
     // A second press on the destination finishes the flight immediately.
     // This works even when mobile Safari sends two standalone clicks.
@@ -1076,7 +1086,22 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   document.addEventListener('pointerdown',e=>{
     if (e.target !== canvas) cancelTap();
   },true);
-  document.addEventListener('visibilitychange',cancelTap);
+  function resetGesture() {
+    cancelTap();
+    pointers.clear();
+    start = pair = mousePivot = null;
+    secondTap = false;
+  }
+  window.addEventListener('blur',resetGesture);
+  window.addEventListener('pagehide',resetGesture);
+  document.addEventListener('visibilitychange',resetGesture);
+  // A system gesture can end the last touch without delivering pointerup.
+  // Preserve a completed tap's timer when pointerup already ran normally.
+  for (const type of ['touchend','touchcancel']) {
+    window.addEventListener(type,e=>{
+      if (!e.touches.length && pointers.size) resetGesture();
+    },{capture:true,passive:true});
+  }
   function local(e) {
     const rect = canvas.getBoundingClientRect();
     return [e.clientX-rect.left,e.clientY-rect.top];
@@ -1100,6 +1125,9 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     }
   }
   canvas.addEventListener('pointerdown',e=>{
+    // A new primary contact starts a fresh gesture, even if iOS dropped
+    // every release signal from the previous one.
+    if (e.isPrimary && pointers.size) resetGesture();
     transition = null;
     state ??= initial();
     const point = local(e);
@@ -1112,7 +1140,12 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     mousePivot = null;
     if (pointers.size===2) beginPair();
     else pair = null;
-    canvas.setPointerCapture(e.pointerId);
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (error) {
+      if (error.name !== 'NotFoundError') throw error;
+      resetGesture();
+    }
   });
   canvas.addEventListener('pointermove',e=>{
     const a = pointers.get(e.pointerId);
@@ -1136,7 +1169,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     }
   });
   for (const event of ['pointerup','pointercancel','lostpointercapture']) {
-    canvas.addEventListener(event,e=>{
+    window.addEventListener(event,e=>{
       if (!pointers.has(e.pointerId)) return;
       if (pair?.dirty && event==='pointerup') movePair();
       pair = null;
@@ -1146,7 +1179,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
         finishTap(start,e);
       }
       start = null;
-    });
+    },true);
   }
   // Pointer events handle both mouse and touch. Ignore the extra browser
   // double-click event so the same gesture never zooms twice.
@@ -1168,5 +1201,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {render,zoom,reset,village,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
+  return {render,zoom,reset,resetGesture,village,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
 }

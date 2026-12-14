@@ -94,6 +94,10 @@ const vailLandmarks = [
   {name:"Pete’s Bowl",kind:'area',ground:[3060,-3260]},
   {name:'China Bowl',kind:'area',ground:[2120,-995]},
   {name:'Blue Sky Basin',kind:'area',ground:[2060,-3600]},
+  // Hyatt's published coordinates for 1300 Westhaven Drive, Vail.
+  {name:'Grand Hyatt Vail',kind:'hotel',ground:[
+    (-106.402777-origin[0])*metresPerDegree[0],(39.636944-origin[1])*metresPerDegree[1],
+  ]},
 ];
 const deerLandmarks = [
   {name:'Snow Park Lodge',kind:'lodge',ground:[385,2580],feet:7200},
@@ -115,7 +119,7 @@ export const landmarks = deerValley ? deerLandmarks : vail ? vailLandmarks : par
 export const meadow = vail ? 'Gopher Hill' : deerValley ? 'Wide West' : parkCity ? 'Mellow Moose' : 'Aspen Meadows';
 // Area presets use a fixed bearing and focus. The overview fits the full route envelope.
 export const presets = vail ? {
-  mountain: {name:'Front Side',target:[-1950,2170],yaw:170,zoom:2.14},
+  mountain: {name:'Front Side',target:[-2620,2370],yaw:170,zoom:1.85},
   all: {name:'Resort',yaw:144},
   bowls: {name:'Bowls',target:[440,-845],yaw:0,zoom:1.62},
   basin: {name:'Blue Sky',target:[2020,-3240],yaw:162,zoom:2.56},
