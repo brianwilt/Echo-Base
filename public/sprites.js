@@ -1,7 +1,7 @@
-import {layoutCables, cableRide} from './lift-spacing.js?v=122';
-import {deerValley} from './resort.js?v=122';
-import {createCameos, defineCameos} from './cameos.js?v=122';
-import {defineNightSprites, nightWalkers} from './night.js?v=122';
+import {layoutCables, cableRide} from './lift-spacing.js?v=123';
+import {deerValley} from './resort.js?v=123';
+import {createCameos, defineCameos} from './cameos.js?v=123';
+import {defineNightSprites, nightWalkers} from './night.js?v=123';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];

@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=122';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=122';
-import {installSky, snowbowlSunlight} from './night.js?v=122';
+} from './resort.js?v=123';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=123';
+import {installSky, snowbowlSunlight} from './night.js?v=123';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -728,7 +728,7 @@ function renderForecast() {
   const days = forecast?.[forecastSide] ?? forecast?.days ?? [];
   const nwsUrl = largeMap ? forecast?.[forecastSide + 'Nws'] : forecast?.windChillSourceUrl;
   sources.append(sourceLink(largeMap ? resortName : 'OpenSnow', forecast?.sourceUrl ?? (largeMap ? forecastUrl : openSnowUrl)));
-  if (nwsUrl && days.some(day => day.skiHours?.length)) {
+  if (nwsUrl && days.some(day => !day.extended && day.skiHours?.some(hour => !hour?.model && hour?.temperature != null))) {
     const nws = sourceLink('NWS', nwsUrl);
     nws.title = 'National Weather Service ski-hours temperatures and wind chill';
     sources.append(nws);
@@ -760,6 +760,9 @@ function renderForecast() {
   const from = 'Source updated ' + clock(forecast.updatedAt);
   const state = !navigator.onLine ? 'Offline · saved forecast' : forecastMode !== 'live' ? 'Saved forecast' : '';
   freshness.textContent = state ? state + ' · ' + from : from;
+  if (days.some(day => day.skiHours?.some(hour => hour?.model))) {
+    freshness.append(element('br'), 'Hourly gaps filled by ', sourceLink('Open-Meteo', 'https://open-meteo.com/'));
+  }
   panel.append(freshness);
   const dateParts = new Intl.DateTimeFormat('en-US', {
     timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -767,8 +770,17 @@ function renderForecast() {
   const {year, month, day: dayOfMonth} = Object.fromEntries(dateParts.map(({type, value}) => [type, value]));
   const today = `${year}-${month}-${dayOfMonth}`;
   const forecastByDate = new Map(days.map(day => [day.date, day]));
+  const firstExtended = days.find(day => day.extended && day.date >= today);
   for (const day of days) {
     if (day.date < today) continue;
+    if (day === firstExtended) {
+      const heading = element('div', 'forecast-heading');
+      heading.append(element('h3', '', 'Extended outlook'), sourceLink('Open-Meteo', 'https://open-meteo.com/'));
+      const saved = state || forecast[forecastSide + 'OutlookSaved'];
+      const stamp = forecast[forecastSide + 'OutlookAt'];
+      const checked = stamp ? (saved ? 'Saved ' : 'Checked ') + clock(stamp) + ' · ' : '';
+      panel.append(heading, element('p', 'forecast-freshness', checked + 'Lower confidence this far out'));
+    }
     const date = new Date(day.date + 'T12:00:00Z');
     const dateText = date.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: zone});
     const isToday = day.date === today;
@@ -790,7 +802,7 @@ function renderForecast() {
       card.append(weather);
     }
     const previousDate = new Date(date.valueOf() - 86_400_000).toISOString().slice(0, 10);
-    const priorNight = day.overnight ?? forecastByDate.get(previousDate)?.nightSnow;
+    const priorNight = day.extended ? day.modelOvernight : day.overnight ?? forecastByDate.get(previousDate)?.nightSnow;
     const reported = forecast.reportedSnow;
     const reportedToday = isToday && reported?.updatedAt?.slice(0, 10) === day.date && reported.values?.last24;
     if (reportedToday && !(snowInTenths(priorNight) && snowInTenths(day.daySnow))) {

@@ -12,6 +12,7 @@ from urllib.request import urlopen
 
 import parkcity
 import deervalley
+from outlook import extend_forecast
 from snowbowl import ARIZONA, forecast, report
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -108,6 +109,8 @@ def collect(destination, name, base):
         if not previous:
             return False
         data = {**previous, "stale": True}
+    if kind == "forecast" and not data.get("stale"):
+        extend_forecast(data, previous or {}, parkcity.UTAH if resort else ARIZONA)
     filename = destination / f"{name}.json"
     filename.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{name}: {data['fetchedAt']}" + (" (saved)" if data.get("stale") else ""))

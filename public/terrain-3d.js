@@ -1,10 +1,10 @@
-import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=122';
-import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=122';
+import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=123';
+import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=123';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=122';
+import {batchSize,scenery} from './scenery.js?v=123';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
