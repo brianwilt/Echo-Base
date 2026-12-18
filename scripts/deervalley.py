@@ -1,12 +1,8 @@
 """Read the public Deer Valley Mountain Report used on the resort website."""
 from datetime import datetime
-from functools import lru_cache
-import json
 import re
-from threading import Lock
-from urllib.parse import urlencode
-from urllib.request import urlopen
 
+import mtnfeed
 from parkcity import UTAH, inches, weather_alerts
 from snowbowl import MISSING_HOUR, nws_ski_hours, retain_today
 
@@ -14,26 +10,10 @@ URL = "https://www.deervalley.com/explore-the-mountain/mountain-report"
 GRADES = {"GreenCircle": "green", "BlueSquare": "blue", "BlueBlueSquare": "blue",
           "BlackDiamond": "black", "DoubleBlackDiamond": "expert"}
 CAPACITY = {"Double": 2, "Triple Chair": 3, "Quad Chair": 4, "High-Speed Quad": 4, "High-Speed 6 Chair": 6}
-_lock = Lock()
-
-
-@lru_cache(maxsize=1)
-def _load():
-    # Follow the public widget configuration at build time. Never publish the
-    # widget configuration, request URL, or raw upstream payload.
-    try:
-        with urlopen("https://v4.mtnfeed.com/resorts/deer-valley.json", timeout=12) as response:
-            widget = json.load(response)
-        query = urlencode({"bearer_token": widget["bearerToken"], "resortId[]": widget["resortIds"][0]})
-        with urlopen("https://mtnpowder.com/feed/v3.json?" + query, timeout=16) as response:
-            return next(r for r in json.load(response)["Resorts"] if r["Name"] == "Deer Valley")
-    except Exception:
-        raise ValueError("Deer Valley mountain report unavailable") from None
 
 
 def feed():
-    with _lock:
-        return _load()
+    return mtnfeed.feed("deer-valley", "Deer Valley")
 
 
 def report(previous=None):

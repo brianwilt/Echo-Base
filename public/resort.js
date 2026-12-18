@@ -13,7 +13,68 @@ const snowmass = 'https://www.aspensnowmass.com/four-mountains/snowmass';
 const snowbasin = 'https://www.snowbasin.com/the-mountain';
 const northstar = 'https://www.northstarcalifornia.com';
 const purgatory = 'https://www.purgatory.ski/mountain';
+const palisades = 'https://www.palisadestahoe.com/mountain-information/';
+const telluride = 'https://tellurideskiresort.com/';
+const snowbird = 'https://www.snowbird.com/the-mountain/';
+const birdCam = 'https://manage.hdrelay.com/snapshot/';
 const additions = {
+  palisades: {
+    name:'Palisades Tahoe', state:'California', origin:[-120.247,39.177], metres:86300,
+    report:palisades+'mountain-report', camera:palisades+'webcams', parking:palisades+'parking-and-road-conditions',
+    map:palisades+'trail-maps', parks:'https://www.palisadestahoe.com/footer/safety/terrain-parks',
+    roads:['Caltrans','https://quickmap.dot.ca.gov/'], meadow:'Shooting Star', patrol:['Mountain Run','Gold Coast','Alpine Bowl'],
+    presets:{
+      mountain:view('Palisades',253,-695,1440,2.43), all:{name:'Both',yaw:235},
+      alpine:view('Alpine',190,693,-2375,1.93), granite:view('Granite',170,-2300,2200,3.4),
+    },
+    landmarks:[lodge('Olympic Valley',1030,2170),lodge('High Camp',-1222,2042),lodge('Alpine Lodge',725,-1430),
+      lodge('Gold Coast',-1540,1340),peak('Granite Chief',-3450,2359,9006),peak('KT-22',414,681,8070),
+      peak('Ward Peak',82,-3180,8637),peak('Scott Peak',1678,-1910,8289),peak('Emigrant Peak',-2511,1712,8774)],
+    cameras:cameras([
+      ['funitel','Palisades Base','EMB_ZIGI00000147'],['aerialtram','High Camp','EMB_EIFC0000015B'],
+      ['siberiaexpress','Siberia','EMB_OBCE00000ECB'],['fareastexpress','Far East','EMB_EMST000001C4'],
+      ['summitexpress','Alpine Peak','EMB_VPAY0000014C'],['race','Alpine Race','EMB_KIYV000003C2'],
+      ['chalet','Alpine Chalet','EMB_FPOI000010AB'],
+    ]),
+  },
+  telluride: {
+    name:'Telluride', state:'Colorado', origin:[-107.845,37.914], metres:87900,
+    report:telluride+'snow-report/', camera:telluride+'webcams/', parking:telluride+'travel/#Parking',
+    map:telluride+'mountain/#TRAIL%20MAPS', parks:telluride+'mountain/#TRAIL%20MAPS',
+    roads:['COtrip','https://www.cotrip.org/'], meadow:'Meadows – North', patrol:['Village Bypass','Misty Maiden – Upper','Double Cabin (Lower)'],
+    presets:{
+      mountain:view('Village',164,500,865,1.77), all:{name:'Resort',yaw:173},
+      town:view('Town',204,1940,1510,2.85), gold:view('Gold Hill',150,1120,-1360,2.38),
+    },
+    landmarks:[lodge('Mountain Village',-45,2462),lodge('Gorrono Ranch',495,1590),lodge('San Sophia',1054,1923),
+      lodge('Telluride',2728,2447),lodge('Big Billie’s',-999,2820),peak('Gold Hill',1969,-1650,12515),
+      peak('Bald Mountain',-153,-1930),area('Revelation Bowl',2160,-1400),area('Prospect Bowl',468,-1640)],
+    cameras:cameras([
+      ['villageexpress','Mountain Village','https://g1.ipcamlive.com/player/snapshot.php?alias=plazacam'],
+      ['plungelift','See Forever','https://g1.ipcamlive.com/player/snapshot.php?alias=jointpoint'],
+      ['stake','Pow Cam','powcam'],
+    ]),
+  },
+  snowbird: {
+    name:'Snowbird', state:'Utah', origin:[-111.651,40.569], metres:84700,
+    report:snowbird+'mountain-report/lift-trail-report/', camera:snowbird+'webcams/view-all-webcams/',
+    parking:snowbird+'parking/parking-overview/', map:snowbird+'maps/winter-trail-map/', parks:snowbird+'maps/winter-trail-map/',
+    meadow:'Chickadee', patrol:['Rothman Way','Middle Emma','Lower Bassackwards'],
+    presets:{
+      mountain:view('Tram',165,-112,267,2.45), all:{name:'Resort',yaw:158},
+      gad:view('Gad',151,-963,136,3.12), mineral:view('Mineral',328,1060,-1320,3.25),
+    },
+    landmarks:[lodge('Snowbird Center',-453,1333),lodge('Creekside',-1380,1010),lodge('Mid-Gad',-575,-10),
+      peak('Hidden Peak',490,-882,11000),area('Mineral Basin',1100,-1450),area('Peruvian Gulch',328,340),area('Gad Valley',-904,335)],
+    cameras:cameras([
+      ['aerialtram','Tram Bullpen',birdCam+'61b2490be101c00b9c48374f'],
+      ['peruvian','Peruvian Gulch',birdCam+'544432bd-3910-4888-aa9f-14b6f51a7eb5'],
+      ['mineralbasin','Mineral Basin',birdCam+'5780754f-8da1-4223-ab8a-6755d84cbc10'],
+      ['littlecloud','Little Cloud',birdCam+'db2a69c5-66e9-4c48-a713-919eaf191fc1'],
+      ['peak','Hidden Peak','https://backend.roundshot.com/cams/44cfff4ff2a218a1178dbb105d95846a/medium'],
+      ['stake','Snow Stake',birdCam+'8611e276-7ee5-42c0-b8cd-d9e1890e1cd4'],
+    ]),
+  },
   snowmass: {
     name:'Snowmass', state:'Colorado', origin:[-106.962,39.190], metres:86400,
     report:snowmass+'/snow-and-grooming-report', camera:snowmass+'/mountain-cams',
@@ -188,7 +249,7 @@ if (chosen && chosen === resort) {
 }
 export const assetRoot = './assets/' + (largeMap ? resort + '/' : '');
 // B.C. moved to permanent UTC−7 in March 2026. Older WebKit still falls back in November.
-export const zone = resort === 'northstar' ? 'America/Los_Angeles' : whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix';
+export const zone = resort === 'northstar' || resort === 'palisades' ? 'America/Los_Angeles' : whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix';
 export const state = config?.state ?? (vail ? 'Colorado' : largeMap ? 'Utah' : 'Arizona');
 export const origin = config?.origin ?? (vail ? [-106.351,39.603] : deerValley ? [-111.484,40.615] :
   parkCity ? [-111.549,40.654] : [-111.696,35.331]);

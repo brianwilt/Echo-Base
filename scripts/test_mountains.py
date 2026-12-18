@@ -44,6 +44,46 @@ class MountainTests(TestCase):
                 self.assertTrue(all(row['status'] == 'open' for row in report['trails'] if row['groomed']))
                 self.assertGreater(len(routes['trails']), len(report['trails']) * .85)
 
+    def test_palisades_two_sides_and_mid_station(self):
+        def area(name, status):
+            run = dict(Name='Sun Bowl', StatusEnglish=status, TrailIcon='BlueSquare', Grooming='First Shift')
+            return dict(Name=name, Trails=[run], Lifts=[])
+
+        alpine = area('Summit Peak', 'closed')
+        alpine['Lifts'].append(dict(Name='Treeline Cirque', StatusEnglish='Open to Mid Station Only',
+                                    LiftType='High-Speed Quad'))
+        data = mountains.palisades(dict(MountainAreas=[area('Headwall', 'open'), alpine], SnowReport={}))
+        self.assertEqual([(t['name'], t['groomed']) for t in data['trails']],
+                         [('Sun Bowl (Palisades)', True), ('Sun Bowl (Alpine)', False)])
+        self.assertTrue(data['lifts'][0]['midOnly'])
+        self.assertEqual(data['lifts'][0]['status'], 'open')
+
+    def test_snowbird_winter_report(self):
+        trails = """| Rothman Way | Lower Peruvian Gulch Trails | open | more_difficult | not_groomed |
+| Rothman Way | Peruvian Gulch | open | more_difficult | groomed |"""
+        lifts = "| Mineral Basin | Mineral Basin | expected | quad | N/A | 9 am - 3:30 pm | N/A |"
+        result = mountains.snowbird(trails, lifts, '')
+        self.assertEqual(len(result['trails']), 1)
+        self.assertTrue(result['trails'][0]['groomed'])
+        self.assertEqual(result['lifts'][0]['status'], 'expected')
+        self.assertEqual(result['lifts'][0]['closes'], '15:30')
+        snow = mountains.measured_snow('snowbird', '24 Hour Total: 0\nBase Depth: 55')
+        self.assertEqual(snow['values'], {'last24': '0″', 'base': '55″'})
+
+    def test_telluride_distinct_sections(self):
+        html = """<tr><td><span class="tsr-report-app-icon-open"></span></td>
+<td>Chondola</td><td>Meadows</td><td>9:00am - 4:00pm</td></tr>
+<div class="tsr-report-app-trail-list-lift"><h4>Village Express</h4>
+<p class="tsr-report-app-trail-list-trail" data-level="advanced_intermediate"
+ data-closed="0" data-hold="0" data-groomed="1">Run &#8211; Upper</p>
+<p class="tsr-report-app-trail-list-trail" data-level="intermediate"
+ data-closed="1" data-hold="0" data-groomed="1">Run &#8211; Lower</p></div>"""
+        data = mountains.telluride(html)
+        self.assertEqual(data['lifts'][0]['liftType'], 'gondola')
+        self.assertTrue(data['trails'][0]['doubleBlue'])
+        self.assertEqual([(t['name'], t['groomed']) for t in data['trails']],
+                         [('Run – Upper', True), ('Run – Lower', False)])
+
     def test_jackson_grooming_and_missing_status(self):
         rows = {str(i): dict(name=str(i), trailLevel='DOUBLE_BLUE_SQUARE', openingStatus=s,
                              groomingStatus='Groomed PM') for i, s in enumerate(['OPEN', 'CLOSED', None])}
@@ -81,6 +121,9 @@ class MountainTests(TestCase):
                 self.assertTrue((ROOT / "public/assets" / (badge + ".svg")).is_file())
                 resorts[name] = state, badge
         self.assertEqual(set(resorts), set(mountains.POINTS) | {"park-city", "vail", "deer-valley", "snowbowl"})
+        self.assertEqual(resorts["palisades"], ("California", "ikon"))
+        self.assertEqual(resorts["telluride"], ("Colorado", "epic"))
+        self.assertEqual(resorts["snowbird"], ("Utah", "ikon"))
         self.assertEqual(resorts["northstar"], ("California", "epic"))
         self.assertEqual(resorts["snowmass"], ("Colorado", "ikon"))
         self.assertEqual(resorts["snowbasin"], ("Utah", "ikon"))

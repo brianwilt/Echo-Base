@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=126';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=126';
-import {installSky, snowbowlSunlight} from './night.js?v=126';
+} from './resort.js?v=127';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=127';
+import {installSky, snowbowlSunlight} from './night.js?v=127';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -59,7 +59,7 @@ layers.addEventListener('keydown', event => {
 });
 const resortToggle = $('#resort-toggle');
 const resortDialog = $('#resort-dialog');
-resortToggle.textContent = resort === 'northstar' ? 'Northstar' : resortName;
+resortToggle.textContent = resort === 'northstar' ? 'Northstar' : resort === 'palisades' ? 'Palisades' : resortName;
 resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
 resortDialog.addEventListener('click', event => {
   if (event.target !== resortDialog) return;
@@ -566,6 +566,7 @@ function renderListings(type, list, listingFilter) {
       if (row.dataset.key === gondolaLiftId) row.append(gondolaServiceBadges(current.status));
       else {
         const badge = stateBadge(current.status);
+        if (current.midOnly) badge.textContent = 'Mid-station only';
         if (waitText(current)) {
           badge.textContent = waitText(current) + ' wait';
           badge.title = 'Reported ' + clock(report.fetchedAt);
@@ -1308,8 +1309,9 @@ function updateLayers() {
       const isLift = type === 'lifts';
       const held = isLift && status.status === 'on-hold';
       const isClosed = status.status === 'closed' || status.status === 'unknown' ||
-        (isLift && (status.status === 'delayed' || (whistler && !status.status)));
+        (isLift && (status.status === 'delayed' || status.status === 'expected' || (whistler && !status.status)));
       group.classList.toggle('is-held', held);
+      group.classList.toggle('mid-only', Boolean(isLift && status.midOnly));
       const hidden = isLift ? liftsHidden || (mapFilter !== 'all' && isClosed) : !matchesMapFilter(status);
       baseMarker?.classList.toggle('hidden', hidden);
       const labelHidden = hidden || (type === 'trails' && !$('#layer-labels').checked);
@@ -1388,11 +1390,12 @@ function cameraVideoId(id) {
 }
 
 function liftCameraPlayer(camera, video) {
-  if (resort === 'jackson-hole' || resort === 'snowbasin' || resort === 'snowmass') {
+  const snapshot = (resort === 'snowbird' || resort === 'telluride') && video.startsWith('https://');
+  if (snapshot || resort === 'jackson-hole' || resort === 'snowbasin' || resort === 'snowmass') {
     const image = element('img', 'lift-camera');
     image.alt = camera.name + ' webcam snapshot';
     image.loading = 'lazy';
-    image.src = resort === 'snowbasin' ? 'https://img.hdrelay.com/frames/' + video + '/default/last.jpg'
+    image.src = snapshot ? video : resort === 'snowbasin' ? 'https://img.hdrelay.com/frames/' + video + '/default/last.jpg'
       : resort === 'snowmass' ? 'https://backend.roundshot.com/cams/' + video + '/medium'
       : 'https://cams.jacksonhole.com/webcam/' + video + '.jpg';
     return image;
@@ -1404,6 +1407,8 @@ function liftCameraPlayer(camera, video) {
   frame.allowFullscreen = true;
   if (largeMap) frame.loading = 'lazy';
   if (deerValley || resort === 'big-sky') frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
+  else if (resort === 'palisades') frame.src = 'https://relay.ozolio.com/pub.api?cmd=embed&oid='+video;
+  else if (resort === 'telluride') frame.src = 'https://g1.ipcamlive.com/player/player.php?alias='+video;
   else if (largeMap) frame.src = 'https://player.brownrice.com/embed/'+video;
   else frame.src = `https://www.youtube.com/embed/${video}?playsinline=1&rel=0&autoplay=1&mute=1`;
   return frame;
@@ -1522,6 +1527,7 @@ function openDetail() {
   const opening = base?.opening;
   const badge = status.inferredFromAccess || status.inferredFromLift ? element('span', 'state closed', 'Likely closed')
     : stateBadge(base?.status ?? status.status ?? (item.zone && report ? 'status unlisted' : undefined));
+  if (status.midOnly) badge.textContent = 'Mid-station only';
   if (opening) badge.textContent = 'Opens ' + opening;
   const statusDisplay = type === 'lifts' && key(item.name) === gondolaLiftId
     ? gondolaServiceBadges(base?.status ?? status.status, {showUnlisted: true, opening}) : badge;

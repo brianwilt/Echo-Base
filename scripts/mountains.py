@@ -5,6 +5,8 @@ import json
 import re
 from zoneinfo import ZoneInfo
 
+import deervalley
+import mtnfeed
 import snowbowl
 import outlook
 import parkcity
@@ -12,7 +14,12 @@ from snowbowl import retain_today
 
 BASIN = "https://www.snowbasin.com/the-mountain/mountain-report/"
 PURGATORY = "https://www.purgatory.ski/mountain/weather-conditions-webcams/"
+TELLURIDE = "https://tellurideskiresort.com/snow-report/"
+SNOWBIRD = "https://api.snowbird.com/api/v1/dor/agent-friendly/"
 POINTS = {
+    "telluride": (37.921, -107.842),
+    "snowbird": (40.571, -111.652),
+    "palisades": (39.19, -120.265),
     "snowmass": (39.191, -106.96),
     "snowbasin": (41.207, -111.87),
     "northstar": (39.253, -120.135),
@@ -32,7 +39,7 @@ BIG_SKY = "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal
 
 
 def zone(resort):
-    if resort == "northstar":
+    if resort in ("northstar", "palisades"):
         return ZoneInfo("America/Los_Angeles")
     return ZoneInfo("Etc/GMT+7") if resort == "whistler-blackcomb" else parkcity.UTAH
 
@@ -69,7 +76,17 @@ def report(resort, previous=None):
         result["trails"] = list(unique.values())
         return result
 
-    if resort == "snowmass":
+    if resort == "snowbird":
+        try:
+            update = parkcity.page(SNOWBIRD + "snow-reports")
+        except Exception:
+            update = ""
+        result = snowbird(parkcity.page(SNOWBIRD + "trails"), parkcity.page(SNOWBIRD + "lifts"), update)
+    elif resort == "telluride":
+        result = telluride(parkcity.page(TELLURIDE))
+    elif resort == "palisades":
+        result = palisades(mtnfeed.feed("palisades-tahoe", "Palisades Tahoe"))
+    elif resort == "snowmass":
         result = snowmass(snowmass_feed("GroomingReport"), snowmass_feed("LiftStatus"))
     elif resort == "snowbasin":
         result = snowbasin(parkcity.page(BASIN))
@@ -92,6 +109,126 @@ def report(resort, previous=None):
                                lifts={key: lift["status"]}))
     result["alerts"] = alerts
     return result
+
+
+def snowbird(trail_text, lift_text, update):
+    grades = {"easiest": "green", "more_difficult": "blue", "most_difficult": "black", "extreme": "expert"}
+    trails, lifts = [], []
+
+    def rows(text):
+        for line in text.splitlines():
+            if line.startswith("| ") and not line.startswith("| Name |"):
+                yield [cell.strip() for cell in line.strip("|").split("|")]
+
+    for name, area, state, difficulty, grooming, *_ in rows(trail_text):
+        # The same feed includes a separate summer hiking/biking inventory,
+        # including a second Rothman Way without winter grooming.
+        if area.endswith(" Trails"):
+            continue
+        trails.append(dict(name=name, area=area, grade=grades[difficulty], status=status(state),
+                           groomed=status(state) == "open" and grooming == "groomed"))
+    for name, area, state, kind, rise, hours, *_ in rows(lift_text):
+        lift = dict(name=name, area=area, status=status(state),
+                    liftType={"carpet": "conveyor", "tram": "tram"}.get(kind, "chairlift"),
+                    capacity={"quad": 4, "double": 2}.get(kind))
+        end = re.search(r"(\d+)(?::(\d+))? pm$", hours)
+        if end:
+            lift["closes"] = f"{int(end[1]) % 12 + 12}:{end[2] or '00'}"
+        lifts.append(lift)
+    paragraphs = update.partition("Written Report Information:")[2].split("\n\n")
+    return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), trails=trails, lifts=lifts,
+                sourceUrl="https://www.snowbird.com/the-mountain/mountain-report/lift-trail-report/",
+                mountainUpdate=[clean(p) for p in paragraphs if len(clean(p)) > 30 and not p.strip().startswith("**")])
+
+
+def telluride(html):
+    grades = {"novice": "green", "advanced_novice": "green", "intermediate": "blue",
+              "advanced_intermediate": "blue", "expert": "black", "extreme": "expert"}
+    trails, lifts = [], []
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.S):
+        cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S)
+        if len(cells) < 4 or "tsr-report-app-icon-" not in cells[0]:
+            continue
+        name, area, hours = map(clean, cells[1:4])
+        kind = "gondola" if name == "Chondola" or "Gondola" in name else lift_type(name)
+        state = re.search(r"tsr-report-app-icon-([\w-]+)", cells[0])[1]
+        lift = dict(name=name, area=area, liftType=kind, status=status(state))
+        end = re.search(r"(\d+):(\d+)pm$", hours)
+        if end:
+            lift["closes"] = f"{int(end[1]) % 12 + 12}:{end[2]}"
+        lifts.append(lift)
+    sections = re.split(r'tsr-report-app-trail-list-lift">\s*<h4>(.*?)</h4>', html, flags=re.S)
+    for area, section in zip(sections[1::2], sections[2::2]):
+        for attrs, content in re.findall(r'tsr-report-app-trail-list-trail"([^>]*)>(.*?)</p>', section, re.S):
+            info = dict(re.findall(r'data-(\w+)="([^"]*)"', attrs))
+            level, name = info["level"], clean(content)
+            state = "on-hold" if info["hold"] == "1" else "closed" if info["closed"] == "1" else "open"
+            park = name.startswith("Hoot Brown") or name == "Beginner Park"
+            trails.append(dict(name=name, area=clean(area), grade="park" if park else grades[level],
+                               doubleBlue=level == "advanced_intermediate", status=state,
+                               groomed=state == "open" and info["groomed"] == "1"))
+    return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), trails=trails, lifts=lifts,
+                sourceUrl=TELLURIDE, mountainUpdate=[])
+
+
+def measured_snow(resort, text):
+    if resort == "snowbird":
+        labels = dict(last24="24 Hour Total", last48="48 Hour Total", last7="7 Day Total",
+                      base="Base Depth", season="Season Total")
+        timestamp = re.search(r"Published Date: ([\d :-]+)", text)
+        fmt = "%Y-%m-%d %H:%M:%S"
+    else:
+        text = clean(text)
+        labels = dict(last24="Last 24 hours", last48="Last 48 hours", last7="Last 7 days",
+                      base="Snow depth", season="Season total")
+        timestamp = re.search(r"Last Updated: (\w+ \d+, \d+ at \d+:\d+[ap]m)", text, re.I)
+        fmt = "%B %d, %Y at %I:%M%p"
+    values = {}
+    for field, label in labels.items():
+        match = re.search(r"\b" + label + r":?\s+(\d+(?:\.\d+)?)", text, re.I)
+        if match:
+            values[field] = match[1] + "″"
+    if not values:
+        raise ValueError("Missing snow totals")
+    stamp = datetime.strptime(timestamp[1].strip(), fmt).replace(tzinfo=zone(resort)) if timestamp else None
+    return dict(values=values, updatedAt=stamp.isoformat() if stamp else None)
+
+
+def palisades(data):
+    """Keep both base areas and the two directions of the connector distinct."""
+    grades = {**deervalley.GRADES, "Park": "park"}
+    hardware = {"Tram": "tram", "Gondola": "gondola", "Funitel": "gondola", "Magic Carpet": "conveyor"}
+    duplicates = {"Sun Bowl", "Summer Road", "Yellow Trail", "High Traverse", "Rock Garden"}
+    trails, lifts = [], []
+    now = datetime.now(zone("palisades"))
+    for area in data["MountainAreas"]:
+        group = area["Name"]
+        alpine = group in ("Summit Peak", "Scott/Lakeview Peak", "Sherwood Bowl")
+        for row in area["Trails"]:
+            state = status(row["StatusEnglish"])
+            name = row["Name"].strip()
+            if name in duplicates:
+                name += " (Alpine)" if alpine else " (Palisades)"
+            trails.append(dict(name=name, area=group, grade=grades.get(row["TrailIcon"], "unknown"),
+                               status=state, groomed=state == "open" and
+                               row.get("Grooming") in ("Yes", "First Shift", "Second Shift")))
+        for row in area["Lifts"]:
+            state = status(row["StatusEnglish"])
+            kind = row["LiftType"]
+            lift = dict(name=row["Name"], area=group, status=state, liftType=hardware.get(kind, "chairlift"),
+                        capacity=deervalley.CAPACITY.get(kind))
+            if state == "open-to-mid-station-only":
+                lift.update(status="open", midOnly=True)
+            close = (row.get("Hours") or {}).get(now.strftime("%A"), {}).get("Close")
+            if re.fullmatch(r"\d{1,2}:\d{2} [AP]M", close or ""):
+                lift["closes"] = datetime.strptime(close, "%I:%M %p").strftime("%H:%M")
+            lifts.append(lift)
+    snow = data["SnowReport"]
+    updates = [clean(snow.get(k)) for k in ("Alert", "LiftNotification")]
+    updates.extend(clean(p) for p in re.split(r"</(?:p|div)>", (snow.get("Report") or "").split("<ul>")[0]))
+    return dict(fetchedAt=now.isoformat(), trails=trails, lifts=lifts,
+                mountainUpdate=[v for v in updates if v and v != "--"],
+                sourceUrl="https://www.palisadestahoe.com/mountain-information/mountain-report")
 
 
 def lift_type(name):
@@ -223,6 +360,16 @@ def big_sky(data):
 
 
 def snowfall(resort):
+    if resort in ("telluride", "snowbird"):
+        return measured_snow(resort, parkcity.page(TELLURIDE if resort == "telluride" else SNOWBIRD + "snow-reports"))
+    if resort == "palisades":
+        snow = mtnfeed.feed("palisades-tahoe", "Palisades Tahoe")["SnowReport"]
+        mid = snow["MidMountainArea"]
+        values = dict(last24=mid.get("Last24HoursIn"), last48=mid.get("Last48HoursIn"),
+                      last7=mid.get("Last7DaysIn"), base=mid.get("BaseIn"), season=snow.get("SeasonTotalIn"))
+        return dict(values={k: str(v) + "″" for k, v in values.items() if parkcity.inches(v)},
+                    conditions=clean(snow.get("BaseConditions")),
+                    updatedAt=datetime.fromisoformat(snow["LastUpdate"]).isoformat())
     if resort == "purgatory":
         url = "https://www.purgatory.ski/wp-content/uploads/sites/2/m-json/weather.json"
         return snowbowl.reported_snow(json.loads(parkcity.page(url)))
