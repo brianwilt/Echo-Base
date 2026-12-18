@@ -1,10 +1,10 @@
-import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=127';
-import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=127';
+import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=128';
+import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=128';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=127';
+import {batchSize,scenery} from './scenery.js?v=128';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -75,8 +75,8 @@ void main() {
   vec3 photo = mix(wide, texture(local, uv).rgb, smoothstep(.0,.07,min(edge.x,edge.y)));
   // Estimate open ground from NAIP reflectance. Preserve detail in the canopy.
   float level = dot(photo,vec3(.48,.4,.12));
-  // The Snowbird flight captured snow cover even in the lower forest.
-  ${resort === "snowbird" ? "level = smoothstep(.22,.98,level)*.64;" : ""}
+  // The Little Cottonwood Canyon flight captured snow cover even in the lower forest.
+  ${resort === "snowbird" || resort === "alta" ? "level = smoothstep(.22,.98,level)*.64;" : ""}
   float snow = smoothstep(.235,.45,level + .5*(photo.r-photo.g));
   snow = max(snow, smoothstep(3440.,3610.,ground.z)*.94);
   vec3 trees = mix(vec3(.022,.105,.175),vec3(.32,.53,.56),level*2.85);

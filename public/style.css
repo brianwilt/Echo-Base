@@ -343,7 +343,6 @@ img.lift-camera{object-fit:contain}
 .resort-lifts{font-weight:750}
 .resort-lifts span,.resort-base{color:var(--muted);font-weight:500}
 .resort-snow{color:#116795;font-weight:650}
-#resort-choice .stats-saved .resort-name::after{content:" · Saved";font-size:11px;color:var(--muted)}
 #snow-source{text-align:center;color:var(--muted);font-size:11px;padding:8px 0 12px;border-top:1px solid var(--line)}
 @media(max-width:419px){
   #resort-dialog{--edge:12px;--stats-grid:31px minmax(0,1fr) 48px 69px 39px}

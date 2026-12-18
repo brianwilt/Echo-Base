@@ -116,6 +116,12 @@ def collect(destination, name, base):
         if not previous:
             return False
         data = {**previous, "stale": True}
+    if kind == "report":
+        zone = mountains.zone(resort) if resort else ARIZONA
+        packaged = None
+        if resort and "operatedLifts" not in (previous or {}):
+            packaged = json.loads((SOURCE / "scripts" / (resort + "-saved") / "report.json").read_text())
+        remember_lifts(data, previous, zone, packaged)
     if kind == "forecast" and resort not in mountains.POINTS and not data.get("stale"):
         extend_forecast(data, previous or {}, parkcity.UTAH if resort else ARIZONA)
     filename = destination / f"{name}.json"
@@ -124,21 +130,49 @@ def collect(destination, name, base):
     return True
 
 
-def resort_stats(operations, weather, now):
-    """Summarize actual operations, including unexpired holds, without day preview."""
+def open_lift_names(operations, at):
+    """Count only confirmed openings, respecting overrides at observation time."""
     alerts = [a for a in operations.get("alerts") or []
-              if not a.get("expiresAt") or datetime.fromisoformat(a["expiresAt"]) > now]
-
-    def is_open(lift):
+              if not a.get("expiresAt") or datetime.fromisoformat(a["expiresAt"]) > at]
+    names = set()
+    for lift in operations["lifts"]:
         if lift.get("status") == "closed":
-            return False
+            continue
         key = re.sub("[^a-z0-9]", "", lift["name"].lower())
         override = next((a["lifts"][key] for a in alerts if (a.get("lifts") or {}).get(key)), None)
-        return (override or lift.get("status")) == "open"
+        if (override or lift.get("status")) == "open":
+            names.add(lift["name"])
+    return names
 
+
+def remember_lifts(report, previous, zone, packaged=None):
+    """Accumulate distinct lifts for the picker without changing live statuses."""
+    stamp = datetime.fromisoformat(report["fetchedAt"]).astimezone(zone)
+    names = open_lift_names(report, stamp)
+    names.update(report.get("operatedLifts", []))
+    # The prior publication carries the running set. On migration or first
+    # install, the preview and packaged report can supply earlier observations.
+    for source in (previous, report.get("skiDay"), (previous or {}).get("skiDay"), packaged):
+        if not source or not source.get("fetchedAt"):
+            continue
+        observed = datetime.fromisoformat(source["fetchedAt"]).astimezone(zone)
+        if observed.date() == stamp.date() and observed <= stamp:
+            names.update(source.get("operatedLifts", []))
+            names.update(open_lift_names(source, observed))
+    report["operatedLifts"] = sorted(names.intersection(lift["name"] for lift in report["lifts"]))
+
+
+def resort_stats(operations, weather, now, zone=None):
+    """Summarize the ski day. Live lift rows remain separate on the map."""
     lifts = operations["lifts"]
+    operated = operations.get("operatedLifts")
+    if operated is None:
+        operated = open_lift_names(operations, now)
+    count = len(operated)
+    if zone and datetime.fromisoformat(operations["fetchedAt"]).astimezone(zone).date() < now.astimezone(zone).date():
+        count = None  # A failed refresh must not describe yesterday’s lifts as today’s.
     totals = (weather.get("reportedSnow") or {}).get("values") or {}
-    return dict(open=sum(map(is_open, lifts)), total=len(lifts), base=totals.get("base"),
+    return dict(open=count, total=len(lifts), base=totals.get("base"),
                 last24=totals.get("last24"), last7=totals.get("last7"), modelSnow5d=weather.get("modelSnow5d"),
                 stale=bool(operations.get("stale") or weather.get("stale")))
 
@@ -180,7 +214,8 @@ def main():
     for resort in ("snowbowl", *resorts):
         folder = destination if resort == "snowbowl" else destination / resort
         rows[resort] = resort_stats(json.loads((folder / "report.json").read_text()),
-                                    json.loads((folder / "forecast.json").read_text()), built_at)
+                                    json.loads((folder / "forecast.json").read_text()), built_at,
+                                    ARIZONA if resort == "snowbowl" else mountains.zone(resort))
     summary = json.dumps(dict(fetchedAt=built_at.isoformat(), resorts=rows), separators=(",", ":"))
     (destination / "resorts.json").write_text(summary, encoding="utf-8")
     html = html.replace('id="resort-snapshot">{}', 'id="resort-snapshot">' + summary.replace("<", r"\u003c"))

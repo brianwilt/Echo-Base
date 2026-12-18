@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=127';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=127';
-import {installSky, snowbowlSunlight} from './night.js?v=127';
+} from './resort.js?v=128';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=128';
+import {installSky, snowbowlSunlight} from './night.js?v=128';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -69,7 +69,7 @@ resortDialog.addEventListener('click', event => {
 });
 const resortRows = $$('#resort-choice button');
 const snowPeriod = $('#snow-period');
-const statsKey = 'echo-resort-summary';
+const statsKey = 'echo-resort-summary-day';
 let stats = JSON.parse($('#resort-snapshot').textContent);
 const cachedStats = readStored(statsKey);
 if (cachedStats?.resorts && snapshotTime(cachedStats) > snapshotTime(stats)) stats = cachedStats;
@@ -106,7 +106,7 @@ function renderResortStats() {
   const stamp = $('#resort-stamp');
   const offline = !navigator.onLine;
   const old = summaryUnavailable || offline || snapshotMode(stats) === 'saved';
-  stamp.textContent = old && stats.fetchedAt ? (offline ? 'Offline · ' : 'Saved · ') + clock(stats.fetchedAt) : '';
+  stamp.textContent = old && stats.fetchedAt ? (offline ? 'Offline · ' : 'Updated · ') + clock(stats.fetchedAt) : '';
   for (const button of resortRows) {
     const row = stats.resorts?.[button.value];
     const lift = button.querySelector('.resort-lifts');
@@ -117,11 +117,10 @@ function renderResortStats() {
     if (liftsKnown) lift.append(element('span', '', '/' + row.total));
     snow.textContent = snowAmount(row?.[period.value]);
     base.textContent = snowAmount(row?.base);
-    button.classList.toggle('stats-saved', !!row?.stale);
     const name = button.querySelector('.resort-name').textContent;
-    const lifts = liftsKnown ? row.open + ' of ' + row.total + ' lifts open' : 'Lifts unavailable';
+    const lifts = liftsKnown ? row.open + ' of ' + row.total + ' lifts reported open during the ski day' : 'Lifts unavailable';
     button.setAttribute('aria-label', [name, button.querySelector('img').alt,
-      row?.stale ? 'Saved report' : '', lifts, period.text + ' ' + snow.textContent, 'Base ' + base.textContent]
+      lifts, period.text + ' ' + snow.textContent, 'Base ' + base.textContent]
       .filter(Boolean).join(', '));
   }
 }
@@ -520,7 +519,7 @@ function renderListings(type, list, listingFilter) {
   const area = $('#area-filter').value;
   const displayed = catalogItems(type).filter(item => {
     const status = statusFor(item, type);
-    if (area && area !== (status.area ?? item.area)) return false;
+    if (area && area !== (status.area ?? item.area) && !(status.areas ?? item.areas)?.includes(area)) return false;
     if (listingFilter === 'all') return true;
     if (listingFilter === 'groomed') return status.groomed;
     return status.status === listingFilter;
@@ -1390,7 +1389,7 @@ function cameraVideoId(id) {
 }
 
 function liftCameraPlayer(camera, video) {
-  const snapshot = (resort === 'snowbird' || resort === 'telluride') && video.startsWith('https://');
+  const snapshot = (resort === 'snowbird' || resort === 'telluride' || resort === 'alta') && video.startsWith('https://');
   if (snapshot || resort === 'jackson-hole' || resort === 'snowbasin' || resort === 'snowmass') {
     const image = element('img', 'lift-camera');
     image.alt = camera.name + ' webcam snapshot';
@@ -1541,7 +1540,7 @@ function openDetail() {
   body.replaceChildren(meta);
   showElevation(body, type, item.name);
   if (largeMap) {
-    if (status.area || item.area) body.append(element('p','',status.area ?? item.area));
+    if (status.area || item.area) body.append(element('p','',status.areas?.join(' · ') ?? status.area ?? item.area));
     if (!features[type].has(key(item.name))) {
       body.append(element('p','','Location unavailable on this map.'), sourceLink('Official trail map',trailMapUrl));
     }

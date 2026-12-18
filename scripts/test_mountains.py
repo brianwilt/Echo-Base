@@ -159,3 +159,17 @@ class MountainTests(TestCase):
             <li class="m-terrain-status-open"><h3>Horns</h3></li>""")
         self.assertEqual([r["grade"] for r in data["trails"]], ["blue", "expert", "park"])
         self.assertTrue(data["trails"][0]["doubleBlue"])
+
+    def test_alta_shared_run_and_closed_groomer(self):
+        shared = dict(id=12, name="Meadow", difficulty="blue", open=True, groomed=True)
+        closed = dict(id=13, name="Other", difficulty="blue", open=False, groomed=True, status="Groomed")
+        lifts = [dict(name="Collins", open=True, runs=[shared]),
+                 dict(name="Wildcat", open=False, runs=[shared, closed])]
+        gates = [dict(name="Sugarloaf Pass", open=True), dict(name="Keyhole", open=False)]
+        data = mountains.alta(dict(liftStatus=dict(lifts=lifts, accessGates=gates)))
+        self.assertEqual(len(data["trails"]), 2)
+        self.assertEqual(data["trails"][0]["areas"], ["Collins", "Wildcat"])
+        self.assertEqual(data["trails"][1]["status"], "closed")
+        self.assertFalse(data["trails"][1]["groomed"])
+        self.assertIn("Sugarloaf Pass", data["mountainUpdate"][0])
+        self.assertNotIn("Keyhole", data["mountainUpdate"][0])

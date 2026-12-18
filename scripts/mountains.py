@@ -16,7 +16,9 @@ BASIN = "https://www.snowbasin.com/the-mountain/mountain-report/"
 PURGATORY = "https://www.purgatory.ski/mountain/weather-conditions-webcams/"
 TELLURIDE = "https://tellurideskiresort.com/snow-report/"
 SNOWBIRD = "https://api.snowbird.com/api/v1/dor/agent-friendly/"
+ALTA = "https://www.alta.com/"
 POINTS = {
+    "alta": (40.581, -111.626),
     "telluride": (37.921, -107.842),
     "snowbird": (40.571, -111.652),
     "palisades": (39.19, -120.265),
@@ -76,7 +78,9 @@ def report(resort, previous=None):
         result["trails"] = list(unique.values())
         return result
 
-    if resort == "snowbird":
+    if resort == "alta":
+        result = alta(alta_data("lift-terrain-status"))
+    elif resort == "snowbird":
         try:
             update = parkcity.page(SNOWBIRD + "snow-reports")
         except Exception:
@@ -109,6 +113,56 @@ def report(resort, previous=None):
                                lifts={key: lift["status"]}))
     result["alerts"] = alerts
     return result
+
+
+def alta_data(page):
+    html = parkcity.page(ALTA + page)
+    start = re.search(r"window\.Alta\s*=\s*", html)
+    if not start:
+        raise ValueError("Missing Alta report")
+    return json.JSONDecoder().raw_decode(html[start.end():])[0]
+
+
+def alta(data):
+    operations = data["liftStatus"]
+    lifts, runs, updates = [], {}, []
+    for lift in operations["lifts"]:
+        name = lift["name"]
+        lifts.append(dict(name=name, area=name, liftType="chairlift", capacity=lift.get("capacity"),
+                          status="open" if lift["open"] else "closed", closes=lift.get("closing_at")))
+        if lift.get("notes"):
+            updates.append(name + " · " + clean(lift["notes"]))
+        for run in lift["runs"]:
+            # Shared runs occur under multiple lifts. The "Groomed" label
+            # can persist even while open is false.
+            entry = runs.setdefault(run["id"], dict(
+                name=run["name"], grade=run["difficulty"], area=name, areas=[],
+                status="open" if run["open"] else "closed", groomed=bool(run["open"] and run["groomed"])))
+            entry["areas"].append(name)
+    gates = operations.get("accessGates", [])
+    if gates:
+        opened = [g["name"] for g in gates if g["open"]]
+        updates.append("Gates to Snowbird · " + ("Open at " + ", ".join(opened) if opened else "All closed"))
+    for alert in data.get("alerts", []):
+        if alert.get("publishable") and alert.get("enabled") and alert.get("type") in ("road-status", "parking-status"):
+            updates.append(alert["name"] + " · " + clean(alert.get("message") or alert["status"]))
+    return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), trails=list(runs.values()), lifts=lifts,
+                sourceUrl=ALTA + "lift-terrain-status", mountainUpdate=updates)
+
+
+def alta_snow(data):
+    conditions = data["conditions"]
+    stamp = datetime.fromisoformat(conditions["dated_at"]).replace(tzinfo=parkcity.UTAH)
+    values = {key: f"{float(conditions[field]):g}″" for key, field in
+              (("last24", "last24"), ("base", "base_depth"), ("season", "year_to_date"))
+              if conditions.get(field) is not None}
+    history = {r["reported_at"]: float(r["new_snow"]) for r in data["weather"]["snowfall"]["history"]
+               if r.get("new_snow") is not None}
+    # The history is reported by completed local calendar day.
+    week = [(stamp.date() - timedelta(days=i)).isoformat() for i in range(1, 8)]
+    if all(day in history for day in week):
+        values["last7"] = f"{sum(history[day] for day in week):g}″"
+    return dict(values=values, updatedAt=stamp.isoformat())
 
 
 def snowbird(trail_text, lift_text, update):
@@ -360,6 +414,8 @@ def big_sky(data):
 
 
 def snowfall(resort):
+    if resort == "alta":
+        return alta_snow(alta_data("weather"))
     if resort in ("telluride", "snowbird"):
         return measured_snow(resort, parkcity.page(TELLURIDE if resort == "telluride" else SNOWBIRD + "snow-reports"))
     if resort == "palisades":

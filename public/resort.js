@@ -17,7 +17,31 @@ const palisades = 'https://www.palisadestahoe.com/mountain-information/';
 const telluride = 'https://tellurideskiresort.com/';
 const snowbird = 'https://www.snowbird.com/the-mountain/';
 const birdCam = 'https://manage.hdrelay.com/snapshot/';
+const alta = 'https://www.alta.com/';
+const altaCam = 'https://alta-webcams.sfo3.cdn.digitaloceanspaces.com/';
 const additions = {
+  alta: {
+    name:'Alta', state:'Utah', origin:[-111.625,40.578], metres:84700,
+    report:alta+'lift-terrain-status', camera:alta+'weather#mountain-cams', parking:alta+'getting-here/parking-info',
+    map:alta+'plan-your-trip#maps', parks:alta+'plan-your-trip#maps',
+    meadow:'Crooked Mile', patrol:['Mambo','Corkscrew','Home Run'],
+    presets:{
+      mountain:view('Collins',178,-684,170,2.88), all:{name:'Resort',yaw:180},
+      albion:view('Albion',158,418,578,3.36), supreme:view('Supreme',125,1167,-220,3.6),
+    },
+    landmarks:[lodge('Wildcat Base',-1110,1137),lodge('Albion Base',-311,1355),lodge('Alf’s Restaurant',421,180),
+      lodge('Watson Shelter',-1100,380),peak('Mount Baldy',-1134,-1117,11068),
+      peak('Sugarloaf Peak',7,-1351,11051),peak('Devil’s Castle',1015,-1409,10920),
+      area('Supreme Bowl',1400,-365)],
+    cameras:cameras([
+      ['sunnyside','Albion Basin','https://app.prismcam.com/public/helpers/realtime_preview.php?c=65&s=720'],
+      ['collins','Mount Baldy','https://app.prismcam.com/public/helpers/realtime_preview.php?c=88&s=720'],
+      ['stake','Collins Snow Stake',altaCam+'Collins_Snow_Stake.jpg'],
+      ['wildcat','High Rustler',altaCam+'Highrustler.jpg'],['sugarloaf','Sugarloaf Peak',altaCam+'sugar_peak.jpg'],
+      ['greeley','East Greeley',altaCam+'Greeley.jpg'],['superior','Mount Superior',altaCam+'Superior.jpg'],
+      ['valley','Salt Lake Valley',altaCam+'collins_dtc.jpg'],
+    ]),
+  },
   palisades: {
     name:'Palisades Tahoe', state:'California', origin:[-120.247,39.177], metres:86300,
     report:palisades+'mountain-report', camera:palisades+'webcams', parking:palisades+'parking-and-road-conditions',

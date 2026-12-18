@@ -1,7 +1,8 @@
-import {layoutCables, cableRide} from './lift-spacing.js?v=127';
-import {deerValley} from './resort.js?v=127';
-import {createCameos, defineCameos} from './cameos.js?v=127';
-import {defineNightSprites, nightWalkers} from './night.js?v=127';
+import {layoutCables, cableRide} from './lift-spacing.js?v=128';
+import {resort} from './resort.js?v=128';
+import {createCameos, defineCameos} from './cameos.js?v=128';
+import {defineNightSprites, nightWalkers} from './night.js?v=128';
+const skiersOnly = resort === 'deer-valley' || resort === 'alta';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
 const clearings = [[628, 487], [846, 452], [583, 693], [607, 211]];
@@ -140,8 +141,8 @@ const styles = {
   ],
 };
 
-// Deer Valley is ski-only.
-if (deerValley) {
+// Alta and Deer Valley are ski-only.
+if (skiersOnly) {
   for (const [name, choices] of Object.entries(styles)) {
     styles[name] = choices.filter(choice=>!choice.poses.some(pose=>pose.includes('board')));
   }
@@ -319,8 +320,8 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
       phase:randomBetween(0,8), tempo:randomBetween(.8,1.25),
     }));
   }
-  const lodgeScenes = lodges.map(({name,guests,night})=>({name,guests:cast(deerValley ? guests.filter(spot=>spot[2]!=='board') : guests),night:cast(night)}));
-  const restingGroups = (deerValley ? [] : snowboardBreaks).flatMap(([name, spots]) => {
+  const lodgeScenes = lodges.map(({name,guests,night})=>({name,guests:cast(skiersOnly ? guests.filter(spot=>spot[2]!=='board') : guests),night:cast(night)}));
+  const restingGroups = (skiersOnly ? [] : snowboardBreaks).flatMap(([name, spots]) => {
     const feature = featureMaps.trails.get(name.toLowerCase().replace(/[^a-z0-9]/g, ''));
     if (!feature) return [];
     const firstPose = differentIndex(sittingPoses.length);
@@ -542,7 +543,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
         const palette = (Math.floor(route.phase * riderColors) + actor.slot * 3 + Math.floor(ride)) % riderColors;
         const edge = Math.min(progress, 1 - progress) * route.length;
         node.setAttribute('opacity', reducedMotion.matches ? 1 : ramp(edge, 0, 4));
-        const pose = role==='kid' ? 'pizza' : !deerValley && actor.slot%3===2 ? 'beginner-board' : 'cruise';
+        const pose = role==='kid' ? 'pizza' : !skiersOnly && actor.slot%3===2 ? 'beginner-board' : 'cruise';
         place(node, pose, point, point.dx < 0 ? -1 : 1, 0, palette);
       } else {
         // A common clock keeps new vehicles in step with the existing ones.
