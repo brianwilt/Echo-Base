@@ -1,10 +1,10 @@
 import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
-  landmarks, presets, parkCity, deerValley, vail,
-} from './resort.js?v=123';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=123';
-import {installSky, snowbowlSunlight} from './night.js?v=123';
+  landmarks, presets, parkCity, deerValley, vail, whistler, roads,
+} from './resort.js?v=124';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=124';
+import {installSky, snowbowlSunlight} from './night.js?v=124';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -64,13 +64,17 @@ window.addEventListener('pageshow', () => { resortPicker.value = resort; });
 let forecastSide = 'days';
 if (largeMap) {
   document.title = 'Echo Base · ' + resortName;
-  $('.location').textContent = ((vail ? 'Vail' : 'Park City') + ', ' + resortState).toUpperCase();
+  $('.location').textContent = (resortName + ', ' + resortState).toUpperCase();
   $('h1').textContent = parkCity ? 'Park City Mountain' : resortName;
   $('footer span').textContent = 'Trail information © ' + $('h1').textContent + '.';
   $('.terrain-guide a[download]').href = assetRoot + 'routes.json' + assetQuery;
   $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
-  if (deerValley) $('#layer-parks').closest('label').hidden = true;
+  if (whistler) {
+    $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
+    $('.terrain-guide .terrain-source').textContent = 'Copernicus DEM GLO-30 · ESA WorldCover 2021';
+    $('.terrain-guide .route-source').textContent = 'OpenSkiMap and local estimates';
+  }
 }
 
 const areas = presets ?? (parkCity
@@ -380,7 +384,7 @@ function sortValue(item, type) {
   switch (sortColumn) {
     case 'grooming': return status.groomed ? 1 : 0;
     case 'pitch': return notes.runs?.[key(item.name)]?.pitch?.short ?? null;
-    default: return item.doubleBlue ? 1.5 : gradeOrder[item.grade] ?? 4;
+    default: return item.tripleBlack ? 3.5 : item.doubleBlue ? 1.5 : gradeOrder[item.grade] ?? 4;
   }
 }
 
@@ -436,8 +440,9 @@ function renderListings(type, list, listingFilter) {
     row.dataset.type = type;
     const difficulty = element('i', 'grade ' + grade);
     difficulty.setAttribute('role', 'img');
-    difficulty.setAttribute('aria-label', item.doubleBlue ? 'Advanced intermediate' : grades[grade] ?? 'Trail');
+    difficulty.setAttribute('aria-label', item.tripleBlack ? 'Triple black diamond' : item.doubleBlue ? 'Advanced intermediate' : grades[grade] ?? 'Trail');
     difficulty.classList.toggle('double-blue', Boolean(item.doubleBlue));
+    difficulty.classList.toggle('triple-black', Boolean(item.tripleBlack));
     row.append(difficulty, element('strong', '', item.name));
     if (type === 'trails') {
       if (current.status === 'closed') {
@@ -624,7 +629,7 @@ function roadReport(alert) {
   if (largeMap) {
     const card = element('section','road-report');
     const head = element('div','forecast-heading');
-    head.append(element('h3','','Roads & parking'), vail ? sourceLink('COtrip','https://www.cotrip.org/') : sourceLink('UDOT','https://www.udottraffic.utah.gov/'),
+    head.append(element('h3','','Roads & parking'), sourceLink(...roads),
       sourceLink('Parking',parkingUrl));
     card.append(head);
     for (const road of report?.roads ?? []) card.append(element('p','',road));
@@ -664,7 +669,7 @@ function resortConditions() {
   if (!snow && !update.length) return null;
   const card = element('section', 'resort-conditions');
   const heading = element('div', 'forecast-heading');
-  heading.append(element('h3', '', resortName + ' report'), sourceLink(resortName, resortReportUrl));
+  heading.append(element('h3', '', resortName + ' report'), sourceLink(whistler ? 'Resort' : resortName, resortReportUrl));
   card.append(heading);
   if (snow && Object.keys(snow.values).length) {
     const totals = element('dl', 'resort-snow-totals');
@@ -698,7 +703,7 @@ function resortAlerts(alerts) {
   const section = element('section', 'resort-alerts');
   section.id = 'resort-alerts';
   const header = element('div', 'forecast-heading');
-  header.append(element('h3', '', 'Resort alerts'), sourceLink(resortName, resortReportUrl));
+  header.append(element('h3', '', 'Resort alerts'), sourceLink(whistler ? 'Resort' : resortName, resortReportUrl));
   section.append(header);
   if (!navigator.onLine || dataMode !== 'live' || report.alertsSaved) {
     section.append(element('p', 'alert-saved', 'Last saved alerts'));
@@ -727,7 +732,7 @@ function renderForecast() {
   const sources = element('div', 'forecast-sources');
   const days = forecast?.[forecastSide] ?? forecast?.days ?? [];
   const nwsUrl = largeMap ? forecast?.[forecastSide + 'Nws'] : forecast?.windChillSourceUrl;
-  sources.append(sourceLink(largeMap ? resortName : 'OpenSnow', forecast?.sourceUrl ?? (largeMap ? forecastUrl : openSnowUrl)));
+  sources.append(sourceLink(forecast?.source === 'Open-Meteo' ? 'Open-Meteo' : largeMap ? resortName : 'OpenSnow', forecast?.sourceUrl ?? (largeMap ? forecastUrl : openSnowUrl)));
   if (nwsUrl && days.some(day => !day.extended && day.skiHours?.some(hour => !hour?.model && hour?.temperature != null))) {
     const nws = sourceLink('NWS', nwsUrl);
     nws.title = 'National Weather Service ski-hours temperatures and wind chill';
@@ -757,7 +762,7 @@ function renderForecast() {
     }
     panel.append(picker);
   }
-  const from = 'Source updated ' + clock(forecast.updatedAt);
+  const from = (forecast.source === 'Open-Meteo' ? 'Checked ' : 'Source updated ') + clock(forecast.updatedAt);
   const state = !navigator.onLine ? 'Offline · saved forecast' : forecastMode !== 'live' ? 'Saved forecast' : '';
   freshness.textContent = state ? state + ' · ' + from : from;
   if (days.some(day => day.skiHours?.some(hour => hour?.model))) {
@@ -802,7 +807,7 @@ function renderForecast() {
       card.append(weather);
     }
     const previousDate = new Date(date.valueOf() - 86_400_000).toISOString().slice(0, 10);
-    const priorNight = day.extended ? day.modelOvernight : day.overnight ?? forecastByDate.get(previousDate)?.nightSnow;
+    const priorNight = (day.extended || forecast.source === 'Open-Meteo') ? day.modelOvernight : day.overnight ?? forecastByDate.get(previousDate)?.nightSnow;
     const reported = forecast.reportedSnow;
     const reportedToday = isToday && reported?.updatedAt?.slice(0, 10) === day.date && reported.values?.last24;
     if (reportedToday && !(snowInTenths(priorNight) && snowInTenths(day.daySnow))) {
@@ -859,7 +864,7 @@ function showRunNotes(body, item) {
     }
     const credit = element('p', 'pitch-source');
     credit.append(document.createTextNode(pitch.comparison ? `Compared with ${notes.blueCount} mapped ${resortName} blues. ` : 'Elevation estimate. '),
-      sourceLink(pitch.derived ? 'USGS terrain' : 'Steep Seeker', pitch.url));
+      sourceLink(pitch.derived ? (whistler ? 'Copernicus DEM' : 'USGS terrain') : 'Steep Seeker', pitch.url));
     profile.append(readings, credit);
     body.append(profile);
   }
@@ -903,7 +908,7 @@ function makeFeature(item, type) {
   if (largeMap) {
     // Keep shared state hooks for resorts without a painted SVG map.
     const label = svg('text');
-    label.textContent = (item.grade === 'expert' ? '◆◆ ' : item.doubleBlue ? '■■ ' : '') + item.name;
+    label.textContent = (item.tripleBlack ? '◆◆◆ ' : item.grade === 'expert' ? '◆◆ ' : item.doubleBlue ? '■■ ' : '') + item.name;
     const zoneHit = item.zone ? svg('g') : null;
     group.append(svg('path',{class:'groomed'}));
     features[type].set(id,{group,label,item,zoneHit});
@@ -1198,7 +1203,8 @@ function updateLayers() {
       const status = statusFor(item, type, source);
       const isLift = type === 'lifts';
       const held = isLift && status.status === 'on-hold';
-      const isClosed = status.status === 'closed' || (isLift && status.status === 'delayed');
+      const isClosed = status.status === 'closed' || status.status === 'unknown' ||
+        (isLift && (status.status === 'delayed' || (whistler && !status.status)));
       group.classList.toggle('is-held', held);
       const hidden = isLift ? liftsHidden || (mapFilter !== 'all' && isClosed) : !matchesMapFilter(status);
       baseMarker?.classList.toggle('hidden', hidden);
@@ -1278,13 +1284,20 @@ function cameraVideoId(id) {
 }
 
 function liftCameraPlayer(camera, video) {
+  if (resort === 'jackson-hole') {
+    const image = element('img', 'lift-camera');
+    image.alt = camera.name + ' webcam snapshot';
+    image.loading = 'lazy';
+    image.src = 'https://cams.jacksonhole.com/webcam/' + video + '.jpg';
+    return image;
+  }
   const frame = element('iframe', 'lift-camera');
   frame.title = camera.title ?? camera.name + ' webcam';
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen = true;
   if (largeMap) frame.loading = 'lazy';
-  if (deerValley) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
+  if (deerValley || resort === 'big-sky') frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
   else if (largeMap) frame.src = 'https://player.brownrice.com/embed/'+video;
   else frame.src = `https://www.youtube.com/embed/${video}?playsinline=1&rel=0&autoplay=1&mute=1`;
   return frame;
@@ -1352,7 +1365,7 @@ function showLiftDetails(body, item) {
   if (largeMap) {
     const status = statusFor(item, 'lifts');
     const info = [];
-    if (status.liftType) info.push(status.liftType==='gondola' ? 'Gondola' : ['conveyor','t-bar'].includes(status.liftType) ? status.liftType : 'Chairlift');
+    if (status.liftType) info.push(status.liftType==='gondola' ? 'Gondola' : status.liftType==='tram' ? 'Aerial tram' : ['conveyor','t-bar','poma','rope tow'].includes(status.liftType) ? status.liftType : 'Chairlift');
     if (status.capacity) info.push(status.capacity + ' riders');
     if (status.closes) {
       const [h,m] = status.closes.split(':');
@@ -1396,8 +1409,9 @@ function openDetail() {
   const grade = item.grade === 'double-black' ? 'expert' : item.grade;
   const difficulty = element('i', 'grade ' + (type === 'lifts' ? 'lift' : grade));
   difficulty.setAttribute('role', 'img');
-  difficulty.setAttribute('aria-label', item.doubleBlue ? 'Advanced intermediate' : grades[grade] ?? 'Trail');
+  difficulty.setAttribute('aria-label', item.tripleBlack ? 'Triple black diamond' : item.doubleBlue ? 'Advanced intermediate' : grades[grade] ?? 'Trail');
   difficulty.classList.toggle('double-blue', Boolean(item.doubleBlue));
+  difficulty.classList.toggle('triple-black', Boolean(item.tripleBlack));
   const base = !largeMap && type === 'lifts' && liftCameras[key(item.name)] ? liftDetailStatus(item) : null;
   const opening = base?.opening;
   const badge = status.inferredFromAccess || status.inferredFromLift ? element('span', 'state closed', 'Likely closed')
@@ -1406,6 +1420,7 @@ function openDetail() {
   const statusDisplay = type === 'lifts' && key(item.name) === gondolaLiftId
     ? gondolaServiceBadges(base?.status ?? status.status, {showUnlisted: true, opening}) : badge;
   meta.append(difficulty, statusDisplay);
+  if (item.tripleBlack) meta.append(element('span', 'state', 'Triple black · High exposure'));
   if (item.doubleBlue) meta.append(element('span', 'state', 'Double blue'));
   if (status.groomed) meta.append(element('span', 'state groomed', 'Groomed'));
   if (terrainScene?.estimated.has(item.name)) {
@@ -2014,7 +2029,7 @@ function createSprites(layer, terrain) {
   const skiing = () => !nightMode && (dayPreview || duringSkiHours);
   const active = (feature, type) => skiing() &&
     !feature.group.classList.contains('hidden') && statusFor(feature.item, type, mapReport()).status === 'open';
-  const liftPose = lift => largeMap ? (lift.liftType === 'gondola' ? 'gondola' : 'chair') : key(lift.name) === gondolaLiftId &&
+  const liftPose = lift => largeMap ? (['gondola','tram'].includes(lift.liftType) ? 'gondola' : 'chair') : key(lift.name) === gondolaLiftId &&
     !gondolaServiceNotice(mapReport().snapshot).chairsOnly ? 'gondola' : 'chair';
   return mountainSprites(layer, svg, active, features, liftPose, terrain, () => !skiing());
 }
@@ -2025,6 +2040,7 @@ async function load() {
   );
   indexReport();
   if (largeMap) {
+    $('#layer-parks').closest('label').hidden = !assets.parks?.length;
     const areas = $('#area-filter');
     for (const area of new Set([...catalog.trails,...catalog.lifts].map(item=>item.area).filter(Boolean))) areas.add(new Option(area,area));
     areas.hidden = false;

@@ -11,6 +11,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 import parkcity
+import mountains
 import deervalley
 from outlook import extend_forecast
 from snowbowl import ARIZONA, forecast, report
@@ -86,7 +87,13 @@ def collect(destination, name, base):
         # timestamp and stale flag if the resort is temporarily unavailable.
         previous = json.loads((SOURCE / "scripts" / (resort + "-saved") / (kind+".json")).read_text())
     try:
-        if resort:
+        if resort in mountains.POINTS:
+            if kind == "report":
+                data = mountains.report(resort, previous)
+                retain_ski_day(data, previous, mountains.zone(resort))
+            else:
+                data = mountains.forecast(resort, previous)
+        elif resort:
             if resort == "deer-valley":
                 data = deervalley.report(previous) if kind == "report" else deervalley.forecast(previous)
             else:
@@ -109,7 +116,7 @@ def collect(destination, name, base):
         if not previous:
             return False
         data = {**previous, "stale": True}
-    if kind == "forecast" and not data.get("stale"):
+    if kind == "forecast" and resort not in mountains.POINTS and not data.get("stale"):
         extend_forecast(data, previous or {}, parkcity.UTAH if resort else ARIZONA)
     filename = destination / f"{name}.json"
     filename.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -138,7 +145,7 @@ def main():
     (args.output / ".nojekyll").touch()
     destination = args.output / "api"
     snapshots = ["report", "forecast"]
-    for resort in ("park-city", "vail", "deer-valley"):
+    for resort in ("park-city", "vail", "deer-valley", *mountains.POINTS):
         (destination / resort).mkdir(parents=True)
         snapshots.extend([resort + "/report", resort + "/forecast"])
     with ThreadPoolExecutor(max_workers=4) as pool:

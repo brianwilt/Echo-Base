@@ -13,7 +13,7 @@ BASE = "https://www.parkcitymountain.com/the-mountain/mountain-conditions/"
 VAIL = "https://www.vail.com/the-mountain/mountain-conditions/"
 STATUS = BASE + "terrain-and-lift-status.aspx"
 WEATHER = BASE + "weather-report.aspx"
-GRADES = {"Green": "green", "Blue": "blue", "Black": "black", "DoubleBlack": "expert", "TerrainPark": "park"}
+GRADES = {"Green": "green", "Blue": "blue", "Black": "black", "DoubleBlack": "expert", "TerrainPark": "park", "Extreme": "expert"}
 TOTALS = {"last24": "TwentyFourHourSnowfall", "last48": "FortyEightHourSnowfall",
           "last7": "SevenDaySnowfall", "base": "BaseDepth", "season": "CurrentSeason"}
 SITES = {"Mountain Village": ("112,169", "40.631", "-111.525"),
@@ -53,7 +53,11 @@ def weather_alerts(point="40.654,-111.549"):
 
 def report(previous=None, *, vail=False):
     url = VAIL + "terrain-and-lift-status.aspx" if vail else STATUS
-    raw = field(page(url), "TerrainStatusFeed")
+    return terrain(page(url), url, previous, "39.606,-106.36" if vail else "40.654,-111.549")
+
+
+def terrain(html, url, previous, point):
+    raw = field(html, "TerrainStatusFeed")
     trails, parks, lifts, alerts = [], [], [], []
     for area in raw["GroomingAreas"]:
         for row in area["Trails"]:
@@ -77,7 +81,7 @@ def report(previous=None, *, vail=False):
         lifts.append(item)
     if not raw["IsSuccessful"] or not trails or not lifts:
         raise ValueError("Incomplete terrain feed")
-    weather = weather_alerts("39.606,-106.36") if vail else weather_alerts()
+    weather = weather_alerts(point) if point else []
     if weather is None:
         weather = [alert for alert in (previous or {}).get("alerts", []) if alert.get("weather")]
         for alert in weather:

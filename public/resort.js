@@ -1,3 +1,99 @@
+// Local coordinates are metres east and north of each map origin.
+function place(name, kind, east, north, feet) {
+  return {name, kind, ground:[east,north], feet};
+}
+const lodge = (name,x,y) => place(name,'lodge',x,y);
+const peak = (name,x,y,feet) => place(name,'peak',x,y,feet);
+const area = (name,x,y) => place(name,'area',x,y);
+const view = (name,yaw,east,north,zoom) => ({name,yaw,target:[east,north],zoom});
+const cameras = rows => Object.fromEntries(rows.map(([id,name,video])=>[id,{name,video}]));
+const jackson = 'https://www.jacksonhole.com';
+const bigSky = 'https://www.bigskyresort.com';
+const additions = {
+  'jackson-hole': {
+    name:'Jackson Hole', state:'Wyoming', origin:[-110.857,43.595], metres:80700,
+    report:jackson+'/mountain-report', camera:jackson+'/live-mountain-cams', parking:jackson+'/getting-around',
+    map:jackson+'/maps/mountain-winter', parks:jackson+'/terrain-parks', roads:['WYDOT','https://www.wyoroad.info/'],
+    meadow:'Antelope Flats (Lower)', patrol:['Moran (Lower)','Werner (Middle)','Sundance (Lower)'],
+    presets:{
+      mountain:view('Teton',298,1330,65,2.2), all:{name:'Resort',yaw:271},
+      tram:view('Tram',279,-322,-257,2.65), casper:view('Casper',320,1210,722,3.8),
+    },
+    landmarks:[lodge('Teton Village',2340,-778),lodge('Solitude Station',1950,-232),
+      lodge('Rendezvous Lodge',264,733),lodge('Casper Restaurant',1480,100),
+      peak('Rendezvous Mountain',-1150,262,10450),peak('Après Vous',1842,1603),
+      area('The Hobacks',-45,-1240),area('Corbet’s',-906,110)],
+    cameras:cameras([
+      ['aerialtram','Tram Station','trambase'],['bridgergondola','Bridger Gondola','gondi_bottom'],
+      ['teewinotquad','Teewinot / Sweetwater','teewinot'],['sweetwatergondola','Solitude Station','solitudestation'],
+      ['sublettequad','Sublette Base','guncam'],['thunderquad','Thunder Chair','tower2'],
+      ['tetonquad','Teton Summit','teton_lift_summit'],['casperquad','Casper Chair','casperchair'],
+      ['apresvousquad','Après Vous','AV-base'],['stake','Snow Stake','raymersnowstake'],['cody','Cody Bowl','codybowl'],
+    ]),
+  },
+  'big-sky': {
+    name:'Big Sky', state:'Montana', origin:[-111.432,45.283], metres:78500,
+    report:bigSky+'/current-conditions', camera:bigSky+'/current-conditions/webcams',
+    parking:bigSky+'/getting-here/parking', map:bigSky+'/trail-maps', parks:bigSky+'/trail-maps',
+    roads:['MDT','https://www.511mt.net/'], meadow:'Mr. K', patrol:['Ambush','Mr. K','Cinnabar','Elk Park Ridge'],
+    presets:{
+      mountain:view('Lone Peak',266,645,-269,2), all:{name:'Resort',yaw:290},
+      north:view('Madison',181,45,1580,2.32), south:view('Andesite',160,3460,-1570,2.1),
+    },
+    landmarks:[lodge('Mountain Village',2400,112),lodge('Madison Base',-420,3290),
+      lodge('Everett’s 8800',2860,-1244),lodge('Shedhorn Grill',-856,-1390),
+      peak('Lone Peak',-1459,-531,11166),peak('Andesite Mountain',2616,-1370,8800),
+      area('Spanish Peaks',4840,-2495),area('The Headwaters',-627,274)],
+    cameras:cameras([
+      ['lonepeaktram','Lone Peak Tram','hcsmYlCWjirEU86zfXwaFGyX7w6GL3xJ3M3TkbZf'],
+      ['ramcharger8','Everett’s 8800','dmy0fkeL3LXtkQnzlK5Td1QrVGSt08aM8IVVmE08'],
+      ['headwaters2','Headwaters Snow Stake','79477d2888e3958/S-53010'],
+      ['andesite','Andesite Snow Stake','d769e9f2b4ef400/S-47977'],
+    ]),
+  },
+  'whistler-blackcomb': {
+    name:'Whistler Blackcomb', state:'British Columbia', origin:[-122.949,50.087], metres:71500,
+    site:'https://www.whistlerblackcomb.com', roads:['DriveBC','https://www.drivebc.ca/'],
+    map:'https://www.whistlerblackcomb.com/the-mountain/about-the-mountain/trail-maps.aspx',
+    meadow:'Ego Bowl Upper', patrol:['Whiskey Jack Upper','Easy Out','Ego Bowl Lower'],
+    presets:{
+      mountain:view('Whistler',169,-160,-750,1.68), all:{name:'Both',yaw:152},
+      blackcomb:view('Blackcomb',117,2900,1430,1.72), creek:view('Creekside',132,-1520,-971,2.18),
+    },
+    landmarks:[lodge('Whistler Village',-347,2920),lodge('Rendezvous Lodge',3410,970),
+      lodge('Roundhouse Lodge',139,-1965),lodge('Creekside',-2838,760),lodge('Glacier Creek',3463,2181),
+      peak('Whistler Mountain',-602,-3154,7160),peak('Blackcomb Peak',6087,-87,8016),
+      area('7th Heaven',4193,-555),area('Symphony',1837,-3892)],
+    cameras:cameras([
+      ['whistlervillagegondolaupper','Roundhouse','whistlerroundhouse'],
+      ['blackcombgondolaupper','Blackcomb','whistlerblackcomb'],['glacierexpress','Glacier Express','whistlerglacier'],
+      ['stake','Snow Stake','whistlersnowstack'],['fitzsimmonsexpress','Whistler Village','whistlervillagefitz'],
+      ['blackcombgondolalower','Blackcomb Base','whistlervillage'],['creeksidegondola','Creekside','whistlercreekside'],
+    ]),
+  },
+  'beaver-creek': {
+    name:'Beaver Creek', state:'Colorado', origin:[-106.536,39.609], metres:85800,
+    site:'https://www.beavercreek.com', parking:'https://www.beavercreek.com/explore-the-resort/planning-your-stay/getting-here.aspx',
+    parks:'https://www.beavercreek.com/the-mountain/about-the-mountain/trail-map.aspx',
+    roads:['COtrip','https://www.cotrip.org/'], meadow:'Haymeadow', patrol:['Red Buffalo','Haymeadow','Cinch - Upper'],
+    presets:{
+      mountain:view('Village',168,1920,-2390,1.92), all:{name:'Resort',yaw:170},
+      west:view('Arrowhead',162,-1225,765,2.22), south:view('McCoy',163,-635,-1852,2.73),
+    },
+    landmarks:[lodge('Beaver Creek Village',1640,-630),lodge('Bachelor Gulch',-483,1534),
+      lodge('Spruce Saddle',2273,-2900),lodge('Talons',926,-2640),lodge('Arrowhead Village',-2320,2644),
+      peak('Beaver Creek Mountain',2350,-4760,11440),area('Grouse Mountain',1056,-4339),
+      area('McCoy Park',-983,-1985),area('Rose Bowl',3110,-2726)],
+    cameras:cameras([
+      ['snowstake','Snow Stake','bcsnowstake2'],['centennialexpresschair6','Spruce Saddle','bcspruce'],
+      ['redbuffaloexpress','Red Buffalo','bcredbuffalo'],['bachelorgulchexpress','Bachelor Gulch','BCRitzCarlton'],
+      ['mccoyparkexpress','McCoy Park','bcmccoy'],['birdsofpreyexpress','Talons','bctalons'],
+      ['arrowbahnexpress','Arrowhead','bcahoutsidebar'],['village','Beaver Creek Village','bcvillage'],
+      ['rink','Village Ice Rink','bcvillageicerink'],
+    ]),
+  },
+};
+
 // An explicit link wins. Remember the last resort for standalone and offline launches.
 const chosen = new URLSearchParams(location.search).get('resort');
 // Start existing installations on Park City too, then honor subsequent choices.
@@ -5,8 +101,13 @@ const preference = 'echo-resort-v2';
 let saved;
 try { saved = localStorage.getItem(preference); } catch {}
 const names = {'park-city':'Park City', snowbowl:'Snowbowl', vail:'Vail', 'deer-valley':'Deer Valley'};
+for (const [id, config] of Object.entries(additions)) names[id] = config.name;
 export const resort = Object.hasOwn(names, chosen ?? saved) ? chosen ?? saved : 'park-city';
 export const name = names[resort];
+const config = additions[resort];
+export const whistler = resort === 'whistler-blackcomb';
+export const roads = config?.roads ?? (resort === 'vail' ? ['COtrip','https://www.cotrip.org/'] : ['UDOT','https://www.udottraffic.utah.gov/']);
+export const patrol = config?.patrol;
 export const largeMap = resort !== 'snowbowl';
 export const parkCity = resort === 'park-city';
 export const deerValley = resort === 'deer-valley';
@@ -15,22 +116,23 @@ if (chosen && chosen === resort) {
   try { localStorage.setItem(preference, resort); } catch {}
 }
 export const assetRoot = './assets/' + (largeMap ? resort + '/' : '');
-export const zone = largeMap ? 'America/Denver' : 'America/Phoenix';
-export const state = vail ? 'Colorado' : largeMap ? 'Utah' : 'Arizona';
-export const origin = vail ? [-106.351,39.603] : deerValley ? [-111.484,40.615] :
-  parkCity ? [-111.549,40.654] : [-111.696,35.331];
-export const metresPerDegree = [vail ? 85800 : largeMap ? 84600 : 90880, largeMap ? 111050 : 110946];
+// B.C. moved to permanent UTC−7 in March 2026. Older WebKit still falls back in November.
+export const zone = whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix';
+export const state = config?.state ?? (vail ? 'Colorado' : largeMap ? 'Utah' : 'Arizona');
+export const origin = config?.origin ?? (vail ? [-106.351,39.603] : deerValley ? [-111.484,40.615] :
+  parkCity ? [-111.549,40.654] : [-111.696,35.331]);
+export const metresPerDegree = [config?.metres ?? (vail ? 85800 : largeMap ? 84600 : 90880), largeMap ? 111050 : 110946];
 
-const site = vail ? 'https://www.vail.com' : 'https://www.parkcitymountain.com';
+const site = config?.site ?? (vail ? 'https://www.vail.com' : 'https://www.parkcitymountain.com');
 const conditions = site + '/the-mountain/mountain-conditions/';
 const deerBase = 'https://www.deervalley.com/explore-the-mountain/';
-export const reportUrl = deerValley ? deerBase+'mountain-report' : conditions+'terrain-and-lift-status.aspx';
-export const forecastUrl = deerValley ? reportUrl : conditions+'snow-and-weather-report.aspx';
-export const cameraUrl = deerValley ? deerBase+'webcams' : conditions+'mountain-cams.aspx';
-export const parkingUrl = deerValley ? 'https://www.deervalley.com/plan-your-trip/getting-here'
-  : site+'/explore-the-resort/about-the-resort/getting-here.aspx';
-export const trailMapUrl = deerValley ? deerBase+'interactive-grooming-map' : site+'/the-mountain/about-the-mountain/trail-map.aspx';
-export const parksUrl = site+'/the-mountain/about-the-mountain/terrain-parks.aspx';
+export const reportUrl = config?.report ?? (deerValley ? deerBase+'mountain-report' : conditions+'terrain-and-lift-status.aspx');
+export const forecastUrl = config || deerValley ? reportUrl : conditions+'snow-and-weather-report.aspx';
+export const cameraUrl = config?.camera ?? (deerValley ? deerBase+'webcams' : conditions+'mountain-cams.aspx');
+export const parkingUrl = config?.parking ?? (deerValley ? 'https://www.deervalley.com/plan-your-trip/getting-here'
+  : site+'/explore-the-resort/about-the-resort/getting-here.aspx');
+export const trailMapUrl = config?.map ?? (deerValley ? deerBase+'interactive-grooming-map' : site+'/the-mountain/about-the-mountain/trail-map.aspx');
+export const parksUrl = config?.parks ?? site+'/the-mountain/about-the-mountain/terrain-parks.aspx';
 
 const parkCityCameras = {
   paydaylift: {name:'Mountain Village', video:'parkcitymtnvillage'},
@@ -78,7 +180,7 @@ const deerCameras = {
   ontariosnowstake: {name:'Ontario Snow Stake', video:'yDfseDxIMslaR2Ae0x4rur2uWvwFjBKNOIZu0CqW'},
   parkpeaksnowstake: {name:'Park Peak Snow Stake', video:'b1STE780bp1s4jglWG9ohL1s6YOI5EaKT51Ni5XO'},
 };
-export const resortCameras = deerValley ? deerCameras : vail ? vailCameras : parkCityCameras;
+export const resortCameras = config?.cameras ?? (deerValley ? deerCameras : vail ? vailCameras : parkCityCameras);
 
 // Ground coordinates are metres east and north of the local origin.
 // The first three lodges also anchor the building lights and après scenes.
@@ -115,10 +217,10 @@ const deerLandmarks = [
   {name:'Pioche Point',kind:'peak',ground:[2060,1440],feet:7244},
   {name:'Hail Peak',kind:'peak',ground:[3450,-1075],feet:7585},
 ];
-export const landmarks = deerValley ? deerLandmarks : vail ? vailLandmarks : parkCityLandmarks;
-export const meadow = vail ? 'Gopher Hill' : deerValley ? 'Wide West' : parkCity ? 'Mellow Moose' : 'Aspen Meadows';
+export const landmarks = config?.landmarks ?? (deerValley ? deerLandmarks : vail ? vailLandmarks : parkCityLandmarks);
+export const meadow = config?.meadow ?? (vail ? 'Gopher Hill' : deerValley ? 'Wide West' : parkCity ? 'Mellow Moose' : 'Aspen Meadows');
 // Area presets use a fixed bearing and focus. The overview fits the full route envelope.
-export const presets = vail ? {
+export const presets = config?.presets ?? (vail ? {
   mountain: {name:'Front Side',target:[-2620,2370],yaw:170,zoom:1.85},
   all: {name:'Resort',yaw:144},
   bowls: {name:'Bowls',target:[440,-845],yaw:0,zoom:1.62},
@@ -128,4 +230,4 @@ export const presets = vail ? {
   all: {name:'Resort',yaw:250},
   empire: {name:'Empire',target:[-2400,63],yaw:198,zoom:2.92},
   east: {name:'East Village',target:[2170,-155],yaw:246,zoom:2.32},
-} : null;
+} : null);

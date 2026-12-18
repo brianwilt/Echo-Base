@@ -9,7 +9,11 @@ from snowbowl import SKI_HOURS
 
 def fetch_hourly(point_url, zone, elevation_feet):
     point = parse_qs(urlsplit(point_url).query)
-    params = dict(latitude=point["lat"][0], longitude=point["lon"][0],
+    return hourly_at(point["lat"][0], point["lon"][0], zone, elevation_feet)
+
+
+def hourly_at(lat, lon, zone, elevation_feet=None, past_days=0):
+    params = dict(latitude=lat, longitude=lon, past_days=past_days,
                   hourly="temperature_2m,wind_speed_10m,weather_code,snowfall",
                   timezone=zone.key, forecast_days=10, temperature_unit="fahrenheit",
                   wind_speed_unit="mph", precipitation_unit="inch")

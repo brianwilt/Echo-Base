@@ -1,10 +1,10 @@
-import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=123';
-import {largeMap, assetRoot, metresPerDegree, presets, meadow, landmarks, vail, deerValley} from './resort.js?v=123';
+import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=124';
+import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley} from './resort.js?v=124';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=123';
+import {batchSize,scenery} from './scenery.js?v=124';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -279,7 +279,7 @@ function terrainCrowd(routes, field, createSprites) {
     if (!points.length) return;
     points.push(field.point(path.at(-1)));
     tracks.push({feature,type,points,length:length/metres,phase:Math.random(),
-      track:lane,carpet:lift && (carpets.has(name) || ['conveyor','t-bar'].includes(feature.item.liftType)),catwalk:!lift && (name.includes('Catwalk') || name==='Ridgeway' || (largeMap && /Access|Cutoff|Traverse|Road/.test(name))),
+      track:lane,carpet:lift && (carpets.has(name) || ['conveyor','t-bar','poma','rope tow'].includes(feature.item.liftType)),catwalk:!lift && (name.includes('Catwalk') || name==='Ridgeway' || (largeMap && /Access|Cutoff|Traverse|Road/.test(name))),
       samples:points.map(()=>({x:0,y:0}))});
   }
   for (const route of routes) {
@@ -312,17 +312,17 @@ function terrainCrowd(routes, field, createSprites) {
   if (presets) {
     for (const [i,anchor] of Object.values(lodges).entries()) anchor.splice(0,2,...landmarks[i].ground);
   }
-  const clearings = (vail ? [[-2785,1720],[-1600,1330],[-3200,4050],[-2000,2700]]
+  const clearings = (patrol ? landmarks.slice(0,4).map(p=>p.ground) : vail ? [[-2785,1720],[-1600,1330],[-3200,4050],[-2000,2700]]
     : deerValley ? [[340,2110],[-1610,510],[2870,1330],[-430,530]]
     : largeMap ? [[-2630,2700],[3110,-623],[1750,-1600],[-1580,2180]]
     : [[-750,216],[-1320,240],[652,-86],[-1012,-211]]).map(field.point);
   let project;
   const positions = {
     routes:tracks, meadow, patio:vail ? [-1500,1500] : presets ? landmarks[2].ground : largeMap ? [-2390,2705] : [-1206,-22],
-    patrolRuns:vail ? ['Gopher Hill','Swingsville','Born Free - Lower','Game Trail','Avanti - Upper'] :
+    patrolRuns:patrol ?? (vail ? ['Gopher Hill','Swingsville','Born Free - Lower','Game Trail','Avanti - Upper'] :
       deerValley ? ['Success','Wide West','Birdseye','Green Monster (Lower)','Ontario (Lower)'] :
       largeMap ? ['Bonanza','Mellow Moose','Homerun (Lower)','Chicane','Georgeanna','Silver Skis','Pine Draw'] :
-        ['Hart Prairie','Agassiz','Logjam','Lodge Run','Wild Turkey','Rattlesnake','Lower Northstar'],
+        ['Hart Prairie','Agassiz','Logjam','Lodge Run','Wild Turkey','Rattlesnake','Lower Northstar']),
     position:xy=>project(field.point(xy)),
     projectTrack({points,samples}) {
       for (let i=0;i<points.length;i++) {
@@ -940,7 +940,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     // phone altitude can be missing or use a different vertical datum.
     const east = (coords.longitude-data.origin[0])*metresPerDegree[0];
     const north = (coords.latitude-data.origin[1])*metresPerDegree[1];
-    if (!(Math.abs(east)<=(largeMap ? 5100 : 3000) && Math.abs(north)<=(largeMap ? 5500 : 2300))) return false;
+    if (!(Math.abs(east)<=(patrol ? 6100 : largeMap ? 5100 : 3000) && Math.abs(north)<=(largeMap ? 5500 : 2300))) return false;
     position = {point:field.point([east,north]),accuracy:coords.accuracy};
     state ??= initial();
     if (recenter) {

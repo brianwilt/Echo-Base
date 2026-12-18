@@ -1,0 +1,73 @@
+"""Offline checks for public report adapters and matching static maps."""
+from datetime import date, timedelta
+import json
+from pathlib import Path
+import re
+from unittest import TestCase
+from unittest.mock import patch
+
+import mountains
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class MountainTests(TestCase):
+    def test_map_and_saved_forecasts(self):
+        worker = (ROOT / 'public/sw.js').read_text()
+        picker = (ROOT / 'public/index.html').read_text()
+        for resort in mountains.POINTS:
+            with self.subTest(resort=resort):
+                folder = ROOT / 'public/assets' / resort
+                saved = ROOT / 'scripts' / (resort + '-saved')
+                self.assertIn(resort, worker)
+                self.assertIn(f'value="{resort}"', picker)
+                self.assertEqual((folder / 'peaks.bin').stat().st_size, 2 * 401 * 402)
+                for name in ('peaks.webp', 'local.webp', 'forest.bin', 'notes.json'):
+                    self.assertGreater((folder / name).stat().st_size, 0)
+                report = json.loads((saved / 'report.json').read_text())
+                forecast = json.loads((saved / 'forecast.json').read_text())
+                dates = [date.fromisoformat(row['date']) for row in forecast['days']]
+                self.assertEqual(dates, [dates[0] + timedelta(days=i) for i in range(10)])
+                for day in forecast['days']:
+                    self.assertEqual(len(day['skiHours']), 8)
+                catalog, features, routes = (json.loads((folder / (name + '.json')).read_text())
+                                             for name in ('catalog', 'features', 'routes'))
+                for kind in ('trails', 'lifts'):
+                    names = {row['name'] for row in catalog[kind]}
+                    self.assertEqual(len(catalog[kind]), len({re.sub('[^a-z0-9]', '', n.lower()) for n in names}))
+                    self.assertTrue({row['name'] for row in report[kind]} <= names)
+                    self.assertTrue(set(routes[kind]) <= names)
+                    for paths in routes[kind].values():
+                        self.assertTrue(paths and all(paths))
+                for kind in ('trails', 'lifts', 'parks'):
+                    self.assertEqual(set(routes[kind]), {row['name'] for row in features[kind]})
+                self.assertTrue(all(row['status'] == 'open' for row in report['trails'] if row['groomed']))
+                self.assertGreater(len(routes['trails']), len(report['trails']) * .85)
+
+    def test_jackson_grooming_and_missing_status(self):
+        rows = {str(i): dict(name=str(i), trailLevel='DOUBLE_BLUE_SQUARE', openingStatus=s,
+                             groomingStatus='Groomed PM') for i, s in enumerate(['OPEN', 'CLOSED', None])}
+        data = mountains.jackson(dict(trails=rows, lifts={}, snow={}, respTimestamp='now'))
+        self.assertEqual([t['groomed'] for t in data['trails']], [True, False, False])
+        self.assertEqual(data['trails'][-1]['status'], 'unknown')
+        self.assertTrue(data['trails'][0]['doubleBlue'])
+
+    def test_whistler_distinct_trails(self):
+        row = dict(name='Expressway', area='7th Heaven', status='closed')
+        other = dict(row, area='Big Red', status='open')
+        with patch.object(mountains.parkcity, 'page', return_value=''), \
+             patch.object(mountains.parkcity, 'terrain', return_value=dict(trails=[row, other])):
+            data = mountains.report('whistler-blackcomb')
+        self.assertEqual({r['name']: r['status'] for r in data['trails']},
+                         {'Expressway (Blackcomb)': 'closed', 'Expressway (Whistler)': 'open'})
+
+    def test_big_sky_high_exposure_and_tram(self):
+        area = dict(name='Peak', freestyleTerrain={'parks': None},
+                    lifts={'lift': [dict(name='Lone Peak Tram', status='On Hold', type='Gondola')]},
+                    trails={'trail': [dict(name='Big Couloir', difficulty='high exposure',
+                                           groomed=False, status='Open')]})
+        data = mountains.big_sky(dict(facilities={'areas': {'area': [area]}}, comments={'comment': []},
+                                      updated='now'))
+        self.assertTrue(data['trails'][0]['tripleBlack'])
+        self.assertEqual(data['lifts'][0]['liftType'], 'tram')
+        self.assertEqual(data['lifts'][0]['status'], 'on-hold')

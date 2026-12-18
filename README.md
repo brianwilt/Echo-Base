@@ -1,10 +1,27 @@
 # Echo Base
 
-Echo Base is an offline-friendly ski map for Arizona Snowbowl, Park City Mountain, Vail and Deer Valley. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly ski map for Arizona Snowbowl, Park City Mountain, Vail, Deer Valley, Jackson Hole, Big Sky, Whistler Blackcomb and Beaver Creek. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves the app and read-only conditions snapshots. A workflow on standard public runners refreshes the snapshots roughly every 10 minutes during ski hours and hourly otherwise, subject to GitHub scheduling. Pull-to-refresh loads the latest published snapshot. GitHub can pause scheduled workflows in public repositories after 60 days without repository activity.
 
 To build locally, run `python3 scripts/build.py` from a clean checkout and serve `dist/` with a static server. The build requires Python 3 and curl. No application credentials or secrets are required.
+
+## Jackson Hole, Big Sky, Whistler Blackcomb and Beaver Creek
+
+Choose a resort at top right. The area buttons below the map frame the whole resort or fly to individual zones. Select **All** to explore closed terrain. Open each resort online once to save its report and forecast on this device.
+
+| Map | Official report | Route data |
+| --- | --- | --- |
+| [Jackson Hole](https://brianwilt.github.io/Echo-Base/?resort=jackson-hole) | [Mountain report](https://www.jacksonhole.com/mountain-report) | [Routes](public/assets/jackson-hole/routes.json) |
+| [Big Sky](https://brianwilt.github.io/Echo-Base/?resort=big-sky) | [Current conditions](https://www.bigskyresort.com/current-conditions) | [Routes](public/assets/big-sky/routes.json) |
+| [Whistler Blackcomb](https://brianwilt.github.io/Echo-Base/?resort=whistler-blackcomb) | [Lift and terrain status](https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | [Routes](public/assets/whistler-blackcomb/routes.json) |
+| [Beaver Creek](https://brianwilt.github.io/Echo-Base/?resort=beaver-creek) | [Lift and terrain status](https://www.beavercreek.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | [Routes](public/assets/beaver-creek/routes.json) |
+
+For these four maps the build fetches resort snow totals and a ten-day [Open-Meteo](https://open-meteo.com/) outlook at a representative mid-mountain point. Local ski hours, wind chill and snow calculations use the same conventions as the other resorts. The app counts individual trail sections and parks, so totals can differ from resort headlines. Jackson Hole area groups use the closest mapped lift top to the start of a trail. This grouping indicates proximity only. The camera tab uses Jackson Hole snapshots, Big Sky CamStreamer players and Brownrice players for the other two resorts.
+
+The route files use metres east and north of each listed origin and include the metres per degree. Route geometry and derived data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [OpenSkiMap](https://openskimap.org/) and, for the US, [Steep Seeker](https://www.steepseeker.com/), under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The US maps use USGS 3DEP elevation and USDA NAIP imagery. Whistler uses a resampled [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) grid and simulated winter ground cover derived from [ESA WorldCover 2021](https://esa-worldcover.org/) © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copernicus DEM contains modified Copernicus data, original source © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH.
+
+Trail sections, pitches, park footprints and area markers are estimates. The yellow outline encloses mapped geometry. Use official maps, posted closures and signs on the mountain. Unmatched report entries remain available from List, and lifts without a reported status are marked unknown. Selected trail descriptions summarize the linked PeakRankings reviews.
 
 ## Vail and Deer Valley
 
@@ -18,7 +35,7 @@ The static build fills missing hourly temperatures and extends each resort forec
 
 ## Park City Mountain
 
-Echo Base opens on the Mountain side of Park City by default. Use the top-right resort picker or open `?resort=park-city` or `?resort=snowbowl`. The last explicit choice is saved on this device. Open each mountain online once for its own saved conditions. The service worker installs all four maps. The three map shortcuts fit Mountain Village, both sides, or Canyons Village. Use All areas in the list to filter by the resort’s reporting areas.
+Echo Base opens on the Mountain side of Park City by default. Use the top-right resort picker or open `?resort=park-city` or `?resort=snowbowl`. The last explicit choice is saved on this device. Open each mountain online once for its own saved conditions. The service worker installs all eight maps. The three map shortcuts fit Mountain Village, both sides, or Canyons Village. Use All areas in the list to filter by the resort’s reporting areas.
 
 The [Park City lift and terrain report](https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) provides openings, grooming, lifts, and occasional wait estimates. A lift hold does not automatically close every run in its reporting area. Some have alternate access. The app uses individual run status and calls out the Quicksilver connection separately. Lift waits are snapshot estimates and are hidden offline and when stale. Weather uses the two mid-mountain feeds on the [resort weather page](https://www.parkcitymountain.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx), supplemented by NWS hourly grids and active NWS weather alerts at the resort. All ski hours are local to Utah. Live [camera players](https://www.parkcitymountain.com/the-mountain/mountain-conditions/mountain-cams.aspx) are hosted by Brownrice.
 
