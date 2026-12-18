@@ -71,3 +71,48 @@ class MountainTests(TestCase):
         self.assertTrue(data['trails'][0]['tripleBlack'])
         self.assertEqual(data['lifts'][0]['liftType'], 'tram')
         self.assertEqual(data['lifts'][0]['status'], 'on-hold')
+
+    def test_passes_and_regions(self):
+        html = (ROOT / "public/index.html").read_text().split('id="resort-choice">')[1].split('</dialog>')[0]
+        resorts = {}
+        for state, group in re.findall(r"<h3>([^<]+)</h3>(.*?)</section>", html, re.S):
+            for name, badge in re.findall(r'<button value="([^"]+)" data-pass="([^"]+)">', group):
+                self.assertNotIn(name, resorts)
+                self.assertTrue((ROOT / "public/assets" / (badge + ".svg")).is_file())
+                resorts[name] = state, badge
+        self.assertEqual(set(resorts), set(mountains.POINTS) | {"park-city", "vail", "deer-valley", "snowbowl"})
+        self.assertEqual(resorts["northstar"], ("California", "epic"))
+        self.assertEqual(resorts["snowmass"], ("Colorado", "ikon"))
+        self.assertEqual(resorts["snowbasin"], ("Utah", "ikon"))
+        self.assertEqual(resorts["purgatory"], ("Colorado", "power"))
+        self.assertEqual(resorts["whistler-blackcomb"], ("British Columbia", "epic"))
+
+    def test_snowmass_individual_runs_and_uphill_exclusion(self):
+        run = dict(name="Test", isOpen=True, isGroomed=True, difficulty="intermediate")
+        areas = [dict(name="Uphill Routes", trails=[run]),
+                 dict(name="Elk Camp", isOpen=False, trails=[run, dict(run, name="Other", isOpen=False)])]
+        lift = dict(liftName="Elk Camp Gondola", area="Elk Camp", status="On Hold")
+        data = mountains.snowmass(dict(areas=areas), dict(liftStatuses=[lift]))
+        self.assertEqual([(r["status"], r["groomed"]) for r in data["trails"]], [("open", True), ("closed", False)])
+        self.assertEqual(data["lifts"][0]["liftType"], "gondola")
+        self.assertEqual(data["lifts"][0]["status"], "on-hold")
+
+    def test_snowbasin_read_icons_per_row(self):
+        table = """<a class="accordion__toggle js-accordion__toggle extra">John Paul <span></span></a>
+            <table class="mc__table mc-trails__table extra">
+            <tr><td><span class="mc__icon-most-difficult"></span>Deane&#39;s</td>
+            <td><span class="mc__icon-open"></span></td></tr>
+            <tr><td><span class="mc__icon-easy"></span>Other</td>
+            <td><span class="mc__icon-closed"></span><span class="mc__icon-groomed"></span></td></tr></table>"""
+        a, b = mountains.snowbasin(table)["trails"]
+        self.assertEqual((a["area"], a["name"], a["grade"], a["status"]), ("John Paul", "Deane's", "expert", "open"))
+        self.assertFalse(b["groomed"])
+
+    def test_purgatory_difficulty_and_parks(self):
+        data = mountains.purgatory("""
+            <li class="m-filter-status m-filter-value-double-blue m-filter-value-open"><h4>Blue</h4></li>
+            <li class="m-filter-status m-filter-value-double-black-extreme-terrain m-filter-value-closed">
+            <h4>Chutes</h4></li>
+            <li class="m-terrain-status-open"><h3>Horns</h3></li>""")
+        self.assertEqual([r["grade"] for r in data["trails"]], ["blue", "expert", "park"])
+        self.assertTrue(data["trails"][0]["doubleBlue"])

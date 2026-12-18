@@ -1,21 +1,29 @@
-"""Public mountain reports and local ski-hour outlooks for the four additional maps."""
+"""Public mountain reports and local ski-hour outlooks for additional maps."""
 from datetime import datetime, timedelta
 from html import unescape
 import json
 import re
 from zoneinfo import ZoneInfo
 
+import snowbowl
 import outlook
 import parkcity
 from snowbowl import retain_today
 
+BASIN = "https://www.snowbasin.com/the-mountain/mountain-report/"
+PURGATORY = "https://www.purgatory.ski/mountain/weather-conditions-webcams/"
 POINTS = {
+    "snowmass": (39.191, -106.96),
+    "snowbasin": (41.207, -111.87),
+    "northstar": (39.253, -120.135),
+    "purgatory": (37.625, -107.833),
     "jackson-hole": (43.597, -110.846),
     "big-sky": (45.285, -111.421),
     "whistler-blackcomb": (50.082, -122.946),
     "beaver-creek": (39.585, -106.511),
 }
 EPIC = {
+    "northstar": "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/",
     "whistler-blackcomb": "https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/",
     "beaver-creek": "https://www.beavercreek.com/the-mountain/mountain-conditions/",
 }
@@ -24,6 +32,8 @@ BIG_SKY = "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal
 
 
 def zone(resort):
+    if resort == "northstar":
+        return ZoneInfo("America/Los_Angeles")
     return ZoneInfo("Etc/GMT+7") if resort == "whistler-blackcomb" else parkcity.UTAH
 
 
@@ -51,7 +61,7 @@ def report(resort, previous=None):
         unique = {}
         for item in result["trails"]:
             # Expressway is a separate trail on each mountain. Keep both statuses.
-            if item["name"] == "Expressway":
+            if resort == "whistler-blackcomb" and item["name"] == "Expressway":
                 item["name"] += " (Blackcomb)" if item["area"] == "7th Heaven" else " (Whistler)"
             if item["name"] == "Roughlock" and item["area"] == "Resort Skiways":
                 item["name"] = "Roughlock (Skiway)"
@@ -59,7 +69,13 @@ def report(resort, previous=None):
         result["trails"] = list(unique.values())
         return result
 
-    if resort == "jackson-hole":
+    if resort == "snowmass":
+        result = snowmass(snowmass_feed("GroomingReport"), snowmass_feed("LiftStatus"))
+    elif resort == "snowbasin":
+        result = snowbasin(parkcity.page(BASIN))
+    elif resort == "purgatory":
+        result = purgatory(parkcity.page(PURGATORY))
+    elif resort == "jackson-hole":
         result = jackson(json.loads(parkcity.page(JACKSON)))
     else:
         result = big_sky(json.loads(parkcity.page(BIG_SKY)))
@@ -76,6 +92,86 @@ def report(resort, previous=None):
                                lifts={key: lift["status"]}))
     result["alerts"] = alerts
     return result
+
+
+def lift_type(name):
+    for text, kind in (("carpet", "conveyor"), ("gondola", "gondola"), ("tram", "tram"),
+                       ("t-bar", "t-bar"), ("surface", "surface"), ("rope", "rope tow")):
+        if text in name.lower():
+            return kind
+    return "chairlift"
+
+
+def snowmass_feed(name):
+    return json.loads(parkcity.page(f"https://www.aspensnowmass.com/AspenSnowmass/{name}/Feed?mountain=Snowmass"))
+
+
+def snowmass(grooming, operations):
+    grades = {"beginner": "green", "intermediate": "blue", "advanced": "black",
+              "expert": "expert", "extreme": "expert", "terrain-park": "park"}
+    trails, lifts = [], []
+    for area in grooming["areas"]:
+        if area["name"] == "Uphill Routes":
+            continue
+        for row in area["trails"]:
+            trails.append(dict(name=row["name"].strip(), area=area["name"], grade=grades[row["difficulty"]],
+                               status="open" if row["isOpen"] else "closed",
+                               groomed=bool(row["isOpen"] and row["isGroomed"])))
+    for row in operations["liftStatuses"]:
+        name = row["liftName"]
+        lifts.append(dict(name=name, area=row["area"], liftType=lift_type(name), status=status(row["status"])))
+    return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), trails=trails, lifts=lifts,
+                sourceUrl="https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report",
+                mountainUpdate=list(filter(None, [clean(grooming.get("noonGroom"))])))
+
+
+def snowbasin(html):
+    grades = {"easy": "green", "moderate": "blue", "difficult": "black",
+              "most-difficult": "expert", "terrain-park": "park"}
+    trails, lifts = [], []
+    sections = re.split(r'class="accordion__toggle js-accordion__toggle[^"]*"[^>]*>([^<]*)', html)
+    for title, section in zip(sections[1::2], sections[2::2]):
+        area = clean(title)
+        if area == "Access Gates":
+            continue
+        for kind, table in re.findall(r'<table class="mc__table mc-(trails|lifts)__table[^>]*>(.*?)</table>', section, re.S):
+            for row in re.findall(r'<tr[^>]*>(.*?)</tr>', table, re.S):
+                cells = re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)
+                if not cells or not clean(cells[0]):
+                    continue
+                icons = re.findall(r'mc__icon-([a-z-]+)', row)
+                state = status(next((s for s in icons if s in ("open", "closed", "hold", "on-hold",
+                                                               "delayed", "scheduled", "expected")), None))
+                name = clean(cells[0])
+                if kind == "lifts":
+                    lifts.append(dict(name=name, status=state, liftType=lift_type(clean(cells[1]) + " " + name)))
+                else:
+                    grade = next((grades[i] for i in icons if i in grades), None)
+                    if grade:
+                        trails.append(dict(name=name, status=state, area=area, grade=grade,
+                                           groomed=state == "open" and "groomed" in icons))
+    summary = re.search(r'forecast-text">.*?<p\b[^>]*>(.*?)</p>', html, re.S)
+    return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), sourceUrl=BASIN, trails=trails,
+                lifts=lifts, mountainUpdate=[clean(summary[1])] if summary else [])
+
+
+def purgatory(html):
+    parser = snowbowl.ReportParser()
+    parser.feed(html)
+    parser.close()
+    for trail in parser.trails:
+        trail["area"] = trail.pop("access", None)
+        if trail["grade"] == "double-blue":
+            trail.update(grade="blue", doubleBlue=True)
+        if trail["grade"] in ("double-black", "double-black-extreme-terrain"):
+            trail["grade"] = "expert"
+        trail["groomed"] = trail["status"] == "open" and trail["groomed"]
+    for lift in parser.lifts:
+        lift["liftType"] = lift_type(lift["name"])
+    parks = [dict(row, grade="park", groomed=False, area="Terrain parks") for row in parser.parks]
+    return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), sourceUrl=PURGATORY,
+                trails=parser.trails + parks, lifts=parser.lifts,
+                mountainUpdate=[clean(p) for p in "".join(parser.message).split("\n\n") if clean(p)])
 
 
 def jackson(data):
@@ -127,7 +223,22 @@ def big_sky(data):
 
 
 def snowfall(resort):
-    if resort == "jackson-hole":
+    if resort == "purgatory":
+        url = "https://www.purgatory.ski/wp-content/uploads/sites/2/m-json/weather.json"
+        return snowbowl.reported_snow(json.loads(parkcity.page(url)))
+    if resort == "snowbasin":
+        fields = {"Base": "base", "24 hours": "last24", "48 hours": "last48", "Season": "season", "7 days": "last7"}
+        rows = re.findall(r'<h3 class="mc__heading mc__h3">([^<]+)</h3>\s*<p class="mc__num mc__num-lg">(\d+)(?:&#8221;|″|")',
+                          parkcity.page(BASIN))
+        values = {fields[k]: v + "″" for k, v in rows if k in fields}
+        if not values:
+            raise ValueError("Missing Snowbasin snow totals")
+        return dict(values=values)
+    if resort == "snowmass":
+        snow = snowmass_feed("SnowReport")
+        values = [snow[field]["inches"] for field in ("snow24Hours", "snow48Hours", "snow7Days", "snowBase")]
+        stamp = datetime.strptime(snow["lastUpdated"], "%I:%M %p %b %d, %Y").replace(tzinfo=zone(resort)).isoformat()
+    elif resort == "jackson-hole":
         data = json.loads(parkcity.page(JACKSON))
         snow = data["snow"]["midMountain"]
         fields = ["newSnowLast24H", "newSnowLast48H", "newSnowLast7D", "totalSnowDepth", "seasonTotalSnow"]

@@ -116,7 +116,7 @@ class ReportParser(HTMLParser):
                 get = lambda values: next((v for v in values if f"m-filter-value-{v}" in classes), None)
                 self.record = {
                     "status": get(STATES),
-                    "grade": get(GRADES),
+                    "grade": get(GRADES + ("double-blue", "double-black-extreme-terrain")),
                     "groomed": "m-filter-value-groomed" in classes,
                     "access": self.access,
                 }

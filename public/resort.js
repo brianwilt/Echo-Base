@@ -9,7 +9,78 @@ const view = (name,yaw,east,north,zoom) => ({name,yaw,target:[east,north],zoom})
 const cameras = rows => Object.fromEntries(rows.map(([id,name,video])=>[id,{name,video}]));
 const jackson = 'https://www.jacksonhole.com';
 const bigSky = 'https://www.bigskyresort.com';
+const snowmass = 'https://www.aspensnowmass.com/four-mountains/snowmass';
+const snowbasin = 'https://www.snowbasin.com/the-mountain';
+const northstar = 'https://www.northstarcalifornia.com';
+const purgatory = 'https://www.purgatory.ski/mountain';
 const additions = {
+  snowmass: {
+    name:'Snowmass', state:'Colorado', origin:[-106.962,39.190], metres:86400,
+    report:snowmass+'/snow-and-grooming-report', camera:snowmass+'/mountain-cams',
+    parking:'https://www.snowmasstransit.com/', map:snowmass+'/trail-maps', parks:snowmass+'/trail-maps',
+    roads:['COtrip','https://www.cotrip.org/'], meadow:'Fanny Hill', patrol:['Max Park','Fanny Hill','Banzai Ridge'],
+    presets:{
+      mountain:view('Village',193,440,104,1.94), all:{name:'Resort',yaw:184},
+      burn:view('Big Burn',198,-520,-962,2.63), elk:view('Elk Camp',161,2200,-144,2.32),
+    },
+    landmarks:[lodge('Base Village',1100,2090),lodge('Elk Camp',2260,-260),lodge('Sam’s',-873,-231),
+      lodge('Two Creeks',3590,2540),peak('The Cirque',-236,-3340,12510),peak('Burnt Mountain',3390,-2090),
+      area('Big Burn',-627,-1388),area('Hanging Valley',1410,-1890)],
+    cameras:cameras([
+      ['samsknob','Sam’s Knob','d06c2257c923777ee36fee23722ea2c2'],
+      ['snowmass','Snowmass','88'],['panorama','Power of Four','90'],
+    ]),
+  },
+  snowbasin: {
+    name:'Snowbasin', state:'Utah', origin:[-111.870,41.206], metres:83900,
+    report:snowbasin+'/mountain-report/', camera:snowbasin+'/web-cams/',
+    parking:'https://www.snowbasin.com/about/getting-here/', map:snowbasin+'/trail-maps/', parks:snowbasin+'/trail-maps/',
+    meadow:'Littlecat', patrol:['Bear Hollow','Sweet Revenge','Needles'],
+    presets:{
+      mountain:view('Needles',221,480,-152,2.12), all:{name:'Resort',yaw:244},
+      john:view('John Paul',243,-187,256,3.05), berry:view('Strawberry',249,1200,-1670,2.97),
+    },
+    landmarks:[lodge('Earl’s Lodge',1080,1100),lodge('Needles Lodge',-321,-1322),lodge('John Paul Lodge',-830,-146),
+      lodge('Strawberry Patio',2440,-1197),peak('Allen Peak',-1205,-136),peak('Strawberry Peak',-217,-2220)],
+    cameras:cameras([
+      ['middlebowlexpress','Middle Bowl Base','62101a0b8db58d080b9eac83'],
+      ['demoisyexpress','Top of DeMoisy','64cd66793523045919f02c58'],
+      ['stake','Snow Stake','09f922af-169d-4949-9bb7-295c6a859daa'],
+    ]),
+  },
+  northstar: {
+    name:'Northstar California', state:'California', origin:[-120.130,39.251], metres:86300,
+    site:northstar, parks:northstar+'/the-mountain/about-the-mountain/trail-map.aspx',
+    roads:['Caltrans','https://quickmap.dot.ca.gov/'], meadow:'Lower Main Street', patrol:['East Ridge','Washoe','West Ridge'],
+    presets:{
+      mountain:view('Pluto',200,-12,673,2.21), all:{name:'Resort',yaw:200},
+      back:view('Backside',134,-1535,-444,3.3), lookout:view('Lookout',172,-1290,1920,3.02),
+    },
+    landmarks:[lodge('Northstar Village',877,2600),lodge('Big Springs Lodge',335,1452),lodge('Summit Smokehouse',-823,-1032),
+      lodge('Zephyr Lodge',-785,351),peak('Mount Pluto',-918,-1121,8610),peak('Lookout Mountain',-1455,1283,8120),
+      area('The Backside',-1678,-550)],
+    cameras:cameras([
+      ['comstockexpress','Mount Pluto','northstarspluto'],['bigspringsexpressgondola','Mid Mountain','northstarmidmountain'],
+      ['villageexpress','Northstar Village','northstarvillage'],['stake','Snow Stake','northstarsnowstake'],
+    ]),
+  },
+  purgatory: {
+    name:'Purgatory', state:'Colorado', origin:[-107.842,37.624], metres:88200,
+    report:purgatory+'/weather-conditions-webcams/', camera:purgatory+'/weather-conditions-webcams/webcams/',
+    parking:'https://www.purgatory.ski/transportation-and-shuttle-services/',
+    map:purgatory+'/purgatory-mountain/trail-maps/', parks:purgatory+'/purgatory-mountain/trail-maps/',
+    roads:['COtrip','https://www.cotrip.org/'], meadow:'Lower Demon', patrol:['Yellow Brick Road','Nirvana','Legends'],
+    presets:{
+      mountain:view('Frontside',218,1644,48,2.75), all:{name:'Resort',yaw:202},
+      back:view('Backside',182,108,205,3.14), legends:view('Legends',164,-983,31,3.55),
+    },
+    landmarks:[lodge('Purgatory Village',2390,667),lodge('Paradise Lodge',1168,340),lodge('Dante’s Lodge',-278,-44),
+      lodge('Powerhouse',972,-857),peak('Legends Summit',-985,-681),area('Columbine',2630,460)],
+    cameras:cameras([
+      ['purgatoryexpress1','Purgatory Plaza','purgatoryplaza'],['engineerdouble2','Paradise','purgatoryparadise'],
+      ['legendsexpress8','Ray’s Ridge','purgatoryraysridge'],['stake','Snow Stake','purgatorysnowstake1/live'],
+    ]),
+  },
   'jackson-hole': {
     name:'Jackson Hole', state:'Wyoming', origin:[-110.857,43.595], metres:80700,
     report:jackson+'/mountain-report', camera:jackson+'/live-mountain-cams', parking:jackson+'/getting-around',
@@ -117,7 +188,7 @@ if (chosen && chosen === resort) {
 }
 export const assetRoot = './assets/' + (largeMap ? resort + '/' : '');
 // B.C. moved to permanent UTC−7 in March 2026. Older WebKit still falls back in November.
-export const zone = whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix';
+export const zone = resort === 'northstar' ? 'America/Los_Angeles' : whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix';
 export const state = config?.state ?? (vail ? 'Colorado' : largeMap ? 'Utah' : 'Arizona');
 export const origin = config?.origin ?? (vail ? [-106.351,39.603] : deerValley ? [-111.484,40.615] :
   parkCity ? [-111.549,40.654] : [-111.696,35.331]);

@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=124">
-  <link rel="modulepreload" href="./terrain-3d.js?v=124">
-  <script type="module" src="./app.js?v=124"></script>
+  <link rel="stylesheet" href="./style.css?v=125">
+  <link rel="modulepreload" href="./terrain-3d.js?v=125">
+  <script type="module" src="./app.js?v=125"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -76,14 +76,9 @@
           <button type="button" class="map-pill" id="map-alerts" aria-label="Resort alerts" title="Resort alerts" hidden><svg aria-hidden="true"><use href="#alert"/></svg></button>
           <button class="map-pill" id="exit-preview" type="button" hidden title="End day preview" aria-label="End day preview">Preview <svg aria-hidden="true"><use href="#close"/></svg></button>
         </div>
-        <label class="resort-label">
-          <select id="resort-choice" aria-label="Resort"><option value="snowbowl">Snowbowl</option><option value="park-city">Park City</option><option value="vail">Vail</option><option value="deer-valley">Deer Valley</option>
-            <option value="jackson-hole">Jackson Hole</option>
-            <option value="big-sky">Big Sky</option>
-            <option value="whistler-blackcomb">Whistler Blackcomb</option>
-            <option value="beaver-creek">Beaver Creek</option>
-          </select>
-        </label>
+        <div class="resort-label">
+          <button id="resort-toggle" type="button" aria-haspopup="dialog" aria-controls="resort-dialog">Resorts</button>
+        </div>
       </div>
       <div class="area-controls" hidden>
         <div class="terrain-credit">USGS · USDA NAIP · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
@@ -120,7 +115,7 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=124" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=125" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -184,6 +179,53 @@
     <button type="button" data-phone-view="cameras" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-camera"/></svg><span>Cameras</span></button>
   </nav>
 </main>
+<dialog id="resort-dialog" aria-labelledby="resort-title">
+  <div class="dialog-head">
+    <h2 id="resort-title">Resorts</h2>
+    <button class="icon-button" data-dismiss aria-label="Close resorts" autofocus><svg><use href="#close"/></svg></button>
+  </div>
+  <div class="pass-filter" role="group" aria-label="Filter by pass">
+    <button value="all" aria-pressed="true">All</button>
+    <button value="epic" aria-pressed="false">Epic</button>
+    <button value="ikon" aria-pressed="false">Ikon</button>
+    <button value="power" aria-pressed="false">Power</button>
+  </div>
+  <div id="resort-choice">
+    <section>
+      <h3>Arizona</h3>
+      <button value="snowbowl" data-pass="power">Snowbowl</button>
+    </section>
+    <section>
+      <h3>British Columbia</h3>
+      <button value="whistler-blackcomb" data-pass="epic">Whistler Blackcomb</button>
+    </section>
+    <section>
+      <h3>California</h3>
+      <button value="northstar" data-pass="epic">Northstar California</button>
+    </section>
+    <section>
+      <h3>Colorado</h3>
+      <button value="beaver-creek" data-pass="epic">Beaver Creek</button>
+      <button value="purgatory" data-pass="power">Purgatory</button>
+      <button value="snowmass" data-pass="ikon">Snowmass</button>
+      <button value="vail" data-pass="epic">Vail</button>
+    </section>
+    <section>
+      <h3>Montana</h3>
+      <button value="big-sky" data-pass="ikon">Big Sky</button>
+    </section>
+    <section>
+      <h3>Utah</h3>
+      <button value="deer-valley" data-pass="ikon">Deer Valley</button>
+      <button value="park-city" data-pass="epic">Park City</button>
+      <button value="snowbasin" data-pass="ikon">Snowbasin</button>
+    </section>
+    <section>
+      <h3>Wyoming</h3>
+      <button value="jackson-hole" data-pass="ikon">Jackson Hole</button>
+    </section>
+  </div>
+</dialog>
 <dialog id="detail-dialog">
   <div class="dialog-head"><h2 id="detail-title"></h2><button class="icon-button" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <div id="detail-body"></div>

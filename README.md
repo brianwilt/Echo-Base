@@ -1,14 +1,14 @@
 # Echo Base
 
-Echo Base is an offline-friendly ski map for Arizona Snowbowl, Park City Mountain, Vail, Deer Valley, Jackson Hole, Big Sky, Whistler Blackcomb and Beaver Creek. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly ski map for Arizona Snowbowl, Park City Mountain, Vail, Deer Valley, Jackson Hole, Big Sky, Whistler Blackcomb, Beaver Creek, Snowmass, Snowbasin, Northstar California and Purgatory. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves the app and read-only conditions snapshots. A workflow on standard public runners refreshes the snapshots roughly every 10 minutes during ski hours and hourly otherwise, subject to GitHub scheduling. Pull-to-refresh loads the latest published snapshot. GitHub can pause scheduled workflows in public repositories after 60 days without repository activity.
 
 To build locally, run `python3 scripts/build.py` from a clean checkout and serve `dist/` with a static server. The build requires Python 3 and curl. No application credentials or secrets are required.
 
-## Jackson Hole, Big Sky, Whistler Blackcomb and Beaver Creek
+## Resort picker and additional mountains
 
-Choose a resort at top right. The area buttons below the map frame the whole resort or fly to individual zones. Select **All** to explore closed terrain. Open each resort online once to save its report and forecast on this device.
+Choose a resort at top right. Resorts are grouped by state or province. Filter by [Epic Pass](https://www.epicpass.com/regions.aspx), [Ikon Pass](https://www.ikonpass.com/en/destinations) or [Power Pass](https://www.thepowerpass.ski/). Logos identify the pass family. Access days, reservations and restrictions vary by pass and date. The area buttons below the map frame the whole resort or fly to individual zones. Select **All** to explore closed terrain. Open each resort online once to save its report and forecast on this device.
 
 | Map | Official report | Route data |
 | --- | --- | --- |
@@ -16,8 +16,12 @@ Choose a resort at top right. The area buttons below the map frame the whole res
 | [Big Sky](https://brianwilt.github.io/Echo-Base/?resort=big-sky) | [Current conditions](https://www.bigskyresort.com/current-conditions) | [Routes](public/assets/big-sky/routes.json) |
 | [Whistler Blackcomb](https://brianwilt.github.io/Echo-Base/?resort=whistler-blackcomb) | [Lift and terrain status](https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | [Routes](public/assets/whistler-blackcomb/routes.json) |
 | [Beaver Creek](https://brianwilt.github.io/Echo-Base/?resort=beaver-creek) | [Lift and terrain status](https://www.beavercreek.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | [Routes](public/assets/beaver-creek/routes.json) |
+| [Snowmass](https://brianwilt.github.io/Echo-Base/?resort=snowmass) | [Conditions](https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report) | [Routes](public/assets/snowmass/routes.json) |
+| [Snowbasin](https://brianwilt.github.io/Echo-Base/?resort=snowbasin) | [Conditions](https://www.snowbasin.com/the-mountain/mountain-report/) | [Routes](public/assets/snowbasin/routes.json) |
+| [Northstar California](https://brianwilt.github.io/Echo-Base/?resort=northstar) | [Conditions](https://www.northstarcalifornia.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | [Routes](public/assets/northstar/routes.json) |
+| [Purgatory](https://brianwilt.github.io/Echo-Base/?resort=purgatory) | [Conditions](https://www.purgatory.ski/mountain/weather-conditions-webcams/) | [Routes](public/assets/purgatory/routes.json) |
 
-For these four maps the build fetches resort snow totals and a ten-day [Open-Meteo](https://open-meteo.com/) outlook at a representative mid-mountain point. Local ski hours, wind chill and snow calculations use the same conventions as the other resorts. The app counts individual trail sections and parks, so totals can differ from resort headlines. Jackson Hole area groups use the closest mapped lift top to the start of a trail. This grouping indicates proximity only. The camera tab uses Jackson Hole snapshots, Big Sky CamStreamer players and Brownrice players for the other two resorts.
+For these eight maps the build fetches resort snow totals and a ten-day [Open-Meteo](https://open-meteo.com/) outlook at a representative mid-mountain point. Local ski hours, wind chill and snow calculations use the same conventions as the other resorts. The app counts individual trail sections and parks, so totals can differ from resort headlines. Jackson Hole area groups use the closest mapped lift top to the start of a trail. This grouping indicates proximity only. The camera tab uses snapshots for Jackson Hole, Snowbasin (HD Relay) and Snowmass (Roundshot), CamStreamer players for Big Sky and Brownrice players for the remaining four resorts.
 
 The route files use metres east and north of each listed origin and include the metres per degree. Route geometry and derived data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [OpenSkiMap](https://openskimap.org/) and, for the US, [Steep Seeker](https://www.steepseeker.com/), under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The US maps use USGS 3DEP elevation and USDA NAIP imagery. Whistler uses a resampled [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) grid and simulated winter ground cover derived from [ESA WorldCover 2021](https://esa-worldcover.org/) © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copernicus DEM contains modified Copernicus data, original source © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH.
 

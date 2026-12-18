@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=124';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=124';
-import {installSky, snowbowlSunlight} from './night.js?v=124';
+} from './resort.js?v=125';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=125';
+import {installSky, snowbowlSunlight} from './night.js?v=125';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -57,10 +57,43 @@ layers.addEventListener('keydown', event => {
     layers.querySelector('summary').focus();
   }
 });
-const resortPicker = $('#resort-choice');
-resortPicker.value = resort;
-resortPicker.addEventListener('change', () => location.assign('./?resort=' + resortPicker.value));
-window.addEventListener('pageshow', () => { resortPicker.value = resort; });
+const resortToggle = $('#resort-toggle');
+const resortDialog = $('#resort-dialog');
+resortToggle.textContent = resort === 'northstar' ? 'Northstar' : resortName;
+resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
+resortToggle.addEventListener('click', () => resortDialog.showModal());
+resortDialog.addEventListener('click', event => {
+  if (event.target !== resortDialog) return;
+  const box = resortDialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) resortDialog.close();
+});
+for (const button of $$('#resort-choice button')) {
+  const badge = new Image();
+  const pass = button.dataset.pass;
+  badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass'}[pass];
+  badge.src = './assets/' + pass + '.svg' + assetQuery;
+  button.append(badge);
+  if (button.value === resort) button.setAttribute('aria-current', 'true');
+  button.addEventListener('click', () => {
+    resortDialog.close();
+    if (button.value !== resort) location.assign('./?resort=' + button.value);
+  });
+}
+const passFilters = $$('.pass-filter button');
+for (const filter of passFilters) {
+  filter.addEventListener('click', () => {
+    for (const chip of passFilters) chip.setAttribute('aria-pressed', String(chip === filter));
+    for (const group of $$('#resort-choice section')) {
+      for (const row of group.querySelectorAll('button')) {
+        row.hidden = filter.value !== 'all' && row.dataset.pass !== filter.value;
+      }
+      group.hidden = !group.querySelector('button:not([hidden])');
+    }
+    $('#resort-choice').scrollTop = 0;
+  });
+}
+
 let forecastSide = 'days';
 if (largeMap) {
   document.title = 'Echo Base · ' + resortName;
@@ -1284,11 +1317,13 @@ function cameraVideoId(id) {
 }
 
 function liftCameraPlayer(camera, video) {
-  if (resort === 'jackson-hole') {
+  if (resort === 'jackson-hole' || resort === 'snowbasin' || resort === 'snowmass') {
     const image = element('img', 'lift-camera');
     image.alt = camera.name + ' webcam snapshot';
     image.loading = 'lazy';
-    image.src = 'https://cams.jacksonhole.com/webcam/' + video + '.jpg';
+    image.src = resort === 'snowbasin' ? 'https://img.hdrelay.com/frames/' + video + '/default/last.jpg'
+      : resort === 'snowmass' ? 'https://backend.roundshot.com/cams/' + video + '/medium'
+      : 'https://cams.jacksonhole.com/webcam/' + video + '.jpg';
     return image;
   }
   const frame = element('iframe', 'lift-camera');
