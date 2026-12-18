@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=125';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=125';
-import {installSky, snowbowlSunlight} from './night.js?v=125';
+} from './resort.js?v=126';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=126';
+import {installSky, snowbowlSunlight} from './night.js?v=126';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -61,25 +61,96 @@ const resortToggle = $('#resort-toggle');
 const resortDialog = $('#resort-dialog');
 resortToggle.textContent = resort === 'northstar' ? 'Northstar' : resortName;
 resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
-resortToggle.addEventListener('click', () => resortDialog.showModal());
 resortDialog.addEventListener('click', event => {
   if (event.target !== resortDialog) return;
   const box = resortDialog.getBoundingClientRect();
   if (event.clientX < box.left || event.clientX > box.right ||
       event.clientY < box.top || event.clientY > box.bottom) resortDialog.close();
 });
-for (const button of $$('#resort-choice button')) {
+const resortRows = $$('#resort-choice button');
+const snowPeriod = $('#snow-period');
+const statsKey = 'echo-resort-summary';
+let stats = JSON.parse($('#resort-snapshot').textContent);
+const cachedStats = readStored(statsKey);
+if (cachedStats?.resorts && snapshotTime(cachedStats) > snapshotTime(stats)) stats = cachedStats;
+const periodKey = 'echo-snow-period';
+const rememberedPeriod = readStored(periodKey);
+if ([...snowPeriod.options].some(option => option.value === rememberedPeriod)) snowPeriod.value = rememberedPeriod;
+
+for (const button of resortRows) {
   const badge = new Image();
   const pass = button.dataset.pass;
   badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass'}[pass];
   badge.src = './assets/' + pass + '.svg' + assetQuery;
-  button.append(badge);
+  button.replaceChildren(badge, element('span', 'resort-name', button.textContent),
+    element('span', 'resort-lifts'), element('span', 'resort-snow'), element('span', 'resort-base'));
   if (button.value === resort) button.setAttribute('aria-current', 'true');
   button.addEventListener('click', () => {
     resortDialog.close();
     if (button.value !== resort) location.assign('./?resort=' + button.value);
   });
 }
+
+function snowAmount(value) {
+  if (typeof value === 'string') return value.replace(/[”"]$/, '″');
+  if (!Number.isFinite(value)) return '—';
+  if (value > 0 && value < 0.1) return '<0.1″';
+  return Math.round(value * 10) / 10 + '″';
+}
+
+let summaryUnavailable = false;
+function renderResortStats() {
+  const period = snowPeriod.selectedOptions[0];
+  $('#snow-label').textContent = period.dataset.label;
+  $('#snow-source').hidden = period.value !== 'modelSnow5d';
+  const stamp = $('#resort-stamp');
+  const offline = !navigator.onLine;
+  const old = summaryUnavailable || offline || snapshotMode(stats) === 'saved';
+  stamp.textContent = old && stats.fetchedAt ? (offline ? 'Offline · ' : 'Saved · ') + clock(stats.fetchedAt) : '';
+  for (const button of resortRows) {
+    const row = stats.resorts?.[button.value];
+    const lift = button.querySelector('.resort-lifts');
+    const snow = button.querySelector('.resort-snow');
+    const base = button.querySelector('.resort-base');
+    const liftsKnown = Number.isInteger(row?.open) && row.total > 0;
+    lift.textContent = liftsKnown ? row.open : '—';
+    if (liftsKnown) lift.append(element('span', '', '/' + row.total));
+    snow.textContent = snowAmount(row?.[period.value]);
+    base.textContent = snowAmount(row?.base);
+    button.classList.toggle('stats-saved', !!row?.stale);
+    const name = button.querySelector('.resort-name').textContent;
+    const lifts = liftsKnown ? row.open + ' of ' + row.total + ' lifts open' : 'Lifts unavailable';
+    button.setAttribute('aria-label', [name, button.querySelector('img').alt,
+      row?.stale ? 'Saved report' : '', lifts, period.text + ' ' + snow.textContent, 'Base ' + base.textContent]
+      .filter(Boolean).join(', '));
+  }
+}
+
+snowPeriod.addEventListener('change', () => {
+  try { localStorage.setItem(periodKey, JSON.stringify(snowPeriod.value)); } catch {}
+  renderResortStats();
+});
+let lastStatsCheck = 0;
+resortToggle.addEventListener('click', async () => {
+  renderResortStats();
+  resortDialog.showModal();
+  if (!navigator.onLine || Date.now() - lastStatsCheck < 60000) return;
+  try {
+    const response = await fetch('./api/resorts.json', {cache:'no-store', signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw new Error('Summary unavailable');
+    const next = await response.json();
+    if (!next.resorts || !snapshotTime(next)) throw new Error('Invalid summary');
+    lastStatsCheck = Date.now();
+    summaryUnavailable = false;
+    if (snapshotTime(next) > snapshotTime(stats)) {
+      stats = next;
+      try { localStorage.setItem(statsKey, JSON.stringify(stats)); } catch {}
+    }
+  } catch {
+    summaryUnavailable = true;
+  }
+  renderResortStats();
+});
 const passFilters = $$('.pass-filter button');
 for (const filter of passFilters) {
   filter.addEventListener('click', () => {

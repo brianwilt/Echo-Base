@@ -124,6 +124,25 @@ def collect(destination, name, base):
     return True
 
 
+def resort_stats(operations, weather, now):
+    """Summarize actual operations, including unexpired holds, without day preview."""
+    alerts = [a for a in operations.get("alerts") or []
+              if not a.get("expiresAt") or datetime.fromisoformat(a["expiresAt"]) > now]
+
+    def is_open(lift):
+        if lift.get("status") == "closed":
+            return False
+        key = re.sub("[^a-z0-9]", "", lift["name"].lower())
+        override = next((a["lifts"][key] for a in alerts if (a.get("lifts") or {}).get(key)), None)
+        return (override or lift.get("status")) == "open"
+
+    lifts = operations["lifts"]
+    totals = (weather.get("reportedSnow") or {}).get("values") or {}
+    return dict(open=sum(map(is_open, lifts)), total=len(lifts), base=totals.get("base"),
+                last24=totals.get("last24"), last7=totals.get("last7"), modelSnow5d=weather.get("modelSnow5d"),
+                stale=bool(operations.get("stale") or weather.get("stale")))
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=SOURCE / "dist")
@@ -140,12 +159,11 @@ def main():
     index = args.output / "index.html"
     stamp = f'<time id="app-built-at" datetime="{built_at.isoformat()}">{build_label}</time>'
     html = index.read_text(encoding="utf-8").replace('<time id="app-built-at"></time>', stamp)
-    index.write_text(html, encoding="utf-8")
-    (args.output / "reload.html").write_text(html, encoding="utf-8")
     (args.output / ".nojekyll").touch()
     destination = args.output / "api"
     snapshots = ["report", "forecast"]
-    for resort in ("park-city", "vail", "deer-valley", *mountains.POINTS):
+    resorts = ("park-city", "vail", "deer-valley", *mountains.POINTS)
+    for resort in resorts:
         (destination / resort).mkdir(parents=True)
         snapshots.extend([resort + "/report", resort + "/forecast"])
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -155,6 +173,19 @@ def main():
         ))
     if not all(results):
         raise SystemExit("Could not populate all conditions snapshots. The existing deployment stays live.")
+
+    # The installed app has all rows even before the first offline picker open.
+    # Online, just this small file needs refreshing for the entire resort list.
+    rows = {}
+    for resort in ("snowbowl", *resorts):
+        folder = destination if resort == "snowbowl" else destination / resort
+        rows[resort] = resort_stats(json.loads((folder / "report.json").read_text()),
+                                    json.loads((folder / "forecast.json").read_text()), built_at)
+    summary = json.dumps(dict(fetchedAt=built_at.isoformat(), resorts=rows), separators=(",", ":"))
+    (destination / "resorts.json").write_text(summary, encoding="utf-8")
+    html = html.replace('id="resort-snapshot">{}', 'id="resort-snapshot">' + summary.replace("<", r"\u003c"))
+    index.write_text(html, encoding="utf-8")
+    (args.output / "reload.html").write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":

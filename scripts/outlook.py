@@ -12,7 +12,7 @@ def fetch_hourly(point_url, zone, elevation_feet):
     return hourly_at(point["lat"][0], point["lon"][0], zone, elevation_feet)
 
 
-def hourly_at(lat, lon, zone, elevation_feet=None, past_days=0):
+def hourly_at(lat, lon, zone, elevation_feet=None, past_days=5):
     params = dict(latitude=lat, longitude=lon, past_days=past_days,
                   hourly="temperature_2m,wind_speed_10m,weather_code,snowfall",
                   timezone=zone.key, forecast_days=10, temperature_unit="fahrenheit",
@@ -64,6 +64,22 @@ def fill_missing_hours(days, hourly, now):
         day["skiHours"] = hours
 
 
+def recent_snow(hourly, now):
+    """Five complete days ending at the most recent full hour, in inches."""
+    # Open-Meteo timestamps are the ends of accumulation periods. Never
+    # include future hours or turn gaps in the model history into zeroes.
+    try:
+        stop = hourly["time"].index(now.strftime("%Y-%m-%dT%H:00")) + 1
+    except (KeyError, ValueError):
+        return None
+    if stop < 120:
+        return None
+    samples = hourly.get("snowfall", [])[stop-120:stop]
+    if len(samples) != 120 or any(value is None or value < 0 for value in samples):
+        return None
+    return round(sum(samples), 3)
+
+
 def model_days(hourly, dates):
     # Open-Meteo snow is the accumulation in the hour ending at each local time.
     # Use the same model for both sides of the 9 AM split, even on the first day.
@@ -105,12 +121,14 @@ def extend_forecast(data, previous, zone):
         last = max(day["date"] for day in data[key])
         dates = [now.date() + timedelta(days=i) for i in range(1, 10)]
         dates = [date for date in dates if date.isoformat() > last]
-        if not dates:
+        if not dates and key != "days":
             continue
         point = data.get(key + "Nws") or data.get("windChillSourceUrl")
         stamp = key + "OutlookAt"
         try:
             hourly = fetch_hourly(point, zone, data.get("elevationFeet"))
+            if key == "days":
+                data["modelSnow5d"] = recent_snow(hourly, now)
             extended = model_days(hourly, dates)
             fill_missing_hours(data[key], hourly, now)
             data[key].extend(extended)

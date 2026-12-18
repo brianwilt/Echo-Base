@@ -262,7 +262,7 @@ def snowfall(resort):
 def forecast(resort, previous=None):
     previous = previous or {}
     now = datetime.now(zone(resort))
-    hourly = outlook.hourly_at(*POINTS[resort], now.tzinfo, past_days=1)
+    hourly = outlook.hourly_at(*POINTS[resort], now.tzinfo)
     days = outlook.model_days(hourly, [now.date() + timedelta(days=i) for i in range(10)])
     for day in days[:5]:
         del day["extended"]
@@ -273,4 +273,5 @@ def forecast(resort, previous=None):
         print(f"{resort}: snow report unavailable ({error})")
         snow = previous.get("reportedSnow")
     return dict(fetchedAt=now.isoformat(), updatedAt=now.isoformat(), sourceUrl="https://open-meteo.com/",
-                source="Open-Meteo", days=days, daysOutlookAt=now.isoformat(), reportedSnow=snow)
+                source="Open-Meteo", days=days, daysOutlookAt=now.isoformat(), reportedSnow=snow,
+                modelSnow5d=outlook.recent_snow(hourly, now))

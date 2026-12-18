@@ -10,6 +10,8 @@ To build locally, run `python3 scripts/build.py` from a clean checkout and serve
 
 Choose a resort at top right. Resorts are grouped by state or province. Filter by [Epic Pass](https://www.epicpass.com/regions.aspx), [Ikon Pass](https://www.ikonpass.com/en/destinations) or [Power Pass](https://www.thepowerpass.ski/). Logos identify the pass family. Access days, reservations and restrictions vary by pass and date. The area buttons below the map frame the whole resort or fly to individual zones. Select **All** to explore closed terrain. Open each resort online once to save its report and forecast on this device.
 
+The picker compares open lifts, snowfall and base depth. Tap the snowfall heading to switch between an [Open-Meteo](https://open-meteo.com/) mid-mountain estimate over the last 120 completed hours and resort-reported 24-hour or seven-day totals. Snow and base depths use inches. A dash means the source did not supply that figure. The build includes a copy of the summary for offline use. Opening the picker online checks for a newer copy of `api/resorts.json`.
+
 | Map | Official report | Route data |
 | --- | --- | --- |
 | [Jackson Hole](https://brianwilt.github.io/Echo-Base/?resort=jackson-hole) | [Mountain report](https://www.jacksonhole.com/mountain-report) | [Routes](public/assets/jackson-hole/routes.json) |

@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=125">
-  <link rel="modulepreload" href="./terrain-3d.js?v=125">
-  <script type="module" src="./app.js?v=125"></script>
+  <link rel="stylesheet" href="./style.css?v=126">
+  <link rel="modulepreload" href="./terrain-3d.js?v=126">
+  <script type="module" src="./app.js?v=126"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -115,7 +115,7 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=125" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=126" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -179,9 +179,11 @@
     <button type="button" data-phone-view="cameras" aria-pressed="false"><svg aria-hidden="true"><use href="#nav-camera"/></svg><span>Cameras</span></button>
   </nav>
 </main>
+<script type="application/json" id="resort-snapshot">{}</script>
 <dialog id="resort-dialog" aria-labelledby="resort-title">
   <div class="dialog-head">
     <h2 id="resort-title">Resorts</h2>
+    <small id="resort-stamp"></small>
     <button class="icon-button" data-dismiss aria-label="Close resorts" autofocus><svg><use href="#close"/></svg></button>
   </div>
   <div class="pass-filter" role="group" aria-label="Filter by pass">
@@ -189,6 +191,19 @@
     <button value="epic" aria-pressed="false">Epic</button>
     <button value="ikon" aria-pressed="false">Ikon</button>
     <button value="power" aria-pressed="false">Power</button>
+  </div>
+  <div class="resort-columns">
+    <span>Resort</span>
+    <span>Lifts</span>
+    <label>
+      <span id="snow-label"></span>
+      <select id="snow-period" aria-label="Snowfall period">
+        <option value="last24" data-label="24h snow">24-hour snow</option>
+        <option value="modelSnow5d" data-label="5d snow" selected>5-day snow estimate</option>
+        <option value="last7" data-label="7d snow">7-day snow</option>
+      </select>
+    </label>
+    <span>Base</span>
   </div>
   <div id="resort-choice">
     <section>
@@ -225,6 +240,7 @@
       <button value="jackson-hole" data-pass="ikon">Jackson Hole</button>
     </section>
   </div>
+  <small id="snow-source">5-day snowfall estimated by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></small>
 </dialog>
 <dialog id="detail-dialog">
   <div class="dialog-head"><h2 id="detail-title"></h2><button class="icon-button" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
