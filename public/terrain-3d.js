@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=137';
-import {orientationLayer} from './orientation.js?v=137';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=137';
-import {largeMap, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=137';
+import {mapFile, mapImage} from './map-cache.js?v=138';
+import {orientationLayer} from './orientation.js?v=138';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=138';
+import {largeMap, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=138';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=137';
+import {batchSize,scenery} from './scenery.js?v=138';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -866,8 +866,10 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const overview = () => {
     const portrait = canvas.clientHeight > canvas.clientWidth;
     if (presets) return {yaw:portrait ? presets.all.yaw : 180,pitch:portrait ? 65 : 55,zoom:1,x:0,y:0};
-    return largeMap ? {yaw:portrait ? 326 : 228,pitch:portrait ? 62 : 54,zoom:1,x:0,y:0}
-      : {yaw:portrait ? 95 : 76,pitch:22,zoom:1,x:0,y:0};
+    if (largeMap) return {yaw:portrait ? 326 : 228,pitch:portrait ? 62 : 54,zoom:1,x:0,y:0};
+    // Match Snowbowl's printed view, with the gondola nearly vertical and
+    // room on the right for Sunset and the Fremont base area.
+    return {yaw:102,pitch:portrait ? 18 : 16,zoom:1,x:-canvas.clientWidth*(portrait ? .06 : .015),y:0};
   };
   function initial(side = 'mountain') {
     const width = canvas.clientWidth, height = canvas.clientHeight;

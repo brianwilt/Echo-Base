@@ -1,13 +1,13 @@
-const CACHE = 'snowbowl-static-137-/*map-hash*/';
+const CACHE = 'snowbowl-static-138-/*map-hash*/';
 const ASSETS = [
-  './orientation.js?v=137', './assets/orientation.json?v=137',
-  './assets/private.svg?v=137', './assets/epic.svg?v=137', './assets/ikon.svg?v=137', './assets/power.svg?v=137',
-  './resort.js?v=137',
-  './map-cache.js?v=137',
-  './', './index.html', './app.js?v=137', './style.css?v=137', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './sprites.js?v=137', './lift-spacing.js?v=137', './cameos.js?v=137', './night.js?v=137', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
+  './orientation.js?v=138', './assets/orientation.json?v=138',
+  './assets/private.svg?v=138', './assets/epic.svg?v=138', './assets/ikon.svg?v=138', './assets/power.svg?v=138',
+  './resort.js?v=138',
+  './map-cache.js?v=138',
+  './', './index.html', './app.js?v=138', './style.css?v=138', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './sprites.js?v=138', './lift-spacing.js?v=138', './cameos.js?v=138', './night.js?v=138', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
   './assets/apres-ski.webp?v=88', './assets/lift-passengers.webp?v=88', './assets/sitting-snowboarders.webp?v=89',
-  './terrain-3d.js?v=137', './map-gesture.js?v=137', './scenery.js?v=137',
+  './terrain-3d.js?v=138', './map-gesture.js?v=138', './scenery.js?v=138',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));

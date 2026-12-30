@@ -43,3 +43,22 @@ test('Neighbor layer never emits sprites or hit targets and respects visibility'
   layer.labels(ctx,view,[]);
   assert.equal(labels.length,1);
 });
+
+test('Snowbowl Road passes Hart Prairie then follows the bends to Agassiz', () => {
+  const [road] = contexts.snowbowl.roads;
+  const [path] = road.paths;
+  assert.equal(road.paths.length,1);
+  const near = ([x,y],[a,b]) => Math.hypot(x-a,y-b)<25;
+  const entry = path.findIndex(p=>near(p,[-1443,-206]));
+  assert.ok(entry>=0);
+  const base = path.slice(entry);
+  // Parking rows and the old service spur extend south of the main drive.
+  assert.ok(base.every(([,y])=>y>=-230));
+  let last = 0;
+  for (const bend of [[-1292,-70],[-1207,43],[-1083,-111],[-1031,48]]) {
+    const next = base.findIndex(p=>near(p,bend));
+    assert.ok(next>last,'Missing or misplaced bend at '+bend);
+    last=next;
+  }
+  assert.ok(near(base.at(-1),[-924,-53]));
+});
