@@ -8,55 +8,44 @@ function pairDelta([a,b],[c,d]) {
   return {ax,ay,bx,by,dx,dy,ux,uy,span,distance,turn};
 }
 
-export function pairMotion(start, current, previous) {
-  const {ax,ay,bx,by,dx,dy,ux,uy,span,distance,turn} = pairDelta(start,current);
+function pairMode({ax,ay,bx,by,dx,dy,ux,uy,span,distance,turn}) {
   const spread = Math.abs(distance-span);
   const twist = Math.abs(turn)*Math.min(span,distance)/2;
   const vertical = Math.abs(dy);
   const parallel = ay*by>0 && Math.min(Math.abs(ay),Math.abs(by)) >= vertical*.5;
 
-  // Use a smaller threshold to continue a pinch than to start one.
-  // One thumb can stay planted. Parallel vertical motion is reserved for tilt.
-  if (spread >= (previous==='zoom' ? 3 : 7) &&
-      spread >= twist*(previous==='zoom' ? .65 : 1.1) &&
-      (!parallel || spread >= vertical*.65 || previous==='zoom')) {
-    return {mode:'zoom',factor:distance/span,dx,dy};
-  }
+  // A pan can start with one pointer arriving a frame before the other.
+  // Require more travel from a lone finger, while still allowing anchored pinches.
+  const oneStill = Math.min(Math.hypot(ax,ay),Math.hypot(bx,by)) < 3;
+  if (spread >= (oneStill ? 16 : 7) && spread >= twist*1.1 &&
+      spread >= Math.hypot(dx,dy)*.8) return 'zoom';
   if (parallel && vertical>=12 && vertical>Math.abs(dx)*1.25 && vertical>twist*2) {
-    return {mode:'tilt',dy};
+    return 'tilt';
   }
   // A delayed second pointer during a tilt briefly looks like a rotation.
   // For small turns require both fingers to move across the original axis.
   const opposing = (ux*ay-uy*ax)*(ux*by-uy*bx)<0;
   if (twist>=9 && Math.abs(turn)>=(opposing ? Math.PI/22 : Math.PI/8) &&
-      twist>Math.hypot(dx,dy)*.75) {
-    return {mode:'turn',turn};
-  }
-  if (Math.abs(dx)>=7 && ax*bx>0 && Math.abs(dx)>=vertical*.8) {
-    return {mode:'pan',factor:1,dx,dy};
-  }
-  return {mode:null};
+      twist>Math.hypot(dx,dy)*.75) return 'turn';
+  if (Math.abs(dx)>=7 && ax*bx>0 && Math.abs(dx)>=vertical*.8) return 'pan';
+  return null;
 }
 
-// Recognize intent from touch-down, but apply changes from the last rendered
-// sample. A change of intent must never rewind the camera.
+// Each new pair gets its own lock. Accumulate movement until the first clear
+// gesture, then apply only that gesture's deltas until a finger lifts.
 export function pairGesture(start) {
   let last = start, mode = null;
   return current => {
-    // Allow an early tilt or twist to develop into a pinch. Once navigating,
-    // keep following both the midpoint and span until a finger lifts.
-    if (mode!=='pan' && mode!=='zoom') {
-      const intent = pairMotion(start,current,mode).mode;
-      if (!mode || intent==='zoom') mode = intent;
-      if (!mode) return null;
-    }
+    const delta = pairDelta(last,current);
+    mode ??= pairMode(delta);
+    if (!mode) return null;
     const [a,b] = last;
-    const {dx,dy,span,distance,turn} = pairDelta(last,current);
+    const {dx,dy,span,distance,turn} = delta;
     last = current;
     if (mode==='tilt') return {mode,dy};
     if (mode==='turn') return {mode,turn};
-    // Avoid huge ratios if the two contacts momentarily overlap.
-    const factor = Math.max(8,distance)/Math.max(8,span);
+    // Only a pinch can change scale. Clamp near-overlapping contacts.
+    const factor = mode==='zoom' ? Math.max(8,distance)/Math.max(8,span) : 1;
     return {mode,factor,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,dx,dy};
   };
 }

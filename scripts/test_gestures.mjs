@@ -1,31 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {areaFlight, pairGesture, pairMotion, tapZoom} from '../public/map-gesture.js';
+import {areaFlight, pairGesture, tapZoom} from '../public/map-gesture.js';
 
 const start = [[140,410],[300,410]];
-const move = (a,b,previous) => pairMotion(start,[a,b],previous);
+const move = (a,b) => pairGesture(start)([a,b]);
 
-test('pinch recovers from an early vertical slide or twist', () => {
-  const drift = move([140,424],[300,424]);
-  assert.equal(drift.mode,'tilt');
-  assert.deepEqual(move([60,430],[380,430],drift.mode),{mode:'zoom',factor:2,dx:0,dy:20});
-  const wobble = move([138,395],[302,424]);
-  assert.equal(wobble.mode,'turn');
-  assert.equal(move([65,407],[375,413],wobble.mode).mode,'zoom');
+test('leveling the fingers during a pan changes position but never scale', () => {
+  const step = pairGesture([[130,320],[250,410]]);
+  assert.equal(step([[154,330],[274,420]]).mode,'pan');
+  assert.deepEqual(step([[130,390],[320,390]]),
+    {mode:'pan',factor:1,x:214,y:375,dx:11,dy:15});
+  assert.equal(step([[180,410],[260,370]]).factor,1);
+});
+
+test('a staggered start or uneven pan does not lock a pinch', () => {
+  const step = pairGesture(start);
+  assert.equal(step([[152,410],[300,410]]),null);
+  assert.equal(step([[152,410],[312,410]]).mode,'pan');
+  assert.equal(move([155,410],[324,410]).mode,'pan');
 });
 
 test('vertical movement with staggered pointer events tilts without turning', () => {
-  assert.equal(move([140,375],[300,410]).mode,null);
+  assert.equal(move([140,375],[300,410]),null);
   assert.deepEqual(move([140,330],[300,330]),{mode:'tilt',dy:-80});
   assert.deepEqual(move([145,465],[303,465]),{mode:'tilt',dy:55});
 });
 
-test('two fingers can move sideways, zoom and return to their origin', () => {
-  assert.deepEqual(move([215,410],[375,410]),{mode:'pan',factor:1,dx:75,dy:0});
-  assert.deepEqual(move([120,465],[360,465]),{mode:'zoom',factor:1.5,dx:20,dy:55});
-  assert.deepEqual(move([140,410],[380,410]),{mode:'zoom',factor:1.5,dx:40,dy:0});
+test('new contacts recognize pans, two-sided pinches and anchored pinches', () => {
+  assert.deepEqual(move([215,410],[375,410]),{mode:'pan',factor:1,x:220,y:410,dx:75,dy:0});
+  assert.deepEqual(move([120,465],[360,465]),{mode:'zoom',factor:1.5,x:220,y:410,dx:20,dy:55});
+  assert.deepEqual(move([140,410],[380,410]),{mode:'zoom',factor:1.5,x:220,y:410,dx:40,dy:0});
   assert.equal(move([180,410],[260,410]).factor,.5);
-  assert.equal(move(...start,'zoom').mode,null);
+  assert.equal(move(...start),null);
 });
 
 test('a diagonal pan stays continuous across the tilt threshold', () => {
@@ -35,9 +41,8 @@ test('a diagonal pan stays continuous across the tilt threshold', () => {
   step([[216,504],[376,504]]);
   assert.deepEqual(step([[216,506],[376,506]]),
     {mode:'pan',factor:1,x:296,y:504,dx:0,dy:2});
-  // A pinch can start at the new midpoint without lifting either finger.
   assert.deepEqual(step([[176,506],[416,506]]),
-    {mode:'pan',factor:1.5,x:296,y:506,dx:0,dy:0});
+    {mode:'pan',factor:1,x:296,y:506,dx:0,dy:0});
 });
 
 test('a twist during a pinch keeps the zoom until the fingers move back', () => {
@@ -55,11 +60,15 @@ test('a twist during a pinch keeps the zoom until the fingers move back', () => 
   assert.equal(back.dy,-38);
 });
 
-test('a pinch after a tilt applies only the new movement', () => {
-  const step = pairGesture(start);
-  assert.deepEqual(step([[140,424],[300,424]]),{mode:'tilt',dy:14});
-  assert.deepEqual(step([[60,430],[380,430]]),
-    {mode:'zoom',factor:2,x:220,y:424,dx:0,dy:6});
+test('tilt and rotation stay locked until a new pair starts', () => {
+  const tilt = pairGesture(start);
+  const turn = pairGesture(start);
+  const spread = [[60,430],[380,430]];
+  assert.deepEqual(tilt([[140,424],[300,424]]),{mode:'tilt',dy:14});
+  assert.deepEqual(tilt(spread),{mode:'tilt',dy:6});
+  assert.equal(turn([[138,395],[302,424]]).mode,'turn');
+  assert.equal(turn(spread).mode,'turn');
+  assert.equal(pairGesture(start)(spread).mode,'zoom');
 });
 
 test('twisting in either direction preserves finger order', () => {
@@ -69,7 +78,7 @@ test('twisting in either direction preserves finger order', () => {
   assert.equal(counter.mode,'turn');
   assert.ok(clockwise.turn>0);
   assert.equal(clockwise.turn,-counter.turn);
-  assert.deepEqual(pairMotion([...start].reverse(),[[290,450],[150,370]]),clockwise);
+  assert.deepEqual(pairGesture([...start].reverse())([[290,450],[150,370]]),clockwise);
 });
 
 test('area flights rise, take the short turn and land on the exact preset', () => {
