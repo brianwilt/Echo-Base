@@ -22,12 +22,42 @@ ALTA = "https://www.alta.com/"
 COPPER = "https://api.coppercolorado.com/api/v1/dor/agent-friendly/"
 BRIGHTON = "https://www.brightonresort.com/api/reportpal?resortName=br&useReportPal=true"
 ASPEN = {"snowmass": "Snowmass", "aspen-highlands": "AspenHighlands", "buttermilk": "Buttermilk"}
+KILLINGTON = "https://killington.com/lifts-and-trails-status"
+BIG_BEAR = "https://www.bigbearmountainresort.com/mountain-information"
 WIDGETS = {
+    "mammoth": ("mammoth", "Mammoth Mountain", "https://www.mammothmountain.com/on-the-mountain/mountain-report"),
+    "snow-summit": ("big-bear-mountain", "Snow Summit", BIG_BEAR),
+    "bear-mountain": ("big-bear-mountain", "Bear Mountain", BIG_BEAR),
+    "winter-park": ("winter-park", "Winter Park", "https://www.winterparkresort.com/the-mountain/mountain-report"),
+    "steamboat": ("steamboat", "Steamboat", "https://www.steamboat.com/the-mountain/mountain-report"),
     "palisades": ("palisades-tahoe", "Palisades Tahoe", "https://www.palisadestahoe.com/mountain-information/mountain-report"),
     "solitude": ("solitude", "Solitude", "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps"),
     "arapahoe-basin": ("arapahoe-basin", "Arapahoe Basin", "https://www.arapahoebasin.com/snow-report/"),
 }
+MAP_ONLY = {
+    "yellowstone-club": "https://yellowstoneclub.com/",
+    "courchevel": "https://courchevel.com/en/",
+    "zermatt": "https://www.matterhornparadise.ch/en/information/lifts-and-pistes",
+    "cortina": "https://www.dolomitisuperski.com/en/areas/cortina-d-ampezzo",
+    "niseko": "https://www.niseko.ne.jp/en/niseko-lift-status/",
+    "valle-nevado": "https://www.vallenevado.com/en/mountain-report/",
+}
+TIME_ZONES = {
+    "killington": "America/New_York", "courchevel": "Europe/Paris", "zermatt": "Europe/Zurich",
+    "cortina": "Europe/Rome", "niseko": "Asia/Tokyo", "valle-nevado": "America/Santiago",
+}
 POINTS = {
+    "mammoth": (37.638, -119.032),
+    "snow-summit": (34.228, -116.890),
+    "bear-mountain": (34.222, -116.860),
+    "steamboat": (40.45, -106.77),
+    "winter-park": (39.872, -105.779),
+    "killington": (43.619, -72.798),
+    "courchevel": (45.397, 6.639),
+    "zermatt": (45.989, 7.732),
+    "cortina": (46.533, 12.088),
+    "niseko": (42.863, 140.679),
+    "valle-nevado": (-33.34, -70.247),
     "yellowstone-club": (45.237, -111.437),
     "brighton": (40.594, -111.58),
     "solitude": (40.613, -111.604),
@@ -65,7 +95,9 @@ BIG_SKY = "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal
 
 
 def zone(resort):
-    if resort in ("northstar", "palisades", "heavenly"):
+    if resort in TIME_ZONES:
+        return ZoneInfo(TIME_ZONES[resort])
+    if resort in ("northstar", "palisades", "heavenly", "mammoth", "snow-summit", "bear-mountain"):
         return ZoneInfo("America/Los_Angeles")
     return ZoneInfo("Etc/GMT+7") if resort == "whistler-blackcomb" else parkcity.UTAH
 
@@ -133,15 +165,19 @@ def report(resort, previous=None):
     elif resort == "copper-mountain":
         result = snowbird(parkcity.page(COPPER + "trails"), parkcity.page(COPPER + "lifts"),
                           parkcity.page(COPPER + "snow-reports"), copper=True)
-    elif resort == "yellowstone-club":
-        # The club publishes no public operations feed. Do not infer service.
-        folder = Path(__file__).resolve().parents[1] / "public/assets/yellowstone-club"
+    elif resort == "killington":
+        result = killington(parkcity.page(KILLINGTON))
+    elif resort in MAP_ONLY:
+        # No verified operations adapter. A map never implies open terrain.
+        folder = Path(__file__).resolve().parents[1] / "public/assets" / resort
         result = json.loads((folder / "catalog.json").read_text())
         for row in result["trails"] + result["lifts"]:
             row.update(status="unknown", groomed=False)
-        result.update(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), mapOnly=True,
-                      sourceUrl="https://yellowstoneclub.com/",
-                      mountainUpdate=["Private ski area. Lift, trail and grooming status are unavailable."])
+        result.update(fetchedAt=datetime.now(zone(resort)).isoformat(), mapOnly=True,
+                      sourceUrl=MAP_ONLY[resort], mountainUpdate=[
+                          "Private ski area. Lift, trail and grooming status are unavailable."
+                          if resort == "yellowstone-club" else
+                          "Check the resort for current lift, trail and grooming status."])
     elif resort == "snowbasin":
         result = snowbasin(parkcity.page(BASIN))
     elif resort in ("purgatory", "brian-head"):
@@ -163,7 +199,7 @@ def report(resort, previous=None):
     if not result["trails"] or not result["lifts"]:
         raise ValueError("Incomplete mountain report")
     result["parks"] = [r for r in result["trails"] if r["grade"] == "park"]
-    alerts = parkcity.weather_alerts(point(resort))
+    alerts = [] if resort in MAP_ONLY else parkcity.weather_alerts(point(resort))
     if alerts is None:
         alerts = [dict(a, saved=True) for a in (previous or {}).get("alerts", []) if a.get("weather")]
     for lift in result["lifts"]:
@@ -309,26 +345,59 @@ def measured_snow(resort, text):
     return dict(values=values, updatedAt=stamp.isoformat() if stamp else None)
 
 
+def killington(html):
+    """Use the global lift list once and read individual alpine trail cards."""
+    grades = {"green": "green", "blue": "blue", "black": "black", "double_black": "expert"}
+    lifts, trails = {}, {}
+    for card in html.split('class="item lift-card lift-row"')[1:]:
+        label = re.search(r'class="lift-name">\s*<span[^>]*>.*?</span>\s*([^<]+)</div>', card, re.S)
+        state = re.search(r'data-lift-status="([^"]+)"', card.partition(">")[0])
+        if state and label:
+            name = clean(label[1])
+            kind = "conveyor" if 'data-lift-type="Carpet"' in card.partition(">")[0] else lift_type(name)
+            lifts.setdefault(name, dict(name=name, status=status(state[1]), liftType=kind))
+    for card in html.split('class="item trail-card trail-row"')[1:]:
+        attrs = dict(re.findall(r'data-([a-z-]+)="([^"]*)"', card.partition(">")[0]))
+        if attrs.get("type") not in ("alpine_trail", "terrain_park_trail"):
+            continue
+        label = re.search(r'class="trail-name">([^<]+)</span>', card)
+        if not label:
+            continue
+        name = clean(label[1])
+        state = status(attrs.get("trail-status"))
+        grade = "park" if attrs["type"] == "terrain_park_trail" else grades.get(attrs.get("difficulty"), "unknown")
+        groomed = state == "open" and "trail-feature::groomed" in attrs.get("filter-values", "").split("|")
+        trails[name] = dict(name=name, grade=grade, status=state, groomed=groomed)
+    return dict(trails=list(trails.values()), lifts=list(lifts.values()), sourceUrl=KILLINGTON,
+                fetchedAt=datetime.now(zone("killington")).isoformat(), mountainUpdate=[])
+
+
 def palisades(data, resort="palisades"):
     """Keep both base areas and the two directions of the connector distinct."""
-    grades = {**deervalley.GRADES, "Park": "park"}
-    hardware = {"Tram": "tram", "Gondola": "gondola", "Funitel": "gondola", "Magic Carpet": "conveyor"}
+    grades = {**deervalley.GRADES, "Park": "park", "Halfpipe": "park", "BlueBlackSquare": "blue",
+              "ExtremeTerrain": "expert", "PurpleStar": "park"}
+    hardware = {"Tram": "tram", "Gondola": "gondola", "Funitel": "gondola", "Cabriolet": "gondola",
+                "Rope Tow": "surface", "Sled": "surface", "Magic Carpet": "conveyor"}
     duplicates = {"Sun Bowl", "Summer Road", "Yellow Trail", "High Traverse", "Rock Garden"}
     trails, lifts = [], []
     now = datetime.now(zone(resort))
     for area in data["MountainAreas"]:
         group = area["Name"]
-        if group == "Nordic":
+        if group in ("Nordic", "Boundary Access Gates", "Snowshoe Trails", "Uphill Routes"):
             continue
         alpine = group in ("Summit Peak", "Scott/Lakeview Peak", "Sherwood Bowl")
         for row in area["Trails"]:
+            if row["TrailIcon"] in ("UphillArrow", "Snowshoe"):
+                continue
             state = status(row["StatusEnglish"])
             name = row["Name"].strip()
             if resort == "palisades" and name in duplicates:
                 name += " (Alpine)" if alpine else " (Palisades)"
             trails.append(dict(name=name, area=group, grade=grades.get(row["TrailIcon"], "unknown"),
                                status=state, groomed=state == "open" and
-                               row.get("Grooming") in ("Yes", "First Shift", "Second Shift")))
+                               row.get("Grooming") in ("Yes", "First Shift", "Second Shift", "Nightly")))
+            if row["TrailIcon"] == "BlueBlackSquare":
+                trails[-1]["doubleBlue"] = True
         for row in area["Lifts"]:
             state = status(row["StatusEnglish"])
             kind = row["LiftType"]
@@ -480,7 +549,7 @@ def big_sky(data, brighton=False):
 
 
 def snowfall(resort):
-    if resort == "yellowstone-club":
+    if resort in MAP_ONLY or resort == "killington":
         return None
     if resort == "copper-mountain":
         return measured_snow(resort, parkcity.page(COPPER + "snow-reports"))

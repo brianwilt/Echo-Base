@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=138">
-  <link rel="modulepreload" href="./terrain-3d.js?v=138">
-  <script type="module" src="./app.js?v=138"></script>
+  <link rel="stylesheet" href="./style.css?v=139">
+  <link rel="modulepreload" href="./terrain-3d.js?v=139">
+  <script type="module" src="./app.js?v=139"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -121,7 +121,7 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=138" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=139" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -193,6 +193,7 @@
     <small id="resort-stamp"></small>
     <button class="icon-button" data-dismiss aria-label="Close resorts" autofocus><svg><use href="#close"/></svg></button>
   </div>
+  <input id="resort-search" type="search" placeholder="Search resorts or regions" aria-label="Search resorts or regions" autocomplete="off" spellcheck="false">
   <div class="pass-filter" role="group" aria-label="Filter by pass">
     <button value="all" aria-pressed="true">All</button>
     <button value="epic" aria-pressed="false">Epic</button>
@@ -213,6 +214,7 @@
     <span>Base</span>
   </div>
   <div id="resort-choice">
+    <p id="resort-empty" class="empty" role="status" hidden>No resorts match these filters.</p>
     <section>
       <h3>Arizona</h3>
       <button value="snowbowl" data-pass="power">Snowbowl</button>
@@ -223,9 +225,12 @@
     </section>
     <section>
       <h3>California</h3>
+      <button value="bear-mountain" data-pass="ikon">Bear Mountain</button>
       <button value="heavenly" data-pass="epic">Heavenly</button>
+      <button value="mammoth" data-pass="ikon">Mammoth Mountain</button>
       <button value="northstar" data-pass="epic">Northstar California</button>
       <button value="palisades" data-pass="ikon">Palisades Tahoe</button>
+      <button value="snow-summit" data-pass="ikon">Snow Summit</button>
     </section>
     <section>
       <h3>Colorado</h3>
@@ -238,8 +243,10 @@
       <button value="keystone" data-pass="epic">Keystone</button>
       <button value="purgatory" data-pass="power">Purgatory</button>
       <button value="snowmass" data-pass="ikon">Snowmass</button>
+      <button value="steamboat" data-pass="ikon">Steamboat</button>
       <button value="telluride" data-pass="epic">Telluride</button>
       <button value="vail" data-pass="epic">Vail</button>
+      <button value="winter-park" data-pass="ikon">Winter Park</button>
     </section>
     <section>
       <h3>Montana</h3>
@@ -258,8 +265,32 @@
       <button value="solitude" data-pass="ikon">Solitude</button>
     </section>
     <section>
+      <h3>Vermont</h3>
+      <button value="killington" data-pass="ikon">Killington</button>
+    </section>
+    <section>
       <h3>Wyoming</h3>
       <button value="jackson-hole" data-pass="ikon">Jackson Hole</button>
+    </section>
+    <section>
+      <h3>Chile</h3>
+      <button value="valle-nevado" data-pass="ikon">Valle Nevado</button>
+    </section>
+    <section>
+      <h3>France</h3>
+      <button value="courchevel" data-pass="epic">Courchevel</button>
+    </section>
+    <section>
+      <h3>Italy</h3>
+      <button value="cortina" data-pass="ikon">Cortina d’Ampezzo</button>
+    </section>
+    <section>
+      <h3>Japan</h3>
+      <button value="niseko" data-pass="ikon">Niseko United</button>
+    </section>
+    <section>
+      <h3>Switzerland</h3>
+      <button value="zermatt" data-pass="ikon">Zermatt</button>
     </section>
   </div>
   <small id="snow-source">5-day snowfall estimated by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></small>

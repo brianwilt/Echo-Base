@@ -1,12 +1,12 @@
 import {
-  largeMap, mapOnly, resort, name as resortName, zone, state as resortState, origin,
+  largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=138';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=138';
-import {installSky, snowbowlSunlight} from './night.js?v=138';
+} from './resort.js?v=139';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=139';
+import {installSky, snowbowlSunlight} from './night.js?v=139';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=138';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=139';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -32,9 +32,9 @@ const liftClock = new Intl.DateTimeFormat('en-GB', {timeZone: zone, hour: '2-dig
 // Snowbowl's published ski lift hours, used when the daily report has no hours.
 const regularLiftHours = [9 * 60, 16 * 60];
 const dailyLiftHours = /\blifts\b[^.!?]*?\b(?:open|operate|run)\s+from\s+(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?\s*(?:[-–—]|to)\s*(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?/i;
-const grades = {green: 'Easy', blue: 'Intermediate', black: 'Advanced', expert: 'Expert', park: 'Terrain park', lift: 'Lift'};
+const grades = {green: 'Easy', blue: 'Intermediate', red: 'Red run', black: 'Advanced', expert: 'Expert', park: 'Terrain park', lift: 'Lift'};
 const mapLabelSymbols = {green: '●', blue: '■', expert: '◆◆'};
-const gradeOrder = {green: 0, blue: 1, black: 2, expert: 3, 'double-black': 3};
+const gradeOrder = {green: 0, blue: 1, red: 1.5, black: 2, expert: 3, 'double-black': 3};
 const liftStatusOrder = {open: 0, 'open-as-needed': 1, 'on-hold': 2, closed: 3};
 const alphabetical = new Intl.Collator('en-US', {numeric: true, sensitivity: 'base'});
 const parkSizes = {'22′': 'Superpipe', Mini: 'Mini pipe', XS: 'Extra small', S: 'Small', M: 'Medium', L: 'Large'};
@@ -163,16 +163,35 @@ resortToggle.addEventListener('click', async () => {
   renderResortStats();
 });
 const passFilters = $$('.pass-filter button');
+const resortSearch = $('#resort-search');
+const aliases = {
+  'snow-summit':'Big Bear', 'bear-mountain':'Big Bear', zermatt:'Breuil Cervinia Italy',
+  niseko:'Hirafu Hanazono Annupuri', courchevel:'Les Trois Vallées 3 Valleys',
+  'valle-nevado':'South America', 'park-city':'Canyons', 'winter-park':'Mary Jane',
+};
+function searchKey(text) {
+  return key(text.normalize('NFD'));
+}
+function filterResorts() {
+  const pass = passFilters.find(button=>button.getAttribute('aria-pressed') === 'true').value;
+  const query = searchKey(resortSearch.value);
+  for (const group of $$('#resort-choice section')) {
+    const region = group.querySelector('h3').textContent;
+    for (const row of group.querySelectorAll('button')) {
+      const name = row.querySelector('.resort-name').textContent;
+      const matches = [name, region, aliases[row.value] ?? ''].some(text=>searchKey(text).includes(query));
+      row.hidden = !matches || (pass !== 'all' && row.dataset.pass !== pass);
+    }
+    group.hidden = !group.querySelector('button:not([hidden])');
+  }
+  $('#resort-empty').hidden = resortRows.some(b=>!b.hidden);
+  $('#resort-choice').scrollTop = 0;
+}
+resortSearch.addEventListener('input', filterResorts);
 for (const filter of passFilters) {
   filter.addEventListener('click', () => {
     for (const chip of passFilters) chip.setAttribute('aria-pressed', String(chip === filter));
-    for (const group of $$('#resort-choice section')) {
-      for (const row of group.querySelectorAll('button')) {
-        row.hidden = filter.value !== 'all' && row.dataset.pass !== filter.value;
-      }
-      group.hidden = !group.querySelector('button:not([hidden])');
-    }
-    $('#resort-choice').scrollTop = 0;
+    filterResorts();
   });
 }
 
@@ -185,7 +204,7 @@ if (largeMap) {
   $('.terrain-guide a[download]').href = mapUrl(resort,'routes.json');
   $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
-  if (whistler) {
+  if (whistler || international) {
     $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
     $('.terrain-guide .terrain-source').textContent = 'Copernicus DEM GLO-30 · ESA WorldCover 2021';
     $('.terrain-guide .route-source').textContent = 'OpenSkiMap and local estimates';
@@ -224,7 +243,7 @@ let tab = 'trails';
 const initialTrailFilter = mapOnly ? 'all' : 'open';
 let trailFilter = initialTrailFilter;
 if (mapOnly) {
-  $('.run-filter').replaceChildren(element('span','private-label','Private · Map only'));
+  $('.run-filter').replaceChildren(element('span','private-label',international ? 'Map only' : 'Private · Map only'));
   $('.metrics').hidden = true;
   for (const button of $$('[data-tab=cameras], [data-phone-view=cameras]')) button.hidden = true;
   document.body.classList.add('map-only');
@@ -445,7 +464,7 @@ function clock(iso) {
 
 function renderReportStatus() {
   const prefix = !navigator.onLine ? 'Offline' : dataMode === 'live' ? 'Checked' : 'Last checked';
-  reportLabel.textContent = mapOnly ? 'Private · No public operations report' : report ? `${prefix} · ${clock(report.fetchedAt)}`
+  reportLabel.textContent = international ? 'Check resort for lift status' : mapOnly ? 'Private · No public operations report' : report ? `${prefix} · ${clock(report.fetchedAt)}`
     : navigator.onLine ? resortName + '’s report unavailable' : 'Offline · no saved report';
   $('#status-dot').classList.toggle('live', !mapOnly && navigator.onLine && dataMode === 'live');
 }
@@ -874,7 +893,7 @@ function renderForecast() {
     sources.append(station);
   }
   header.append(element('h3', '', vail ? 'Vail Summit' : 'Mid-mountain'), sources);
-  panel.replaceChildren(roadReport(road), ...[alerts, reportCard, header].filter(Boolean));
+  panel.replaceChildren(...[!international && roadReport(road), alerts, reportCard, header].filter(Boolean));
   const freshness = element('p', 'forecast-freshness');
   if (!forecast) {
     freshness.textContent = forecastRequest ? 'Checking the forecast…'
@@ -994,7 +1013,7 @@ function showRunNotes(body, item) {
     }
     const credit = element('p', 'pitch-source');
     credit.append(document.createTextNode(pitch.comparison ? `Compared with ${notes.blueCount} mapped ${resortName} blues. ` : 'Elevation estimate. '),
-      sourceLink(pitch.derived ? (whistler ? 'Copernicus DEM' : 'USGS terrain') : 'Steep Seeker', pitch.url));
+      sourceLink(pitch.derived ? (whistler || international ? 'Copernicus DEM' : 'USGS terrain') : 'Steep Seeker', pitch.url));
     profile.append(readings, credit);
     body.append(profile);
   }
@@ -1416,7 +1435,7 @@ function cameraVideoId(id) {
 
 function liftCameraPlayer(camera, video) {
   const hdRelay = resort === 'snowbasin' || resort === 'brian-head';
-  const snapshot = video.startsWith('https://');
+  const snapshot = !camera.embed && video.startsWith('https://');
   if (snapshot || resort === 'jackson-hole' || hdRelay || resort === 'snowmass') {
     const image = element('img', 'lift-camera');
     image.alt = camera.name + ' webcam snapshot';
@@ -1432,10 +1451,11 @@ function liftCameraPlayer(camera, video) {
   frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen = true;
   if (largeMap) frame.loading = 'lazy';
-  if (deerValley || resort === 'big-sky') frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
+  if (camera.embed) frame.src = video;
+  else if (deerValley || ['big-sky','winter-park','snow-summit','bear-mountain'].includes(resort)) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
   else if (resort === 'palisades') frame.src = 'https://relay.ozolio.com/pub.api?cmd=embed&oid='+video;
   else if (resort === 'telluride') frame.src = 'https://g1.ipcamlive.com/player/player.php?alias='+video;
-  else if (largeMap && !['brighton','solitude'].includes(resort)) frame.src = 'https://player.brownrice.com/embed/'+video;
+  else if (largeMap && !['brighton','solitude','mammoth'].includes(resort)) frame.src = 'https://player.brownrice.com/embed/'+video;
   else frame.src = `https://www.youtube.com/embed/${video}?playsinline=1&rel=0&autoplay=1&mute=1`;
   return frame;
 }
@@ -1464,6 +1484,10 @@ function renderCameras() {
   panel.dataset.feeds = signature;
   if (!navigator.onLine) {
     panel.replaceChildren(element('p', 'empty', 'Live cameras are available when you’re online.'));
+    return;
+  }
+  if (!feeds.length) {
+    panel.replaceChildren(sourceLink(resortName + ' webcams', cameraUrl));
     return;
   }
   panel.replaceChildren(...feeds.map(({camera, video}) => {

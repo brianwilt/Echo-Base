@@ -1,9 +1,9 @@
-import {largeMap,zone,origin} from './resort.js?v=138';
+import {largeMap,zone,origin} from './resort.js?v=139';
 // NOAA solar equations with the resort's current UTC offset.
 // Use the resort's calendar day even if the phone is in another time zone.
 export function snowbowlSunlight(date) {
   const minute = 60000, day = 1440 * minute, offset = largeMap ?
-    (date.getUTCHours()-Number(new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).format(date))+24)%24*60 : 7*60;
+    ((date.getUTCHours()-Number(new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).format(date))+36)%24-12)*60 : 7*60;
   const midnight = Math.floor((date - offset*minute)/day)*day + offset*minute;
   const rad = Math.PI/180, latitude = origin[1]*rad, longitude = origin[0];
   function events(start) {

@@ -35,7 +35,135 @@ function aspenLinks(id) {
   return {site,roads:cotrip,report:site+'/snow-and-grooming-report',map:site+'/trail-maps',
     camera:site+'/mountain-cams',parking:site,parks:site+'/trail-maps'};
 }
+const mammoth = 'https://www.mammothmountain.com/on-the-mountain';
+const steam = 'https://www.steamboat.com/the-mountain';
+const wp = 'https://www.winterparkresort.com/the-mountain';
+const killington = 'https://killington.com';
+const caltrans = ['Caltrans','https://quickmap.dot.ca.gov/'];
+function bigBear(id) {
+  const site = 'https://www.bigbearmountainresort.com';
+  const map = site+'/mountain-information/trail-maps';
+  return {site, map, parks:map, report:site+'/mountain-information', camera:site+'/webcams/'+id,
+    parking:site+'/transportation/parking', roads:caltrans, state:'California', metres:92000, zone:'America/Los_Angeles'};
+}
+function internationalMap(site, zone) {
+  return {site, zone, report:site, map:site, parks:site, parking:site, camera:site, roads:null,
+    international:true, mapOnly:true, patrol:[], cameras:{}};
+}
 const additions = {
+  mammoth: {
+    name:'Mammoth Mountain', state:'California', origin:[-119.032,37.638], metres:88100, zone:'America/Los_Angeles',
+    site:mammoth, report:mammoth+'/mountain-report', map:mammoth+'/winter-trail-map', parks:mammoth+'/winter-trail-map',
+    camera:mammoth+'/mammoth-webcam', parking:'https://www.mammothmountain.com/discover-mammoth/getting-around/parking', roads:caltrans,
+    meadow:'Apple Pie', patrol:['Broadway','Stump Alley','Sesame Street'],
+    presets:{mountain:view('Main',190,300,380,2),all:{name:'Resort',yaw:216},
+      canyon:view('Canyon',240,1950,300,3),eagle:view('Eagle',255,3000,-200,3)},
+    landmarks:[lodge('Main Lodge',-520,1430),lodge('Canyon Lodge',2610,739),lodge('Eagle Lodge',3640,-160),
+      peak('Mammoth Mountain',-108,-816,11053),town('The Village',4116,1336),lodge('McCoy Station',144,500)],
+    cameras:cameras([['panoramalower','Main Lodge','Q1mIJCvtx-8'],['summit','Summit','awxz_oIlJE0'],
+      ['schoolyardexpress17','Canyon Lodge','9--ZgYEZBhk'],['panoramaupper','McCoy Station','jFK8bVYad0M'],['village','The Village','MwHWDokyUhw']]),
+  },
+  'snow-summit': {
+    ...bigBear('snow-summit'), name:'Snow Summit', origin:[-116.890,34.228],
+    meadow:'Bear Bottom Beginner Area', patrol:['Cruiser','Miracle Mile'],
+    presets:{mountain:view('Summit',190,0,0,3.65),all:{name:'Resort',yaw:190},base:view('Base',190,80,600,7)},
+    landmarks:[lodge('Summit Base',90,860),lodge('Skyline Taphouse',-90,-765),area('Bear Bottom',380,755),
+      town('Big Bear Lake',-2180,1740)],
+    cameras:cameras([
+      ['chair1', 'Base Area', 'PuHd0uQzzwr4J7jK90OdQ4pb8RkzONcnrcF6LKUD'],
+      ['mile', 'Miracle Mile', '6voUqxnwy6czzHMjNExPov1rHCMR2cKvz8Hk5OlO'],
+      ['deck', 'Slopeside Deck', 'bvSqCwu5muNnNKavjrONMrV6kVWRvcsi2sEN2SHV'],
+      ['west', 'Westridge', 'QkEwge5ZJvR25YiLsWfbZlfb3lZvIdpYhE6d3oOs']]),
+  },
+  'bear-mountain': {
+    ...bigBear('bear-mountain'), name:'Bear Mountain', origin:[-116.860,34.222],
+    meadow:'Easy Street', patrol:['Inspiration','Easy Street'],
+    presets:{mountain:view('Bear',181,0,-240,3.6),all:{name:'Resort',yaw:185},peak:view('Peak',151,500,-790,5.9)},
+    landmarks:[lodge('Bear Mountain Base',-90,653),area('Beginner Area',50,580),area('Goldmine Mountain',-579,-1010),
+      peak('Bear Peak',845,-1308,8805),town('Moonridge',-900,1430)],
+    cameras:cameras([
+      ['chair9', 'Base Area', 'r7wclUUoi5yQNSU1UOaqLOLBsFoIHq6r9cRj216e'],
+      ['chair8', 'Bear Peak', 'CGe2VBFnva0Xtz4cUkELesjftjTPM4nEJIByGTj7'],
+      ['beginner', 'Beginner Area', 'RdgRi1B65dxntTAVheSuzfxyuMVx27oyhUC8ACuw'],
+      ['scene', 'The Scene', 'fGUbAbUZbkh6VmHADXzMCNWhCyYY8UsDFMtb4iXY']]),
+  },
+  steamboat: {
+    name:'Steamboat', state:'Colorado', origin:[-106.77,40.45], metres:84800,
+    site:steam, report:steam+'/mountain-report', map:steam+'/trail-maps', parks:steam+'/trail-maps',
+    parking:'https://www.steamboat.com/plan-your-trip/getting-here/parking', camera:steam+'/live-cams', roads:cotrip,
+    meadow:"Barrows' Bend", patrol:['Arc','BC Ski Way'],
+    presets:{mountain:view('Gondola',102,-100,560,1.4),all:{name:'Resort',yaw:93},
+      storm:view('Storm',119,1270,720,2.5),sun:view('Sunshine',33,1340,-900,2.6)},
+    landmarks:[lodge('Steamboat Square',-2828,887),lodge('Thunderhead',-332,368),lodge('Four Points',1170,531),
+      peak('Storm Peak',1711,254,10372),area('Sunshine',1211,-1681),town('Steamboat Springs',-5300,3900)],
+    cameras:{},
+  },
+  'winter-park': {
+    name:'Winter Park', state:'Colorado', origin:[-105.779,39.872], metres:85400,
+    site:wp, report:wp+'/mountain-report', map:wp+'/mountain-information/maps', parks:wp+'/mountain-information/maps',
+    parking:'https://www.winterparkresort.com/plan-your-trip/getting-here/resort-parking', camera:wp+'/mountain-cams', roads:cotrip,
+    meadow:'Allan Phipps', patrol:['Bill Wilsons Way','Bobcat'],
+    presets:{mountain:view('Winter Park',200,0,-440,1.45),all:{name:'Resort',yaw:202},
+      jane:view('Mary Jane',213,1110,-970,2.3),bowl:view('Parsenn',237,460,-2380,3)},
+    landmarks:[lodge('Winter Park Village',1360,1544),lodge('Mary Jane Base',1595,307),lodge('Lunch Rock',599,-1480),
+      area('Parsenn Bowl',-246,-3077),area('Wild Spur',-1428,1787)],
+    cameras:cameras([
+      ['stake', 'Snow Stake', 'mXhcYGDptt4PPiSEJVwxPNmUZjj1CNAjSkrBdj3s'],
+      ['gondola', 'West Portal', 'c909b9be0f94f0d/S-50783'],
+      ['supergaugeexpress', 'Lunch Rock', 'FkuQtJjEJaLOpalZiTsiVrZUw5IG3fCjMS3Vcc8h'],
+      ['explorerexpress', 'Snoasis', 'e6H5OSc0NDBQR7KCR0zZnKCV0qqX1YF1b8egwy8x'],
+      ['hill', 'Tubing Hill', '8v334V7UDYwodQScLzh63Y6BaqoAQNmj5qhEjsjF']]),
+  },
+  killington: {
+    name:'Killington', state:'Vermont', origin:[-72.798,43.619], metres:80700, zone:'America/New_York',
+    site:killington, report:killington+'/lifts-and-trails-status', map:killington+'/winter-trail-map', parks:killington+'/winter-trail-map',
+    parking:killington+'/transportation-parking-and-shuttles', camera:killington+'/webcams', roads:['New England 511','https://newengland511.org/'],
+    meadow:'Learn-to-Ski & Snowboard Area', patrol:['Highlander','Idler'],
+    presets:{mountain:view('K-1',218,-560,-540,1.8),all:{name:'Resort',yaw:226},
+      bear:view('Bear',279,540,-1660,2.95),sky:view('Skyeship',251,1850,-510,2.2)},
+    landmarks:[lodge('K-1 Lodge',-441,-134),lodge('Snowshed',172,691),lodge('Bear Mountain Lodge',1106,-1856),
+      peak('Killington Peak',-1669,-1584,4241),area('Ramshead',-122,764),lodge('Skyeship Base',3325,-494)],
+    cameras:{k1expressgondola:{name:'K-1 Lodge',video:'https://killington.roundshot.com/baselodge/#/',embed:true}},
+  },
+  courchevel: {
+    ...internationalMap('https://courchevel.com/en/','Europe/Paris'),
+    name:'Courchevel', state:'France', origin:[6.629,45.4], metres:78300, meadow:'Verdons',
+    presets:{mountain:view('1850',194,200,0,1.17),all:{name:'Resort',yaw:180},
+      moriond:view('Moriond',175,1950,510,2.1),tania:view('La Tania',164,-1820,2180,2.35)},
+    landmarks:[town('Courchevel 1850',319,1643),town('Le Praz',-764,3514),town('Moriond',1822,1902),
+      town('La Tania',-2450,3509),peak('Saulire',-1448,-1840,8983),town('Village 1550',1069,2406)],
+  },
+  zermatt: {
+    ...internationalMap('https://www.matterhornparadise.ch/en/information/lifts-and-pistes','Europe/Zurich'),
+    name:'Zermatt', state:'Switzerland', origin:[7.683,45.976], metres:77400, meadow:'14 Baby Cretaz',
+    presets:{mountain:view('Zermatt',195,4600,1500,.89),all:{name:'Resort',yaw:172},
+      sun:view('Sunnegga',132,7530,3640,1.6),italy:view('Cervinia',32,-1770,-4860,1.16)},
+    landmarks:[town('Zermatt',4618,4500),area('Sunnegga',6727,4595),town('Breuil-Cervinia',-3820,-4650),
+      peak('Matterhorn',-1892,33,14692),peak('Klein Matterhorn',3572,-4196,12740),area('Trockener Steg',2969,-494)],
+  },
+  cortina: {
+    ...internationalMap('https://www.dolomitisuperski.com/en/areas/cortina-d-ampezzo','Europe/Rome'),
+    name:'Cortina d’Ampezzo', state:'Italy', origin:[12.12,46.536], metres:76700, meadow:'Campo scuola',
+    presets:{mountain:view('Tofana',265,-1300,750,1.6),all:{name:'Resort',yaw:188},
+      east:view('Faloria',80,4000,1000,1.6),west:view('5 Torri',198,-6150,-3100,1.6)},
+    landmarks:[town('Cortina d’Ampezzo',1300,240),area('Socrepes',74,-90),area('Rio Gere',5321,1752),
+      area('Cinque Torri',-5636,-3082),area('Faloria',4040,-376),area('Ra Valles',-2672,1326)],
+  },
+  niseko: {
+    ...internationalMap('https://www.niseko.ne.jp/en/niseko-lift-status/','Asia/Tokyo'),
+    name:'Niseko United', state:'Japan', origin:[140.669,42.858], metres:81700, meadow:'Alpen',
+    presets:{mountain:view('Hirafu',293,900,1070,1.45),all:{name:'Resort',yaw:324},
+      west:view('Annupuri',20,-1170,0,2.2),north:view('Hanazono',231,1250,2610,2.3)},
+    landmarks:[town('Grand Hirafu',2350,383),town('Niseko Village',1242,-1227),town('Hanazono',2484,3725),
+      area('Annupuri',-1719,-1156),peak('Niseko Annupuri',-893,1940,4291)],
+  },
+  'valle-nevado': {
+    ...internationalMap('https://www.vallenevado.com/en/mountain-report/','America/Santiago'),
+    name:'Valle Nevado', state:'Chile', origin:[-70.247,-33.34], metres:93100, meadow:'Camino Bajo',
+    presets:{mountain:view('Andes',7,-40,300,1.95),all:{name:'Resort',yaw:0},high:view('Tres Puntas',47,680,1510,3.25)},
+    landmarks:[lodge('Valle Nevado',-501,-1766),lodge('Bajo Cero',-470,-783),area('Prado',-781,-1752),
+      area('Tres Puntas',1415,2129),area('Valle del Inca',-747,1866)],
+  },
   'yellowstone-club': {
     name:'Yellowstone Club', state:'Montana', origin:[-111.429,45.238], metres:78500, mapOnly:true,
     site:club, report:club, parks:club, map:club, parking:club, camera:club, roads:mdt,
@@ -421,6 +549,7 @@ for (const [id, config] of Object.entries(additions)) names[id] = config.name;
 export const resort = Object.hasOwn(names, chosen ?? saved) ? chosen ?? saved : 'park-city';
 export const name = names[resort];
 const config = additions[resort];
+export const international = !!config?.international;
 export const mapOnly = !!config?.mapOnly;
 export const whistler = resort === 'whistler-blackcomb';
 export const roads = config?.roads ?? (resort === 'vail' ? ['COtrip','https://www.cotrip.org/'] : ['UDOT','https://www.udottraffic.utah.gov/']);
@@ -434,7 +563,7 @@ if (chosen && chosen === resort) {
 }
 export const assetRoot = './assets/' + (largeMap ? resort + '/' : '');
 // B.C. moved to permanent UTC−7 in March 2026. Older WebKit still falls back in November.
-export const zone = resort === 'northstar' || resort === 'palisades' || resort === 'heavenly' ? 'America/Los_Angeles' : whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix';
+export const zone = config?.zone ?? (resort === 'northstar' || resort === 'palisades' || resort === 'heavenly' ? 'America/Los_Angeles' : whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix');
 export const state = config?.state ?? (vail ? 'Colorado' : largeMap ? 'Utah' : 'Arizona');
 export const origin = config?.origin ?? (vail ? [-106.351,39.603] : deerValley ? [-111.484,40.615] :
   parkCity ? [-111.549,40.654] : [-111.696,35.331]);

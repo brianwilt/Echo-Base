@@ -8,20 +8,26 @@ from urllib.request import urlopen
 _lock = Lock()
 
 
-@lru_cache(maxsize=2)
-def _load(slug, name):
+@lru_cache(maxsize=12)
+def _load(slug):
     # Follow the public widget configuration at build time. Never publish the
     # widget configuration, request URL, or raw upstream payload.
     try:
         with urlopen(f"https://v4.mtnfeed.com/resorts/{slug}.json", timeout=12) as response:
             widget = json.load(response)
-        query = urlencode({"bearer_token": widget["bearerToken"], "resortId[]": widget["resortIds"][0]})
+        ids = widget["resortIds"]
+        if slug != "big-bear-mountain":
+            ids = ids[:1]
+        query = urlencode({"bearer_token": widget["bearerToken"], "resortId[]": ids}, doseq=True)
         with urlopen("https://mtnpowder.com/feed/v3.json?" + query, timeout=16) as response:
-            return next(r for r in json.load(response)["Resorts"] if r["Name"] == name)
+            return {r["Name"]: r for r in json.load(response)["Resorts"]}
     except Exception:
-        raise ValueError(f"{name} mountain report unavailable") from None
+        raise ValueError(f"{slug} mountain report unavailable") from None
 
 
 def feed(slug, name):
     with _lock:
-        return _load(slug, name)
+        reports = _load(slug)
+        if name not in reports:
+            raise ValueError(f"{name} mountain report unavailable")
+        return reports[name]

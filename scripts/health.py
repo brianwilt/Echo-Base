@@ -7,7 +7,7 @@ from subprocess import run
 from time import sleep
 from urllib.request import urlopen
 
-from mountains import POINTS
+from mountains import MAP_ONLY, POINTS
 from snowbowl import ARIZONA
 
 RESORTS = {"snowbowl", "park-city", "deer-valley", "vail", *POINTS}
@@ -38,7 +38,7 @@ def check(summary, now, warn=print):
     for name in sorted(rows):
         row = rows[name]
         for kind in ("report", "forecast"):
-            if kind == "report" and name == "yellowstone-club":
+            if kind == "report" and name in MAP_ONLY:
                 continue
             minutes = age(row[kind+"Checked"], now)
             # A single timeout with a recent backup is a warning, not an incident.

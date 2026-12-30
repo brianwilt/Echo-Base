@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly ski map for Arizona Snowbowl, Park City Mountain, Vail, Deer Valley, Jackson Hole, Big Sky, Whistler Blackcomb, Beaver Creek, Snowmass, Snowbasin, Northstar California, Purgatory, Palisades Tahoe, Telluride, Snowbird, Alta, Brian Head, Breckenridge, Keystone, Heavenly, Brighton, Solitude, Copper Mountain, Arapahoe Basin, Buttermilk, Aspen Highlands and Yellowstone Club. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly ski map for 38 resorts in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
@@ -16,9 +16,31 @@ The public repository uses standard GitHub-hosted Linux runners and no paid serv
 
 Run `npm test` with Python 3.11+ and Node 20+. Build with `python3 scripts/build.py` in a clean checkout with curl and serve `dist/` using a static server. To run the browser check, use `npm ci --ignore-scripts`, then `node scripts/check_browser.mjs dist` with Chrome or Chromium installed. Set `CHROME_BIN` for a nonstandard executable path.
 
+## December coverage expansion
+
+The six additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming, and neighboring mountain outline. The other five maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
+
+| Map | Operations source or official site | Runs and parks mapped | Lifts mapped |
+| --- | --- | ---: | ---: |
+| [Mammoth Mountain](https://brianwilt.github.io/Echo-Base/?resort=mammoth) | [Conditions](https://www.mammothmountain.com/on-the-mountain/mountain-report) | 159 / 184 | 25 / 25 |
+| [Snow Summit](https://brianwilt.github.io/Echo-Base/?resort=snow-summit) | [Conditions](https://www.bigbearmountainresort.com/mountain-information) | 32 / 33 | 11 / 11 |
+| [Bear Mountain](https://brianwilt.github.io/Echo-Base/?resort=bear-mountain) | [Conditions](https://www.bigbearmountainresort.com/mountain-information) | 25 / 28 | 7 / 7 |
+| [Steamboat](https://brianwilt.github.io/Echo-Base/?resort=steamboat) | [Conditions](https://www.steamboat.com/the-mountain/mountain-report) | 182 / 187 | 22 / 24 |
+| [Winter Park](https://brianwilt.github.io/Echo-Base/?resort=winter-park) | [Conditions](https://www.winterparkresort.com/the-mountain/mountain-report) | 158 / 172 | 24 / 26 |
+| [Killington](https://brianwilt.github.io/Echo-Base/?resort=killington) | [Conditions](https://killington.com/lifts-and-trails-status) | 166 / 171 | 18 / 19 |
+| [Courchevel](https://brianwilt.github.io/Echo-Base/?resort=courchevel) | [Official site](https://courchevel.com/en/) | 112 | 49 |
+| [Zermatt](https://brianwilt.github.io/Echo-Base/?resort=zermatt) | [Official site](https://www.matterhornparadise.ch/en/information/lifts-and-pistes) | 135 | 51 |
+| [Cortina d’Ampezzo](https://brianwilt.github.io/Echo-Base/?resort=cortina) | [Official site](https://www.dolomitisuperski.com/en/areas/cortina-d-ampezzo) | 64 | 28 |
+| [Niseko United](https://brianwilt.github.io/Echo-Base/?resort=niseko) | [Official site](https://www.niseko.ne.jp/en/niseko-lift-status/) | 69 | 27 |
+| [Valle Nevado](https://brianwilt.github.io/Echo-Base/?resort=valle-nevado) | [Official site](https://www.vallenevado.com/en/mountain-report/) | 36 | 15 |
+
+US denominators use the resort report at import. International counts describe the mapped inventory only. Map coverage does not imply a connected or navigable route. The [connectivity audit](docs/trails/counts.csv) flags gaps for review, particularly at Mammoth. Section divisions and terrain park footprints are estimates. Red runs use the local intermediate grade where applicable. Check the resort’s own grading and signage.
+
+Geometry and derived data in each [resort folder](public/assets/) use [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [OpenSkiMap](https://openskimap.org/) and, in the US, [Steep Seeker](https://steepseeker.com/). OSM-derived databases are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). US terrain uses [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) and USDA NAIP imagery. US roads use Census TIGER/Line. International terrain contains modified Copernicus DEM GLO-30 data and [ESA WorldCover 2021](https://esa-worldcover.org/en/data-access) © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021), CC BY 4.0. The winter coloring is illustrative. [Mammoth's winter maps](https://www.mammothmountain.com/on-the-mountain/winter-trail-map) informed park locations.
+
 ## Resort picker and additional mountains
 
-Choose a resort at top right. Resorts are grouped by state or province. Filter by [Epic Pass](https://www.epicpass.com/regions.aspx), [Ikon Pass](https://www.ikonpass.com/en/destinations) or [Power Pass](https://www.thepowerpass.ski/). Logos identify the pass family. Access days, reservations and restrictions vary by pass and date. The area buttons below the map frame the whole resort or fly to individual zones. Select **All** to explore closed terrain. Open each resort online once to save its report and forecast on this device.
+Choose a resort at top right. Search by resort or region, including Big Bear for both local maps. Resorts are grouped by state, province or country. Filter by [Epic Pass](https://www.epicpass.com/regions.aspx), [Ikon Pass](https://www.ikonpass.com/en/destinations) or [Power Pass](https://www.thepowerpass.ski/). Logos identify the pass family. Access days, reservations and restrictions vary by pass and date. The area buttons below the map frame the whole resort or fly to individual zones. Select **All** to explore closed terrain. Open each resort online once to save its report and forecast on this device.
 
 The picker compares daily lift service, snowfall and base depth. **Lifts today** counts distinct lifts reported open during each resort’s local calendar day. A lift stays in the count after closing or going on hold. The map and lift list still use the latest status. A lift that opens and closes between observations can be missed. Tap the snowfall heading to switch between an [Open-Meteo](https://open-meteo.com/) mid-mountain estimate over the last 120 completed hours and resort-reported 24-hour or seven-day totals. Snow and base depths use inches. A dash means the source did not supply that figure. The build includes a copy of the summary for offline use. Opening the picker online checks for a newer copy of `api/resorts.json`.
 

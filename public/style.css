@@ -284,6 +284,7 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 }
 #area-filter {font:600 16px system-ui;color:#193b51;background:#edf4f8;border:0;border-radius:8px;padding:8px;max-width:100%}
 #area-filter {width:100%;margin:5px 0 10px}
+.grade.red {background:#b31250;border-radius:50%}
 .grade.park {background:#eb811d;border-radius:2px}
 #village-views,.weather-side {display:flex;gap:2px;padding:3px;border-radius:21px;background:#f8fcffed;box-shadow:0 2px 12px #11293c36}
 .area-controls {position:absolute;z-index:1;bottom:14px;left:14px}
@@ -320,6 +321,8 @@ img.lift-camera{object-fit:contain}
 #resort-dialog::backdrop{background:#0b223863;backdrop-filter:blur(4px)}
 #resort-dialog .dialog-head{padding:10px 12px 5px 21px}
 #resort-title{font-size:21px;margin:0;letter-spacing:-.5px}
+#resort-search{font:inherit;font-size:16px;margin:3px 17px 10px;padding:8px 13px;border:1px solid #d6e1e9;background:#f6f9fb;color:#173f57;border-radius:18px;min-width:0}
+#resort-search:focus{outline:2px solid #1475a4}
 .pass-filter{display:flex;margin:0 17px 2px;gap:5px}
 .pass-filter button{flex:1;padding:10px 0;border:0;color:#365369;background:#eef3f7;font-size:14px;font-weight:650;border-radius:22px}
 .pass-filter button[aria-pressed=true]{background:#173f57;color:white}

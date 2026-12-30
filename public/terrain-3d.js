@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=138';
-import {orientationLayer} from './orientation.js?v=138';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=138';
-import {largeMap, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=138';
+import {mapFile, mapImage} from './map-cache.js?v=139';
+import {orientationLayer} from './orientation.js?v=139';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=139';
+import {largeMap, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=139';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=138';
+import {batchSize,scenery} from './scenery.js?v=139';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -123,8 +123,8 @@ function buildProgram(gl,vertexShader,fragmentShader) {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const rad = Math.PI / 180;
-const colors = {green:'#008550', blue:'#086ab9', black:'#172737', expert:'#060e19', lift:'#dc412a'};
-const nightGrooming = {green:'#53f7a0', blue:'#61dfff', black:'#e0e4fc', expert:'#e0e4fc'};
+const colors = {green:'#008550', blue:'#086ab9', red:'#b31250', black:'#172737', expert:'#060e19', lift:'#dc412a'};
+const nightGrooming = {green:'#53f7a0', blue:'#61dfff', red:'#ff83b8', black:'#e0e4fc', expert:'#e0e4fc'};
 
 function heightField(buffer) {
   const n = 401;
@@ -956,6 +956,9 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     state.y += v.height/2-y;
     render();
   }
+  // Large connected ski areas can extend beyond the original GPS window.
+  const eastLimit = Math.max(patrol ? 6100 : largeMap ? 5100 : 3000, ...data.boundary.map(([x])=>Math.abs(x)+100));
+  const northLimit = Math.max(largeMap ? 5500 : 2300, ...data.boundary.map(([,y])=>Math.abs(y)+100));
   function setLocation(coords, recenter=false) {
     if (!coords) {
       position = null;
@@ -966,7 +969,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     // phone altitude can be missing or use a different vertical datum.
     const east = (coords.longitude-data.origin[0])*metresPerDegree[0];
     const north = (coords.latitude-data.origin[1])*metresPerDegree[1];
-    if (!(Math.abs(east)<=(patrol ? 6100 : largeMap ? 5100 : 3000) && Math.abs(north)<=(largeMap ? 5500 : 2300))) return false;
+    if (!(Math.abs(east)<=eastLimit && Math.abs(north)<=northLimit)) return false;
     position = {point:field.point([east,north]),accuracy:coords.accuracy};
     state ??= initial();
     if (recenter) {

@@ -258,3 +258,47 @@ class MountainTests(TestCase):
         self.assertFalse(data["trails"][1]["groomed"])
         self.assertIn("Sugarloaf Pass", data["mountainUpdate"][0])
         self.assertNotIn("Keyhole", data["mountainUpdate"][0])
+
+    def test_killington_gondola_and_duplicate_lift_cards(self):
+        lift = """<div class="item lift-card lift-row" data-lift-status="expected" data-lift-type="Gondola">
+            <div class="lift-name"><span class="lift-type"><i class="fa-cable-car"></i></span>K-1 Express Gondola</div></div>"""
+        trail = """<div class="item trail-card trail-row" data-type="alpine_trail"
+            data-difficulty="double_black" data-trail-status="open" data-filter-values="a|trail-feature::groomed">
+            <span class="trail-name">Ovation</span></div>"""
+        result = mountains.killington(lift + lift + trail)
+        self.assertEqual(result['lifts'], [dict(name='K-1 Express Gondola', status='expected', liftType='gondola')])
+        self.assertEqual(result['trails'], [dict(name='Ovation', grade='expert', status='open', groomed=True)])
+
+    @patch('mtnfeed.urlopen')
+    def test_big_bear_shared_feed_and_nightly_grooming(self, fetch):
+        from io import BytesIO
+        from urllib.parse import parse_qs, urlsplit
+        import mtnfeed
+        mtnfeed._load.cache_clear()
+        self.addCleanup(mtnfeed._load.cache_clear)
+        names = ['Bear Mountain', 'Snow Summit']
+        rows = []
+        for name in names:
+            runs = [dict(Name=name+state, StatusEnglish=state, TrailIcon='BlueSquare', Grooming='Nightly')
+                    for state in ['open', 'closed']]
+            rows.append(dict(Name=name, MountainAreas=[dict(Name=name, Trails=runs, Lifts=[])], SnowReport={}))
+        fetch.side_effect = [BytesIO(json.dumps(data).encode()) for data in
+                             [dict(resortIds=[1, 2], bearerToken='test'), dict(Resorts=rows)]]
+        for resort, name in zip(['bear-mountain', 'snow-summit'], names):
+            data = mtnfeed.feed(*mountains.WIDGETS[resort][:2])
+            self.assertEqual(data['Name'], name)
+            result = mountains.palisades(data, resort)
+            self.assertEqual([r['groomed'] for r in result['trails']], [True, False])
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(parse_qs(urlsplit(fetch.call_args.args[0]).query)['resortId[]'], ['1', '2'])
+
+    def test_international_status_is_never_inferred_from_terrain(self):
+        from build import resort_stats
+        from datetime import datetime
+        for resort in mountains.MAP_ONLY.keys() - {'yellowstone-club'}:
+            with self.subTest(resort=resort):
+                data = mountains.report(resort)
+                self.assertTrue(data['mapOnly'])
+                self.assertTrue(all(r['status'] == 'unknown' and not r['groomed']
+                                    for r in data['trails'] + data['lifts']))
+                self.assertIsNone(resort_stats(data, {}, datetime.fromisoformat(data['fetchedAt']))['open'])

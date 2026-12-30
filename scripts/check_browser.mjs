@@ -51,6 +51,16 @@ try {
   await page.locator('#resort-toggle').click();
   await page.waitForFunction(()=>document.querySelector('#resort-choice [value=vail]').disabled);
   assert.equal(await page.locator('#resort-choice button:enabled').count(),2);
+  const search=page.locator('#resort-search');
+  const matches=page.locator('#resort-choice button:visible');
+  await search.fill('big bear');
+  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['bear-mountain','snow-summit']);
+  await page.click('.pass-filter [value=epic]');
+  assert.ok(await page.isVisible('#resort-empty'));
+  await page.click('.pass-filter [value=all]');
+  await search.fill('Japan');
+  assert.equal(await matches.getAttribute('value'),'niseko');
+  assert.equal(downloads.length,16,'search downloaded map assets');
   await visit('park-city');
   assert.deepEqual(errors,[]);
   console.log('Verified two selective downloads, reuse and offline navigation');

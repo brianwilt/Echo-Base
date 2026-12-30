@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+
+test('Niseko uses the Japanese calendar day east of UTC', async () => {
+  globalThis.location = {search:'?resort=niseko'};
+  const {snowbowlSunlight} = await import('../public/night.js');
+  const noon = new Date('2026-12-31T12:00:00+09:00');
+  const midnight = new Date('2026-12-31T00:00:00+09:00');
+  const dawn = snowbowlSunlight(midnight);
+  assert.equal(dawn.night,true);
+  assert.ok(dawn.next > +midnight && dawn.next < +noon);
+  const afternoon = snowbowlSunlight(noon);
+  assert.equal(afternoon.night,false);
+  assert.ok(afternoon.next > +noon && afternoon.next < +noon+12*3600000);
+});
+
+test('Maps agree with their local coordinates, time zone and selector links', async () => {
+  const html = await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+  for (const [,id,display] of html.matchAll(/<button value="([^"]+)" data-pass="[^"]+">([^<]+)<\/button>/g)) {
+    if (id==='snowbowl') continue;
+    globalThis.location = {search:'?resort='+id};
+    const map = await import('../public/resort.js?resort='+id);
+    const data = JSON.parse(await readFile(new URL('../public/assets/'+id+'/routes.json',import.meta.url)));
+    assert.equal(map.resort,id);
+    assert.deepEqual(map.origin,data.origin,id);
+    assert.doesNotThrow(()=>new Intl.DateTimeFormat('en-US',{timeZone:map.zone}),id);
+    if (map.international) {
+      assert.equal(map.name,display);
+      assert.equal(map.mapOnly,true);
+      assert.deepEqual(map.metresPerDegree,data.metresPerDegree,id);
+      assert.ok(map.presets.mountain.target);
+      assert.ok(map.landmarks.length>=3);
+    }
+  }
+});
