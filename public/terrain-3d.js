@@ -1,10 +1,10 @@
-import {areaFlight, pairMotion, tapZoom} from './map-gesture.js?v=129';
-import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=129';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=130';
+import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=130';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=129';
+import {batchSize,scenery} from './scenery.js?v=130';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -1110,16 +1110,14 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   }
   function beginPair() {
     const [a,b] = pointers.values();
-    pair = {points:[a,b],x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,camera:{...state}};
+    pair = {step:pairGesture([a,b]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};
   }
   function movePair() {
     pair.dirty = false;
-    const motion = pairMotion(pair.points,pointers.values(),pair.mode);
-    pair.mode = motion.mode;
-    Object.assign(state,pair.camera);
-    if (!motion.mode) return;
+    const motion = pair.step([...pointers.values()]);
+    if (!motion) return;
     if (motion.mode==='zoom' || motion.mode==='pan') {
-      zoom(motion.factor,pair.x,pair.y,motion.dx,motion.dy);
+      zoom(motion.factor,motion.x,motion.y,motion.dx,motion.dy);
     } else {
       pair.pivot ??= pivotAt(view(),pair.x,pair.y);
       if (motion.mode==='turn') orbit(motion.turn/rad/.105,0,pair.pivot);

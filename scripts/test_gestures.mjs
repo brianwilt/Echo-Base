@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {areaFlight, pairMotion, tapZoom} from '../public/map-gesture.js';
+import {areaFlight, pairGesture, pairMotion, tapZoom} from '../public/map-gesture.js';
 
 const start = [[140,410],[300,410]];
 const move = (a,b,previous) => pairMotion(start,[a,b],previous);
@@ -26,6 +26,40 @@ test('two fingers can move sideways, zoom and return to their origin', () => {
   assert.deepEqual(move([140,410],[380,410]),{mode:'zoom',factor:1.5,dx:40,dy:0});
   assert.equal(move([180,410],[260,410]).factor,.5);
   assert.equal(move(...start,'zoom').mode,null);
+});
+
+test('a diagonal pan stays continuous across the tilt threshold', () => {
+  const step = pairGesture(start);
+  assert.equal(step([[142,411],[302,411]]),null);
+  assert.equal(step([[216,455],[376,455]]).mode,'pan');
+  step([[216,504],[376,504]]);
+  assert.deepEqual(step([[216,506],[376,506]]),
+    {mode:'pan',factor:1,x:296,y:504,dx:0,dy:2});
+  // A pinch can start at the new midpoint without lifting either finger.
+  assert.deepEqual(step([[176,506],[416,506]]),
+    {mode:'pan',factor:1.5,x:296,y:506,dx:0,dy:0});
+});
+
+test('a twist during a pinch keeps the zoom until the fingers move back', () => {
+  const step = pairGesture(start);
+  const twist = angle => [-1,1].map(i=>[220+i*89*Math.cos(angle),448+i*89*Math.sin(angle)]);
+  const initial = step([[131,420],[309,420]]);
+  assert.equal(initial.factor,178/160);
+  assert.equal(step(twist(.31)).dy,28);
+  const next = step(twist(.37));
+  assert.equal(next.mode,'zoom');
+  assert.ok(Math.abs(next.factor-1)<1e-10);
+  assert.equal(next.dy,0);
+  const back = step(start);
+  assert.ok(Math.abs(initial.factor*back.factor-1)<1e-10);
+  assert.equal(back.dy,-38);
+});
+
+test('a pinch after a tilt applies only the new movement', () => {
+  const step = pairGesture(start);
+  assert.deepEqual(step([[140,424],[300,424]]),{mode:'tilt',dy:14});
+  assert.deepEqual(step([[60,430],[380,430]]),
+    {mode:'zoom',factor:2,x:220,y:424,dx:0,dy:6});
 });
 
 test('twisting in either direction preserves finger order', () => {

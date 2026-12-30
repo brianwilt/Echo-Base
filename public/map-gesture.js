@@ -1,12 +1,16 @@
-// Positions are in CSS pixels. Measure from touch-down, so a shaky first
-// frame can't permanently decide what the rest of a gesture will do.
-export function pairMotion([a,b], [c,d], previous) {
+// Positions are in CSS pixels.
+function pairDelta([a,b],[c,d]) {
   const ax = c[0]-a[0], ay = c[1]-a[1], bx = d[0]-b[0], by = d[1]-b[1];
   const dx = (ax+bx)/2, dy = (ay+by)/2;
   const ux = b[0]-a[0], uy = b[1]-a[1], vx = d[0]-c[0], vy = d[1]-c[1];
   const span = Math.max(1,Math.hypot(ux,uy)), distance = Math.hypot(vx,vy);
-  const spread = Math.abs(distance-span);
   const turn = Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy);
+  return {ax,ay,bx,by,dx,dy,ux,uy,span,distance,turn};
+}
+
+export function pairMotion(start, current, previous) {
+  const {ax,ay,bx,by,dx,dy,ux,uy,span,distance,turn} = pairDelta(start,current);
+  const spread = Math.abs(distance-span);
   const twist = Math.abs(turn)*Math.min(span,distance)/2;
   const vertical = Math.abs(dy);
   const parallel = ay*by>0 && Math.min(Math.abs(ay),Math.abs(by)) >= vertical*.5;
@@ -31,8 +35,30 @@ export function pairMotion([a,b], [c,d], previous) {
   if (Math.abs(dx)>=7 && ax*bx>0 && Math.abs(dx)>=vertical*.8) {
     return {mode:'pan',factor:1,dx,dy};
   }
-  // Return to the starting pose when the fingers return to their origin.
   return {mode:null};
+}
+
+// Recognize intent from touch-down, but apply changes from the last rendered
+// sample. A change of intent must never rewind the camera.
+export function pairGesture(start) {
+  let last = start, mode = null;
+  return current => {
+    // Allow an early tilt or twist to develop into a pinch. Once navigating,
+    // keep following both the midpoint and span until a finger lifts.
+    if (mode!=='pan' && mode!=='zoom') {
+      const intent = pairMotion(start,current,mode).mode;
+      if (!mode || intent==='zoom') mode = intent;
+      if (!mode) return null;
+    }
+    const [a,b] = last;
+    const {dx,dy,span,distance,turn} = pairDelta(last,current);
+    last = current;
+    if (mode==='tilt') return {mode,dy};
+    if (mode==='turn') return {mode,turn};
+    // Avoid huge ratios if the two contacts momentarily overlap.
+    const factor = Math.max(8,distance)/Math.max(8,span);
+    return {mode,factor,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,dx,dy};
+  };
 }
 
 // Fly between points on the mountain. Interpolating screen offsets directly
