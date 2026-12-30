@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=131';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=131';
-import {installSky, snowbowlSunlight} from './night.js?v=131';
+} from './resort.js?v=132';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=132';
+import {installSky, snowbowlSunlight} from './night.js?v=132';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1390,12 +1390,13 @@ function cameraVideoId(id) {
 }
 
 function liftCameraPlayer(camera, video) {
+  const hdRelay = resort === 'snowbasin' || resort === 'brian-head';
   const snapshot = (resort === 'snowbird' || resort === 'telluride' || resort === 'alta') && video.startsWith('https://');
-  if (snapshot || resort === 'jackson-hole' || resort === 'snowbasin' || resort === 'snowmass') {
+  if (snapshot || resort === 'jackson-hole' || hdRelay || resort === 'snowmass') {
     const image = element('img', 'lift-camera');
     image.alt = camera.name + ' webcam snapshot';
     image.loading = 'lazy';
-    image.src = snapshot ? video : resort === 'snowbasin' ? 'https://img.hdrelay.com/frames/' + video + '/default/last.jpg'
+    image.src = snapshot ? video : hdRelay ? 'https://img.hdrelay.com/frames/' + video + '/default/last.jpg'
       : resort === 'snowmass' ? 'https://backend.roundshot.com/cams/' + video + '/medium'
       : 'https://cams.jacksonhole.com/webcam/' + video + '.jpg';
     return image;

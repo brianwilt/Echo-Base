@@ -30,7 +30,7 @@ WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 STATES = ("open", "closed", "on-hold", "open-as-needed", "scheduled", "delayed")
 GRADES = ("green", "blue", "black", "double-black")
 SNOW_FIELDS = {"24 Hour": "last24", "48 Hour": "last48", "72 Hour": "last72",
-               "Base": "base", "Season Total": "season"}
+               "1 Week": "last7", "Base": "base", "Season Total": "season"}
 CAMERA_NAMES = {
     "Arizona Gondola Camera": "arizonagondola",
     "Grand Canyon Express Camera": "grandcanyonexpress",
@@ -515,14 +515,14 @@ def forecast(force=False, previous=None):
     return _forecast
 
 
-def resort_time(value):
+def resort_time(value, zone=ARIZONA):
     try:
-        return datetime.strptime(value, "%B %d, %Y %I:%M %p").replace(tzinfo=ARIZONA).isoformat()
+        return datetime.strptime(value, "%B %d, %Y %I:%M %p").replace(tzinfo=zone).isoformat()
     except (TypeError, ValueError):
         return None
 
 
-def reported_snow(weather):
+def reported_snow(weather, zone=ARIZONA):
     table = weather.get("conditions_table") or {}
     if not table.get("conditions_table_live"):
         return None
@@ -534,7 +534,7 @@ def reported_snow(weather):
         if not isinstance(value, str) or value.strip() in {"", "—", "-", "N/A"}:
             continue
         if field:
-            values[field] = value.strip().replace('"', "″")
+            values[field] = value.strip().replace('"', "″").replace("”", "″")
         elif ROAD_NOTICE.search(f"{row.get('field_type')} {row.get('label')} {value}"):
             label = row.get("label") or row.get("field_type")
             road = f"{label} · {value.strip()}" if label else value.strip()
@@ -543,7 +543,7 @@ def reported_snow(weather):
     return {
         "values": values,
         "roadNotice": road,
-        "updatedAt": resort_time(table.get("conditions_table_updated_at") or weather.get("conditions_table_updated")),
+        "updatedAt": resort_time(table.get("conditions_table_updated_at") or weather.get("conditions_table_updated"), zone),
     }
 
 

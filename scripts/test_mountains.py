@@ -123,6 +123,7 @@ class MountainTests(TestCase):
         self.assertEqual(set(resorts), set(mountains.POINTS) | {"park-city", "vail", "deer-valley", "snowbowl"})
         self.assertEqual(resorts["palisades"], ("California", "ikon"))
         self.assertEqual(resorts["telluride"], ("Colorado", "epic"))
+        self.assertEqual(resorts["brian-head"], ("Utah", "power"))
         self.assertEqual(resorts["snowbird"], ("Utah", "ikon"))
         self.assertEqual(resorts["northstar"], ("California", "epic"))
         self.assertEqual(resorts["snowmass"], ("Colorado", "ikon"))
@@ -152,13 +153,47 @@ class MountainTests(TestCase):
         self.assertFalse(b["groomed"])
 
     def test_purgatory_difficulty_and_parks(self):
-        data = mountains.purgatory("""
+        data = mountains.power_report("""
             <li class="m-filter-status m-filter-value-double-blue m-filter-value-open"><h4>Blue</h4></li>
             <li class="m-filter-status m-filter-value-double-black-extreme-terrain m-filter-value-closed">
             <h4>Chutes</h4></li>
-            <li class="m-terrain-status-open"><h3>Horns</h3></li>""")
+            <li class="m-terrain-status-open"><h3>Horns</h3></li>""", mountains.PURGATORY)
         self.assertEqual([r["grade"] for r in data["trails"]], ["blue", "expert", "park"])
         self.assertTrue(data["trails"][0]["doubleBlue"])
+
+    def test_brian_head_report_coverage(self):
+        routes = json.loads((ROOT / "public/assets/brian-head/routes.json").read_text())
+        report = json.loads((ROOT / "scripts/brian-head-saved/report.json").read_text())
+        self.assertEqual({lift["name"] for lift in report["lifts"]}, set(routes["lifts"]))
+        for row in report["trails"]:
+            kind = "parks" if row["grade"] == "park" else "trails"
+            self.assertIn(row["name"], routes[kind])
+        for name, paths in routes["trails"].items():
+            if len(paths[0]) == 1:
+                self.assertIn(name, routes["estimated"])
+
+    def test_brian_head_park_and_grooming(self):
+        data = mountains.power_report("""
+            <li class="m-lift-status-open"><h3>Blackfoot</h3></li>
+            <h3 class="m-lift-header" role="button">Blackfoot</h3>
+            <li class="m-filter-status m-filter-value-blue m-filter-value-open">
+              <h4>Overtime/Giant Steps Terrain Park</h4></li>
+            <li class="m-filter-status m-filter-value-green m-filter-value-closed m-filter-value-groomed">
+              <h4>Heavenly Daze</h4></li>""", mountains.BRIAN_HEAD)
+        self.assertEqual(data["sourceUrl"], mountains.BRIAN_HEAD)
+        self.assertEqual(data["trails"][0]["grade"], "park")
+        self.assertEqual(data["trails"][1]["area"], "Blackfoot")
+        self.assertFalse(data["trails"][1]["groomed"])
+
+    def test_brian_head_snow_totals(self):
+        weather = dict(conditions_table=dict(conditions_table_live=True,
+                       conditions_table_updated_at="December 30, 2026 5:56 am",
+                       table=[dict(field_type="1 Week", value="3”"), dict(field_type="Base", value="30”")]))
+        with patch("mountains.parkcity.page", return_value=json.dumps(weather)) as fetch:
+            snow = mountains.snowfall("brian-head")
+        self.assertIn("www.brianhead.com/", fetch.call_args.args[0])
+        self.assertEqual(snow["values"], {"last7": "3″", "base": "30″"})
+        self.assertEqual(snow["updatedAt"], "2026-12-30T05:56:00-07:00")
 
     def test_alta_shared_run_and_closed_groomer(self):
         shared = dict(id=12, name="Meadow", difficulty="blue", open=True, groomed=True)

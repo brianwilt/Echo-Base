@@ -13,11 +13,13 @@ import parkcity
 from snowbowl import retain_today
 
 BASIN = "https://www.snowbasin.com/the-mountain/mountain-report/"
+BRIAN_HEAD = "https://www.brianhead.com/weather-conditions-webcams/"
 PURGATORY = "https://www.purgatory.ski/mountain/weather-conditions-webcams/"
 TELLURIDE = "https://tellurideskiresort.com/snow-report/"
 SNOWBIRD = "https://api.snowbird.com/api/v1/dor/agent-friendly/"
 ALTA = "https://www.alta.com/"
 POINTS = {
+    "brian-head": (37.689, -112.841),
     "alta": (40.581, -111.626),
     "telluride": (37.921, -107.842),
     "snowbird": (40.571, -111.652),
@@ -94,8 +96,9 @@ def report(resort, previous=None):
         result = snowmass(snowmass_feed("GroomingReport"), snowmass_feed("LiftStatus"))
     elif resort == "snowbasin":
         result = snowbasin(parkcity.page(BASIN))
-    elif resort == "purgatory":
-        result = purgatory(parkcity.page(PURGATORY))
+    elif resort in ("purgatory", "brian-head"):
+        url = BRIAN_HEAD if resort == "brian-head" else PURGATORY
+        result = power_report(parkcity.page(url), url)
     elif resort == "jackson-hole":
         result = jackson(json.loads(parkcity.page(JACKSON)))
     else:
@@ -346,12 +349,15 @@ def snowbasin(html):
                 lifts=lifts, mountainUpdate=[clean(summary[1])] if summary else [])
 
 
-def purgatory(html):
+def power_report(html, url):
     parser = snowbowl.ReportParser()
     parser.feed(html)
     parser.close()
     for trail in parser.trails:
         trail["area"] = trail.pop("access", None)
+        # Brian Head lists the park in Blackfoot's blue trails table.
+        if url == BRIAN_HEAD and trail["name"] == "Overtime/Giant Steps Terrain Park":
+            trail["grade"] = "park"
         if trail["grade"] == "double-blue":
             trail.update(grade="blue", doubleBlue=True)
         if trail["grade"] in ("double-black", "double-black-extreme-terrain"):
@@ -360,7 +366,7 @@ def purgatory(html):
     for lift in parser.lifts:
         lift["liftType"] = lift_type(lift["name"])
     parks = [dict(row, grade="park", groomed=False, area="Terrain parks") for row in parser.parks]
-    return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), sourceUrl=PURGATORY,
+    return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), sourceUrl=url,
                 trails=parser.trails + parks, lifts=parser.lifts,
                 mountainUpdate=[clean(p) for p in "".join(parser.message).split("\n\n") if clean(p)])
 
@@ -426,9 +432,11 @@ def snowfall(resort):
         return dict(values={k: str(v) + "″" for k, v in values.items() if parkcity.inches(v)},
                     conditions=clean(snow.get("BaseConditions")),
                     updatedAt=datetime.fromisoformat(snow["LastUpdate"]).isoformat())
-    if resort == "purgatory":
-        url = "https://www.purgatory.ski/wp-content/uploads/sites/2/m-json/weather.json"
-        return snowbowl.reported_snow(json.loads(parkcity.page(url)))
+    if resort in ("purgatory", "brian-head"):
+        host, site_id = ("www.brianhead.com", 7) if resort == "brian-head" else ("www.purgatory.ski", 2)
+        url = f"https://{host}/wp-content/uploads/sites/{site_id}/m-json/weather.json"
+        weather = json.loads(parkcity.page(url))
+        return snowbowl.reported_snow(weather, zone(resort))
     if resort == "snowbasin":
         fields = {"Base": "base", "24 hours": "last24", "48 hours": "last48", "Season": "season", "7 days": "last7"}
         rows = re.findall(r'<h3 class="mc__heading mc__h3">([^<]+)</h3>\s*<p class="mc__num mc__num-lg">(\d+)(?:&#8221;|″|")',

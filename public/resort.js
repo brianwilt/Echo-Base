@@ -19,7 +19,26 @@ const snowbird = 'https://www.snowbird.com/the-mountain/';
 const birdCam = 'https://manage.hdrelay.com/snapshot/';
 const alta = 'https://www.alta.com/';
 const altaCam = 'https://alta-webcams.sfo3.cdn.digitaloceanspaces.com/';
+const brianHead = 'https://www.brianhead.com/';
 const additions = {
+  'brian-head': {
+    name:'Brian Head', state:'Utah', origin:[-112.847,37.692], metres:88200,
+    report:brianHead+'weather-conditions-webcams/', camera:brianHead+'weather-conditions-webcams/webcams/',
+    parking:brianHead+'getting-here/', map:brianHead+'trail-map/', parks:brianHead+'terrain-parks/',
+    meadow:'Navajo', patrol:['Bear Paw','Kodachrome','Heavenly Daze'],
+    presets:{
+      mountain:view('Giant Steps',154,750,-410,4.53), all:{name:'Resort',yaw:129},
+      navajo:view('Navajo',211,-780,401,5.25), wildflower:view('Wildflower',255,-939,-268,6.35),
+    },
+    landmarks:[lodge('Navajo Lodge',-273,1167),lodge('Summit Patrol',1032,-957),lodge('Giant Steps Lodge',-83,134),
+      peak('Brian Head Peak',1397,-1195,11307),peak('Navajo Peak',-1644,-651,10575),area('Ski Bridge',-476,-419)],
+    cameras:cameras([
+      ['giantstepsexpress','Giant Steps Base','bcca39a1-43c0-477f-9389-5b039c797c5d'],
+      ['navajoexpress','Navajo Express Base','6eb6815f-7f56-40cf-b38f-4ec985956b43'],
+      ['summit','Giant Steps Summit','1fbebe18-f211-4fec-a185-0024cbc0838c'],
+      ['stake','Snow Stake','66e069aee2c05fceb65b6688'],
+    ]),
+  },
   alta: {
     name:'Alta', state:'Utah', origin:[-111.625,40.578], metres:84700,
     report:alta+'lift-terrain-status', camera:alta+'weather#mountain-cams', parking:alta+'getting-here/parking-info',
