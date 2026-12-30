@@ -62,3 +62,34 @@ test('Snowbowl Road passes Hart Prairie then follows the bends to Agassiz', () =
   }
   assert.ok(near(base.at(-1),[-924,-53]));
 });
+
+test('I-70 signs pan with one road point, even at edges and label collisions', () => {
+  for (const id of ['vail','beaver-creek']) {
+    const data = contexts[id], {at,direction,name} = data.toward;
+    assert.ok(data.roads[0].paths[0].some(([x,y])=>x===at[0] && y===at[1]));
+    const controls = {nearby:{checked:false},roads:{checked:true}};
+    const layer = orientationLayer(data,p=>p,controls);
+    function draw(offset, obstacle, scale=.07) {
+      const placed = obstacle ? [obstacle] : [];
+      const labels = [];
+      let angle;
+      const ctx = new Proxy({measureText:()=>({width:90}),rotate:a=>{angle=a;},
+        fillText:text=>labels.push({text,angle,...placed.at(-1)})},
+        {get:(obj,key)=>obj[key] ?? (()=>{})});
+      const project = ([x,y])=>[offset+(x-at[0])*scale,398-(y-at[1])*scale];
+      layer.labels(ctx,{width:440,height:956,scale,project},placed);
+      return labels.find(l=>l.text==='I-70 · '+name);
+    }
+    for (const x of [-12,24,120,220,396,444]) {
+      const sign = draw(x);
+      assert.equal(sign.x,x);
+      assert.equal(sign.y,420);
+      assert.equal(Math.sign(Math.cos(sign.angle)),Math.sign(direction[0]-at[0]));
+    }
+    assert.equal(draw(-100),undefined);
+    assert.equal(draw(220,{x:220,y:420,dx:40,dy:10,opacity:1}),undefined);
+    const partial = draw(220,{x:220,y:437,dx:40,dy:10,opacity:1},.14);
+    assert.equal(partial.x,220);
+    assert.ok(partial.opacity>0 && partial.opacity<1);
+  }
+});

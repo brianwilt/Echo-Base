@@ -1,7 +1,7 @@
-import {layoutCables, cableRide} from './lift-spacing.js?v=141';
-import {resort} from './resort.js?v=141';
-import {createCameos, defineCameos} from './cameos.js?v=141';
-import {defineNightSprites, nightWalkers} from './night.js?v=141';
+import {layoutCables, cableRide} from './lift-spacing.js?v=142';
+import {resort} from './resort.js?v=142';
+import {createCameos, defineCameos} from './cameos.js?v=142';
+import {defineNightSprites, nightWalkers} from './night.js?v=142';
 const skiersOnly = resort === 'deer-valley' || resort === 'alta';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);

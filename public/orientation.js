@@ -107,15 +107,33 @@ function prepare(data, point, controls) {
     const {project,scale} = view;
     ctx.save();
     function tag(text,[x,y],style,direction) {
+      const anchorY = y;
+      if (direction) y += 22; // Fixed signpost below the road, clear of village names.
       const title = style==='resort', road = style==='road', poi = style==='poi';
       ctx.font = (title ? '750 14px' : '650 11px')+' system-ui,sans-serif';
       const dx = ctx.measureText(text).width/2+(direction ? 16 : title ? 10 : 5);
       const dy = title ? 13 : 9;
       if (x+dx<0 || x-dx>view.width || y+dy<0 || y-dy>view.height) return;
-      if (placed.some(p=>p.opacity>.4 && Math.abs(p.x-x)<dx+p.dx+3 && Math.abs(p.y-y)<dy+p.dy+2)) return;
-      placed.push({x,y,dx,dy,opacity:1});
+      let opacity = 1;
+      for (const p of placed) {
+        const gap = Math.max(Math.abs(p.x-x)-dx-p.dx-3, Math.abs(p.y-y)-dy-p.dy-2);
+        if (gap>=0) continue;
+        if (direction) {
+          // Fade the sign in place as another label covers it.
+          opacity = Math.min(opacity,1-p.opacity*Math.min(1,-gap/8));
+        } else if (p.opacity>.4) return;
+      }
+      if (opacity<=0) return;
+      placed.push({x,y,dx,dy,opacity});
       ctx.save();
+      ctx.globalAlpha = opacity;
       ctx.translate(x,y);
+      if (direction) {
+        ctx.beginPath();
+        ctx.moveTo(0,anchorY-y); ctx.lineTo(0,-dy);
+        ctx.lineWidth=3.5; ctx.strokeStyle='#fff'; ctx.stroke();
+        ctx.lineWidth=1.5; ctx.strokeStyle='#414e60'; ctx.stroke();
+      }
       if (poi) {
         ctx.lineWidth=3.6;
         ctx.strokeStyle='#f5f9ff';
@@ -135,7 +153,7 @@ function prepare(data, point, controls) {
         const [u,v] = project(direction);
         ctx.save();
         ctx.translate(10-dx,0);
-        ctx.rotate(Math.atan2(v-y,u-x));
+        ctx.rotate(Math.atan2(v-anchorY,u-x));
         ctx.beginPath();
         ctx.moveTo(-5,0);ctx.lineTo(5,0);ctx.moveTo(1,-4);ctx.lineTo(5,0);ctx.lineTo(1,4);
         ctx.lineWidth=1.7;ctx.stroke();
@@ -170,17 +188,9 @@ function prepare(data, point, controls) {
       }
     }
     if (roads.length) {
-      // The I-70 sign belongs on the road. The arrow follows the projected
-      // roadway as the camera rotates, even when the destination is off-map.
-      if (sign) {
-        const road = roads[0].paths[0];
-        const step = sign.direction[0]<sign.at[0] ? -1 : 1;
-        for (let i=step>0 ? 0 : road.length-1;i>=0 && i<road.length;i+=step) {
-          const [x,y] = project(road[i]);
-          if (x<78 || x>view.width-80 || y<82 || y>view.height-(view.height>view.width ? 158 : 65)) continue;
-          if (tag('I-70 · '+sign.name,[x,y],'direction',road[i-step] ?? sign.direction)) break;
-        }
-      }
+      // The sign and arrow belong to one stretch of I-70. Let it pan off
+      // screen instead of seeking the next unobstructed point on the road.
+      if (sign) tag('I-70 · '+sign.name,project(sign.at),'direction',sign.direction);
       for (const r of roads) if ((!sign || !r.main) && (r.main || scale>.075)) tag(r.name,project(r.at),'road');
     }
     ctx.restore();
