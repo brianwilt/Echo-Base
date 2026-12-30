@@ -21,7 +21,96 @@ const birdCam = 'https://manage.hdrelay.com/snapshot/';
 const alta = 'https://www.alta.com/';
 const altaCam = 'https://alta-webcams.sfo3.cdn.digitaloceanspaces.com/';
 const brianHead = 'https://www.brianhead.com/';
+const udot = ['UDOT','https://www.udottraffic.utah.gov/'];
+const cotrip = ['COtrip','https://www.cotrip.org/'];
+const mdt = ['MDT','https://www.511mt.net/'];
+const club = 'https://yellowstoneclub.com/';
+const brighton = 'https://www.brightonresort.com';
+const solitude = 'https://www.solitudemountain.com/mountain-and-village/';
+const copper = 'https://www.coppercolorado.com/the-mountain/';
+const abasin = 'https://www.arapahoebasin.com/';
+const abasinCam = 'https://dirigo-resorts-f4e2bde5azc2cne6.z02.azurefd.net/arapahoe/images/medium/webcams/abasincam';
+function aspenLinks(id) {
+  const site = 'https://www.aspensnowmass.com/four-mountains/'+id;
+  return {site,roads:cotrip,report:site+'/snow-and-grooming-report',map:site+'/trail-maps',
+    camera:site+'/mountain-cams',parking:site,parks:site+'/trail-maps'};
+}
 const additions = {
+  'yellowstone-club': {
+    name:'Yellowstone Club', state:'Montana', origin:[-111.429,45.238], metres:78500, mapOnly:true,
+    site:club, report:club, parks:club, map:club, parking:club, camera:club, roads:mdt,
+    meadow:'Lazy Bear', patrol:[],
+    presets:{mountain:view('Pioneer',253,-200,170,1.95),all:{name:'Resort',yaw:174},
+      south:view('Eglise',168,590,-2000,2.9),north:view('Andesite',8,1350,2210,2.8)},
+    landmarks:[lodge('Village',1370,360),area('Lake',-1705,1430),area('Eglise',890,-2132),
+      peak('Pioneer Mountain',-1690,-680),area('Andesite Ridge',1273,2548),area('Great Bear',60,-3340)],
+    cameras:{},
+  },
+  brighton: {
+    name:'Brighton', state:'Utah', origin:[-111.580,40.594], metres:84700,
+    site:brighton, report:brighton+'/conditions', camera:brighton+'/conditions', parking:brighton+'/parking',
+    map:brighton+'/trail-maps',parks:brighton+'/terrain-parks',roads:udot,meadow:'Explorer Main',patrol:['Lower Majestic','Scout'],
+    presets:{mountain:view('Crest',155,-25,-180,3.78),all:{name:'Resort',yaw:170},
+      west:view('Milly',233,-944,285,5.1),east:view('Western',110,742,155,3.92)},
+    landmarks:[lodge('Brighton Center',-337,480),lodge('Milly Chalet',-533,637),lodge('Majestic Base',-270,405),
+      area('Crest',343,-1137),area('Great Western',1557,-155),area('Snake Creek',868,-1187)],
+    cameras:cameras([['stake','Snow Stake','27MpP4lUHLU'],['molly','Molly Green’s','uZ24vqOWEkQ'],
+      ['crest6','Top of Crest 6','Zv8HYwaXjBg'],['majestic','Majestic Base','Y4jUF38n3gM'],
+      ['explorer','Explorer','vMwQRjlfqtA'],['millyexpress','Milly Base','N-d3MuOagLg']]),
+  },
+  solitude: {
+    name:'Solitude', state:'Utah', origin:[-111.604,40.613], metres:84700,
+    site:solitude,report:solitude+'conditions-and-maps',camera:solitude+'webcams',map:solitude+'conditions-and-maps',
+    parks:solitude+'conditions-and-maps',parking:'https://www.solitudemountain.com/discover-solitude/getting-here-parking',roads:udot,meadow:'Easy Street',patrol:['Same Street','Little Dollie'],
+    presets:{mountain:view('Moonbeam',207,142,396,3.6),all:{name:'Resort',yaw:195},
+      apex:view('Apex',202,620,192,5.45),summit:view('Summit',210,11,-1030,4.8)},
+    landmarks:[lodge('Moonbeam Lodge',465,1260),lodge('Solitude Village',924,757),lodge('Roundhouse',-6,542),
+      area('Eagle Ridge',-402,256),area('Summit',-207,-1569),area('Honeycomb Canyon',-749,-572)],
+    cameras:cameras([['honeycomb','Honeycomb Canyon','ta-4QZbfMXc'],['powderhornii','Powderhorn','xNER0JHrqLg'],
+      ['sunshine','Sunshine Bowl','Lnznapxh2xM'],['stake','Snow Stake','lkEM6EC8NVA'],['parking','Moonbeam Parking','k5Lg7GsnMRs'],
+      ['moonbeamexpress','Moonbeam Express','NSiItCGabfo']]),
+  },
+  'copper-mountain': {
+    name:'Copper Mountain', state:'Colorado',origin:[-106.162,39.479],metres:86000,
+    site:copper,report:copper+'trail-lift-info/winter-trail-report/',camera:copper+'webcams/',map:copper+'trail-lift-info/winter-trail-report/',
+    parks:copper+'trail-lift-info/winter-trail-report/',parking:'https://www.coppercolorado.com/',roads:cotrip,
+    meadow:'Green Acres',patrol:['Carefree (L)','Green Acres','Main Vein'],
+    presets:{mountain:view('Center',178,304,936,2.76),all:{name:'Resort',yaw:180},
+      east:view('East',193,1370,774,3.5),bowl:view('Bowl',8,-330,-1688,3.55)},
+    landmarks:[lodge('Center Village',433,2321),lodge('East Village',1416,2263),lodge('West Village',-228,2332),
+      area('Copper Bowl',-574,-1660),area('Tucker Mountain',-815,-2522),area('Union Peak',-1160,-1180)],
+    cameras:cameras([['stake','Snow Stake','https://img.hdrelay.com/frames/fb469125-f1f3-459f-aeb4-98cb674e395f/default/last.jpg'],
+      ['prairie','Prairie','https://img.hdrelay.com/frames/671bcfb507697ecebbaffc13/default/last.jpg']]),
+  },
+  buttermilk: {
+    name:'Buttermilk',state:'Colorado',origin:[-106.870,39.194],metres:86400,
+    ...aspenLinks('buttermilk'),meadow:'Panda Hill',patrol:['Homestead Road','Panda Hill'],
+    presets:{mountain:view('Summit',209,199,8,3.85),all:{name:'Resort',yaw:200},
+      west:view('West',180,-876,-764,4.7),east:view('Tiehack',243,473,-820,4.6)},
+    landmarks:[lodge('Buttermilk Base',870,1312),lodge('Tiehack Base',1369,-294),lodge('Cliffhouse',-479,-1292),
+      area('West Buttermilk',-942,-820),area('Panda Peak',771,964)],
+    cameras:cameras([['summitexpress','Buttermilk','https://backend.roundshot.com/cams/87/medium']]),
+  },
+  'aspen-highlands': {
+    name:'Aspen Highlands',state:'Colorado',origin:[-106.863,39.158],metres:86400,
+    ...aspenLinks('aspen-highlands'),meadow:'Broadway',patrol:['Broadway','Exhibition'],
+    presets:{mountain:view('Exhibition',194,90,819,2.8),all:{name:'Resort',yaw:190},
+      loge:view('Loge',205,-408,-697,3.84),bowl:view('Bowl',185,-350,-2320,4.1)},
+    landmarks:[lodge('Highlands Village',630,2608),lodge('Cloud Nine',-650,-870),lodge('Merry-Go-Round',-125,179),
+      area('Highland Bowl',-380,-2520),peak('Loge Peak',-845,-1699),area('Deep Temerity',157,-1771)],
+    cameras:cameras([['exhibition','Aspen Highlands','https://backend.roundshot.com/cams/89/medium']]),
+  },
+  'arapahoe-basin': {
+    name:'Arapahoe Basin',state:'Colorado',origin:[-105.875,39.629],metres:85800,
+    site:abasin,report:abasin+'snow-report/',camera:abasin+'mountain-cams/',map:abasin+'trail-maps/',parks:abasin+'trail-maps/',
+    parking:abasin+'parking/',roads:cotrip,meadow:'Molly Hogan',patrol:['Wrangler','Sundance'],
+    presets:{mountain:view('Front Side',183,208,495,3.66),all:{name:'Resort',yaw:185},
+      beavers:view('Beavers',137,-715,-210,5.1),zuma:view('Zuma',18,-296,-1189,4.55)},
+    landmarks:[lodge('Base Area',173,1440),lodge('Black Mountain Lodge',404,527),lodge('Steilhang Hut',666,511),
+      area('Montezuma Bowl',-302,-1167),area('The Beavers',-746,-217),area('Pallavicini',-80,377)],
+    cameras:cameras([['blackmountainexpresslift','Base Area',abasinCam+'1001m.jpg'],['zumalift','Montezuma Bowl',abasinCam+'5.jpg']]),
+  },
+
   breckenridge: {
     name:'Breckenridge', state:'Colorado', origin:[-106.080,39.477], metres:86000,
     site:'https://www.breckenridge.com', parks:'https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx',
@@ -332,6 +421,7 @@ for (const [id, config] of Object.entries(additions)) names[id] = config.name;
 export const resort = Object.hasOwn(names, chosen ?? saved) ? chosen ?? saved : 'park-city';
 export const name = names[resort];
 const config = additions[resort];
+export const mapOnly = !!config?.mapOnly;
 export const whistler = resort === 'whistler-blackcomb';
 export const roads = config?.roads ?? (resort === 'vail' ? ['COtrip','https://www.cotrip.org/'] : ['UDOT','https://www.udottraffic.utah.gov/']);
 export const patrol = config?.patrol;

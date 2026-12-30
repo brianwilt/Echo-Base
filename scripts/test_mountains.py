@@ -42,7 +42,37 @@ class MountainTests(TestCase):
                 for kind in ('trails', 'lifts', 'parks'):
                     self.assertEqual(set(routes[kind]), {row['name'] for row in features[kind]})
                 self.assertTrue(all(row['status'] == 'open' for row in report['trails'] if row['groomed']))
-                self.assertGreater(len(routes['trails']), len(report['trails']) * .85)
+                # The report includes parks in its trail count, the map stores polygons separately.
+                mapped = set(routes['trails']) | set(routes['parks'])
+                reported = {row['name'] for row in report['trails']}
+                self.assertGreater(len(mapped & reported), len(reported) * .85)
+
+    @patch('mountains.parkcity.weather_alerts', return_value=[])
+    def test_private_map_has_no_operating_counts(self, _):
+        from build import resort_stats
+        from datetime import datetime
+        report = mountains.report('yellowstone-club')
+        self.assertTrue(report['mapOnly'])
+        for item in report['trails'] + report['lifts']:
+            self.assertEqual(item['status'], 'unknown')
+            self.assertFalse(item['groomed'])
+        stats = resort_stats(report, {}, datetime.fromisoformat(report['fetchedAt']))
+        self.assertIsNone(stats['open'])
+        self.assertIsNone(mountains.snowfall('yellowstone-club'))
+
+    @patch('mountains.parkcity.weather_alerts', return_value=[])
+    def test_brighton_park_and_run_are_separate(self, _):
+        run = dict(name='Lower Majestic', status='Open', difficultyIcon='intermediate', groomed=True)
+        park = dict(name='Lower Majestic', status='Closed')
+        lift = dict(name='Majestic', type='Chair', status='Open')
+        area = dict(name='Majestic', trails=dict(trail=[run]), lifts=dict(lift=[lift]),
+                    freestyleTerrain=dict(parks=dict(park=[park])))
+        feed = dict(facilities=dict(areas=dict(area=[area])), comments=dict(comment=[]), updated='2026-12-30')
+        with patch('mountains.parkcity.page', return_value=json.dumps(feed)):
+            report = mountains.report('brighton')
+        self.assertEqual([t['name'] for t in report['trails']], ['Lower Majestic', 'Lower Majestic Park'])
+        self.assertTrue(report['trails'][0]['groomed'])
+        self.assertEqual(report['parks'][0]['status'], 'closed')
 
     def test_palisades_two_sides_and_mid_station(self):
         def area(name, status):

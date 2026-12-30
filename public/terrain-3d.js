@@ -1,10 +1,11 @@
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=133';
-import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=133';
+import {orientationLayer} from './orientation.js?v=134';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=134';
+import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=134';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=133';
+import {batchSize,scenery} from './scenery.js?v=134';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -384,7 +385,7 @@ function polygon(points,project) {
 
 // Solve for the entire mountain at a few zoom levels, always in the home
 // orientation. No screen-edge tests or placement searches during gestures.
-function labelPlanner(ctx) {
+function labelPlanner(ctx,orientation) {
   let key, plan;
   const fractions = [.5,.35,.65,.22,.78,.1,.9];
   function hotelOffsets(dx) {
@@ -588,6 +589,7 @@ function labelPlanner(ctx) {
       ctx.restore();
       if (!r.kind && opacity>.5) hits.push({r,x,y,w,h,angle});
     }
+    orientation?.labels(ctx,view,placed);
     return hits;
   };
 }
@@ -633,13 +635,14 @@ function spaceLiftBases(lines, project, stroke) {
   }
 }
 
-function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom, night) {
+function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom, night, orientation) {
   const {project,width,height} = view;
   // A resort-wide view can contain several hundred paths. Keep fine runs distinct.
   const lineScale = largeMap ? clamp(view.scale*4,.57,1) : 1;
   const lines = [], parkAreas = [];
   ctx.clearRect(0,0,width,height);
   ctx.lineJoin = ctx.lineCap = 'round';
+  orientation?.lines(ctx,view,night);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   function stroke(path,color,size,alpha=1) {
@@ -788,7 +791,6 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const lineLayer = document.querySelector('#terrain-lines');
   const ctx = lineLayer.getContext('2d');
   const labels = overlay.getContext('2d');
-  const drawLabels = labelPlanner(labels);
   const url = file => assetRoot+file+version;
   async function load(file) {
     const response = await fetch(url(file));
@@ -800,12 +802,18 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     image.src = url(name);
     return image;
   });
-  const [field,data,forest] = await Promise.all([
+  const [field,data,forest,context] = await Promise.all([
     load('peaks.bin').then(r=>r.arrayBuffer()).then(heightField),
     load('routes.json').then(r=>r.json()),
     load('forest.bin').then(r=>r.arrayBuffer()).then(buffer=>new Int16Array(buffer)),
+    fetch('./assets/orientation.json'+version).then(r=>r.json()).then(all=>all[resort]).catch(()=>null),
     ...images.map(image=>image.decode()),
   ]);
+  const orientation = context && orientationLayer(context, field.point, {
+    roads:document.querySelector('#layer-roads'), nearby:document.querySelector('#layer-nearby'),
+    lifts:document.querySelector('#layer-lifts'), hotels:document.querySelector('#layer-hotels'),
+  });
+  const drawLabels = labelPlanner(labels,orientation);
   const elevations = new Map();
   const routes = [];
   for (const type of ['trails','lifts']) {
@@ -871,6 +879,21 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   };
   function initial(side = 'mountain') {
     const width = canvas.clientWidth, height = canvas.clientHeight;
+    const neighbor = orientation?.neighbors.find(n=>n.name===side);
+    if (neighbor && width && height) {
+      // Fit the two outlines along the screen's long dimension.
+      const [east,north] = neighbor.center;
+      const yaw = Math.atan2(east,north)/rad - (height>width ? 0 : 90);
+      const labelView = {...overview(),yaw,pitch:66};
+      const {project,cx,cy} = camera(width,height,labelView);
+      const points = [...boundary,...neighbor.area].map(project);
+      const xs = points.map(p=>p[0]), ys = points.map(p=>p[1]);
+      const left = Math.min(...xs), right = Math.max(...xs);
+      const top = Math.min(...ys), bottom = Math.max(...ys);
+      const zoom = Math.min(width*.88/(right-left),height*.73/(bottom-top));
+      return {...labelView,labelView,zoom,x:(cx-(left+right)/2)*zoom,
+        y:(cy-(top+bottom)/2)*zoom-height*.036};
+    }
     if (presets && width && height) {
       const preset = presets[side];
       const labelView = side === 'all' ? overview() : {...overview(),yaw:preset.yaw,pitch:51};
@@ -980,7 +1003,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     paint(v,night);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night);
+    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night,orientation);
     if (sprites) crowd.update(v);
     projectLocation(v);
   }
@@ -1019,7 +1042,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function zoomTarget(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
     const v = view();
-    const next = clamp(state.zoom*factor,.8,largeMap ? 38 : 9);
+    const next = clamp(state.zoom*factor,Math.min(.8,state.zoom),largeMap ? 38 : 9);
     const ratio = next/state.zoom;
     return {...state,zoom:next,
       x:clamp(state.x+(x-v.cx)*(1-ratio)+dx,-v.width*next,v.width*next),
@@ -1035,6 +1058,13 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     let anchor, best = Infinity;
     for (const {primary} of routes) {
       for (const point of primary) {
+        const [px,py] = v.project(point);
+        const d = (px-x)**2+(py-y)**2;
+        if (d < best) { best = d; anchor = point; }
+      }
+    }
+    if (orientation && document.querySelector('#layer-nearby').checked) {
+      for (const neighbor of orientation.neighbors) for (const point of neighbor.area) {
         const [px,py] = v.project(point);
         const d = (px-x)**2+(py-y)**2;
         if (d < best) { best = d; anchor = point; }
@@ -1223,5 +1253,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {render,zoom,reset,resetGesture,village,flyToPlace,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
+  return {nearby:orientation?.neighbors.map(n=>n.name) ?? [],hasRoads:!!context,render,zoom,reset,resetGesture,village,flyToPlace,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
 }

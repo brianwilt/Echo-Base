@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta
 from html import unescape
 import json
+from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
@@ -18,7 +19,22 @@ PURGATORY = "https://www.purgatory.ski/mountain/weather-conditions-webcams/"
 TELLURIDE = "https://tellurideskiresort.com/snow-report/"
 SNOWBIRD = "https://api.snowbird.com/api/v1/dor/agent-friendly/"
 ALTA = "https://www.alta.com/"
+COPPER = "https://api.coppercolorado.com/api/v1/dor/agent-friendly/"
+BRIGHTON = "https://www.brightonresort.com/api/reportpal?resortName=br&useReportPal=true"
+ASPEN = {"snowmass": "Snowmass", "aspen-highlands": "AspenHighlands", "buttermilk": "Buttermilk"}
+WIDGETS = {
+    "palisades": ("palisades-tahoe", "Palisades Tahoe", "https://www.palisadestahoe.com/mountain-information/mountain-report"),
+    "solitude": ("solitude", "Solitude", "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps"),
+    "arapahoe-basin": ("arapahoe-basin", "Arapahoe Basin", "https://www.arapahoebasin.com/snow-report/"),
+}
 POINTS = {
+    "yellowstone-club": (45.237, -111.437),
+    "brighton": (40.594, -111.58),
+    "solitude": (40.613, -111.604),
+    "copper-mountain": (39.479, -106.162),
+    "buttermilk": (39.194, -106.87),
+    "aspen-highlands": (39.158, -106.863),
+    "arapahoe-basin": (39.629, -105.875),
     "breckenridge": (39.473, -106.083),
     "keystone": (39.589, -105.954),
     "heavenly": (38.936, -119.919),
@@ -60,6 +76,8 @@ def point(resort):
 
 def status(value):
     label = re.sub("[^a-z]+", "-", (value or "unknown").lower()).strip("-")
+    if label.startswith("closed-"):
+        return "closed"
     if "hold" in label:
         return "on-hold"
     if "delay" in label:
@@ -105,10 +123,25 @@ def report(resort, previous=None):
         result = snowbird(parkcity.page(SNOWBIRD + "trails"), parkcity.page(SNOWBIRD + "lifts"), update)
     elif resort == "telluride":
         result = telluride(parkcity.page(TELLURIDE))
-    elif resort == "palisades":
-        result = palisades(mtnfeed.feed("palisades-tahoe", "Palisades Tahoe"))
-    elif resort == "snowmass":
-        result = snowmass(snowmass_feed("GroomingReport"), snowmass_feed("LiftStatus"))
+    elif resort in WIDGETS:
+        result = palisades(mtnfeed.feed(*WIDGETS[resort][:2]), resort)
+    elif resort in ASPEN:
+        result = snowmass(snowmass_feed("GroomingReport", resort), snowmass_feed("LiftStatus", resort))
+        result["sourceUrl"] = f"https://www.aspensnowmass.com/four-mountains/{resort}/snow-and-grooming-report"
+    elif resort == "brighton":
+        result = big_sky(json.loads(parkcity.page(BRIGHTON)), brighton=True)
+    elif resort == "copper-mountain":
+        result = snowbird(parkcity.page(COPPER + "trails"), parkcity.page(COPPER + "lifts"),
+                          parkcity.page(COPPER + "snow-reports"), copper=True)
+    elif resort == "yellowstone-club":
+        # The club publishes no public operations feed. Do not infer service.
+        folder = Path(__file__).resolve().parents[1] / "public/assets/yellowstone-club"
+        result = json.loads((folder / "catalog.json").read_text())
+        for row in result["trails"] + result["lifts"]:
+            row.update(status="unknown", groomed=False)
+        result.update(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), mapOnly=True,
+                      sourceUrl="https://yellowstoneclub.com/",
+                      mountainUpdate=["Private ski area. Lift, trail and grooming status are unavailable."])
     elif resort == "snowbasin":
         result = snowbasin(parkcity.page(BASIN))
     elif resort in ("purgatory", "brian-head"):
@@ -118,6 +151,15 @@ def report(resort, previous=None):
         result = jackson(json.loads(parkcity.page(JACKSON)))
     else:
         result = big_sky(json.loads(parkcity.page(BIG_SKY)))
+    if resort == "buttermilk":
+        # Ridge Trail appears twice in the report, once at each difficulty.
+        for row in result["trails"]:
+            if row["name"] == "Ridge Trail":
+                row["name"] += " (" + row["grade"].title() + ")"
+    if resort == "brighton":
+        for row in result["trails"]:
+            if row["grade"] == "park" and row["name"] == "Lower Majestic":
+                row["name"] += " Park"
     if not result["trails"] or not result["lifts"]:
         raise ValueError("Incomplete mountain report")
     result["parks"] = [r for r in result["trails"] if r["grade"] == "park"]
@@ -125,7 +167,7 @@ def report(resort, previous=None):
     if alerts is None:
         alerts = [dict(a, saved=True) for a in (previous or {}).get("alerts", []) if a.get("weather")]
     for lift in result["lifts"]:
-        if lift["status"] in ("on-hold", "delayed"):
+        if lift.get("status") in ("on-hold", "delayed"):
             key = re.sub("[^a-z0-9]", "", lift["name"].lower())
             alerts.append(dict(title=lift["name"], text=lift["status"].replace("-", " "),
                                lifts={key: lift["status"]}))
@@ -183,8 +225,8 @@ def alta_snow(data):
     return dict(values=values, updatedAt=stamp.isoformat())
 
 
-def snowbird(trail_text, lift_text, update):
-    grades = {"easiest": "green", "more_difficult": "blue", "most_difficult": "black", "extreme": "expert"}
+def snowbird(trail_text, lift_text, update, copper=False):
+    grades = {"easiest": "green", "more_difficult": "blue", "most_difficult": "black", "extreme": "expert", "extreme_terrain": "expert"}
     trails, lifts = [], []
 
     def rows(text):
@@ -195,9 +237,9 @@ def snowbird(trail_text, lift_text, update):
     for name, area, state, difficulty, grooming, *_ in rows(trail_text):
         # The same feed includes a separate summer hiking/biking inventory,
         # including a second Rothman Way without winter grooming.
-        if area.endswith(" Trails"):
+        if area.endswith(" Trails") or (copper and (area in ("Hiking", "Mountain Biking", "Cross Country Skiing") or difficulty=="N/A")):
             continue
-        trails.append(dict(name=name, area=area, grade=grades[difficulty], status=status(state),
+        trails.append(dict(name=name, area=area, grade="park" if area == "Woodward Mountain Park" else grades[difficulty], status=status(state),
                            groomed=status(state) == "open" and grooming == "groomed"))
     for name, area, state, kind, rise, hours, *_ in rows(lift_text):
         lift = dict(name=name, area=area, status=status(state),
@@ -209,7 +251,8 @@ def snowbird(trail_text, lift_text, update):
         lifts.append(lift)
     paragraphs = update.partition("Written Report Information:")[2].split("\n\n")
     return dict(fetchedAt=datetime.now(parkcity.UTAH).isoformat(), trails=trails, lifts=lifts,
-                sourceUrl="https://www.snowbird.com/the-mountain/mountain-report/lift-trail-report/",
+                sourceUrl=("https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/" if copper
+                           else "https://www.snowbird.com/the-mountain/mountain-report/lift-trail-report/"),
                 mountainUpdate=[clean(p) for p in paragraphs if len(clean(p)) > 30 and not p.strip().startswith("**")])
 
 
@@ -244,7 +287,7 @@ def telluride(html):
 
 
 def measured_snow(resort, text):
-    if resort == "snowbird":
+    if resort in ("snowbird", "copper-mountain"):
         labels = dict(last24="24 Hour Total", last48="48 Hour Total", last7="7 Day Total",
                       base="Base Depth", season="Season Total")
         timestamp = re.search(r"Published Date: ([\d :-]+)", text)
@@ -266,20 +309,22 @@ def measured_snow(resort, text):
     return dict(values=values, updatedAt=stamp.isoformat() if stamp else None)
 
 
-def palisades(data):
+def palisades(data, resort="palisades"):
     """Keep both base areas and the two directions of the connector distinct."""
     grades = {**deervalley.GRADES, "Park": "park"}
     hardware = {"Tram": "tram", "Gondola": "gondola", "Funitel": "gondola", "Magic Carpet": "conveyor"}
     duplicates = {"Sun Bowl", "Summer Road", "Yellow Trail", "High Traverse", "Rock Garden"}
     trails, lifts = [], []
-    now = datetime.now(zone("palisades"))
+    now = datetime.now(zone(resort))
     for area in data["MountainAreas"]:
         group = area["Name"]
+        if group == "Nordic":
+            continue
         alpine = group in ("Summit Peak", "Scott/Lakeview Peak", "Sherwood Bowl")
         for row in area["Trails"]:
             state = status(row["StatusEnglish"])
             name = row["Name"].strip()
-            if name in duplicates:
+            if resort == "palisades" and name in duplicates:
                 name += " (Alpine)" if alpine else " (Palisades)"
             trails.append(dict(name=name, area=group, grade=grades.get(row["TrailIcon"], "unknown"),
                                status=state, groomed=state == "open" and
@@ -287,7 +332,7 @@ def palisades(data):
         for row in area["Lifts"]:
             state = status(row["StatusEnglish"])
             kind = row["LiftType"]
-            lift = dict(name=row["Name"], area=group, status=state, liftType=hardware.get(kind, "chairlift"),
+            lift = dict(name=row["Name"].strip(), area=group, status=state, liftType=hardware.get(kind, "chairlift"),
                         capacity=deervalley.CAPACITY.get(kind))
             if state == "open-to-mid-station-only":
                 lift.update(status="open", midOnly=True)
@@ -300,7 +345,7 @@ def palisades(data):
     updates.extend(clean(p) for p in re.split(r"</(?:p|div)>", (snow.get("Report") or "").split("<ul>")[0]))
     return dict(fetchedAt=now.isoformat(), trails=trails, lifts=lifts,
                 mountainUpdate=[v for v in updates if v and v != "--"],
-                sourceUrl="https://www.palisadestahoe.com/mountain-information/mountain-report")
+                sourceUrl=WIDGETS[resort][2])
 
 
 def lift_type(name):
@@ -311,8 +356,8 @@ def lift_type(name):
     return "chairlift"
 
 
-def snowmass_feed(name):
-    return json.loads(parkcity.page(f"https://www.aspensnowmass.com/AspenSnowmass/{name}/Feed?mountain=Snowmass"))
+def snowmass_feed(name, resort="snowmass"):
+    return json.loads(parkcity.page(f"https://www.aspensnowmass.com/AspenSnowmass/{name}/Feed?mountain={ASPEN[resort]}"))
 
 
 def snowmass(grooming, operations):
@@ -407,14 +452,14 @@ def jackson(data):
                 trails=trails, lifts=lifts, mountainUpdate=list(filter(None, updates)))
 
 
-def big_sky(data):
+def big_sky(data, brighton=False):
     grades = {"beginner": "green", "intermediate": "blue", "advanced intermediate": "blue",
               "advanced": "black", "expert": "expert", "high exposure": "expert"}
     trails, lifts = [], []
     for area in data["facilities"]["areas"]["area"]:
         for row in area["trails"]["trail"] or []:
             state = status(row["status"])
-            level = row["difficulty"]
+            level = row["difficultyIcon"] if brighton else row["difficulty"]
             trails.append(dict(name=row["name"], status=state, grade=grades[level], area=area["name"],
                                groomed=state == "open" and bool(row["groomed"]),
                                doubleBlue=level == "advanced intermediate", tripleBlack=level == "high exposure"))
@@ -431,16 +476,20 @@ def big_sky(data):
                               liftType=kind, capacity=row.get("capacity"), closes=row.get("closeTime")))
     updates = [clean(row["text"]) for row in data["comments"]["comment"] if row.get("text")]
     return dict(fetchedAt=data["updated"], trails=trails, lifts=lifts,
-                sourceUrl="https://www.bigskyresort.com/current-conditions", mountainUpdate=updates)
+                sourceUrl="https://www.brightonresort.com/conditions" if brighton else "https://www.bigskyresort.com/current-conditions", mountainUpdate=updates)
 
 
 def snowfall(resort):
+    if resort == "yellowstone-club":
+        return None
+    if resort == "copper-mountain":
+        return measured_snow(resort, parkcity.page(COPPER + "snow-reports"))
     if resort == "alta":
         return alta_snow(alta_data("weather"))
     if resort in ("telluride", "snowbird"):
         return measured_snow(resort, parkcity.page(TELLURIDE if resort == "telluride" else SNOWBIRD + "snow-reports"))
-    if resort == "palisades":
-        snow = mtnfeed.feed("palisades-tahoe", "Palisades Tahoe")["SnowReport"]
+    if resort in WIDGETS:
+        snow = mtnfeed.feed(*WIDGETS[resort][:2])["SnowReport"]
         mid = snow["MidMountainArea"]
         values = dict(last24=mid.get("Last24HoursIn"), last48=mid.get("Last48HoursIn"),
                       last7=mid.get("Last7DaysIn"), base=mid.get("BaseIn"), season=snow.get("SeasonTotalIn"))
@@ -460,8 +509,8 @@ def snowfall(resort):
         if not values:
             raise ValueError("Missing Snowbasin snow totals")
         return dict(values=values)
-    if resort == "snowmass":
-        snow = snowmass_feed("SnowReport")
+    if resort in ASPEN:
+        snow = snowmass_feed("SnowReport", resort)
         values = [snow[field]["inches"] for field in ("snow24Hours", "snow48Hours", "snow7Days", "snowBase")]
         stamp = datetime.strptime(snow["lastUpdated"], "%I:%M %p %b %d, %Y").replace(tzinfo=zone(resort)).isoformat()
     elif resort == "jackson-hole":
@@ -470,8 +519,8 @@ def snowfall(resort):
         fields = ["newSnowLast24H", "newSnowLast48H", "newSnowLast7D", "totalSnowDepth", "seasonTotalSnow"]
         values = [(snow.get(field) or {}).get("value") for field in fields]
         stamp = data["lastModified"]
-    elif resort == "big-sky":
-        data = json.loads(parkcity.page(BIG_SKY))
+    elif resort in ("big-sky", "brighton"):
+        data = json.loads(parkcity.page(BRIGHTON if resort == "brighton" else BIG_SKY))
         snow = data["currentConditions"]["resortLocations"]["location"][0]
         fields = ["snow24Hours", "snow48Hours", "snow7Days", "base", "snowSeasonTotal"]
         values = [(snow.get(field) or {}).get("inches") for field in fields]

@@ -363,3 +363,7 @@ img.lift-camera{object-fit:contain}
   #resort-dialog{padding-bottom:env(safe-area-inset-bottom)}
   #resort-choice{padding-bottom:4px}
 }
+
+.private-label{font-size:13px;font-weight:700;padding:10px 12px;color:#384d5d}
+.map-only .mobile-nav{grid-template-columns:repeat(3,1fr)}
+.map-only .tabs{grid-template-columns:repeat(2,1fr)}

@@ -168,7 +168,7 @@ def resort_stats(operations, weather, now, zone=None):
     operated = operations.get("operatedLifts")
     if operated is None:
         operated = open_lift_names(operations, now)
-    count = len(operated)
+    count = None if operations.get("mapOnly") else len(operated)
     if zone and datetime.fromisoformat(operations["fetchedAt"]).astimezone(zone).date() < now.astimezone(zone).date():
         count = None  # A failed refresh must not describe yesterday’s lifts as today’s.
     totals = (weather.get("reportedSnow") or {}).get("values") or {}

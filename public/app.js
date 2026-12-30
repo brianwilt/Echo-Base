@@ -1,10 +1,10 @@
 import {
-  largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
+  largeMap, mapOnly, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=133';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=133';
-import {installSky, snowbowlSunlight} from './night.js?v=133';
+} from './resort.js?v=134';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=134';
+import {installSky, snowbowlSunlight} from './night.js?v=134';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -59,7 +59,9 @@ layers.addEventListener('keydown', event => {
 });
 const resortToggle = $('#resort-toggle');
 const resortDialog = $('#resort-dialog');
-resortToggle.textContent = resort === 'northstar' ? 'Northstar' : resort === 'palisades' ? 'Palisades' : resortName;
+const shortNames = {northstar:'Northstar', palisades:'Palisades', 'copper-mountain':'Copper',
+  'arapahoe-basin':'A-Basin', 'aspen-highlands':'Highlands'};
+resortToggle.textContent = shortNames[resort] ?? resortName;
 resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
 resortDialog.addEventListener('click', event => {
   if (event.target !== resortDialog) return;
@@ -80,7 +82,7 @@ if ([...snowPeriod.options].some(option => option.value === rememberedPeriod)) s
 for (const button of resortRows) {
   const badge = new Image();
   const pass = button.dataset.pass;
-  badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass'}[pass];
+  badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass', private:'Private club'}[pass];
   badge.src = './assets/' + pass + '.svg' + assetQuery;
   button.replaceChildren(badge, element('span', 'resort-name', button.textContent),
     element('span', 'resort-lifts'), element('span', 'resort-snow'), element('span', 'resort-base'));
@@ -209,10 +211,17 @@ let selected = null;
 let viewBeforeSelection = null;
 let phoneView = 'map';
 let tab = 'trails';
-let trailFilter = 'open';
+const initialTrailFilter = mapOnly ? 'all' : 'open';
+let trailFilter = initialTrailFilter;
+if (mapOnly) {
+  $('.run-filter').replaceChildren(element('span','private-label','Private · Map only'));
+  $('.metrics').hidden = true;
+  for (const button of $$('[data-tab=cameras], [data-phone-view=cameras]')) button.hidden = true;
+  document.body.classList.add('map-only');
+}
 let sortColumn = 'difficulty';
 let sortDirection = 1;
-const defaultMapFilter = $('[data-runs][aria-pressed=true]').dataset.runs;
+const defaultMapFilter = mapOnly ? 'all' : $('[data-runs][aria-pressed=true]').dataset.runs;
 let mapFilter = defaultMapFilter;
 let mapFilterChosen = false;
 let spritesEnabled = readStored(spritesPreferenceKey) !== false;
@@ -420,9 +429,9 @@ function clock(iso) {
 
 function renderReportStatus() {
   const prefix = !navigator.onLine ? 'Offline' : dataMode === 'live' ? 'Checked' : 'Last checked';
-  reportLabel.textContent = report ? `${prefix} · ${clock(report.fetchedAt)}`
+  reportLabel.textContent = mapOnly ? 'Private · No public operations report' : report ? `${prefix} · ${clock(report.fetchedAt)}`
     : navigator.onLine ? resortName + '’s report unavailable' : 'Offline · no saved report';
-  $('#status-dot').classList.toggle('live', navigator.onLine && dataMode === 'live');
+  $('#status-dot').classList.toggle('live', !mapOnly && navigator.onLine && dataMode === 'live');
 }
 
 function renderReport() {
@@ -1308,7 +1317,7 @@ function updateLayers() {
       const status = statusFor(item, type, source);
       const isLift = type === 'lifts';
       const held = isLift && status.status === 'on-hold';
-      const isClosed = status.status === 'closed' || status.status === 'unknown' ||
+      const isClosed = status.status === 'closed' || (!mapOnly && status.status === 'unknown') ||
         (isLift && (status.status === 'delayed' || status.status === 'expected' || (whistler && !status.status)));
       group.classList.toggle('is-held', held);
       group.classList.toggle('mid-only', Boolean(isLift && status.midOnly));
@@ -1391,7 +1400,7 @@ function cameraVideoId(id) {
 
 function liftCameraPlayer(camera, video) {
   const hdRelay = resort === 'snowbasin' || resort === 'brian-head';
-  const snapshot = (resort === 'snowbird' || resort === 'telluride' || resort === 'alta') && video.startsWith('https://');
+  const snapshot = video.startsWith('https://');
   if (snapshot || resort === 'jackson-hole' || hdRelay || resort === 'snowmass') {
     const image = element('img', 'lift-camera');
     image.alt = camera.name + ' webcam snapshot';
@@ -1410,7 +1419,7 @@ function liftCameraPlayer(camera, video) {
   if (deerValley || resort === 'big-sky') frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
   else if (resort === 'palisades') frame.src = 'https://relay.ozolio.com/pub.api?cmd=embed&oid='+video;
   else if (resort === 'telluride') frame.src = 'https://g1.ipcamlive.com/player/player.php?alias='+video;
-  else if (largeMap) frame.src = 'https://player.brownrice.com/embed/'+video;
+  else if (largeMap && !['brighton','solitude'].includes(resort)) frame.src = 'https://player.brownrice.com/embed/'+video;
   else frame.src = `https://www.youtube.com/embed/${video}?playsinline=1&rel=0&autoplay=1&mute=1`;
   return frame;
 }
@@ -1765,7 +1774,18 @@ async function startTerrain() {
       parkFeatures, createSprites,
       (item, type) => item ? select(item, type, true) : clearSelection());
     $('#find-family').hidden = false;
-    $('#find-place').hidden = false;
+    const picker = $('#find-place');
+    picker.hidden = false;
+    $('#layer-roads').closest('label').hidden = !terrainScene.hasRoads;
+    $('#layer-nearby').closest('label').hidden = !terrainScene.nearby.length;
+    if (terrainScene.nearby.length) {
+      const group = document.createElement('optgroup');
+      group.label = 'Nearby resorts';
+      for (const name of terrainScene.nearby) {
+        group.append(new Option(resortName+' + '+name,'@nearby/'+name));
+      }
+      picker.insertBefore(group,picker.options[0].nextSibling);
+    }
     $('.area-controls').hidden = false;
     setTimeout(() => $('.terrain-credit').classList.add('faded'), 5000);
     $('#show-location').disabled = $('#locate').disabled = false;
@@ -1959,7 +1979,7 @@ function setReportTab(next, resetFilter = false) {
   for (const choice of $$('[data-tab]')) choice.setAttribute('aria-pressed', String(choice.dataset.tab === tab));
   const showCatalog = tab === 'trails';
   const showCameras = tab === 'cameras';
-  $('#listing-tools').hidden = !showCatalog;
+  $('#listing-tools').hidden = !showCatalog || mapOnly;
   $('#catalog').hidden = !showCatalog;
   $('#forecast-stage').hidden = tab !== 'forecast';
   $('#cameras').hidden = !showCameras;
@@ -1968,7 +1988,7 @@ function setReportTab(next, resetFilter = false) {
   if (tab === 'forecast') renderForecast();
   if (showCatalog) {
     if (resetFilter) {
-      trailFilter = 'open';
+      trailFilter = initialTrailFilter;
       $('#catalog').scrollTop = 0;
     }
     renderCatalog();
@@ -2293,7 +2313,10 @@ async function load() {
     findPlace.selectedIndex = 0;
     layers.open = false;
     clearSelection();
-    terrainScene.flyToPlace(name);
+    if (name.startsWith('@nearby/')) {
+      $('#layer-nearby').checked = true;
+      terrainScene.village(name.slice('@nearby/'.length));
+    } else terrainScene.flyToPlace(name);
     $('#terrain-canvas').focus({preventScroll:true});
   });
   $('#find-family').addEventListener('click', () => {
