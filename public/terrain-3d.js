@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=143';
-import {orientationLayer} from './orientation.js?v=143';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=143';
-import {largeMap, international, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=143';
+import {mapFile, mapImage} from './map-cache.js?v=144';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=144';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=144';
+import {largeMap, international, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=144';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=143';
+import {batchSize,scenery} from './scenery.js?v=144';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -515,7 +515,7 @@ function labelPlanner(ctx,orientation) {
       ctx.rotate(angle);
       ctx.globalAlpha = opacity*(r.closed && !r.park ? .52 : 1);
       if (r.park) {
-        ctx.fillStyle = r.closed ? '#536671' : '#bd520b';
+        ctx.fillStyle = r.closed ? '#536671' : '#98520b';
         ctx.strokeStyle = '#ffedd7';
         ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,7); ctx.fill(); ctx.stroke();
@@ -544,8 +544,8 @@ function labelPlanner(ctx,orientation) {
         ctx.fillStyle = r.active ? '#17283e' : '#fff';
         ctx.save();
         ctx.translate(-w/2+13,0);
-        ctx.strokeStyle = ctx.fillStyle;
-        ctx.lineWidth = 1.35;
+        ctx.strokeStyle = r.active || r.held ? ctx.fillStyle : '#ffa441';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         if (r.held) {
           ctx.roundRect(-4.5,-5,3,10,1); ctx.roundRect(1.5,-5,3,10,1); ctx.fill();
@@ -640,7 +640,7 @@ function spaceLiftBases(lines, project, stroke, scale) {
     const leader = new Path2D();
     leader.moveTo(...terminal);
     leader.lineTo(...r.base);
-    stroke(leader,r.held ? '#677684' : r.color,2.4,r.closed ? .5 : 1);
+    stroke(leader,r.held ? '#677684' : r.color,3,r.closed ? .5 : 1);
   }
 }
 
@@ -691,9 +691,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   }
   const hits = drawLabels([...places,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
   if (document.querySelector('#layer-boundary').checked) {
-    const outline = polygon(boundary,project);
-    stroke(outline,'#3f361f',3,.46);
-    stroke(outline,'#ffe47b',1.8,.94);
+    strokeBoundary(ctx, night, polygon(boundary,project));
     // Foreshortening can project the far edge onto a nearer trail. Knock
     // out just the outline underneath, including under translucent closures.
     const clearance = new Path2D();
@@ -723,9 +721,9 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     }
   }
   for (const {path,closed} of parkAreas) {
-    ctx.fillStyle = closed ? '#70839388' : '#ff902c9c';
+    ctx.fillStyle = closed ? '#70839388' : '#ffc04d9c';
     ctx.fill(path);
-    stroke(path,closed ? '#677482' : '#e9781e',1.4,.9);
+    stroke(path,closed ? '#677482' : '#cf8612',1.4,.9);
   }
   lines.sort((a,b) => a.active-b.active || b.closed-a.closed || a.lift-b.lift || a.groomed-b.groomed);
   for (const r of lines) {
@@ -741,8 +739,8 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   for (const r of lines) {
     if (r.hidden) continue;
     if (r.active) stroke(r.path,'#ffd755',10);
-    if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 5 : r.groomed ? 7.5 : 5.2,.98);
-    stroke(r.path,r.held ? '#677684' : r.color,r.lift ? 2.4 : r.groomed ? 4 : 3,r.closed ? .5 : 1);
+    if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 5.6 : r.groomed ? 7.5 : 5.2,.98);
+    stroke(r.path,r.held ? '#677684' : r.color,r.groomed ? 4 : 3,r.closed ? .5 : 1);
   }
   const baseScale = international ? clamp(zoom,.52,1) : 1;
   spaceLiftBases(lines,project,stroke,baseScale);

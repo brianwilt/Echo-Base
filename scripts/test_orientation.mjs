@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {orientationLayer} from '../public/orientation.js';
+import {orientationLayer, strokeBoundary} from '../public/orientation.js';
 
 const contexts = JSON.parse(await readFile(new URL('../public/assets/orientation.json',import.meta.url)));
 const id = name => name.split(' · ')[0].toLowerCase().replaceAll(' ','-');
@@ -42,6 +42,26 @@ test('Neighbor layer never emits sprites or hit targets and respects visibility'
   controls.nearby.checked = false;
   layer.labels(ctx,view,[]);
   assert.equal(labels.length,1);
+});
+
+test('Selected and neighboring outlines match in daylight and at night, separate from gray roads', () => {
+  const controls = {nearby:{checked:true},roads:{checked:true},lifts:{checked:false}};
+  const layer = orientationLayer(contexts['park-city'],p=>p,controls);
+  const strokes = [];
+  const ctx = new Proxy({stroke(){strokes.push([this.strokeStyle,this.lineWidth]);}},
+    {get:(obj,key)=>obj[key] ?? (()=>{})});
+  for (const night of [false,true]) {
+    strokeBoundary(ctx,night,{});
+    const outline = strokes.splice(0);
+    assert.equal(outline.length,2);
+    layer.lines(ctx,{project:p=>p,scale:.15},night);
+    for (const neighbor of layer.neighbors) assert.deepEqual(strokes.splice(0,2),outline,neighbor.name);
+    assert.equal(strokes.length,4);
+    for (const [color] of strokes.splice(0)) {
+      const rgb = color.slice(1,7).match(/../g).map(c=>parseInt(c,16));
+      assert.ok(Math.max(...rgb)-Math.min(...rgb)<30,color);
+    }
+  }
 });
 
 test('Snowbowl Road passes Hart Prairie then follows the bends to Agassiz', () => {

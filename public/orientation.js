@@ -11,6 +11,20 @@ function sample(path, point, loop=false) {
   return result;
 }
 
+// Both resort footprints keep the same magenta stroke at any zoom.
+export function strokeBoundary(ctx, night, path) {
+  ctx.save();
+  ctx.lineJoin = 'round';
+  for (const [color, width] of [[night ? '#722252ed' : '#fff9fdf5', 4.2],
+                                [night ? '#ff9bda' : '#c12888', 2.1]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    if (path) ctx.stroke(path);
+    else ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function orientationLayer(data, point, controls) {
   const neighbors = (data.nearby ?? []).map(nearby=>prepare({nearby,roads:[]},point,controls));
   const roads = prepare({roads:data.roads,toward:data.toward},point,controls);
@@ -54,9 +68,7 @@ function prepare(data, point, controls) {
       ctx.closePath();
       ctx.fillStyle=night ? '#a7bad045' : '#586e884f';
       ctx.fill();
-      // Keep a contrasting rim on both snow and forest, wider than the lift lines.
-      stroke(night ? '#722252ed' : '#fff9fdf5',4.8);
-      stroke(night ? '#ff9bda' : '#c12888',2.35);
+      strokeBoundary(ctx, night);
       if (controls.lifts.checked) {
         ctx.beginPath();
         for (const path of lifts) trace(path);
@@ -78,8 +90,8 @@ function prepare(data, point, controls) {
       for (const main of [false,true]) {
         ctx.beginPath();
         for (const r of roads) if (!!r.main===main) for (const p of r.paths) trace(p);
-        stroke(night ? '#141f32ce' : '#4e463bbe', (main ? 5.7 : 4.2)*scale);
-        stroke(main ? (night ? '#ebbd7e' : '#ffda91') : '#fff5de', (main ? 3.4 : 2.2)*scale);
+        stroke(night ? '#1a2532cc' : '#404b56bf', (main ? 5.7 : 4.2)*scale);
+        stroke(main ? (night ? '#b1bbc5' : '#bdc6ce') : (night ? '#939fa9' : '#dde2e6'), (main ? 3.4 : 2.2)*scale);
       }
     }
     ctx.restore();
@@ -142,12 +154,12 @@ function prepare(data, point, controls) {
       } else {
         ctx.beginPath();
         ctx.roundRect(-dx,-dy,dx*2,dy*2,title ? 8 : 5);
-        ctx.fillStyle=road ? '#fff5dcf5' : '#414e60f2';
+        ctx.fillStyle=road ? '#f0f3f6f5' : '#414e60f2';
         ctx.fill();
         ctx.lineWidth=1.25;
-        ctx.strokeStyle=road ? '#957d50' : '#e4edf6';
+        ctx.strokeStyle=road ? '#74808b' : '#e4edf6';
         ctx.stroke();
-        ctx.fillStyle=road ? '#564523' : '#fff';
+        ctx.fillStyle=road ? '#344351' : '#fff';
       }
       if (direction) {
         const [u,v] = project(direction);
