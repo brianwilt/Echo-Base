@@ -1,5 +1,5 @@
 """Check the public site without generating traffic to any ski or weather service."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -24,7 +24,7 @@ def limits(now):
     return (12, 30) if (8, 20) <= (local.hour, local.minute) < (18, 0) else (65, 100)
 
 
-def check(summary, now):
+def check(summary, now, warn=print):
     rows = summary["resorts"]
     if set(rows) != RESORTS:
         raise ValueError("Resort roster is incomplete")
@@ -43,7 +43,7 @@ def check(summary, now):
             minutes = age(row[kind+"Checked"], now)
             # A single timeout with a recent backup is a warning, not an incident.
             if row[kind+"Saved"]:
-                print(f"::warning::{name} {kind} is using saved data.")
+                warn(f"::warning::{name} {kind} is using saved data.")
             if elapsed <= alarm and (minutes > alarm or minutes < -5):
                 problems.append(f"{name} {kind} has no recent successful check ({int(minutes)} min).")
     return problems, elapsed > late

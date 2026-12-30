@@ -80,6 +80,24 @@ def retain_vail_day(data, previous):
             return
 
 
+def validate_snapshot(data, kind):
+    """Reject partial or malformed responses before they replace a usable snapshot."""
+    if datetime.fromisoformat(data["fetchedAt"]).tzinfo is None:
+        raise ValueError("Missing snapshot time zone")
+    required = ("trails", "lifts") if kind == "report" else ("days",)
+    for field in required:
+        rows = data.get(field)
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f"Empty {field}")
+        for row in rows:
+            if field == "days":
+                datetime.fromisoformat(row["date"])
+            elif not row.get("name") or not row.get("status"):
+                raise ValueError(f"Invalid {field} row")
+    if kind == "forecast" and not data.get("updatedAt"):
+        raise ValueError("Missing forecast timestamp")
+
+
 def collect(destination, name, base):
     previous = previous_snapshot(base, name)
     resort, _, kind = name.rpartition("/")
@@ -112,6 +130,7 @@ def collect(destination, name, base):
                 data["alertsSaved"] = True
         else:
             data = forecast(force=True, previous=previous)
+        validate_snapshot(data, kind)
     except Exception as error:
         print(f"{name}: public upstream unavailable ({type(error).__name__})")
         if not previous:
@@ -126,6 +145,8 @@ def collect(destination, name, base):
         remember_lifts(data, previous, zone, packaged)
     if kind == "forecast" and resort not in mountains.POINTS and not data.get("stale"):
         extend_forecast(data, previous or {}, parkcity.UTAH if resort else ARIZONA)
+    # Neither the fallback nor post-processing may publish a broken document.
+    validate_snapshot(data, kind)
     if not data.get("stale"):
         data["checkedAt"] = datetime.now(ARIZONA).isoformat()
     filename = destination / f"{name}.json"

@@ -6,6 +6,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import health
+from build import validate_snapshot
 import outlook
 from snowbowl import ARIZONA
 
@@ -16,6 +17,16 @@ class MonitorTests(unittest.TestCase):
         self.summary = dict(fetchedAt=self.now.isoformat(), resorts={
             id: dict(reportChecked=self.now.isoformat(), forecastChecked=self.now.isoformat(),
                      reportSaved=False, forecastSaved=False) for id in health.RESORTS})
+
+    def test_invalid_feed_cannot_replace_last_good_snapshot(self):
+        row = dict(name="Example",status="closed")
+        data = dict(trails=[row], lifts=[row], fetchedAt=self.now.isoformat())
+        validate_snapshot(data,"report")
+        for broken in (dict(trails=[]),dict(lifts=[{}]),dict(fetchedAt="not a timestamp")):
+            with self.assertRaises(ValueError):
+                validate_snapshot({**data,**broken},"report")
+        with self.assertRaises(ValueError):
+            validate_snapshot(dict(days=[],fetchedAt=self.now.isoformat()),"forecast")
 
     def test_alert_threshold_is_distinct_from_recovery(self):
         def result(minutes):
@@ -29,9 +40,11 @@ class MonitorTests(unittest.TestCase):
     def test_fallback_does_not_hide_behind_fresh_build(self):
         row = self.summary['resorts']['vail']
         row['forecastSaved'] = True
-        self.assertFalse(health.check(self.summary,self.now)[0])
+        logs = []
+        self.assertFalse(health.check(self.summary,self.now,logs.append)[0])
+        self.assertEqual(len(logs),1)
         row['forecastChecked'] = (self.now-timedelta(minutes=35)).isoformat()
-        problems,late = health.check(self.summary,self.now)
+        problems,late = health.check(self.summary,self.now,logs.append)
         self.assertIn("vail forecast",problems[0])
         self.assertFalse(late)
         del self.summary['resorts']['vail']
