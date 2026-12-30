@@ -55,8 +55,8 @@ function prepare(data, point, controls) {
       ctx.fillStyle=night ? '#a7bad045' : '#586e884f';
       ctx.fill();
       // Keep a contrasting rim on both snow and forest, wider than the lift lines.
-      stroke(night ? '#132338ed' : '#f8fcfff5',4.8);
-      stroke(night ? '#d6e7fa' : '#374e68',2.35);
+      stroke(night ? '#722252ed' : '#fff9fdf5',4.8);
+      stroke(night ? '#ff9bda' : '#c12888',2.35);
       if (controls.lifts.checked) {
         ctx.beginPath();
         for (const path of lifts) trace(path);
