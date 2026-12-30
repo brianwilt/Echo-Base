@@ -1,0 +1,77 @@
+from datetime import datetime, timedelta
+from io import BytesIO
+import json
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+import health
+import outlook
+from snowbowl import ARIZONA
+
+
+class MonitorTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026,12,30,11,0,tzinfo=ARIZONA)
+        self.summary = dict(fetchedAt=self.now.isoformat(), resorts={
+            id: dict(reportChecked=self.now.isoformat(), forecastChecked=self.now.isoformat(),
+                     reportSaved=False, forecastSaved=False) for id in health.RESORTS})
+
+    def test_alert_threshold_is_distinct_from_recovery(self):
+        def result(minutes):
+            problems, late = health.check(self.summary,self.now+timedelta(minutes=minutes))
+            return bool(problems),late
+        self.assertEqual(result(5),(False,False))
+        self.assertEqual(result(15),(False,True))
+        self.assertEqual(result(31),(True,True))
+        self.assertEqual(health.limits(self.now.replace(hour=20)),(65,100))
+
+    def test_fallback_does_not_hide_behind_fresh_build(self):
+        row = self.summary['resorts']['vail']
+        row['forecastSaved'] = True
+        self.assertFalse(health.check(self.summary,self.now)[0])
+        row['forecastChecked'] = (self.now-timedelta(minutes=35)).isoformat()
+        problems,late = health.check(self.summary,self.now)
+        self.assertIn("vail forecast",problems[0])
+        self.assertFalse(late)
+        del self.summary['resorts']['vail']
+        with self.assertRaises(ValueError):
+            health.check(self.summary,self.now)
+
+    @patch('health.gh')
+    def test_does_not_duplicate_running_or_recent_work(self,api):
+        job = dict(event='schedule',status='in_progress',created_at=(self.now-timedelta(minutes=15)).isoformat())
+        api.return_value = dict(workflow_runs=[job])
+        health.recover('org/app',self.now)
+        self.assertEqual(api.call_count,1)
+        job['status']='completed'
+        health.recover('org/app',self.now)
+        self.assertEqual(api.call_count,3)
+        self.assertIn('dispatches',api.call_args.args[0])
+        job['created_at']=self.now.isoformat()
+        health.recover('org/app',self.now)
+        self.assertEqual(api.call_count,4)
+
+    @patch('health.gh')
+    def test_incident_is_deduplicated_and_closed(self,api):
+        api.return_value=[]
+        health.incident('owner/app',['late'],'link')
+        details=api.call_args.kwargs['data']
+        self.assertEqual(details['assignees'],['owner'])
+        api.return_value=[dict(details,user=dict(login='github-actions[bot]'),state='open',number=5)]
+        health.incident('owner/app',['late'],'link')
+        self.assertEqual(api.call_count,3)
+        health.incident('owner/app',[],'link')
+        self.assertEqual(api.call_args.kwargs['data']['state'],'closed')
+
+    @patch('outlook.sleep')
+    @patch('outlook.urlopen')
+    def test_retry_only_transient_forecast_errors(self,fetch,sleep):
+        data=dict(hourly_units=dict(temperature_2m='°F',wind_speed_10m='mp/h',snowfall='inch'),hourly={'ok':True})
+        fetch.side_effect=[TimeoutError(),BytesIO(json.dumps(data).encode())]
+        self.assertTrue(outlook.hourly_at(1,2,ARIZONA)['ok'])
+        self.assertEqual(sleep.call_count,1)
+        fetch.side_effect=HTTPError('https://example.invalid',429,'quota',{},None)
+        with self.assertRaises(HTTPError):
+            outlook.hourly_at(1,2,ARIZONA)
+        self.assertEqual(fetch.call_count,3)

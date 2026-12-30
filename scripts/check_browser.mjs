@@ -1,0 +1,60 @@
+// Run against a local build, offline after the initial visits. No external accounts.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {existsSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+
+const site=resolve(process.argv[2] || 'dist');
+const types={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml',
+  '.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png'};
+const downloads=[];
+const server=createServer(async (req,res)=>{
+  const path=new URL(req.url,'http://localhost').pathname;
+  const file=resolve(site,'.'+(path==='/' ? '/index.html' : path));
+  if(!file.startsWith(site+'/')) return res.writeHead(403).end();
+  try {
+    const body=await readFile(file);
+    if (/^\/assets\/[^/]+\//.test(path) || /[?&]map=/.test(req.url)) downloads.push(path);
+    res.writeHead(200,{'Content-Type':types[extname(file)] || 'application/octet-stream','Cache-Control':'no-store'});
+    res.end(body);
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const root='http://127.0.0.1:'+server.address().port+'/';
+let browser;
+try {
+  browser=await chromium.launch({executablePath:process.env.CHROME_BIN ||
+    (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : '/usr/bin/google-chrome'),
+    args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+  const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true});
+  page.setDefaultTimeout(50000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const visit=async id=>{
+    await page.goto(root+'?resort='+id,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>navigator.serviceWorker.controller &&
+      document.querySelector('#terrain-status').hidden && document.querySelector('#terrain-canvas').width>0);
+    assert.equal(await page.locator('#resort-choice [aria-current=true]').getAttribute('value'),id);
+  };
+  await visit('park-city');
+  assert.equal(downloads.length,8,downloads.join(', '));
+  assert.ok(downloads.every(f=>f.startsWith('/assets/park-city/')));
+  await visit('snowbowl');
+  assert.equal(downloads.length,16);
+  assert.ok(downloads.slice(8).every(f=>/^\/assets\/[^/]+$/.test(f)));
+  await visit('park-city');
+  assert.equal(downloads.length,16,'a repeat visit downloaded map assets');
+  await page.context().setOffline(true);
+  await visit('snowbowl');
+  await page.locator('#resort-toggle').click();
+  await page.waitForFunction(()=>document.querySelector('#resort-choice [value=vail]').disabled);
+  assert.equal(await page.locator('#resort-choice button:enabled').count(),2);
+  await visit('park-city');
+  assert.deepEqual(errors,[]);
+  console.log('Verified two selective downloads, reuse and offline navigation');
+} finally {
+  await browser?.close();
+  server.close();
+}

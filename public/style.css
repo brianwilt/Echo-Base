@@ -357,6 +357,7 @@ img.lift-camera{object-fit:contain}
   .resort-columns label::after{margin-left:3px}
 }
 @media (hover:hover){#resort-choice button:hover,.pass-filter button[aria-pressed=false]:hover{background:#eaf5fc}}
+#resort-choice button:disabled{opacity:.38;cursor:default}
 #resort-choice button:focus-visible{outline-offset:-3px}
 @media(max-width:760px){
   #resort-dialog{max-width:none;width:100%;margin:auto auto 0;max-height:calc(100dvh - max(32px,env(safe-area-inset-top)) - 10px);border-radius:24px 24px 0 0}

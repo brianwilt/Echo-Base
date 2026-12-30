@@ -1,15 +1,13 @@
-const CACHE = 'snowbowl-static-136';
+const CACHE = 'snowbowl-static-137-/*map-hash*/';
 const ASSETS = [
-  './orientation.js?v=136', './assets/orientation.json?v=136',
-  './assets/private.svg?v=136', './assets/epic.svg?v=136', './assets/ikon.svg?v=136', './assets/power.svg?v=136',
-  './resort.js?v=136', ...['park-city','deer-valley','vail','jackson-hole','big-sky','whistler-blackcomb','beaver-creek','snowmass','snowbasin','northstar','purgatory','palisades','snowbird','telluride','alta','brian-head','breckenridge','keystone','heavenly',
-    'brighton','solitude','copper-mountain','buttermilk','aspen-highlands','arapahoe-basin','yellowstone-club'].flatMap(resort =>
-    ['catalog.json','features.json','notes.json','routes.json','peaks.bin','forest.bin','local.webp','peaks.webp'].map(file=>'./assets/'+resort+'/'+file+'?v=136')),
-  './', './index.html', './app.js?v=136', './style.css?v=136', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './sprites.js?v=136', './lift-spacing.js?v=136', './cameos.js?v=136', './night.js?v=136', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
+  './orientation.js?v=137', './assets/orientation.json?v=137',
+  './assets/private.svg?v=137', './assets/epic.svg?v=137', './assets/ikon.svg?v=137', './assets/power.svg?v=137',
+  './resort.js?v=137',
+  './map-cache.js?v=137',
+  './', './index.html', './app.js?v=137', './style.css?v=137', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './sprites.js?v=137', './lift-spacing.js?v=137', './cameos.js?v=137', './night.js?v=137', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
   './assets/apres-ski.webp?v=88', './assets/lift-passengers.webp?v=88', './assets/sitting-snowboarders.webp?v=89',
-  './terrain-3d.js?v=136', './map-gesture.js?v=136', './scenery.js?v=136', './assets/forest.bin?v=136', './assets/peaks.bin?v=136', './assets/peaks.webp?v=136', './assets/snowbowl.webp?v=136', './assets/routes.json?v=136',
-  './assets/features.json?v=136', './assets/catalog.json?v=136', './assets/notes.json?v=136',
+  './terrain-3d.js?v=137', './map-gesture.js?v=137', './scenery.js?v=137',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));

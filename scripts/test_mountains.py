@@ -19,7 +19,7 @@ class MountainTests(TestCase):
             with self.subTest(resort=resort):
                 folder = ROOT / 'public/assets' / resort
                 saved = ROOT / 'scripts' / (resort + '-saved')
-                self.assertIn(resort, worker)
+                self.assertNotIn(f'assets/{resort}/', worker)
                 self.assertIn(f'value="{resort}"', picker)
                 self.assertEqual((folder / 'peaks.bin').stat().st_size, 2 * 401 * 402)
                 for name in ('peaks.webp', 'local.webp', 'forest.bin', 'notes.json'):

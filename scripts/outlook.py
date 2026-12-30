@@ -3,6 +3,9 @@ from datetime import datetime, timedelta
 import json
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
+from urllib.error import HTTPError, URLError
+from http.client import IncompleteRead
+from time import sleep
 
 from snowbowl import SKI_HOURS
 
@@ -19,8 +22,17 @@ def hourly_at(lat, lon, zone, elevation_feet=None, past_days=5):
                   wind_speed_unit="mph", precipitation_unit="inch")
     if elevation_feet:
         params["elevation"] = round(elevation_feet * 0.3048)
-    with urlopen("https://api.open-meteo.com/v1/forecast?" + urlencode(params), timeout=10) as response:
-        data = json.load(response)
+    url = "https://api.open-meteo.com/v1/forecast?" + urlencode(params)
+    # Retry transient failures once. Never retry quotas or client errors.
+    for attempt in range(2):
+        try:
+            with urlopen(url, timeout=12) as response:
+                data = json.load(response)
+            break
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead) as error:
+            if attempt or (isinstance(error, HTTPError) and error.code not in (502, 503, 504)):
+                raise
+            sleep(1)
     units = data["hourly_units"]
     if (units["temperature_2m"], units["wind_speed_10m"], units["snowfall"]) != ("°F", "mp/h", "inch"):
         raise ValueError("Unexpected hourly units")

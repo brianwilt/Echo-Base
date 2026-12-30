@@ -1,10 +1,12 @@
 import {
-  largeMap, mapOnly, resort, name as resortName, assetRoot, zone, state as resortState, origin,
+  largeMap, mapOnly, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=136';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=136';
-import {installSky, snowbowlSunlight} from './night.js?v=136';
+} from './resort.js?v=137';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=137';
+import {installSky, snowbowlSunlight} from './night.js?v=137';
+
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=137';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -108,7 +110,7 @@ function renderResortStats() {
   const stamp = $('#resort-stamp');
   const offline = !navigator.onLine;
   const old = summaryUnavailable || offline || snapshotMode(stats) === 'saved';
-  stamp.textContent = old && stats.fetchedAt ? (offline ? 'Offline · ' : 'Updated · ') + clock(stats.fetchedAt) : '';
+  stamp.textContent = offline ? 'Offline · saved maps only' : old && stats.fetchedAt ? 'Updated · ' + clock(stats.fetchedAt) : '';
   for (const button of resortRows) {
     const row = stats.resorts?.[button.value];
     const lift = button.querySelector('.resort-lifts');
@@ -131,13 +133,21 @@ snowPeriod.addEventListener('change', () => {
   try { localStorage.setItem(periodKey, JSON.stringify(snowPeriod.value)); } catch {}
   renderResortStats();
 });
+async function syncOfflineChoices() {
+  const saved = navigator.onLine ? null : await savedMaps(resortRows.map(b=>b.value));
+  for (const b of resortRows) b.disabled = !navigator.onLine && b.value!==resort && !saved?.has(b.value);
+}
+for (const event of ['online','offline']) window.addEventListener(event,()=>{
+  if (resortDialog.open) { renderResortStats(); syncOfflineChoices(); }
+});
 let lastStatsCheck = 0;
 resortToggle.addEventListener('click', async () => {
   renderResortStats();
   resortDialog.showModal();
+  syncOfflineChoices();
   if (!navigator.onLine || Date.now() - lastStatsCheck < 60000) return;
   try {
-    const response = await fetch('./api/resorts.json', {cache:'no-store', signal:AbortSignal.timeout(8000)});
+    const response = await fetch('./api/resorts.json' + snapshotQuery(), {cache:'no-store', signal:AbortSignal.timeout(8000)});
     if (!response.ok) throw new Error('Summary unavailable');
     const next = await response.json();
     if (!next.resorts || !snapshotTime(next)) throw new Error('Invalid summary');
@@ -172,7 +182,7 @@ if (largeMap) {
   $('.location').textContent = (resortName + ', ' + resortState).toUpperCase();
   $('h1').textContent = parkCity ? 'Park City Mountain' : resortName;
   $('footer span').textContent = 'Trail information © ' + $('h1').textContent + '.';
-  $('.terrain-guide a[download]').href = assetRoot + 'routes.json' + assetQuery;
+  $('.terrain-guide a[download]').href = mapUrl(resort,'routes.json');
   $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   if (whistler) {
@@ -402,8 +412,14 @@ async function fetchReport(force) {
   }
 }
 
+// Share a cache key across users for each publication window. A manual
+// refresh still gets a new minute-level key when Pages has an older copy.
+const refreshPeriod = 600_000;
+function snapshotQuery(force=false) {
+  return force ? '?refresh=' + Math.floor(Date.now()/60_000) : '?window=' + Math.floor(Date.now()/refreshPeriod);
+}
 async function fetchSnapshot(name, force) {
-  const refresh = force ? '?refresh=' + Math.floor(Date.now() / 60000) : '';
+  const refresh = snapshotQuery(force);
   const result = await fetch('./api/' + (largeMap ? resort+'/' : '') + name + '.json' + refresh, {
     cache: 'no-store', signal: AbortSignal.timeout(11000),
   });
@@ -2170,7 +2186,7 @@ function createSprites(layer, terrain) {
 
 async function load() {
   [assets, catalog, notes] = await Promise.all(
-    ['features', 'catalog', 'notes'].map(async name => (await fetch(assetRoot + name + '.json' + assetQuery)).json()),
+    ['features', 'catalog', 'notes'].map(async name => (await mapFile(resort,name+'.json')).json()),
   );
   indexReport();
   if (largeMap) {
@@ -2215,13 +2231,16 @@ async function load() {
     if (detailDialog.open && selected?.type === 'lifts') openDetail();
   };
   window.addEventListener('online', refreshLiftDetail);
+  let lastWindow = snapshotQuery();
   const refreshOnResume = () => {
     if (document.visibilityState !== 'visible') return;
     syncMapTime();
     if (!navigator.onLine) return;
-    const cutoff = Date.now() - 300000;
-    if (Date.parse(report?.fetchedAt ?? '1970-01-01') < cutoff) refreshReport();
-    if (Date.parse(forecast?.fetchedAt ?? '1970-01-01') < cutoff) refreshForecast();
+    const currentWindow = snapshotQuery();
+    if (currentWindow === lastWindow) return;
+    lastWindow = currentWindow;
+    refreshReport();
+    refreshForecast();
   };
   document.addEventListener('visibilitychange', refreshOnResume);
   window.addEventListener('pageshow', event => { if (event.persisted) refreshOnResume(); });
@@ -2330,7 +2349,7 @@ async function load() {
 load().catch((error) => {
   console.error(error);
   reportLabel.textContent = 'Map data could not be loaded. Refresh to try again.';
-  $('#terrain-status span').textContent = 'Couldn’t load map data.';
+  $('#terrain-status span').textContent = navigator.onLine ? 'Couldn’t load map data.' : 'Open this resort online once to save its map.';
   retryTerrain.dataset.reload = 'true';
   retryTerrain.hidden = false;
 });

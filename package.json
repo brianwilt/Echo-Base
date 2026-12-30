@@ -4,5 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "python3 -m unittest discover -s scripts -q && node --test scripts/test*.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58.2"
   }
 }

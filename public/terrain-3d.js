@@ -1,11 +1,12 @@
-import {orientationLayer} from './orientation.js?v=136';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=136';
-import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=136';
+import {mapFile, mapImage} from './map-cache.js?v=137';
+import {orientationLayer} from './orientation.js?v=137';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=137';
+import {largeMap, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=137';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=136';
+import {batchSize,scenery} from './scenery.js?v=137';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -791,23 +792,14 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const lineLayer = document.querySelector('#terrain-lines');
   const ctx = lineLayer.getContext('2d');
   const labels = overlay.getContext('2d');
-  const url = file => assetRoot+file+version;
-  async function load(file) {
-    const response = await fetch(url(file));
-    if (!response.ok) throw new Error('Missing terrain data');
-    return response;
-  }
-  const images = ['peaks.webp',largeMap ? 'local.webp' : 'snowbowl.webp'].map(name => {
-    const image = new Image();
-    image.src = url(name);
-    return image;
-  });
-  const [field,data,forest,context] = await Promise.all([
+  const load = file => mapFile(resort,file);
+  const [field,data,forest,context,...images] = await Promise.all([
     load('peaks.bin').then(r=>r.arrayBuffer()).then(heightField),
     load('routes.json').then(r=>r.json()),
     load('forest.bin').then(r=>r.arrayBuffer()).then(buffer=>new Int16Array(buffer)),
     fetch('./assets/orientation.json'+version).then(r=>r.json()).then(all=>all[resort]).catch(()=>null),
-    ...images.map(image=>image.decode()),
+    mapImage(resort,'peaks.webp'),
+    mapImage(resort,largeMap ? 'local.webp' : 'snowbowl.webp'),
   ]);
   const orientation = context && orientationLayer(context, field.point, {
     roads:document.querySelector('#layer-roads'), nearby:document.querySelector('#layer-nearby'),

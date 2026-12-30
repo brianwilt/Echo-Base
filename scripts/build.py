@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from hashlib import sha256
 import json
 import re
 from pathlib import Path
@@ -22,7 +23,7 @@ SOURCE = Path(__file__).resolve().parents[1]
 def previous_snapshot(base, name):
     if base:
         try:
-            with urlopen(f"{base}/api/{name}.json", timeout=8) as response:
+            with urlopen(f"{base}/api/{name}.json?prior={int(datetime.now().timestamp() // 600)}", timeout=8) as response:
                 data = json.load(response)
                 if isinstance(data, dict) and data.get("fetchedAt"):
                     return data
@@ -112,10 +113,11 @@ def collect(destination, name, base):
         else:
             data = forecast(force=True, previous=previous)
     except Exception as error:
-        print(f"{name}: public upstream unavailable ({error})")
+        print(f"{name}: public upstream unavailable ({type(error).__name__})")
         if not previous:
             return False
         data = {**previous, "stale": True}
+        print(f"::warning::{name} unavailable. Keeping the last known snapshot.")
     if kind == "report":
         zone = mountains.zone(resort) if resort else ARIZONA
         packaged = None
@@ -124,6 +126,8 @@ def collect(destination, name, base):
         remember_lifts(data, previous, zone, packaged)
     if kind == "forecast" and resort not in mountains.POINTS and not data.get("stale"):
         extend_forecast(data, previous or {}, parkcity.UTAH if resort else ARIZONA)
+    if not data.get("stale"):
+        data["checkedAt"] = datetime.now(ARIZONA).isoformat()
     filename = destination / f"{name}.json"
     filename.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{name}: {data['fetchedAt']}" + (" (saved)" if data.get("stale") else ""))
@@ -173,8 +177,26 @@ def resort_stats(operations, weather, now, zone=None):
         count = None  # A failed refresh must not describe yesterday’s lifts as today’s.
     totals = (weather.get("reportedSnow") or {}).get("values") or {}
     return dict(open=count, total=len(lifts), base=totals.get("base"),
+                reportChecked=operations.get("checkedAt", operations.get("fetchedAt")),
+                forecastChecked=weather.get("checkedAt", weather.get("fetchedAt")),
+                reportSaved=bool(operations.get("stale")),
+                forecastSaved=bool(weather.get("stale")),
                 last24=totals.get("last24"), last7=totals.get("last7"), modelSnow5d=weather.get("modelSnow5d"),
                 stale=bool(operations.get("stale") or weather.get("stale")))
+
+
+def map_revisions(output, resorts):
+    versions = {}
+    for resort in resorts:
+        folder = output / 'assets'
+        if resort != 'snowbowl':
+            folder /= resort
+        digest = sha256()
+        for file in ('features.json', 'catalog.json', 'notes.json', 'routes.json', 'peaks.bin',
+                     'forest.bin', 'peaks.webp', 'snowbowl.webp' if resort == 'snowbowl' else 'local.webp'):
+            digest.update(sha256((folder / file).read_bytes()).digest())
+        versions[resort] = digest.hexdigest()[:16]
+    return json.dumps(versions, sort_keys=True, separators=(',', ':'))
 
 
 def main():
@@ -200,6 +222,11 @@ def main():
     for resort in resorts:
         (destination / resort).mkdir(parents=True)
         snapshots.extend([resort + "/report", resort + "/forecast"])
+    revisions = map_revisions(args.output, ('snowbowl', *resorts))
+    html = html.replace('id="map-revisions">{}', 'id="map-revisions">' + revisions)
+    # A terrain change refreshes the cached index, a conditions update does not.
+    worker = args.output / "sw.js"
+    worker.write_text(worker.read_text().replace("/*map-hash*/", sha256(revisions.encode()).hexdigest()[:12]))
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(
             lambda name: collect(destination, name, args.published_base.rstrip("/")),
