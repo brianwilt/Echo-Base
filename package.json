@@ -1,0 +1,8 @@
+{
+  "name": "echo-base",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "python3 -m unittest discover -s scripts -q && node --test scripts/test*.mjs"
+  }
+}
