@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./style.css?v=139">
   <link rel="modulepreload" href="./terrain-3d.js?v=139">
-  <script type="module" src="./app.js?v=139"></script>
+  <script type="module" src="./app.js?v=140"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -73,7 +73,7 @@
             <button type="button" data-runs="open" aria-pressed="true">Open</button>
             <button type="button" data-runs="all" aria-pressed="false">All</button>
           </div>
-          <button type="button" class="map-pill" id="map-alerts" aria-label="Resort alerts" title="Resort alerts" hidden><svg aria-hidden="true"><use href="#alert"/></svg></button>
+          <button type="button" class="map-pill" id="map-alerts" aria-label="Resort alerts" title="Resort alerts" hidden><svg aria-hidden="true"><use href="#alert"/></svg><span id="suspension-label" hidden>Operations suspended</span></button>
           <button class="map-pill" id="exit-preview" type="button" hidden title="End day preview" aria-label="End day preview">Preview <svg aria-hidden="true"><use href="#close"/></svg></button>
         </div>
         <div class="resort-label">

@@ -202,6 +202,10 @@ def report(resort, previous=None):
     alerts = [] if resort in MAP_ONLY else parkcity.weather_alerts(point(resort))
     if alerts is None:
         alerts = [dict(a, saved=True) for a in (previous or {}).get("alerts", []) if a.get("weather")]
+    if resort == "mammoth":
+        closure = mammoth_suspension(result)
+        if closure:
+            alerts = [closure, *alerts]
     for lift in result["lifts"]:
         if lift.get("status") in ("on-hold", "delayed"):
             key = re.sub("[^a-z0-9]", "", lift["name"].lower())
@@ -343,6 +347,22 @@ def measured_snow(resort, text):
         raise ValueError("Missing snow totals")
     stamp = datetime.strptime(timestamp[1].strip(), fmt).replace(tzinfo=zone(resort)) if timestamp else None
     return dict(values=values, updatedAt=stamp.isoformat() if stamp else None)
+
+
+def mammoth_suspension(result):
+    """Trail rows can lag an explicit, dated shutdown in the resort bulletin."""
+    if not result["lifts"] or any(lift["status"] != "closed" for lift in result["lifts"]):
+        return None
+    now = datetime.fromisoformat(result["fetchedAt"]).astimezone(zone("mammoth"))
+    day = f"{now:%B} {now.day}, {now.year}"
+    statement = re.compile(r"all operations at Mammoth Mountain are suspended for the remainder of the day", re.I)
+    if not any(day in text[:55] and statement.search(text) for text in result["mountainUpdate"]):
+        return None
+    for trail in result["trails"]:
+        trail.update(status="closed", groomed=False)
+    tomorrow = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    return dict(title="Operations suspended", resortClosed=True, expiresAt=tomorrow.isoformat(),
+                text="Mammoth Mountain suspended all operations for the rest of the day.")
 
 
 def killington(html):

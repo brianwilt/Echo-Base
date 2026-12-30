@@ -393,14 +393,14 @@ function mapReport() {
 function refreshReport(force = false) {
   if (reportRequest) return reportRequest;
   if (!navigator.onLine) {
-    if (!mapFilterChosen && !report) setMapFilter('all');
+    if (!mapFilterChosen && (!report || activeAlerts().some(a=>a.resortClosed))) setMapFilter('all');
     renderReport();
     return;
   }
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   reportRequest = fetchReport(force).finally(() => {
     reportRequest = null;
-    if (!mapFilterChosen) setMapFilter(report ? defaultMapFilter : 'all');
+    if (!mapFilterChosen) setMapFilter(report && !activeAlerts().some(a=>a.resortClosed) ? defaultMapFilter : 'all');
     indexReport();
     renderReport();
     if (detailDialog.open && selected) {
@@ -477,7 +477,9 @@ function renderReport() {
   $('#trail-count').textContent = report ? `${trails.filter(t => t.status === 'open').length}/${trails.length}` : '—';
   $('#groom-count').textContent = report ? trails.filter(t => t.groomed).length : '—';
   $('#lift-count').textContent = report ? `${lifts.filter(lift => lift.status === 'open').length}/${lifts.length}` : '—';
-  $('#map-alerts').hidden = !activeAlerts().length;
+  const alerts = activeAlerts();
+  $('#map-alerts').hidden = !alerts.length;
+  $('#suspension-label').hidden = !alerts.some(a=>a.resortClosed);
   if (tab === 'forecast') renderForecast();
   else if (tab === 'cameras') renderCameras();
   else renderCatalog();

@@ -1,10 +1,10 @@
-const CACHE = 'snowbowl-static-139-/*map-hash*/';
+const CACHE = 'snowbowl-static-140-/*map-hash*/';
 const ASSETS = [
   './orientation.js?v=139', './assets/orientation.json?v=139',
   './assets/private.svg?v=139', './assets/epic.svg?v=139', './assets/ikon.svg?v=139', './assets/power.svg?v=139',
   './resort.js?v=139',
   './map-cache.js?v=139',
-  './', './index.html', './app.js?v=139', './style.css?v=139', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './', './index.html', './app.js?v=140', './style.css?v=139', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './sprites.js?v=139', './lift-spacing.js?v=139', './cameos.js?v=139', './night.js?v=139', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
   './assets/apres-ski.webp?v=88', './assets/lift-passengers.webp?v=88', './assets/sitting-snowboarders.webp?v=89',
   './terrain-3d.js?v=139', './map-gesture.js?v=139', './scenery.js?v=139',

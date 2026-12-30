@@ -302,3 +302,23 @@ class MountainTests(TestCase):
                 self.assertTrue(all(r['status'] == 'unknown' and not r['groomed']
                                     for r in data['trails'] + data['lifts']))
                 self.assertIsNone(resort_stats(data, {}, datetime.fromisoformat(data['fetchedAt']))['open'])
+
+    def test_dated_mammoth_shutdown_overrides_open_rows_only_when_confirmed(self):
+        notice = ("Wednesday, December 30, 2026 12:00 PM - Due to high winds, all operations at "
+                  "Mammoth Mountain are suspended for the remainder of the day.")
+        entry = dict(name="Broadway", status="open", groomed=True)
+        data = dict(fetchedAt="2026-12-30T16:00:00-08:00", lifts=[dict(status="closed")],
+                    trails=[entry], mountainUpdate=[])
+        self.assertIsNone(mountains.mammoth_suspension(data))
+        data['mountainUpdate'] = [notice.replace('30,', '29,')]
+        self.assertIsNone(mountains.mammoth_suspension(data))
+        data['mountainUpdate'] = [notice]
+        data['lifts'][0]['status'] = 'open'
+        self.assertIsNone(mountains.mammoth_suspension(data))
+        self.assertTrue(entry['groomed'])
+        data['lifts'][0]['status'] = 'closed'
+        alert = mountains.mammoth_suspension(data)
+        self.assertTrue(alert['resortClosed'])
+        self.assertEqual(alert['expiresAt'], '2026-12-31T00:00:00-08:00')
+        self.assertEqual(entry['status'], 'closed')
+        self.assertFalse(entry['groomed'])
