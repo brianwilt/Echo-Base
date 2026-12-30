@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=140';
-import {orientationLayer} from './orientation.js?v=140';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=140';
-import {largeMap, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=140';
+import {mapFile, mapImage} from './map-cache.js?v=141';
+import {orientationLayer} from './orientation.js?v=141';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=141';
+import {largeMap, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=141';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=140';
+import {batchSize,scenery} from './scenery.js?v=141';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -123,7 +123,6 @@ function buildProgram(gl,vertexShader,fragmentShader) {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const rad = Math.PI / 180;
-const colors = {green:'#008550', blue:'#086ab9', red:'#b31250', black:'#172737', expert:'#060e19', lift:'#dc412a'};
 const nightGrooming = {green:'#53f7a0', blue:'#61dfff', red:'#ff83b8', black:'#e0e4fc', expert:'#e0e4fc'};
 
 function heightField(buffer) {
@@ -721,7 +720,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   for (const r of lines) {
     if (r.hidden) continue;
     if (r.active) stroke(r.path,'#ffd755',10);
-    if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 4.4 : r.groomed ? 7.5 : 5.2,.98);
+    if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 5 : r.groomed ? 7.5 : 5.2,.98);
     stroke(r.path,r.held ? '#677684' : r.color,r.lift ? 2.4 : r.groomed ? 4 : 3,r.closed ? .5 : 1);
   }
   spaceLiftBases(lines,project,stroke);
@@ -807,6 +806,10 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   });
   const drawLabels = labelPlanner(labels,orientation);
   const elevations = new Map();
+  // Read once so cables, terminal dots and list swatches share a palette.
+  const palette = getComputedStyle(canvas);
+  const colors = {green:'#008550', blue:'#086ab9', black:'#172737', expert:'#060e19',
+    red:palette.getPropertyValue('--red-run').trim(), lift:palette.getPropertyValue('--lift').trim()};
   const routes = [];
   for (const type of ['trails','lifts']) {
     for (const feature of features[type].values()) {

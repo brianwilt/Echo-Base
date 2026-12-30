@@ -43,3 +43,12 @@ test('Every offline resource requested with the app version is precached', async
     ...['ikon','epic','power','private'].map(pass=>'assets/'+pass+'.svg')];
   for (const name of dynamic) assert.ok(worker.includes("'./"+name+version+"'"),name+version);
 });
+
+test('Lift lines and terminal dots use a distinct color from red runs', async () => {
+  const css = await readFile(new URL('../public/style.css',import.meta.url),'utf8');
+  const color = name=>css.match(new RegExp('--'+name+':(#[a-f0-9]{6})'))[1];
+  assert.notEqual(color('lift'),color('red-run'));
+  assert.ok(/\.lift-base:not\(\.lift-hold\)::before\{[^}]*background:var\(--lift\)/.test(css));
+  assert.ok(/\.grade\.lift\{[^}]*background:var\(--lift\)/.test(css));
+  assert.ok(/\.grade\.red\s*\{[^}]*background:var\(--red-run\)/.test(css));
+});
