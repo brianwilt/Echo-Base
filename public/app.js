@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=128';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=128';
-import {installSky, snowbowlSunlight} from './night.js?v=128';
+} from './resort.js?v=129';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=129';
+import {installSky, snowbowlSunlight} from './night.js?v=129';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -212,7 +212,8 @@ let tab = 'trails';
 let trailFilter = 'open';
 let sortColumn = 'difficulty';
 let sortDirection = 1;
-let mapFilter = 'groomers';
+const defaultMapFilter = $('[data-runs][aria-pressed=true]').dataset.runs;
+let mapFilter = defaultMapFilter;
 let mapFilterChosen = false;
 let spritesEnabled = readStored(spritesPreferenceKey) !== false;
 spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
@@ -361,7 +362,7 @@ function refreshReport(force = false) {
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   reportRequest = fetchReport(force).finally(() => {
     reportRequest = null;
-    if (!mapFilterChosen) setMapFilter(report ? 'groomers' : 'all');
+    if (!mapFilterChosen) setMapFilter(report ? defaultMapFilter : 'all');
     indexReport();
     renderReport();
     if (detailDialog.open && selected) {
