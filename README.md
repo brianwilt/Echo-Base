@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly ski map for 38 resorts in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly ski map for 45 ski areas in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
@@ -18,7 +18,7 @@ Run `npm test` with Python 3.11+ and Node 20+. Build with `python3 scripts/build
 
 ## December coverage expansion
 
-The six additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming, and neighboring mountain outline. The other five maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
+The six additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming, and neighboring mountain outline. The twelve international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
 
 | Map | Operations source or official site | Runs and parks mapped | Lifts mapped |
 | --- | --- | ---: | ---: |
@@ -28,11 +28,20 @@ The six additional US maps use public resort operations reports. Snow Summit and
 | [Steamboat](https://brianwilt.github.io/Echo-Base/?resort=steamboat) | [Conditions](https://www.steamboat.com/the-mountain/mountain-report) | 182 / 187 | 22 / 24 |
 | [Winter Park](https://brianwilt.github.io/Echo-Base/?resort=winter-park) | [Conditions](https://www.winterparkresort.com/the-mountain/mountain-report) | 158 / 172 | 24 / 26 |
 | [Killington](https://brianwilt.github.io/Echo-Base/?resort=killington) | [Conditions](https://killington.com/lifts-and-trails-status) | 166 / 171 | 18 / 19 |
-| [Courchevel](https://brianwilt.github.io/Echo-Base/?resort=courchevel) | [Official site](https://courchevel.com/en/) | 112 | 49 |
+| [Les 3 Vallées](https://brianwilt.github.io/Echo-Base/?resort=courchevel) | [Official site](https://www.les3vallees.com/en) | 354 | 142 |
+| [Paradiski](https://brianwilt.github.io/Echo-Base/?resort=paradiski) | [Official site](https://paradiski.com/) | 269 | 146 |
+| [Ski Arlberg](https://brianwilt.github.io/Echo-Base/?resort=ski-arlberg) | [Official site](https://www.skiarlberg.at/) | 183 | 85 |
+| [Saalbach Skicircus](https://brianwilt.github.io/Echo-Base/?resort=saalbach) | [Official site](https://www.saalbach.com/) | 149 | 74 |
+| [SkiWelt](https://brianwilt.github.io/Echo-Base/?resort=skiwelt) | [Official site](https://www.skiwelt.at/) | 201 | 77 |
+| [Ischgl – Samnaun](https://brianwilt.github.io/Echo-Base/?resort=ischgl) | [Official site](https://www.ischgl.com/) | 99 | 47 |
+| [Madonna di Campiglio](https://brianwilt.github.io/Echo-Base/?resort=campiglio) | [Official site](https://www.campigliodolomiti.it/en) | 116 | 58 |
+| [Val Gardena](https://brianwilt.github.io/Echo-Base/?resort=val-gardena) | [Official site](https://www.valgardena.it/en/) | 180 | 72 |
 | [Zermatt](https://brianwilt.github.io/Echo-Base/?resort=zermatt) | [Official site](https://www.matterhornparadise.ch/en/information/lifts-and-pistes) | 135 | 51 |
 | [Cortina d’Ampezzo](https://brianwilt.github.io/Echo-Base/?resort=cortina) | [Official site](https://www.dolomitisuperski.com/en/areas/cortina-d-ampezzo) | 64 | 28 |
 | [Niseko United](https://brianwilt.github.io/Echo-Base/?resort=niseko) | [Official site](https://www.niseko.ne.jp/en/niseko-lift-status/) | 69 | 27 |
 | [Valle Nevado](https://brianwilt.github.io/Echo-Base/?resort=valle-nevado) | [Official site](https://www.vallenevado.com/en/mountain-report/) | 36 | 15 |
+
+The Alpine expansion prioritizes [historically busy ski areas](https://snowbrains.com/the-9-busiest-ski-resorts-in-the-world-by-visitor-numbers/). Linked areas share an entry. Search for Les Arcs or La Plagne to find Paradiski, or Courchevel, Méribel or Val Thorens to find Les 3 Vallées. Swipe across the area buttons to see more villages. Each map uses one local forecast point, so weather can vary across valleys. Counts exclude unnamed connections, which are drawn and included in the geometry audit. Terrain and route files download only when you visit a map.
 
 US denominators use the resort report at import. International counts describe the mapped inventory only. Map coverage does not imply a connected or navigable route. The [connectivity audit](docs/trails/counts.csv) flags gaps for review, particularly at Mammoth. Section divisions and terrain park footprints are estimates. Red runs use the local intermediate grade where applicable. Check the resort’s own grading and signage.
 

@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=142';
-import {orientationLayer} from './orientation.js?v=142';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=142';
-import {largeMap, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=142';
+import {mapFile, mapImage} from './map-cache.js?v=143';
+import {orientationLayer} from './orientation.js?v=143';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=143';
+import {largeMap, international, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=143';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=142';
+import {batchSize,scenery} from './scenery.js?v=143';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -88,7 +88,7 @@ void main() {
   float light = dot(n,normalize(vec3(-.42,-.78,.54)));
   surface *= mix(vec3(.51,.69,.94),vec3(1.12,1.07,1.03),smoothstep(-.27,.91,light));
   float haze = smoothstep(600.,7100.,depth/${largeMap ? 3 : 1}.);
-  float horizon = smoothstep(5150.,6550.,max(abs(ground.x),abs(ground.y))/${largeMap ? '2.3' : '1.'});
+  float horizon = smoothstep(5150.,6550.,max(abs(ground.x),abs(ground.y))/${resort==='courchevel' ? '2.65' : largeMap ? '2.3' : '1.'});
   if (night) {
     surface = surface * vec3(.46,.56,.72) + vec3(.01,.02,.07);
     surface = mix(surface,vec3(.26,.34,.54),.7*haze);
@@ -444,6 +444,8 @@ function labelPlanner(ctx,orientation) {
           const dx = (w*Math.abs(b)+h*Math.abs(a))/2, dy = (w*Math.abs(a)+h*Math.abs(b))/2;
           let shifts = pts.length===1 ? [0] : [-10,10];
           if (r.feature?.zoneHit && pts.length===1) shifts = [0,14,-14];
+          // Piste sectors often share their anchor with the bottom of a lift.
+          if (international && r.kind==='area') shifts = [0,32,-32,48,-48];
           if (r.kind==='peak') shifts = py<60 ? [47,16,-19] : [-19,20,-52];
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
@@ -453,7 +455,9 @@ function labelPlanner(ctx,orientation) {
             Math.abs(px*level+ox-o.x)<dx+o.dx+3 && Math.abs(py*level+oy-o.y)<dy+o.dy+2);
           // Keep the hotel visible even on phones where the lift markers
           // leave no free slot at the planner's lowest zoom.
-          const offset = offsets.find(clear) ?? (r.kind && r.active || vail && r.kind==='hotel' ? offsets[0] : null);
+          const village = international && (r.kind==='area' || r.kind==='town');
+          const offset = offsets.find(clear) ?? (village ? [0,32] :
+            r.kind && r.active || vail && r.kind==='hotel' ? offsets[0] : null);
           if (offset) {
             const [ox,oy] = offset;
             const slot = {index,w,h,px,py,angle,dx,dy,ox,oy,level};
@@ -492,6 +496,11 @@ function labelPlanner(ctx,orientation) {
       // Fade in additional names progressively. A partial label stays attached
       // to the same point even as it passes under controls or off the screen.
       let opacity = r.active || level===1 ? 1 : clamp((zoom/level-.83)/.17,0,1);
+      // At valley-wide scales lead with the villages and peaks. Bring the
+      // short lift and trail names back gradually as their lines spread out.
+      if (international && !r.kind && !r.active && zoom<1) {
+        opacity *= clamp((zoom-.65)/.35,0,1);
+      }
       if (!r.active) {
         for (const o of placed) {
           const gap = Math.max(Math.abs(x-o.x)-dx-o.dx,Math.abs(y-o.y)-dy-o.dy);
@@ -597,7 +606,7 @@ function labelPlanner(ctx,orientation) {
 // Adjacent loading areas can project to the same pixel. Move the two
 // markers apart equally until their white rims clear, then reconnect them
 // to their actual terminals. As the camera zooms in, the offset falls to zero.
-function spaceLiftBases(lines, project, stroke) {
+function spaceLiftBases(lines, project, stroke, scale) {
   const bases = [];
   for (const line of lines) {
     if (!line.lift || line.hidden) continue;
@@ -611,7 +620,7 @@ function spaceLiftBases(lines, project, stroke) {
       const a = bases[i].base;
       for (let j=0;j<i;j++) {
         const b = bases[j].base;
-        const gap = 14 + (bases[i].held ? 4 : 0) + (bases[j].held ? 4 : 0);
+        const gap = 14*scale + (bases[i].held ? 4 : 0) + (bases[j].held ? 4 : 0);
         if (Math.abs(a[0]-b[0])>=gap || Math.abs(a[1]-b[1])>=gap) continue;
         const d = distance(a,b);
         if (d>=gap-.05) continue;
@@ -635,7 +644,7 @@ function spaceLiftBases(lines, project, stroke) {
   }
 }
 
-function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom, night, orientation) {
+function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom, night, orientation, unnamed) {
   const {project,width,height} = view;
   // A resort-wide view can contain several hundred paths. Keep fine runs distinct.
   const lineScale = largeMap ? clamp(view.scale*4,.57,1) : 1;
@@ -701,6 +710,18 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
       ctx.restore();
     }
   }
+  // Unnamed graded pistes supply continuity without inventing list entries or hit targets.
+  if (unnamed.length && document.querySelector('#layer-trails').checked) {
+    for (const {parts,color} of unnamed) {
+      const path = new Path2D();
+      for (const part of parts) {
+        path.moveTo(...project(part[0]));
+        for (let i=1; i<part.length; i++) path.lineTo(...project(part[i]));
+      }
+      stroke(path,'#f7fcff',5.2,.98);
+      stroke(path,color,3);
+    }
+  }
   for (const {path,closed} of parkAreas) {
     ctx.fillStyle = closed ? '#70839388' : '#ff902c9c';
     ctx.fill(path);
@@ -723,7 +744,8 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 5 : r.groomed ? 7.5 : 5.2,.98);
     stroke(r.path,r.held ? '#677684' : r.color,r.lift ? 2.4 : r.groomed ? 4 : 3,r.closed ? .5 : 1);
   }
-  spaceLiftBases(lines,project,stroke);
+  const baseScale = international ? clamp(zoom,.52,1) : 1;
+  spaceLiftBases(lines,project,stroke,baseScale);
   const targets = [];
   for (const r of [...lines,...parkAreas]) {
     if (!r.target) continue;
@@ -736,7 +758,8 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
     const hidden = filtered || x<0 || x>width || y<0 || y>height;
     r.target.hidden = hidden;
     if (hidden) continue;
-    r.target.style.transform = 'translate('+(x-16)+'px,'+(y-16)+'px)';
+    r.target.style.transform = 'translate('+(x-16)+'px,'+(y-16)+'px)' +
+      (r.lift && baseScale<1 ? ' scale('+baseScale+')' : '');
     if (r.lift) {
       r.target.classList.toggle('lift-hold', r.held);
       r.target.classList.toggle('is-closed', r.closed);
@@ -810,6 +833,9 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const palette = getComputedStyle(canvas);
   const colors = {green:'#008550', blue:'#086ab9', black:'#172737', expert:'#060e19',
     red:palette.getPropertyValue('--red-run').trim(), lift:palette.getPropertyValue('--lift').trim()};
+  const unnamed = Object.entries(data.unnamed ?? {}).map(([grade,paths])=>({
+    color:colors[grade], parts:paths.map(path=>path.map(field.point))
+  }));
   const routes = [];
   for (const type of ['trails','lifts']) {
     for (const feature of features[type].values()) {
@@ -1003,7 +1029,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     paint(v,night);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night,orientation);
+    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night,orientation,unnamed);
     if (sprites) crowd.update(v);
     projectLocation(v);
   }
@@ -1034,19 +1060,28 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     travel(initial(side),skip ? 0 : 2000,areaFlight,side);
     if (largeMap) {
       for (const button of document.querySelectorAll('[data-village]')) {
-        button.setAttribute('aria-pressed', String(button.dataset.village === side));
+        const active = button.dataset.village === side;
+        button.setAttribute('aria-pressed', String(active));
+        const bar = button.parentElement;
+        if (active && bar.scrollWidth > bar.clientWidth) {
+          bar.scrollLeft = button.offsetLeft + (button.offsetWidth-bar.clientWidth)/2;
+        }
       }
     }
   }
   function reset() { village('mountain',true); }
+  // A distant valley can be more than one screen from the origin at unit zoom.
+  const panRadius = Math.max(...data.boundary.map(([x,y])=>Math.hypot(x,y)));
   function zoomTarget(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
     const v = view();
     const next = clamp(state.zoom*factor,Math.min(.8,state.zoom),largeMap ? 38 : 9);
     const ratio = next/state.zoom;
+    const reach = international ? panRadius*v.scale*ratio/(1-panRadius/depthRange) : 0;
+    const limitX = Math.max(v.width*next,reach), limitY = Math.max(v.height*next,reach);
     return {...state,zoom:next,
-      x:clamp(state.x+(x-v.cx)*(1-ratio)+dx,-v.width*next,v.width*next),
-      y:clamp(state.y+(y-v.cy)*(1-ratio)+dy,-v.height*next,v.height*next)};
+      x:clamp(state.x+(x-v.cx)*(1-ratio)+dx,-limitX,limitX),
+      y:clamp(state.y+(y-v.cy)*(1-ratio)+dy,-limitY,limitY)};
   }
   function zoom(...args) {
     transition = null;

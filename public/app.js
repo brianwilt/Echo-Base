@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=142';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=142';
-import {installSky, snowbowlSunlight} from './night.js?v=142';
+} from './resort.js?v=143';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=143';
+import {installSky, snowbowlSunlight} from './night.js?v=143';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=142';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=143';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -84,7 +84,7 @@ if ([...snowPeriod.options].some(option => option.value === rememberedPeriod)) s
 for (const button of resortRows) {
   const badge = new Image();
   const pass = button.dataset.pass;
-  badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass', private:'Private club'}[pass];
+  badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass', private:'Private club', mountain:''}[pass];
   badge.src = './assets/' + pass + '.svg' + assetQuery;
   button.replaceChildren(badge, element('span', 'resort-name', button.textContent),
     element('span', 'resort-lifts'), element('span', 'resort-snow'), element('span', 'resort-base'));
@@ -166,7 +166,15 @@ const passFilters = $$('.pass-filter button');
 const resortSearch = $('#resort-search');
 const aliases = {
   'snow-summit':'Big Bear', 'bear-mountain':'Big Bear', zermatt:'Breuil Cervinia Italy',
-  niseko:'Hirafu Hanazono Annupuri', courchevel:'Les Trois Vallées 3 Valleys',
+  niseko:'Hirafu Hanazono Annupuri',
+  'courchevel':'Courchevel Méribel Val Thorens Les Menuires Orelle Trois Vallées Three Valleys Brides-les-Bains La Tania Les Trois Vallées 3 Valleys Moriond Le Praz',
+  'paradiski':'La Plagne Les Arcs Vallandry Montalbert Villaroger Peisey Arc 1800 Belle Plagne',
+  'ski-arlberg':'St. Anton Lech Zürs Warth Stuben Sankt Anton St Christoph Schröcken St Anton am Arlberg Zuers',
+  'saalbach':'Skicircus Saalbach Hinterglemm Leogang Fieberbrunn',
+  'skiwelt':'Ellmau Scheffau Brixen Westendorf Wilder Kaiser Brixental Söll Soell',
+  'ischgl':'Ischgl Samnaun Gampen Switzerland Silvretta Arena',
+  'campiglio':'Campiglio Pinzolo Folgarida Daolasa Dolomiti di Brenta Marilleva Val di Sole Val Rendena',
+  'val-gardena':'Selva Ortisei Alpe di Siusi Santa Cristina Gröden Seiser Alm Dolomiti Superski Sellaronda Groeden Seiseralm',
   'valle-nevado':'South America', 'park-city':'Canyons', 'winter-park':'Mary Jane',
 };
 function searchKey(text) {

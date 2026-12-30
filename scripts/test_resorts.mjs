@@ -40,7 +40,7 @@ test('Every offline resource requested with the app version is precached', async
   const worker = await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
   const version = html.match(/src="\.\/app\.js(\?v=\d+)"/)[1];
   const dynamic = ['app.js','terrain-3d.js','assets/orientation.json',
-    ...['ikon','epic','power','private'].map(pass=>'assets/'+pass+'.svg')];
+    ...['ikon','epic','power','private','mountain'].map(pass=>'assets/'+pass+'.svg')];
   for (const name of dynamic) assert.ok(worker.includes("'./"+name+version+"'"),name+version);
 });
 

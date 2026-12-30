@@ -42,6 +42,9 @@ class MountainTests(TestCase):
                 for kind in ('trails', 'lifts', 'parks'):
                     self.assertEqual(set(routes[kind]), {row['name'] for row in features[kind]})
                 self.assertTrue(all(row['status'] == 'open' for row in report['trails'] if row['groomed']))
+                for grade, paths in routes.get('unnamed', {}).items():
+                    self.assertIn(grade, ('green', 'blue', 'red', 'black', 'expert'))
+                    self.assertTrue(all(len(path) >= 2 for path in paths))
                 # The report includes parks in its trail count, the map stores polygons separately.
                 mapped = set(routes['trails']) | set(routes['parks'])
                 reported = {row['name'] for row in report['trails']}

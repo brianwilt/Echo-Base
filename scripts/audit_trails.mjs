@@ -26,7 +26,9 @@ export function distanceToLine(p, line) {
 
 export function inspect(routes, lodges=[]) {
   const lines=[], points=[], stations=[];
-  for (const [name,parts] of Object.entries(routes.trails)) {
+  // Graded connectors can join two named trails even when the source has no name.
+  const unnamed=Object.entries(routes.unnamed ?? {}).map(([grade,parts])=>['Unnamed '+grade,parts]);
+  for (const [name,parts] of [...Object.entries(routes.trails),...unnamed]) {
     parts.forEach((line,i)=>{
       if (!line.length || line.some(p=>p.length!==2 || !p.every(Number.isFinite))) {
         throw Error('Invalid trail geometry for '+name);

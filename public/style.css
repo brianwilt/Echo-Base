@@ -287,7 +287,9 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .grade.red {background:var(--red-run);border-radius:50%}
 .grade.park {background:#eb811d;border-radius:2px}
 #village-views,.weather-side {display:flex;gap:2px;padding:3px;border-radius:21px;background:#f8fcffed;box-shadow:0 2px 12px #11293c36}
-.area-controls {position:absolute;z-index:1;bottom:14px;left:14px}
+.area-controls {position:absolute;z-index:1;bottom:14px;left:14px;max-width:calc(100% - 88px)}
+#village-views {max-width:100%;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+#village-views button {flex:none;white-space:nowrap}
 #village-views button,.weather-side button {font:700 12px system-ui;border:0;border-radius:18px;padding:9px 12px;color:#224358;background:transparent}
 @media (hover:hover) {#village-views button[aria-pressed=false]:hover {background:#eaf3f9}}
 #village-views [aria-pressed=true],.weather-side [aria-pressed=true] {background:#d6eaf6}

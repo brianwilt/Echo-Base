@@ -9,11 +9,13 @@ breckenridge,200,5,127,111,34,37,47
 brian-head,66,7,85,4,0,0,0
 brighton,63,12,77,9,0,0,0
 buttermilk,42,0,35,10,1,1,1
+campiglio,225,0,320,5,1,0,0
 copper-mountain,150,4,171,37,4,4,4
 cortina,86,0,122,11,1,1,1
-courchevel,162,0,229,11,0,0,0
+courchevel,810,0,1127,26,0,0,0
 deer-valley,271,3,439,26,5,6,11
 heavenly,100,6,117,24,6,6,6
+ischgl,243,0,351,14,1,0,0
 jackson-hole,183,0,288,19,0,0,0
 keystone,137,1,190,38,2,3,7
 killington,173,0,192,27,3,2,3
@@ -21,8 +23,12 @@ mammoth,162,0,113,111,19,20,31
 niseko,98,0,145,5,0,0,0
 northstar,98,1,122,17,5,5,5
 palisades,227,56,208,124,40,40,41
+paradiski,634,0,865,31,2,2,2
 park-city,355,11,554,32,4,5,6
 purgatory,113,0,138,26,2,2,2
+saalbach,319,0,475,11,0,0,0
+ski-arlberg,407,0,535,21,1,1,1
+skiwelt,392,0,546,14,2,2,2
 snow-summit,35,0,44,3,0,0,0
 snowbasin,152,0,230,13,2,2,2
 snowbird,200,5,310,25,2,2,2
@@ -32,6 +38,7 @@ solitude,89,5,121,18,5,5,5
 steamboat,192,0,274,22,3,3,4
 telluride,201,3,291,27,4,4,23
 vail,269,4,244,71,9,9,12
+val-gardena,267,0,344,17,2,3,4
 valle-nevado,41,0,54,4,0,0,0
 whistler-blackcomb,340,7,536,67,8,6,9
 winter-park,171,0,216,28,4,4,4

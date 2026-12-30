@@ -60,6 +60,13 @@ try {
   await page.click('.pass-filter [value=all]');
   await search.fill('Japan');
   assert.equal(await matches.getAttribute('value'),'niseko');
+  for (const [query,id] of [['Les Arcs','paradiski'],['La Plagne','paradiski'],
+    ['Courchevel','courchevel'],['Meribel','courchevel'],['St. Anton','ski-arlberg'],
+    ['Hinterglemm','saalbach'],['Samnaun','ischgl'],['Ellmau','skiwelt'],
+    ['Pinzolo','campiglio'],['Seiser Alm','val-gardena']]) {
+    await search.fill(query);
+    assert.equal(await matches.getAttribute('value'),id,query);
+  }
   assert.equal(downloads.length,16,'search downloaded map assets');
   await visit('park-city');
   assert.deepEqual(errors,[]);
