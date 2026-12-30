@@ -101,6 +101,23 @@ class MountainTests(TestCase):
         self.assertEqual({r['name']: r['status'] for r in data['trails']},
                          {'Expressway (Blackcomb)': 'closed', 'Expressway (Whistler)': 'open'})
 
+    def test_breckenridge_access_gates_are_not_runs(self):
+        gate = dict(name='Lake Gate', status='closed', grade='unknown')
+        trail = dict(gate, name='Gate Trail', grade='black')
+        fixture = dict(trails=[gate, dict(gate, name='Bowl Gate', status='open'), trail],
+                       mountainUpdate=['Wind advisory'])
+        with patch.object(mountains.parkcity, 'page', return_value=''), \
+             patch.object(mountains.parkcity, 'terrain', return_value=fixture):
+            report = mountains.report('breckenridge')
+        self.assertEqual(report['trails'], [trail])
+        self.assertEqual(report['mountainUpdate'], [
+            'Wind advisory', 'Access gates open · 1/2', 'Closed gates · Lake Gate'])
+
+    def test_epic_forecast_zones(self):
+        self.assertEqual(str(mountains.zone('heavenly')), 'America/Los_Angeles')
+        for resort in ('breckenridge', 'keystone'):
+            self.assertEqual(str(mountains.zone(resort)), 'America/Denver')
+
     def test_big_sky_high_exposure_and_tram(self):
         area = dict(name='Peak', freestyleTerrain={'parks': None},
                     lifts={'lift': [dict(name='Lone Peak Tram', status='On Hold', type='Gondola')]},
@@ -125,6 +142,9 @@ class MountainTests(TestCase):
         self.assertEqual(resorts["telluride"], ("Colorado", "epic"))
         self.assertEqual(resorts["brian-head"], ("Utah", "power"))
         self.assertEqual(resorts["snowbird"], ("Utah", "ikon"))
+        self.assertEqual(resorts["heavenly"], ("California", "epic"))
+        self.assertEqual(resorts["breckenridge"], ("Colorado", "epic"))
+        self.assertEqual(resorts["keystone"], ("Colorado", "epic"))
         self.assertEqual(resorts["northstar"], ("California", "epic"))
         self.assertEqual(resorts["snowmass"], ("Colorado", "ikon"))
         self.assertEqual(resorts["snowbasin"], ("Utah", "ikon"))

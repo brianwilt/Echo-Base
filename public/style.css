@@ -253,6 +253,7 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .is-terrain-3d .terrain-guide{display:block;max-width:205px;white-space:normal;font-size:12px;line-height:1.38;color:#34556b;padding:8px}
 
 .night-sky{display:none;pointer-events:none}
+#find-place{width:100%;margin:3px 0 6px;padding:10px;border:1px solid #d2e3ed;border-radius:8px;background:#eef5fa;color:#1b4056;font-size:16px;font-weight:700;cursor:pointer}
 #find-family{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:6px 0;padding:10px;border-radius:8px;border:0;background:#e5f1f7;color:#1b4056;font-size:13px;font-weight:700}
 #find-family svg{width:18px;height:18px}
 .location-control{position:relative;display:flex}

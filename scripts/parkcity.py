@@ -88,7 +88,7 @@ def terrain(html, url, previous, point):
             alert["saved"] = True
     alerts.extend(weather)
     update = []
-    connection = [item for item in lifts if item["name"].startswith("Quicksilver")]
+    connection = [item for item in lifts if item["name"].startswith(("Quicksilver MV Side", "Quicksilver CV Side"))]
     if len(connection)==2 and all(item["status"]=="closed" for item in connection):
         update.append("Quicksilver is closed on both sides. Check ground transportation before switching villages.")
     elif connection:

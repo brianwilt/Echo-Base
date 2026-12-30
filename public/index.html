@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=132">
-  <link rel="modulepreload" href="./terrain-3d.js?v=132">
-  <script type="module" src="./app.js?v=132"></script>
+  <link rel="stylesheet" href="./style.css?v=133">
+  <link rel="modulepreload" href="./terrain-3d.js?v=133">
+  <script type="module" src="./app.js?v=133"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -100,11 +100,15 @@
         <details class="layers">
           <summary class="map-tool" title="Map layers"><svg aria-hidden="true"><use href="#layers"/></svg>Layers</summary>
           <div class="layers-menu">
+            <select id="find-place" aria-label="Find a place" hidden>
+              <option value="" disabled selected>Find a place</option>
+            </select>
             <label><input id="layer-art" type="checkbox" checked>Terrain imagery</label>
             <label><input id="layer-trails" type="checkbox" checked>Trail lines</label>
             <label><input id="layer-labels" type="checkbox" checked>Trail names &amp; markers</label>
             <label><input id="layer-lifts" type="checkbox" checked>Lifts</label>
             <label><input id="layer-parks" type="checkbox" checked>Terrain parks</label>
+            <label hidden><input id="layer-hotels" type="checkbox" checked>Hotels</label>
             <label><input id="layer-boundary" type="checkbox" checked>Trail area outline</label>
             <label><input id="show-location" type="checkbox" disabled>Show my location</label>
             <button type="button" id="find-family" hidden>
@@ -115,7 +119,7 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=132" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=133" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -216,12 +220,15 @@
     </section>
     <section>
       <h3>California</h3>
+      <button value="heavenly" data-pass="epic">Heavenly</button>
       <button value="northstar" data-pass="epic">Northstar California</button>
       <button value="palisades" data-pass="ikon">Palisades Tahoe</button>
     </section>
     <section>
       <h3>Colorado</h3>
       <button value="beaver-creek" data-pass="epic">Beaver Creek</button>
+      <button value="breckenridge" data-pass="epic">Breckenridge</button>
+      <button value="keystone" data-pass="epic">Keystone</button>
       <button value="purgatory" data-pass="power">Purgatory</button>
       <button value="snowmass" data-pass="ikon">Snowmass</button>
       <button value="telluride" data-pass="epic">Telluride</button>

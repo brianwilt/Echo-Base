@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly ski map for Arizona Snowbowl, Park City Mountain, Vail, Deer Valley, Jackson Hole, Big Sky, Whistler Blackcomb, Beaver Creek, Snowmass, Snowbasin, Northstar California, Purgatory, Palisades Tahoe, Telluride, Snowbird, Alta and Brian Head. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly ski map for Arizona Snowbowl, Park City Mountain, Vail, Deer Valley, Jackson Hole, Big Sky, Whistler Blackcomb, Beaver Creek, Snowmass, Snowbasin, Northstar California, Purgatory, Palisades Tahoe, Telluride, Snowbird, Alta, Brian Head, Breckenridge, Keystone and Heavenly. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves the app and read-only conditions snapshots. A workflow on standard public runners refreshes the snapshots roughly every 10 minutes during ski hours and hourly otherwise, subject to GitHub scheduling. Pull-to-refresh loads the latest published snapshot. GitHub can pause scheduled workflows in public repositories after 60 days without repository activity.
 
@@ -27,14 +27,39 @@ The picker compares daily lift service, snowfall and base depth. **Lifts today**
 | [Brian Head](https://brianwilt.github.io/Echo-Base/?resort=brian-head) | [Conditions](https://www.brianhead.com/weather-conditions-webcams/) | [Routes](public/assets/brian-head/routes.json) |
 | [Alta](https://brianwilt.github.io/Echo-Base/?resort=alta) | [Conditions](https://www.alta.com/lift-terrain-status) | [Routes](public/assets/alta/routes.json) |
 | [Snowbird](https://brianwilt.github.io/Echo-Base/?resort=snowbird) | [Conditions](https://www.snowbird.com/the-mountain/mountain-report/lift-trail-report/) | [Routes](public/assets/snowbird/routes.json) |
+| [Breckenridge](https://brianwilt.github.io/Echo-Base/?resort=breckenridge) | [Lift and terrain status](https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | [Routes](public/assets/breckenridge/routes.json) |
+| [Keystone](https://brianwilt.github.io/Echo-Base/?resort=keystone) | [Lift and terrain status](https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | [Routes](public/assets/keystone/routes.json) |
+| [Heavenly](https://brianwilt.github.io/Echo-Base/?resort=heavenly) | [Lift and terrain status](https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | [Routes](public/assets/heavenly/routes.json) |
 
-For these thirteen maps the build fetches resort snow totals and a ten-day [Open-Meteo](https://open-meteo.com/) outlook at a representative mid-mountain point. Local ski hours, wind chill and snow calculations use the same conventions as the other resorts. The app counts individual trail sections and parks, so totals can differ from resort headlines. Jackson Hole area groups use the closest mapped lift top to the start of a trail. This grouping indicates proximity only. Palisades Tahoe includes Alpine and lists the two directions of the Base to Base Gondola separately. Alta uses the five lifts in its operations report. Shared runs count once and appear under each serving lift. The initial Dec 18 report uses Alta’s [daily lift announcement](https://www.alta.com/stories/our-89th-winter) for service before the first observation. Snowbird’s winter report excludes the hiking and biking sectors. Lifts marked expected do not count as open.
+For these sixteen maps the build fetches resort snow totals and a ten-day [Open-Meteo](https://open-meteo.com/) outlook at a representative mid-mountain point. Local ski hours, wind chill and snow calculations use the same conventions as the other resorts. The app counts individual trail sections and parks, so totals can differ from resort headlines. Jackson Hole area groups use the closest mapped lift top to the start of a trail. This grouping indicates proximity only. Palisades Tahoe includes Alpine and lists the two directions of the Base to Base Gondola separately. Alta uses the five lifts in its operations report. Shared runs count once and appear under each serving lift. The initial Dec 18 report uses Alta’s [daily lift announcement](https://www.alta.com/stories/our-89th-winter) for service before the first observation. Snowbird’s winter report excludes the hiking and biking sectors. Lifts marked expected do not count as open.
 
-The camera tab uses snapshots for Jackson Hole, Snowbasin, Snowbird, Alta, Brian Head and Snowmass. Telluride combines IP Cam Live snapshots and a player. Palisades Tahoe uses Ozolio, Big Sky uses CamStreamer and the remaining four resorts use Brownrice.
+The camera tab uses snapshots for Jackson Hole, Snowbasin, Snowbird, Alta, Brian Head and Snowmass. Telluride combines IP Cam Live snapshots and a player. Palisades Tahoe uses Ozolio, Big Sky uses CamStreamer and the remaining seven resorts use Brownrice.
 
 The route files use metres east and north of each listed origin and include the metres per degree. Route geometry and derived data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [OpenSkiMap](https://openskimap.org/) and, for the US, [Steep Seeker](https://www.steepseeker.com/), under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The US maps use USGS 3DEP elevation and USDA NAIP imagery. Whistler uses a resampled [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) grid and simulated winter ground cover derived from [ESA WorldCover 2021](https://esa-worldcover.org/) © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copernicus DEM contains modified Copernicus data, original source © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH.
 
 Trail sections, pitches, park footprints and area markers are estimates. The yellow outline encloses mapped geometry. Use official maps, posted closures and signs on the mountain. Unmatched report entries remain available from List, and lifts without a reported status are marked unknown. Selected trail descriptions summarize the linked PeakRankings reviews.
+
+## Finding a place
+
+Open **Layers → Find a place** to center the map on a hotel, village, lodge or peak. In Vail, try Lionshead or Vail Village. Turn off **Hotels** to hide the purple pins. Selecting a hotel turns them back on. The coordinates are bundled with the offline map and indicate the property, which may be some distance from its entrance or ski access.
+
+| Resort | Property sources |
+| --- | --- |
+| Beaver Creek | [Park Hyatt](https://www.hyatt.com/park-hyatt/en-US/beave-park-hyatt-beaver-creek-resort-and-spa), [Ritz-Carlton Bachelor Gulch](https://www.ritzcarlton.com/en/hotels/whrrz-the-ritz-carlton-bachelor-gulch/overview/), [Westin Riverfront](https://www.marriott.com/en-us/hotels/egeav-the-westin-riverfront-resort-and-spa-avon-vail-valley/overview/) |
+| Breckenridge | [Marriott’s Mountain Valley Lodge](https://www.marriott.com/en-us/hotels/qkbvi-marriotts-mountain-valley-lodge-at-breckenridge/overview/), [Residence Inn](https://www.marriott.com/en-us/hotels/qkbri-residence-inn-breckenridge/overview/) |
+| Deer Valley | [Grand Hyatt](https://www.hyatt.com/grand-hyatt/en-US/slcgp-grand-hyatt-deer-valley), [St. Regis](https://www.marriott.com/en-us/hotels/slcxr-the-st-regis-deer-valley/overview/) |
+| Heavenly | [Marriott’s Timber Lodge](https://www.marriott.com/en-us/hotels/rnotl-marriotts-timber-lodge/overview/) |
+| Keystone | [Hyatt Place Keystone / Dillon](https://www.hyatt.com/hyatt-place/en-US/denzk-hyatt-place-keystone-dillon) |
+| Northstar | [Ritz-Carlton Lake Tahoe](https://www.ritzcarlton.com/en/hotels/rnorz-the-ritz-carlton-lake-tahoe/overview/) |
+| Palisades Tahoe | [Everline Resort & Spa](https://www.hyatt.com/destination-by-hyatt/en-US/rnodh-everline-resort-and-spa-lake-tahoe) |
+| Park City | [Hyatt Centric](https://www.hyatt.com/hyatt-centric/en-US/slcpc-hyatt-centric-park-city), [Hyatt Place](https://www.hyatt.com/hyatt-place/en-US/slczp-hyatt-place-park-city), [Marriott’s MountainSide](https://www.marriott.com/en-us/hotels/slcms-marriotts-mountainside/overview/), [Marriott’s Summit Watch](https://www.marriott.com/en-us/hotels/slcvi-marriotts-summit-watch/overview/) |
+| Snowmass | [Viewline Resort](https://www.marriott.com/en-us/hotels/aseak-viewline-resort-snowmass-autograph-collection/overview/) |
+| Vail | [Grand Hyatt](https://www.hyatt.com/grand-hyatt/en-US/egegh-grand-hyatt-vail-resort-and-spa) |
+| Whistler Blackcomb | [Westin Whistler](https://www.marriott.com/en-us/hotels/ysewi-the-westin-resort-and-spa-whistler/overview/) |
+
+## Breckenridge, Keystone and Heavenly
+
+Under Epic, choose Breckenridge or Keystone in Colorado, or Heavenly in California for both sides of the state line. Heavenly uses Pacific time. Breckenridge reports access gates separately from ski trails. The mountain update shows gate counts and names the closed gates during partial openings. Cameras require an internet connection.
 
 ## Brian Head
 

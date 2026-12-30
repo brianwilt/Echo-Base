@@ -2,9 +2,9 @@ import {
   largeMap, resort, name as resortName, assetRoot, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=132';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=132';
-import {installSky, snowbowlSunlight} from './night.js?v=132';
+} from './resort.js?v=133';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=133';
+import {installSky, snowbowlSunlight} from './night.js?v=133';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1765,6 +1765,7 @@ async function startTerrain() {
       parkFeatures, createSprites,
       (item, type) => item ? select(item, type, true) : clearSelection());
     $('#find-family').hidden = false;
+    $('#find-place').hidden = false;
     $('.area-controls').hidden = false;
     setTimeout(() => $('.terrain-credit').classList.add('faded'), 5000);
     $('#show-location').disabled = $('#locate').disabled = false;
@@ -2273,6 +2274,27 @@ async function load() {
     spritesToggle.setAttribute('aria-pressed', String(spritesEnabled));
     try { localStorage.setItem(spritesPreferenceKey, String(spritesEnabled)); } catch {}
     scheduleMountainSprites();
+  });
+  const findPlace = $('#find-place');
+  const hotels = $('#layer-hotels');
+  hotels.closest('label').hidden = !features.places.some(place=>place.kind==='hotel');
+  for (const [title,kinds] of [['Hotels',['hotel']], ['Villages & lodges',['town','lodge']], ['Peaks & areas',['peak','area']]]) {
+    const group = document.createElement('optgroup');
+    group.label = title;
+    const places = features.places.filter(p=>kinds.includes(p.kind));
+    for (const {name} of places.sort((a,b)=>a.name.localeCompare(b.name))) {
+      group.append(new Option(name,name));
+    }
+    if (places.length) findPlace.append(group);
+  }
+  findPlace.addEventListener('change', () => {
+    const name = findPlace.value;
+    if (features.places.some(p=>p.name===name && p.kind==='hotel')) hotels.checked = true;
+    findPlace.selectedIndex = 0;
+    layers.open = false;
+    clearSelection();
+    terrainScene.flyToPlace(name);
+    $('#terrain-canvas').focus({preventScroll:true});
   });
   $('#find-family').addEventListener('click', () => {
     layers.open = false;

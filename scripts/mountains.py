@@ -19,6 +19,9 @@ TELLURIDE = "https://tellurideskiresort.com/snow-report/"
 SNOWBIRD = "https://api.snowbird.com/api/v1/dor/agent-friendly/"
 ALTA = "https://www.alta.com/"
 POINTS = {
+    "breckenridge": (39.473, -106.083),
+    "keystone": (39.589, -105.954),
+    "heavenly": (38.936, -119.919),
     "brian-head": (37.689, -112.841),
     "alta": (40.581, -111.626),
     "telluride": (37.921, -107.842),
@@ -34,6 +37,9 @@ POINTS = {
     "beaver-creek": (39.585, -106.511),
 }
 EPIC = {
+    "breckenridge": "https://www.breckenridge.com/the-mountain/mountain-conditions/",
+    "keystone": "https://www.keystoneresort.com/the-mountain/mountain-conditions/",
+    "heavenly": "https://www.skiheavenly.com/the-mountain/mountain-conditions/",
     "northstar": "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/",
     "whistler-blackcomb": "https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/",
     "beaver-creek": "https://www.beavercreek.com/the-mountain/mountain-conditions/",
@@ -43,7 +49,7 @@ BIG_SKY = "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal
 
 
 def zone(resort):
-    if resort in ("northstar", "palisades"):
+    if resort in ("northstar", "palisades", "heavenly"):
         return ZoneInfo("America/Los_Angeles")
     return ZoneInfo("Etc/GMT+7") if resort == "whistler-blackcomb" else parkcity.UTAH
 
@@ -70,13 +76,22 @@ def report(resort, previous=None):
         url = EPIC[resort] + "terrain-and-lift-status.aspx"
         result = parkcity.terrain(parkcity.page(url), url, previous, point(resort))
         unique = {}
+        gates = []
         for item in result["trails"]:
+            if resort == "breckenridge" and item["grade"] == "unknown" and "Gate" in item["name"]:
+                gates.append(item)
+                continue
             # Expressway is a separate trail on each mountain. Keep both statuses.
             if resort == "whistler-blackcomb" and item["name"] == "Expressway":
                 item["name"] += " (Blackcomb)" if item["area"] == "7th Heaven" else " (Whistler)"
             if item["name"] == "Roughlock" and item["area"] == "Resort Skiways":
                 item["name"] = "Roughlock (Skiway)"
             unique[item["name"]] = item
+        if gates:
+            closed = [g["name"] for g in gates if g["status"] != "open"]
+            result["mountainUpdate"].append(f"Access gates open · {len(gates)-len(closed)}/{len(gates)}")
+            if 0 < len(closed) < len(gates):
+                result["mountainUpdate"].append("Closed gates · " + ", ".join(closed))
         result["trails"] = list(unique.values())
         return result
 

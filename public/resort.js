@@ -4,6 +4,7 @@ function place(name, kind, east, north, feet) {
 }
 const lodge = (name,x,y) => place(name,'lodge',x,y);
 const peak = (name,x,y,feet) => place(name,'peak',x,y,feet);
+const town = (name,x,y) => place(name,'town',x,y);
 const area = (name,x,y) => place(name,'area',x,y);
 const view = (name,yaw,east,north,zoom) => ({name,yaw,target:[east,north],zoom});
 const cameras = rows => Object.fromEntries(rows.map(([id,name,video])=>[id,{name,video}]));
@@ -21,6 +22,57 @@ const alta = 'https://www.alta.com/';
 const altaCam = 'https://alta-webcams.sfo3.cdn.digitaloceanspaces.com/';
 const brianHead = 'https://www.brianhead.com/';
 const additions = {
+  breckenridge: {
+    name:'Breckenridge', state:'Colorado', origin:[-106.080,39.477], metres:86000,
+    site:'https://www.breckenridge.com', parks:'https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx',
+    roads:['COtrip','https://www.cotrip.org/'], meadow:'Silverthorne', patrol:['Springmeier','Monte Cristo','Bonanza'],
+    presets:{
+      mountain:view('Peak 8',264,520,-115,2.20), all:{name:'Resort',yaw:270},
+      north:view('6 & 7',275,-840,1160,2.63), south:view('9 & 10',242,969,-1345,2.58),
+    },
+    landmarks:[lodge('Peak 8 Base',1126,452),lodge('Peak 7 Base',1072,978),lodge('Beaver Run',2466,-415),
+      lodge('The Village',2776,-98),lodge('TenMile Station',1758,-1530),lodge('Vista Haus',-445,-765),
+      peak('Peak 6',-2701,1856),peak('Peak 8',-1949,-476),peak('Peak 9',-2175,-2808),peak('Peak 10',-1964,-3741),
+      town('Breckenridge',3040,459),town('Gondola Plaza',2783,983)],
+    cameras:cameras([
+      ['beaverrunsuperchair','Peak 9','breckenridge10'],['coloradosuperchair','Peak 8 from Peak 9','breckenridge9'],
+      ['independencesuperchair','Peak 7','breckenridge7'],
+    ]),
+  },
+  keystone: {
+    name:'Keystone', state:'Colorado', origin:[-105.957,39.581], metres:85900,
+    site:'https://www.keystoneresort.com', parks:'https://www.keystoneresort.com/the-mountain/about-the-mountain/trail-map.aspx',
+    roads:['COtrip','https://www.cotrip.org/'], meadow:'Schoolmarm', patrol:['Spring Dipper','River Run','Ten Mile'],
+    presets:{
+      mountain:view('Dercum',178,896,1340,2.91), all:{name:'Resort',yaw:164},
+      bergman:view('Bergman',115,2310,-2050,2.93), outback:view('Outback',96,2620,-3690,3.1),
+    },
+    landmarks:[lodge('River Run Village',1330,2920),lodge('Mountain House',241,2650),lodge('Summit House',1325,-155),
+      lodge('Outpost',2080,-2340),peak('Dercum Mountain',1386,-152),peak('North Peak',1856,-2419),
+      peak('The Outback',3281,-3998),area('Bergman Bowl',3062,-2068),town('Lakeside Village',-647,2870)],
+    cameras:cameras([
+      ['summitexpress','Dercum Mountain','keystonedercum'],['outpostgondola','North Peak View','keystonenorthpeak'],
+      ['bergmanexpress','Bergman','keystonebergman'],['riverrungondola','River Run','keystoneriverrun'],
+      ['lakeside','Lakeside Village','keystonelakeside'],
+    ]),
+  },
+  heavenly: {
+    name:'Heavenly', state:'California', origin:[-119.916,38.936], metres:86700,
+    site:'https://www.skiheavenly.com', parking:'https://www.skiheavenly.com/explore-the-resort/about-the-resort/getting-here-and-parking.aspx',
+    parks:'https://www.skiheavenly.com/the-mountain/about-the-mountain/safety/terrain-parks.aspx',
+    roads:['Caltrans','https://quickmap.dot.ca.gov/'], meadow:"Maggie's", patrol:['Ridge Run Upper','Boulder Bowl','Comet'],
+    presets:{
+      mountain:view('California',146,-670,-318,2.23), all:{name:'Resort',yaw:163},
+      nevada:view('Nevada',207,1608,800,2.02), tamarack:view('Gondola',129,-795,967,2.67),
+    },
+    landmarks:[lodge('California Lodge',-2051,53),lodge('Tamarack Lodge',559,-79),lodge('East Peak Lodge',1620,550),
+      lodge('Boulder Lodge',2277,3334),lodge('Stagecoach Lodge',2564,2791),peak('Monument Peak',1588,-1447),
+      peak('East Peak',751,719),town('Heavenly Village',-2355,2410),town('Stateline',-1920,2830)],
+    cameras:cameras([
+      ['dipper','Top of Dipper','heavenlydipper'],['gondola','Gondola Midstation','heavenlymidstation'],
+      ['thetram','Top of Tram','heavenlytram'],['comet','East Peak','heavenlyeastpeak'],
+    ]),
+  },
   'brian-head': {
     name:'Brian Head', state:'Utah', origin:[-112.847,37.692], metres:88200,
     report:brianHead+'weather-conditions-webcams/', camera:brianHead+'weather-conditions-webcams/webcams/',
@@ -128,7 +180,7 @@ const additions = {
       burn:view('Big Burn',198,-520,-962,2.63), elk:view('Elk Camp',161,2200,-144,2.32),
     },
     landmarks:[lodge('Base Village',1100,2090),lodge('Elk Camp',2260,-260),lodge('Sam’s',-873,-231),
-      lodge('Two Creeks',3590,2540),peak('The Cirque',-236,-3340,12510),peak('Burnt Mountain',3390,-2090),
+      town('Snowmass Mall',663,1765),lodge('Two Creeks',3590,2540),peak('The Cirque',-236,-3340,12510),peak('Burnt Mountain',3390,-2090),
       area('Big Burn',-627,-1388),area('Hanging Valley',1410,-1890)],
     cameras:cameras([
       ['samsknob','Sam’s Knob','d06c2257c923777ee36fee23722ea2c2'],
@@ -236,7 +288,7 @@ const additions = {
       blackcomb:view('Blackcomb',117,2900,1430,1.72), creek:view('Creekside',132,-1520,-971,2.18),
     },
     landmarks:[lodge('Whistler Village',-347,2920),lodge('Rendezvous Lodge',3410,970),
-      lodge('Roundhouse Lodge',139,-1965),lodge('Creekside',-2838,760),lodge('Glacier Creek',3463,2181),
+      lodge('Roundhouse Lodge',139,-1965),town('Upper Village',210,3370),lodge('Creekside',-2838,760),lodge('Glacier Creek',3463,2181),
       peak('Whistler Mountain',-602,-3154,7160),peak('Blackcomb Peak',6087,-87,8016),
       area('7th Heaven',4193,-555),area('Symphony',1837,-3892)],
     cameras:cameras([
@@ -258,7 +310,7 @@ const additions = {
     landmarks:[lodge('Beaver Creek Village',1640,-630),lodge('Bachelor Gulch',-483,1534),
       lodge('Spruce Saddle',2273,-2900),lodge('Talons',926,-2640),lodge('Arrowhead Village',-2320,2644),
       peak('Beaver Creek Mountain',2350,-4760,11440),area('Grouse Mountain',1056,-4339),
-      area('McCoy Park',-983,-1985),area('Rose Bowl',3110,-2726)],
+      area('McCoy Park',-983,-1985),area('Rose Bowl',3110,-2726),town('Avon',928,3015)],
     cameras:cameras([
       ['snowstake','Snow Stake','bcsnowstake2'],['centennialexpresschair6','Spruce Saddle','bcspruce'],
       ['redbuffaloexpress','Red Buffalo','bcredbuffalo'],['bachelorgulchexpress','Bachelor Gulch','BCRitzCarlton'],
@@ -292,7 +344,7 @@ if (chosen && chosen === resort) {
 }
 export const assetRoot = './assets/' + (largeMap ? resort + '/' : '');
 // B.C. moved to permanent UTC−7 in March 2026. Older WebKit still falls back in November.
-export const zone = resort === 'northstar' || resort === 'palisades' ? 'America/Los_Angeles' : whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix';
+export const zone = resort === 'northstar' || resort === 'palisades' || resort === 'heavenly' ? 'America/Los_Angeles' : whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix';
 export const state = config?.state ?? (vail ? 'Colorado' : largeMap ? 'Utah' : 'Arizona');
 export const origin = config?.origin ?? (vail ? [-106.351,39.603] : deerValley ? [-111.484,40.615] :
   parkCity ? [-111.549,40.654] : [-111.696,35.331]);
@@ -332,10 +384,7 @@ const parkCityLandmarks = [
   {name:'Jupiter',kind:'peak',ground:[-350,-4970],feet:10026},
   {name:'Ninety-Nine 90',kind:'peak',ground:[-3955,455],feet:9990},
   {name:'Murdock Peak',kind:'peak',ground:[-4760,4375],feet:9602},
-  // Hyatt Place Park City, 4377 North Hwy 224. Hyatt's published hotel coordinates.
-  // https://www.hyatt.com/hyatt-place/en-US/slczp-hyatt-place-park-city
-  {name:'Hyatt Place',kind:'hotel',ground:[(-111.544833+111.549)*84600,(40.694268-40.654)*111050]},
-  {name:'Old Town',kind:'area',ground:[4273,-734]},
+  town('Old Town',4340,-960),
 ];
 
 const vailCameras = {
@@ -360,8 +409,8 @@ export const resortCameras = config?.cameras ?? (deerValley ? deerCameras : vail
 // Ground coordinates are metres east and north of the local origin.
 // The first three lodges also anchor the building lights and après scenes.
 const vailLandmarks = [
-  {name:'Vail Village',kind:'lodge',ground:[-1900,4070]},
-  {name:'Lionshead',kind:'lodge',ground:[-3220,4435],side:-1},
+  {name:'Vail Village',kind:'town',ground:[-1900,4070]},
+  {name:'Lionshead',kind:'town',ground:[-3220,4435],side:-1},
   {name:'Mid-Vail',kind:'lodge',ground:[-1430,1300],feet:10190},
   {name:"Eagle's Nest",kind:'lodge',ground:[-3010,1690]},
   {name:'Two Elk Lodge',kind:'lodge',ground:[1530,278]},
@@ -371,10 +420,7 @@ const vailLandmarks = [
   {name:"Pete’s Bowl",kind:'area',ground:[3060,-3260]},
   {name:'China Bowl',kind:'area',ground:[2120,-995]},
   {name:'Blue Sky Basin',kind:'area',ground:[2060,-3600]},
-  // Hyatt's published coordinates for 1300 Westhaven Drive, Vail.
-  {name:'Grand Hyatt Vail',kind:'hotel',ground:[
-    (-106.402777-origin[0])*metresPerDegree[0],(39.636944-origin[1])*metresPerDegree[1],
-  ]},
+  town('Cascade Village',-4300,3900),
 ];
 const deerLandmarks = [
   {name:'Snow Park Lodge',kind:'lodge',ground:[385,2580],feet:7200},
@@ -392,7 +438,41 @@ const deerLandmarks = [
   {name:'Pioche Point',kind:'peak',ground:[2060,1440],feet:7244},
   {name:'Hail Peak',kind:'peak',ground:[3450,-1075],feet:7585},
 ];
-export const landmarks = config?.landmarks ?? (deerValley ? deerLandmarks : vail ? vailLandmarks : parkCityLandmarks);
+// Published property coordinates (latitude, longitude). Keep the full names in
+// the place picker and use shorter captions on the terrain.
+const hotels = {
+  'beaver-creek': [
+    ['Park Hyatt Beaver Creek',39.604845,-106.515659,'Park Hyatt'],
+    ['The Ritz-Carlton, Bachelor Gulch',39.622746,-106.540728,'Ritz-Carlton'],
+    ['Westin Riverfront Resort & Spa',39.633456,-106.524467,'Westin Riverfront'],
+  ],
+  'deer-valley': [
+    ['Grand Hyatt Deer Valley',40.62072,-111.44167,'Grand Hyatt'],
+    ['St. Regis Deer Valley',40.6383155,-111.4771152,'St. Regis'],
+  ],
+  snowmass: [['Viewline Resort Snowmass',39.205937,-106.953621,'Viewline Resort']],
+  vail: [['Grand Hyatt Vail',39.636944,-106.402777]],
+  'park-city': [
+    ['Hyatt Place Park City',40.694268,-111.544833,'Hyatt Place'],
+    ['Marriott’s MountainSide',40.651414,-111.506042,'MountainSide'],
+    ['Marriott’s Summit Watch',40.646142,-111.497187,'Summit Watch'],
+    ['Hyatt Centric Park City',40.682779,-111.557116,'Hyatt Centric'],
+  ],
+  northstar: [['The Ritz-Carlton, Lake Tahoe',39.26745461,-120.12784655,'Ritz-Carlton']],
+  'whistler-blackcomb': [['Westin Resort & Spa, Whistler',50.112285,-122.956431,'Westin Whistler']],
+  keystone: [['Hyatt Place Keystone / Dillon',39.607728,-105.95323,'Hyatt Place']],
+  breckenridge: [
+    ['Marriott’s Mountain Valley Lodge',39.47487,-106.046207,'Mountain Valley'],
+    ['Residence Inn Breckenridge',39.475904,-106.043078,'Residence Inn'],
+  ],
+  heavenly: [['Marriott’s Timber Lodge',38.957449,-119.943067,'Timber Lodge']],
+  palisades: [['Everline Resort & Spa',39.199099,-120.218074,'Everline']],
+};
+const properties = (hotels[resort] ?? []).map(([name,lat,lon,caption])=>({
+  name, caption, kind:'hotel', ground:[(lon-origin[0])*metresPerDegree[0],(lat-origin[1])*metresPerDegree[1]],
+}));
+const mountainPlaces = config?.landmarks ?? (deerValley ? deerLandmarks : vail ? vailLandmarks : parkCityLandmarks);
+export const landmarks = [...mountainPlaces,...properties];
 export const meadow = config?.meadow ?? (vail ? 'Gopher Hill' : deerValley ? 'Wide West' : parkCity ? 'Mellow Moose' : 'Aspen Meadows');
 // Area presets use a fixed bearing and focus. The overview fits the full route envelope.
 export const presets = config?.presets ?? (vail ? {

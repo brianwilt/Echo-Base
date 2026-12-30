@@ -1,10 +1,10 @@
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=132';
-import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=132';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=133';
+import {largeMap, assetRoot, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=133';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=132';
+import {batchSize,scenery} from './scenery.js?v=133';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -281,7 +281,7 @@ function terrainCrowd(routes, field, createSprites) {
     if (!points.length) return;
     points.push(field.point(path.at(-1)));
     tracks.push({feature,type,points,length:length/metres,phase:Math.random(),
-      track:lane,carpet:lift && (carpets.has(name) || ['conveyor','t-bar','poma','rope tow'].includes(feature.item.liftType)),catwalk:!lift && (name.includes('Catwalk') || name==='Ridgeway' || (largeMap && /Access|Cutoff|Traverse|Road/.test(name))),
+      track:lane,carpet:lift && (carpets.has(name) || ['conveyor','t-bar','poma','rope tow','tow'].includes(feature.item.liftType)),catwalk:!lift && (name.includes('Catwalk') || name==='Ridgeway' || (largeMap && /Access|Cutoff|Traverse|Road/.test(name))),
       samples:points.map(()=>({x:0,y:0}))});
   }
   for (const route of routes) {
@@ -389,8 +389,10 @@ function labelPlanner(ctx) {
   const fractions = [.5,.35,.65,.22,.78,.1,.9];
   function hotelOffsets(dx) {
     // Cascade Village sits on the right edge of Vail's Front Side.
-    return vail ? [[14-dx,-53], [14-dx,-82], [14-dx,-102], [14-dx,-124]]
-      : [[-16,-53],[-dx-14,0],[0,46]];
+    if (vail) return [[14-dx,-45], [14-dx,-125], [14-dx,60]];
+    // These properties are almost in line from Peak 8. Fan their leaders apart.
+    if (resort==='breckenridge') return [[-dx-6,48],[dx+6,48],[0,92]];
+    return [[0,-47],[-dx-14,0],[dx+14,0],[0,47],[-dx+12,-56],[dx-12,-56],[0,-87],[0,87]];
   }
   function lodgeOffsets(side,dx) {
     // Keep the two base lodges clear of the lift bases and park badges.
@@ -399,7 +401,7 @@ function labelPlanner(ctx) {
     return side ? [...beside,...below] : [...below,...beside];
   }
   function layout(home, entries, font) {
-    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
+    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.kind && r.active ? '*' : '')+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
     if (nextKey===key) return plan;
     key = nextKey;
     plan = new Map();
@@ -407,8 +409,11 @@ function labelPlanner(ctx) {
     const rows = entries.map(r=>{
       const pts = r.primary.map(home.project);
       const length = pts.slice(1).reduce((d,p,i)=>d+distance(p,pts[i]),0);
-      const priority = (r.closed ? -10000 : 0) +
-        (r.kind==='hotel' ? 5100 : r.kind==='peak' ? 5000 : r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.groomed ? 1200 : r.feature.zoneHit ? 1800 : 0) + length;
+      const priority = (r.closed ? -10000 : 0) + length + (
+        r.kind && r.active ? 20000 :
+        r.kind==='hotel' ? 5100 : r.kind==='peak' ? 5000 : r.kind==='town' ? 4900 :
+        r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.groomed ? 1200 : r.feature.zoneHit ? 1800 : 0
+      );
       const rows = r.text.split('\n');
       if (r.elevation) rows.push(r.elevation);
       const w = Math.max(...rows.map(line=>ctx.measureText(line).width))+
@@ -442,12 +447,12 @@ function labelPlanner(ctx) {
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
           const offsets = r.kind==='hotel' ? hotelOffsets(dx)
-            : r.kind==='lodge' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
+            : r.kind==='lodge' || r.kind==='town' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
           const clear = ([ox,oy]) => !occupied.some(o=>
             Math.abs(px*level+ox-o.x)<dx+o.dx+3 && Math.abs(py*level+oy-o.y)<dy+o.dy+2);
           // Keep the hotel visible even on phones where the lift markers
           // leave no free slot at the planner's lowest zoom.
-          const offset = offsets.find(clear) ?? (vail && r.kind==='hotel' ? offsets[0] : null);
+          const offset = offsets.find(clear) ?? (r.kind && r.active || vail && r.kind==='hotel' ? offsets[0] : null);
           if (offset) {
             const [ox,oy] = offset;
             const slot = {index,w,h,px,py,angle,dx,dy,ox,oy,level};
@@ -556,7 +561,7 @@ function labelPlanner(ctx) {
         ctx.lineWidth = 1.8;
         ctx.stroke();
         ctx.translate(8.5,0);
-      } else if (r.kind==='lodge') {
+      } else if (r.kind==='lodge' || r.kind==='town') {
         // A short leader points to the building without obscuring its entrance.
         ctx.beginPath();
         ctx.moveTo(-ox,-oy);
@@ -812,8 +817,8 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       routes.push({feature,type,parts,primary,id:type+'/'+feature.item.name,text,lift:type==='lifts',color:colors[feature.item.grade]});
     }
   }
-  const places = features.places.map(({name,kind,ground,side,feet})=>{
-    const text = kind==='peak' ? '▲ '+name : kind==='lodge' ? name.replace(/ (\S+)$/, '\n$1') : name;
+  const places = features.places.map(({name,kind,ground,side,feet,caption})=>{
+    const text = kind==='peak' ? '▲ '+name : kind==='lodge' ? name.replace(/ (\S+)$/, '\n$1') : caption ?? name;
     const point = field.point(ground);
     const elevation = feetText(feet ?? terrainFeet(point[2]))+' ft';
     return {id:name,kind,side,text,elevation,primary:[point]};
@@ -856,6 +861,8 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const lodges = largeMap ? places.slice(0,3).map(p=>p.primary[0]) : ['Agassiz Lodge','Hart Prairie Lodge','Fremont Bar/Restaurant']
     .map(name=>places.find(place=>place.id===name).primary[0]);
   let paint = renderer(gl,field,images,forest,lodges);
+  const hotelLayer = document.querySelector('#layer-hotels');
+  const withoutHotels = places.filter(p=>p.kind!=='hotel');
   const overview = () => {
     const portrait = canvas.clientHeight > canvas.clientWidth;
     if (presets) return {yaw:portrait ? presets.all.yaw : 180,pitch:portrait ? 65 : 55,zoom:1,x:0,y:0};
@@ -973,14 +980,29 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     paint(v,night);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,places,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night);
+    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night);
     if (sprites) crowd.update(v);
     projectLocation(v);
   }
   function render() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
+  function flyToPlace(name) {
+    const place = places.find(p=>p.id===name);
+    if (!place) return;
+    resetGesture();
+    previous = null;
+    for (const p of places) p.active = p===place;
+    const target = {...(state ?? initial()),zoom:largeMap ? 9 : 4,x:0,y:0};
+    const v = view(target);
+    const [x,y] = v.project(place.primary[0]);
+    target.x = v.width/2-x;
+    target.y = v.height/2-y;
+    travel(target,1050,areaFlight);
+    for (const button of document.querySelectorAll('[data-village]')) button.setAttribute('aria-pressed','false');
+  }
   function village(side,instant=false) {
+    for (const p of places) p.active = false;
     resetGesture();
     previous = null;
     // A second press on the destination finishes the flight immediately.
@@ -1201,5 +1223,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {render,zoom,reset,resetGesture,village,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
+  return {render,zoom,reset,resetGesture,village,flyToPlace,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
 }
