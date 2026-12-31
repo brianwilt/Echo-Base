@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly app with 52 destination maps in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly app with 60 destination maps in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
@@ -29,9 +29,15 @@ Search for **Seattle** to see all four. Each map downloads separately. Snoqualmi
 
 Baker lists planned operations separately from confirmed openings. Trail status and grooming are unknown. The map omits backcountry routes. All four maps are for orientation. Mapped trails may have gaps, particularly at Crystal. Check posted signs, closures and the resort map. Some section breaks, runs and park locations are estimated from the [Summit](https://www.summitatsnoqualmie.com/trail-maps) and [Stevens Pass](https://www.stevenspass.com/the-mountain/about-the-mountain/trail-maps.aspx) trail maps.
 
+## Aspen Snowmass and the Sella Ronda
+
+[Aspen Snowmass](https://brianwilt.github.io/Echo-Base/?resort=snowmass) opens on Snowmass. Tap **All four** to see the layout or jump to Ajax, Highlands or Buttermilk. These four ski areas have separate bases. Use the [RFTA bus](https://www.rfta.com/) between mountains. The lift and run totals cover all four. Conditions shows each mountain’s weather and snow report separately. The picker uses Snowmass for snow depth and recent snow. The combined map has 394 run and park entries and 32 lift lines. Additional report entries, including three carpets, appear in the list only.
+
+[Val Gardena · Sella Ronda](https://brianwilt.github.io/Echo-Base/?resort=val-gardena) opens on the circuit. Under **Layers**, select [orange clockwise](https://www.openstreetmap.org/relation/1819421) or [green counterclockwise](https://www.openstreetmap.org/relation/1819422). Both include lift and walking segments from OpenStreetMap. The orange line has a roughly 9 m gap near Selva. These routes are for orientation. Check signs, closures and last lifts for the return to your valley.
+
 ## December coverage expansion
 
-The five additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming and boundary. The sixteen international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
+The six additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming and boundary. The 25 international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
 
 | Map | Operations source or official site | Runs and parks mapped | Lifts mapped |
 | --- | --- | ---: | ---: |
@@ -51,7 +57,17 @@ The five additional US maps use public resort operations reports. Snow Summit an
 | [SkiWelt](https://brianwilt.github.io/Echo-Base/?resort=skiwelt) | [Official site](https://www.skiwelt.at/) | 201 | 77 |
 | [Ischgl – Samnaun](https://brianwilt.github.io/Echo-Base/?resort=ischgl) | [Official site](https://www.ischgl.com/) | 99 | 47 |
 | [Madonna di Campiglio](https://brianwilt.github.io/Echo-Base/?resort=campiglio) | [Official site](https://www.campigliodolomiti.it/en) | 116 | 58 |
-| [Val Gardena](https://brianwilt.github.io/Echo-Base/?resort=val-gardena) | [Official site](https://www.valgardena.it/en/) | 180 | 72 |
+| [Stowe](https://brianwilt.github.io/Echo-Base/?resort=stowe) | [Official site](https://www.stowe.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | 117 / 130 | 11 / 11 |
+| [Verbier · 4 Vallées](https://brianwilt.github.io/Echo-Base/?resort=verbier) | [Official site](https://verbier4vallees.ch/en) | 100 | 70 |
+| [Tignes – Val d’Isère](https://brianwilt.github.io/Echo-Base/?resort=tignes) | [Official site](https://en.tignes.net/skiing/ski-area) | 163 | 81 |
+| [Kitzbühel](https://brianwilt.github.io/Echo-Base/?resort=kitzbuhel) | [Official site](https://www.kitzski.at/) | 138 | 62 |
+| [Rusutsu](https://brianwilt.github.io/Echo-Base/?resort=rusutsu) | [Official site](https://rusutsu.com/en/) | 27 | 18 |
+| [Portes du Soleil](https://brianwilt.github.io/Echo-Base/?resort=portes-du-soleil) | [Official site](https://www.portesdusoleil.com/) | 300 | 181 |
+| [St. Moritz](https://brianwilt.github.io/Echo-Base/?resort=st-moritz) | [Official site](https://www.engadin.ch/en/) | 75 | 47 |
+| [Hakuba Valley](https://brianwilt.github.io/Echo-Base/?resort=hakuba) | [Official site](https://www.hakubavalley.com/en/) | 94 | 92 |
+| [Grandvalira](https://brianwilt.github.io/Echo-Base/?resort=grandvalira) | [Official site](https://www.grandvalira.com/en) | 121 | 51 |
+| [Sölden](https://brianwilt.github.io/Echo-Base/?resort=solden) | [Official site](https://www.soelden.com/en) | 60 | 37 |
+| [Val Gardena · Sella Ronda](https://brianwilt.github.io/Echo-Base/?resort=val-gardena) | [Official site](https://www.dolomitisuperski.com/en/) | 370 | 178 |
 | [Zermatt](https://brianwilt.github.io/Echo-Base/?resort=zermatt) | [Official site](https://www.matterhornparadise.ch/en/information/lifts-and-pistes) | 135 | 51 |
 | [Cortina d’Ampezzo](https://brianwilt.github.io/Echo-Base/?resort=cortina) | [Official site](https://www.dolomitisuperski.com/en/areas/cortina-d-ampezzo) | 64 | 28 |
 | [Niseko United](https://brianwilt.github.io/Echo-Base/?resort=niseko) | [Official site](https://www.niseko.ne.jp/en/niseko-lift-status/) | 69 | 27 |
@@ -93,8 +109,9 @@ The picker compares daily lift service, snowfall and base depth. **Lifts today**
 | [Solitude](https://brianwilt.github.io/Echo-Base/?resort=solitude) | [Mountain report](https://www.solitudemountain.com/mountain-and-village/conditions-and-maps) | [Routes](public/assets/solitude/routes.json) |
 | [Copper Mountain](https://brianwilt.github.io/Echo-Base/?resort=copper-mountain) | [Mountain report](https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/) | [Routes](public/assets/copper-mountain/routes.json) |
 | [Arapahoe Basin](https://brianwilt.github.io/Echo-Base/?resort=arapahoe-basin) | [Mountain report](https://www.arapahoebasin.com/snow-report/) | [Routes](public/assets/arapahoe-basin/routes.json) |
-| [Buttermilk](https://brianwilt.github.io/Echo-Base/?resort=buttermilk) | [Mountain report](https://www.aspensnowmass.com/four-mountains/buttermilk/snow-and-grooming-report) | [Routes](public/assets/buttermilk/routes.json) |
-| [Aspen Highlands](https://brianwilt.github.io/Echo-Base/?resort=aspen-highlands) | [Mountain report](https://www.aspensnowmass.com/four-mountains/aspen-highlands/snow-and-grooming-report) | [Routes](public/assets/aspen-highlands/routes.json) |
+| [Aspen Mountain (Ajax)](https://brianwilt.github.io/Echo-Base/?resort=ajax) | [Mountain report](https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report) | [Routes](public/assets/snowmass/routes.json) |
+| [Buttermilk](https://brianwilt.github.io/Echo-Base/?resort=buttermilk) | [Mountain report](https://www.aspensnowmass.com/four-mountains/buttermilk/snow-and-grooming-report) | [Routes](public/assets/snowmass/routes.json) |
+| [Aspen Highlands](https://brianwilt.github.io/Echo-Base/?resort=aspen-highlands) | [Mountain report](https://www.aspensnowmass.com/four-mountains/aspen-highlands/snow-and-grooming-report) | [Routes](public/assets/snowmass/routes.json) |
 | [Yellowstone Club](https://brianwilt.github.io/Echo-Base/?resort=yellowstone-club) | [Private club](https://yellowstoneclub.com/) | [Routes](public/assets/yellowstone-club/routes.json) |
 
 The build fetches public resort snow totals where available and a ten-day [Open-Meteo](https://open-meteo.com/) outlook at a representative mid-mountain point. Local ski hours, wind chill and snow calculations use the same conventions as the other resorts. The app counts individual trail sections and parks, so totals can differ from resort headlines. Jackson Hole area groups use the closest mapped lift top to the start of a trail. This grouping indicates proximity only. Palisades Tahoe includes Alpine and lists the two directions of the Base to Base Gondola separately. Alta uses the five lifts in its operations report. Shared runs count once and appear under each serving lift. The initial Dec 18 report uses Alta’s [daily lift announcement](https://www.alta.com/stories/our-89th-winter) for service before the first observation. Snowbird’s winter report excludes the hiking and biking sectors. Lifts marked expected do not count as open.
@@ -125,6 +142,12 @@ Numbered award categories come from the [World of Hyatt directory](https://www.h
 
 | Resort | Property sources |
 | --- | --- |
+| Aspen | [W Aspen](https://www.marriott.com/en-us/hotels/asewh-w-aspen/overview/) |
+| Aspen | [The St. Regis Aspen Resort](https://www.marriott.com/en-us/hotels/asexr-the-st-regis-aspen-resort/overview/) |
+| Stowe | [The Lodge at Spruce Peak](https://www.hyatt.com/destination-by-hyatt/en-US/btvdh-the-lodge-at-spruce-peak) |
+| Verbier | [W Verbier](https://www.marriott.com/en-us/hotels/gvawh-w-verbier/overview/) |
+| Rusutsu | [The Westin Rusutsu Resort](https://www.marriott.com/en-us/hotels/ctswi-the-westin-rusutsu-resort/overview/) |
+| Val d’Isère | [Experimental Chalet Val d’Isère](https://www.hyatt.com/mr-and-mrs-smith/m1557-experimental-chalet-val-disere) |
 | Aspen Highlands | [The Ritz-Carlton Club, Aspen Highlands](https://www.ritzcarltonclub.com/accommodations/ritz-carlton-club-destinations/aspen-highlands-colorado/) |
 | Beaver Creek | [Park Hyatt Beaver Creek](https://www.hyatt.com/park-hyatt/en-US/beave-park-hyatt-beaver-creek-resort-and-spa), [The Ritz-Carlton, Bachelor Gulch](https://www.ritzcarlton.com/en/hotels/whrrz-the-ritz-carlton-bachelor-gulch/overview/), [Westin Riverfront Resort & Spa](https://www.marriott.com/en-us/hotels/egeav-the-westin-riverfront-resort-and-spa-avon-vail-valley/overview/), [Beaver Creek Lodge, Autograph Collection](https://www.marriott.com/en-us/hotels/egeak-beaver-creek-lodge-autograph-collection/overview/), [The Residences at Mountain Lodge](https://www.hyatt.com/hyatt-vacation-club/en-US/beash-the-residences-at-mountain-lodge), [The Westin Riverfront Mountain Villas](https://www.marriott.com/en-us/hotels/egewr-the-westin-riverfront-mountain-villas-beaver-creek-mountain/overview/) |
 | Breckenridge | [Marriott’s Mountain Valley Lodge](https://www.marriott.com/en-us/hotels/qkbvi-marriotts-mountain-valley-lodge-at-breckenridge/overview/), [Residence Inn Breckenridge](https://www.marriott.com/en-us/hotels/qkbri-residence-inn-breckenridge/overview/) |

@@ -194,6 +194,24 @@ class MountainTests(TestCase):
         self.assertEqual(data["lifts"][0]["liftType"], "gondola")
         self.assertEqual(data["lifts"][0]["status"], "on-hold")
 
+    def test_aspen_status_stays_with_its_mountain(self):
+        def feed(name, slug):
+            if name == "LiftStatus":
+                return dict(liftStatuses=[dict(liftName=slug, area=slug, status="Open")])
+            run = dict(name="Powerline", difficulty="intermediate", isOpen=slug == "snowmass", isGroomed=True)
+            return dict(areas=[dict(name="Base", trails=[run])])
+
+        with patch.object(mountains, "snowmass_feed", side_effect=feed):
+            report = mountains.aspen_report()
+        self.assertEqual(len(report["lifts"]), 4)
+        self.assertEqual({t["name"]: t["groomed"] for t in report["trails"]}, {
+            "Powerline": True, "Powerline (Ajax)": False, "Powerline (Highlands)": False,
+            "Powerline (Buttermilk)": False})
+        with patch.object(mountains, "snowmass", return_value=dict(trails=[], lifts=[])), \
+                patch.object(mountains, "snowmass_feed", side_effect=feed):
+            with self.assertRaises(ValueError):
+                mountains.aspen_report()
+
     def test_snowbasin_read_icons_per_row(self):
         table = """<a class="accordion__toggle js-accordion__toggle extra">John Paul <span></span></a>
             <table class="mc__table mc-trails__table extra">

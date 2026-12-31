@@ -2,15 +2,6 @@
 // from straight-line proximity. World of Hyatt directory categories, Dec 2026.
 // Properties without a fixed category use variable pricing or club inventory.
 export const hotels = {
-  'aspen-highlands': [
-    {
-      name:"The Ritz-Carlton Club, Aspen Highlands", caption:"Ritz-Carlton Club",
-      lat:39.181167, lon:-106.856775, program:"Ritz-Carlton Club",
-      access:"Ski-in/ski-out", note:"At the Highlands base. Check rental availability directly with the club.",
-      lifts:["Exhibition", "Thunderbowl"],
-      url:"https://www.ritzcarltonclub.com/accommodations/ritz-carlton-club-destinations/aspen-highlands-colorado/",
-    },
-  ],
   'beaver-creek': [
     {
       name:"Park Hyatt Beaver Creek", caption:"Park Hyatt",
@@ -263,6 +254,25 @@ export const hotels = {
   ],
   'snowmass': [
     {
+      name:"The Ritz-Carlton Club, Aspen Highlands", caption:"Ritz-Carlton Club",
+      lat:39.181167, lon:-106.856775, program:"Ritz-Carlton Club",
+      access:"Ski-in/ski-out", note:"At the Highlands base. Check rental availability directly with the club.",
+      lifts:["Exhibition", "Thunderbowl"],
+      url:"https://www.ritzcarltonclub.com/accommodations/ritz-carlton-club-destinations/aspen-highlands-colorado/",
+    },
+    {
+      name:"W Aspen", lat:39.1864, lon:-106.816947, program:"Marriott Bonvoy",
+      access:"Walk to lift", note:"Downtown Aspen near Ajax’s Silver Queen Gondola.",
+      lifts:["Silver Queen Gondola", "Nell Bell"],
+      url:"https://www.marriott.com/en-us/hotels/asewh-w-aspen/overview/",
+    },
+    {
+      name:"The St. Regis Aspen Resort", caption:"St. Regis", lat:39.187117, lon:-106.821312, program:"Marriott Bonvoy",
+      access:"Walk to lift", note:"Walk east through downtown Aspen to Gondola Plaza at Ajax.",
+      lifts:["Silver Queen Gondola", "Nell Bell"],
+      url:"https://www.marriott.com/en-us/hotels/asexr-the-st-regis-aspen-resort/overview/",
+    },
+    {
       name:"Viewline Resort Snowmass", caption:"Viewline Resort",
       lat:39.205937, lon:-106.953621, program:"Marriott Bonvoy",
       access:"Ski-in/ski-out",
@@ -288,6 +298,26 @@ export const hotels = {
       url:"https://www.hyatt.com/mr-and-mrs-smith/m0325-dunton-town-house",
     },
   ],
+  'stowe': [{
+    name:"The Lodge at Spruce Peak", caption:"Spruce Peak Lodge", lat:44.529636, lon:-72.781138,
+    program:"World of Hyatt", category:8, access:"Ski-in/ski-out", note:"Start on Spruce Peak or take Over Easy to Mount Mansfield.",
+    lifts:["Sunny Spruce Quad", "Adventure Triple", "Over Easy Gondola"],
+    url:"https://www.hyatt.com/destination-by-hyatt/en-US/btvdh-the-lodge-at-spruce-peak",
+  }],
+  'verbier': [{
+    name:"W Verbier", lat:46.092594, lon:7.234347, program:"Marriott Bonvoy", access:"Ski-in/ski-out",
+    lifts:["Médran 4", "Médran 2"], url:"https://www.marriott.com/en-us/hotels/gvawh-w-verbier/overview/",
+  }],
+  'rusutsu': [{
+    name:"The Westin Rusutsu Resort", caption:"Westin Rusutsu", lat:42.747761, lon:140.905377,
+    program:"Marriott Bonvoy", access:"Ski-in/ski-out", note:"Use the Tower lift for access from the hotel side.",
+    lifts:["Tower Pair Lift", "East Gondola No.1"], url:"https://www.marriott.com/en-us/hotels/ctswi-the-westin-rusutsu-resort/overview/",
+  }],
+  'tignes': [{
+    name:"Experimental Chalet Val d’Isère", caption:"Experimental Chalet", lat:45.447899, lon:6.980489,
+    program:"Mr & Mrs Smith · Hyatt", access:"Walk to lift", note:"Start in Val d’Isère near the village lifts.",
+    lifts:["Village", "Solaise", "Olympique"], url:"https://www.hyatt.com/mr-and-mrs-smith/m1557-experimental-chalet-val-disere",
+  }],
   'tremblant': [
     {
       name:"Le Westin Tremblant", caption:"Le Westin",

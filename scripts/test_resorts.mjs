@@ -69,3 +69,31 @@ test('Lift lines and terminal dots use a distinct color from red runs', async ()
   assert.ok(/\.grade\.lift\{[^}]*background:var\(--lift\)/.test(css));
   assert.ok(/\.grade\.red\s*\{[^}]*background:var\(--red-run\)/.test(css));
 });
+
+test('Aspen Snowmass shares one map and preserves individual mountain links and weather', async () => {
+  for (const id of ['snowmass','ajax','aspen-highlands','buttermilk']) {
+    globalThis.location = {search:'?resort='+id};
+    const map = await import('../public/resort.js?destination='+id);
+    assert.equal(map.resort,'snowmass');
+    assert.equal(map.startArea,id==='snowmass' ? 'mountain' : id);
+    assert.ok(map.presets[map.startArea].target);
+  }
+  const data = JSON.parse(await readFile(new URL('../public/assets/snowmass/routes.json',import.meta.url)));
+  assert.equal(data.boundaries.length,4);
+  assert.ok(data.lifts['Silver Queen Gondola']);
+  const weather = JSON.parse(await readFile(new URL('snowmass-saved/forecast.json',import.meta.url)));
+  assert.deepEqual(Object.keys(weather.areas).sort(),['ajax','aspen-highlands','buttermilk']);
+});
+
+test('Both Sella Ronda directions reach all four valleys on the Val Gardena map', async () => {
+  globalThis.location = {search:'?resort=sella-ronda'};
+  const map = await import('../public/resort.js?destination=sella-ronda');
+  assert.equal(map.resort,'val-gardena');
+  const {circuits} = JSON.parse(await readFile(new URL('../public/assets/val-gardena/routes.json',import.meta.url)));
+  for (const color of ['green','orange']) {
+    const points = circuits[color].flat();
+    for (const [x,y] of [[0,2620],[7991,1679],[8281,-4256],[1551,-4752]]) {
+      assert.ok(points.some(([u,v])=>Math.hypot(x-u,y-v)<1800),color+' near '+[x,y]);
+    }
+  }
+});

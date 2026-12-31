@@ -73,12 +73,15 @@ try {
   await search.fill('Alpental');
   assert.equal(await matches.getAttribute('value'),'snoqualmie');
   await search.fill('Japan');
-  assert.equal(await matches.getAttribute('value'),'niseko');
+  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
+    ['hakuba','niseko','rusutsu']);
   for (const [query,id] of [['Quebec','tremblant'],['Les Houches','chamonix'],
     ['Brevent','chamonix'],['Sunshine Village','banff-sunshine'],['Les Arcs','paradiski'],['La Plagne','paradiski'],
     ['Courchevel','courchevel'],['Meribel','courchevel'],['St. Anton','ski-arlberg'],
     ['Hinterglemm','saalbach'],['Samnaun','ischgl'],['Ellmau','skiwelt'],
-    ['Pinzolo','campiglio'],['Seiser Alm','val-gardena']]) {
+    ['Pinzolo','campiglio'],['Seiser Alm','val-gardena'],['Sellaronda','val-gardena'],
+    ['Ajax','snowmass'],['Buttermilk','snowmass'],['Aspen Highlands','snowmass'],
+    ['Val d’Isere','tignes'],['Kitzbuhel','kitzbuhel'],['Spruce Peak','stowe']]) {
     await search.fill(query);
     assert.equal(await matches.getAttribute('value'),id,query);
   }

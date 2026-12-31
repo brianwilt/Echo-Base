@@ -103,6 +103,9 @@ def validate_snapshot(data, kind):
 def collect(destination, name, base):
     previous = previous_snapshot(base, name)
     resort, _, kind = name.rpartition("/")
+    # Older deployments only covered one of Aspen Snowmass’s four mountains.
+    if resort == "snowmass" and previous and ("areas" if kind == "forecast" else "areaUpdates") not in previous:
+        previous = None
     if not previous and resort:
         # The first deployment has no previous snapshot. Keep the original
         # timestamp and stale flag if the resort is temporarily unavailable.

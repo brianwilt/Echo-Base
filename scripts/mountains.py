@@ -21,7 +21,7 @@ SNOWBIRD = "https://api.snowbird.com/api/v1/dor/agent-friendly/"
 ALTA = "https://www.alta.com/"
 COPPER = "https://api.coppercolorado.com/api/v1/dor/agent-friendly/"
 BRIGHTON = "https://www.brightonresort.com/api/reportpal?resortName=br&useReportPal=true"
-ASPEN = {"snowmass": "Snowmass", "aspen-highlands": "AspenHighlands", "buttermilk": "Buttermilk"}
+ASPEN = {"snowmass": "Snowmass", "aspen-highlands": "AspenHighlands", "buttermilk": "Buttermilk", "ajax": "AspenMountain"}
 KILLINGTON = "https://killington.com/lifts-and-trails-status"
 BIG_BEAR = "https://www.bigbearmountainresort.com/mountain-information"
 BAKER = "https://www.mtbaker.us/snow-report/"
@@ -37,11 +37,20 @@ WIDGETS = {
     "arapahoe-basin": ("arapahoe-basin", "Arapahoe Basin", "https://www.arapahoebasin.com/snow-report/"),
 }
 MAP_ONLY = {
+    "solden": "https://www.soelden.com/en",
+    "grandvalira": "https://www.grandvalira.com/en",
+    "hakuba": "https://www.hakubavalley.com/en/",
+    "st-moritz": "https://www.engadin.ch/en/",
+    "portes-du-soleil": "https://www.portesdusoleil.com/",
+    "rusutsu": "https://rusutsu.com/en/",
+    "kitzbuhel": "https://www.kitzski.at/",
+    "tignes": "https://en.tignes.net/skiing/ski-area",
+    "verbier": "https://verbier4vallees.ch/en",
     "chamonix": "https://www.montblancnaturalresort.com/en/info-live",
     "tremblant": "https://www.tremblant.ca/mountain-village/mountain-report",
     "banff-sunshine": "https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report",
     "lake-louise": "https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/",
-    "val-gardena": "https://www.valgardena.it/en/",
+    "val-gardena": "https://www.dolomitisuperski.com/en/",
     "campiglio": "https://www.campigliodolomiti.it/en",
     "ischgl": "https://www.ischgl.com/",
     "skiwelt": "https://www.skiwelt.at/",
@@ -56,6 +65,16 @@ MAP_ONLY = {
     "valle-nevado": "https://www.vallenevado.com/en/mountain-report/",
 }
 TIME_ZONES = {
+    "solden": "Europe/Vienna",
+    "grandvalira": "Europe/Andorra",
+    "hakuba": "Asia/Tokyo",
+    "st-moritz": "Europe/Zurich",
+    "portes-du-soleil": "Europe/Paris",
+    "rusutsu": "Asia/Tokyo",
+    "kitzbuhel": "Europe/Vienna",
+    "stowe": "America/New_York",
+    "tignes": "Europe/Paris",
+    "verbier": "Europe/Zurich",
     "chamonix": "Europe/Paris",
     "tremblant": "America/Toronto",
     "banff-sunshine": "America/Edmonton",
@@ -75,6 +94,16 @@ TIME_ZONES = {
     "cortina": "Europe/Rome", "niseko": "Asia/Tokyo", "valle-nevado": "America/Santiago",
 }
 POINTS = {
+    "solden": (46.9739, 10.9923),
+    "grandvalira": (42.5702, 1.6665),
+    "hakuba": (36.6997, 137.8264),
+    "st-moritz": (46.4889, 9.8276),
+    "portes-du-soleil": (46.1748, 6.6973),
+    "rusutsu": (42.7431, 140.9054),
+    "kitzbuhel": (47.435, 12.3809),
+    "stowe": (44.5344, -72.8009),
+    "tignes": (45.462, 6.9134),
+    "verbier": (46.0924, 7.2432),
     "chamonix": (45.9299, 6.8579),
     "tremblant": (46.2167, -74.5686),
     "banff-sunshine": (51.0764, -115.7717),
@@ -104,8 +133,6 @@ POINTS = {
     "brighton": (40.594, -111.58),
     "solitude": (40.613, -111.604),
     "copper-mountain": (39.479, -106.162),
-    "buttermilk": (39.194, -106.87),
-    "aspen-highlands": (39.158, -106.863),
     "arapahoe-basin": (39.629, -105.875),
     "breckenridge": (39.473, -106.083),
     "keystone": (39.589, -105.954),
@@ -125,6 +152,7 @@ POINTS = {
     "beaver-creek": (39.585, -106.511),
 }
 EPIC = {
+    "stowe": "https://www.stowe.com/the-mountain/mountain-conditions/",
     "stevens-pass": "https://www.stevenspass.com/the-mountain/mountain-conditions/",
     "breckenridge": "https://www.breckenridge.com/the-mountain/mountain-conditions/",
     "keystone": "https://www.keystoneresort.com/the-mountain/mountain-conditions/",
@@ -206,9 +234,8 @@ def report(resort, previous=None):
         result = big_bear_report()
     elif resort in WIDGETS:
         result = palisades(mtnfeed.feed(*WIDGETS[resort][:2]), resort)
-    elif resort in ASPEN:
-        result = snowmass(snowmass_feed("GroomingReport", resort), snowmass_feed("LiftStatus", resort))
-        result["sourceUrl"] = f"https://www.aspensnowmass.com/four-mountains/{resort}/snow-and-grooming-report"
+    elif resort == "snowmass":
+        result = aspen_report()
     elif resort == "brighton":
         result = big_sky(json.loads(parkcity.page(BRIGHTON)), brighton=True)
     elif resort == "copper-mountain":
@@ -236,11 +263,6 @@ def report(resort, previous=None):
         result = jackson(json.loads(parkcity.page(JACKSON)))
     else:
         result = big_sky(json.loads(parkcity.page(BIG_SKY)))
-    if resort == "buttermilk":
-        # Ridge Trail appears twice in the report, once at each difficulty.
-        for row in result["trails"]:
-            if row["name"] == "Ridge Trail":
-                row["name"] += " (" + row["grade"].title() + ")"
     if resort == "brighton":
         for row in result["trails"]:
             if row["grade"] == "park" and row["name"] == "Lower Majestic":
@@ -516,6 +538,32 @@ def lift_type(name):
     return "chairlift"
 
 
+ASPEN_AREAS = {"snowmass": "Snowmass", "ajax": "Ajax", "aspen-highlands": "Highlands", "buttermilk": "Buttermilk"}
+ASPEN_POINTS = {"ajax": (39.168, -106.820), "aspen-highlands": (39.158, -106.863), "buttermilk": (39.194, -106.87)}
+
+
+def aspen_report():
+    """Refresh all four mountains together. A partial feed cannot replace a good snapshot."""
+    result = dict(trails=[], lifts=[], areaUpdates={}, mountainUpdate=[],
+                  sourceUrl="https://www.aspensnowmass.com/four-mountains",
+                  fetchedAt=datetime.now(zone("snowmass")).isoformat())
+    for slug, label in ASPEN_AREAS.items():
+        part = snowmass(snowmass_feed("GroomingReport", slug), snowmass_feed("LiftStatus", slug))
+        if not part["trails"] or not part["lifts"]:
+            raise ValueError("Incomplete Aspen Snowmass feed for " + label)
+        for kind in ("trails", "lifts"):
+            for row in part[kind]:
+                # Stable names keep similarly named runs independent, even on partial days.
+                if (slug, row["name"]) in {("buttermilk", "Ridge Trail"), ("ajax", "Jim's")}:
+                    row["name"] += " (" + row["grade"].title() + ")"
+                if slug != "snowmass" and row["name"].lower() in {"powerline", "buckskin", "ptarmigan", "norway", "mousetrap"}:
+                    row["name"] += " (" + label + ")"
+                row["area"] = label
+                result[kind].append(row)
+        result["areaUpdates"][label] = part["mountainUpdate"]
+    return result
+
+
 def snowmass_feed(name, resort="snowmass"):
     return json.loads(parkcity.page(f"https://www.aspensnowmass.com/AspenSnowmass/{name}/Feed?mountain={ASPEN[resort]}"))
 
@@ -750,13 +798,18 @@ def snowfall(resort, area=None):
         page = "weather-report.aspx" if resort == "stevens-pass" else "snow-and-weather-report.aspx"
         snow = parkcity.field(parkcity.page(EPIC[resort] + page), "snowReportData")
         values = [(snow.get(field) or {}).get("Inches") for field in parkcity.TOTALS.values()]
-        text = re.sub(r" [MP][SD]T$", "", snow["LastUpdatedText"])
+        text = re.sub(r" [EMP][SD]T$", "", snow["LastUpdatedText"])
         stamp = datetime.strptime(text, "Updated %B %d, %Y at %I:%M %p").replace(tzinfo=zone(resort)).isoformat()
     return dict(values={k: str(v) + "″" for k, v in zip(parkcity.TOTALS, values) if parkcity.inches(v)},
                 updatedAt=stamp)
 
 
 def forecast(resort, previous=None):
+    if resort == "snowmass":
+        areas = {}
+        for slug, coords in ASPEN_POINTS.items():
+            areas[slug] = mountain_forecast(slug, coords, (previous or {}).get("areas", {}).get(slug))
+        return dict(mountain_forecast(resort, POINTS[resort], previous), areas=areas)
     if resort != "big-bear":
         return mountain_forecast(resort, POINTS[resort], previous)
     # Keep both locations and their measured totals in one offline snapshot.

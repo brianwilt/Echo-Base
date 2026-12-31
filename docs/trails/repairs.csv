@@ -900,81 +900,81 @@ breckenridge,Bronc,1,start,vertex,0.1,0,Doublejack,1420,-2173,way/128952691,way/
 breckenridge,Corsair,1,start,vertex,2.88,0,Crystal,684,-2458,way/37353752,way/23259968
 breckenridge,Crystal,1,finish,vertex,0.08,0,Lower Lehman,1768,-1656,way/23259968,way/128943484
 breckenridge,Grits,1,start,vertex,1.67,0,Crystal,1235,-2110,way/129586767,way/23259968
-snowmass,Galavant,1,finish,vertex,0.29,0,Naked Lady,1479,720,way/556749600,way/556749622
-snowmass,Granite,1,finish,vertex,0.58,0,Green Cabin (Lower),495,-132,way/556749638,way/556749644
-snowmass,Green Cabin (Lower),1,start,vertex,0.81,0,Granite,651,-904,way/556749644,way/556749638
-snowmass,Lodgepole,1,start,vertex,1.1,0,Log Deck,975,-705,way/556749620,way/556749619
-snowmass,Lodgepole,1,finish,vertex,0.63,0,Log Deck,1069,10,way/556749620,way/556749619
-snowmass,Log Deck,1,start,vertex,1.0,0,Lunkerville,944,-821,way/556749619,way/556749621
-snowmass,Log Deck,1,finish,vertex,0.38,0,Lunkerville,1000,204,way/556749619,way/556749621
-snowmass,Naked Lady,1,start,vertex,0.66,0,Turkey Trot,981,-963,way/556749622,way/556749627
-snowmass,Slider (Upper),1,start,vertex,2.49,0,Turkey Trot,1165,-910,way/556749624,way/556749627
-snowmass,Tom's Trace,1,start,vertex,0.15,0,Lodgepole,1141,-108,way/556749618,way/556749620
-snowmass,Tom's Trace,1,finish,vertex,2.82,0,Lunkerville,1225,551,way/556749618,way/556749621
-snowmass,Turkey Trot,4,start,vertex,0.19,0,The Edge,1102,-1092,way/1451781824,way/556749626
-snowmass,Camp Three,1,finish,vertex,0.71,0,Green Cabin (Lower),465,-258,way/556749590,way/556749644
-snowmass,Free Fall,1,finish,vertex,0.11,0,Garrett Gulch,6,-717,way/556749656,way/556749661
-snowmass,Garrett Gulch,1,finish,vertex,0.13,0,Trestle,117,-138,way/556749661,way/556749689
-snowmass,Jack of Hearts,1,start,vertex,0.3,0,Sneaky's,-1009,-834,way/556749628,way/556749694
-snowmass,Jack of Hearts,1,finish,vertex,1.0,0,Max Park,-843,-545,way/556749628,way/556749677
-snowmass,Mick's Gully,1,finish,vertex,0.81,0,Dallas Freeway,-357,-351,way/556749665,way/556749675
-snowmass,Sneaky's,1,finish,vertex,1.89,0,Max Park,-872,-545,way/556749694,way/556749677
-snowmass,Trestle,1,finish,vertex,0.63,0,Green Cabin (Lower),508,41,way/556749689,way/556749644
-snowmass,West Face,1,finish,vertex,2.49,0,Garrett Gulch,-145,-1018,way/556749659,way/556749661
-snowmass,Wineskin,1,start,vertex,0.43,0,Timberline,-509,-1471,way/556749682,way/556749683
-snowmass,Bear Claw,1,finish,vertex,1.11,0,Powderhorn,-1698,1750,way/556749669,way/556749672
-snowmass,Powderhorn,1,start,vertex,2.24,0,Sneaky's,-1000,-561,way/556749672,way/556749694
-snowmass,Slot (Lower),1,finish,vertex,0.79,0,Campground (Lower),-1610,1909,way/556749720,way/556749723
-snowmass,Wildcat (Lower),1,finish,vertex,0.69,0,Slot (Lower),-984,1366,way/556749711,way/556749720
-snowmass,Buckskin,1,start,vertex,0.27,0,Sheer Bliss,123,-1007,way/1451781852,way/772798778
-snowmass,Buckskin Cliffs,1,finish,vertex,0.52,0,Buckskin,396,-517,way/1451781853,way/1451781852
-snowmass,Cirque Cornice,1,start,vertex,1.43,0,Cirque Headwall,140,-2989,way/1451781826,way/772798771
-snowmass,Cirque Cornice,1,finish,vertex,0.15,0,Cirque Headwall,111,-2604,way/1451781826,way/772798771
-snowmass,Cirque Dikes,1,finish,vertex,0.51,0,Cirque Headwall,325,-1421,way/1451781823,way/772798771
-snowmass,Cirque Headwall,1,start,vertex,0.55,0,High Pass,111,-3197,way/772798771,way/772798770
-snowmass,Cirque Headwall,1,finish,vertex,0.68,0,Green Cabin (Upper),522,-714,way/772798771,way/556749629
-snowmass,East Wall,1,start,vertex,0.66,0,Cirque Headwall,120,-3037,way/772798772,way/772798771
-snowmass,East Wall,1,finish,vertex,0.4,0,Cirque Headwall,177,-1809,way/772798772,way/772798771
-snowmass,K.T. Gully,1,finish,vertex,0.13,0,Cirque Headwall,246,-1619,way/772798779,way/772798771
-snowmass,Little Headwall,1,finish,vertex,1.88,0,Ptarmigan,-37,-2336,way/1451781827,way/772798776
-snowmass,Rock Island,1,start,vertex,1.88,0,Sheer Bliss,49,-1405,way/1451781851,way/772798778
-snowmass,Rock Island,1,finish,vertex,0.87,0,Cirque Headwall,356,-1324,way/1451781851,way/772798771
-snowmass,Dawdler,1,start,vertex,1.12,0,Lunchline (Lower),-445,738,way/556749583,way/556749697
-snowmass,Hal's Hollow (Lower),1,finish,vertex,0.15,0,Dawdler,122,1420,way/556749573,way/556749583
-snowmass,Hal's Hollow (Upper),1,start,vertex,0.96,0,Velvet Falls (Upper),-215,580,way/556749572,way/556749577
-snowmass,Nor Way,1,start,vertex,0.41,0,Velvet Falls (Lower),89,1025,way/556749565,way/556749575
-snowmass,Nor Way,1,finish,vertex,1.86,0,Hal's Hollow (Lower),80,1359,way/556749565,way/556749573
-snowmass,Scooper (Lower),1,start,vertex,0.04,0,Scooper (Upper),-295,960,way/556749571,way/556749574
-snowmass,Scooper (Lower),1,finish,vertex,0.27,0,Dawdler,26,1391,way/556749571,way/556749583
-snowmass,Velvet Falls (Lower),1,finish,vertex,0.54,0,Dawdler,394,1529,way/556749575,way/556749583
-snowmass,Adam's Avenue (Lower),1,finish,vertex,1.54,0,Fanny Hill,831,1756,way/556749617,way/556749580
-snowmass,Bear Bottom,1,start,vertex,0.32,0,Grey Wolf,3032,-2324,way/556749611,way/556749612
-snowmass,Bear Bottom,1,finish,vertex,2.84,0,Gunner's View,2382,-821,way/556749611,way/556749610
-snowmass,Bottoms Up,1,start,vertex,1.51,0,Adam's Avenue (Upper),2056,138,way/556749602,way/556749625
-snowmass,Bull Run,1,finish,vertex,1.38,0,Grey Wolf,2405,-400,way/556749613,way/556749612
-snowmass,Long Shot,1,finish,vertex,0.23,0,East Branch,3211,1373,way/556749595,way/556749596
-snowmass,No Name,1,start,vertex,0.06,0,Galavant,1783,701,way/556749601,way/556749600
-snowmass,Sandy Park,1,start,vertex,0.75,0,Bear Bottom,2802,-2226,way/556749609,way/556749611
-snowmass,Baby Ruth,1,start,vertex,0.61,0,The Edge,1046,-1843,way/1451781834,way/556749626
-snowmass,Baby Ruth,1,finish,vertex,0.22,0,Possible,1299,-1669,way/1451781834,way/1378349660
-snowmass,Hanging Vly Headwall,1,start,vertex,0.46,0,Roberto's,1199,-2409,way/1451781831,way/1378349659
-snowmass,Lower Ladder,1,finish,vertex,1.0,0,Sandy Park,2185,-1327,way/1451781832,way/556749609
-snowmass,Possible,1,start,vertex,2.25,0,The Edge,1031,-1965,way/1378349660,way/556749626
-snowmass,Cookies,1,start,vertex,0.24,0,The Edge,1039,-1450,way/556749587,way/556749626
-snowmass,Cookies,1,finish,vertex,0.49,0,Turkey Trot,1221,-1073,way/556749587,way/1451781824
-snowmass,Green Cabin (Upper),1,finish,vertex,0.65,0,Green Cabin (Lower),532,-654,way/556749629,way/556749644
-snowmass,Showcase,1,finish,vertex,0.89,0,Reidar's,808,-1046,way/556749632,way/556749635
-snowmass,The Edge,1,finish,vertex,0.21,0,Turkey Trot,1050,-941,way/556749626,way/556749627
-snowmass,Fast Draw,1,start,vertex,0.1,0,Banzai Ridge,-712,-178,way/556749699,way/556749709
-snowmass,Fast Draw,1,finish,vertex,0.32,0,Ute Chute,-486,188,way/556749699,way/556749705
-snowmass,Pipeline,1,start,vertex,0.73,0,Sunnyside,-709,-262,way/556749630,way/556749693
-snowmass,Promenade,1,start,vertex,0.11,0,Zugspitze,-821,-120,way/556749701,way/556749703
-snowmass,Promenade,1,finish,vertex,2.05,0,Moonshine,-461,538,way/556749701,way/556749691
-snowmass,Sunnyside,1,start,vertex,1.24,0,Banzai Ridge,-890,-284,way/556749693,way/556749709
-snowmass,Ute Chute,1,start,vertex,0.04,0,Banzai Ridge,-609,-140,way/556749705,way/556749709
-snowmass,Ute Chute,1,finish,vertex,0.74,0,Moonshine,-367,420,way/556749705,way/556749691
-snowmass,Zugspitze,1,start,vertex,0.47,0,Banzai Ridge,-844,-240,way/556749703,way/556749709
-snowmass,East Branch,1,finish,vertex,0.25,0,Creekside (Lower),3556,2538,way/556749596,way/556749607
+snowmass,Galavant,1,finish,vertex,0.29,0,Naked Lady,-4179,2871,way/556749600,way/556749622
+snowmass,Granite,1,finish,vertex,0.58,0,Green Cabin (Lower),-5162,2019,way/556749638,way/556749644
+snowmass,Green Cabin (Lower),1,start,vertex,0.81,0,Granite,-5006,1247,way/556749644,way/556749638
+snowmass,Lodgepole,1,start,vertex,1.1,0,Log Deck,-4682,1446,way/556749620,way/556749619
+snowmass,Lodgepole,1,finish,vertex,0.63,0,Log Deck,-4588,2161,way/556749620,way/556749619
+snowmass,Log Deck,1,start,vertex,1.0,0,Lunkerville,-4713,1330,way/556749619,way/556749621
+snowmass,Log Deck,1,finish,vertex,0.38,0,Lunkerville,-4657,2355,way/556749619,way/556749621
+snowmass,Naked Lady,1,start,vertex,0.66,0,Turkey Trot,-4676,1188,way/556749622,way/556749627
+snowmass,Slider (Upper),1,start,vertex,2.49,0,Turkey Trot,-4493,1241,way/556749624,way/556749627
+snowmass,Tom's Trace,1,start,vertex,0.15,0,Lodgepole,-4517,2043,way/556749618,way/556749620
+snowmass,Tom's Trace,1,finish,vertex,2.82,0,Lunkerville,-4433,2702,way/556749618,way/556749621
+snowmass,Turkey Trot,4,start,vertex,0.19,0,The Edge,-4556,1059,way/1451781824,way/556749626
+snowmass,Camp Three,1,finish,vertex,0.71,0,Green Cabin (Lower),-5192,1893,way/556749590,way/556749644
+snowmass,Free Fall,1,finish,vertex,0.11,0,Garrett Gulch,-5650,1434,way/556749656,way/556749661
+snowmass,Garrett Gulch,1,finish,vertex,0.13,0,Trestle,-5539,2013,way/556749661,way/556749689
+snowmass,Jack of Hearts,1,start,vertex,0.3,0,Sneaky's,-6664,1317,way/556749628,way/556749694
+snowmass,Jack of Hearts,1,finish,vertex,1.0,0,Max Park,-6498,1606,way/556749628,way/556749677
+snowmass,Mick's Gully,1,finish,vertex,0.81,0,Dallas Freeway,-6013,1800,way/556749665,way/556749675
+snowmass,Sneaky's,1,finish,vertex,1.89,0,Max Park,-6527,1606,way/556749694,way/556749677
+snowmass,Trestle,1,finish,vertex,0.63,0,Green Cabin (Lower),-5149,2192,way/556749689,way/556749644
+snowmass,West Face,1,finish,vertex,2.49,0,Garrett Gulch,-5801,1133,way/556749659,way/556749661
+snowmass,Wineskin,1,start,vertex,0.43,0,Timberline,-6165,680,way/556749682,way/556749683
+snowmass,Bear Claw,1,finish,vertex,1.11,0,Powderhorn,-7352,3901,way/556749669,way/556749672
+snowmass,Powderhorn,1,start,vertex,2.24,0,Sneaky's,-6655,1590,way/556749672,way/556749694
+snowmass,Slot (Lower),1,finish,vertex,0.79,0,Campground (Lower),-7264,4060,way/556749720,way/556749723
+snowmass,Wildcat (Lower),1,finish,vertex,0.69,0,Slot (Lower),-6639,3517,way/556749711,way/556749720
+snowmass,Buckskin,1,start,vertex,0.27,0,Sheer Bliss,-5533,1144,way/1451781852,way/772798778
+snowmass,Buckskin Cliffs,1,finish,vertex,0.52,0,Buckskin,-5261,1634,way/1451781853,way/1451781852
+snowmass,Cirque Cornice,1,start,vertex,1.43,0,Cirque Headwall,-5516,-838,way/1451781826,way/772798771
+snowmass,Cirque Cornice,1,finish,vertex,0.15,0,Cirque Headwall,-5545,-453,way/1451781826,way/772798771
+snowmass,Cirque Dikes,1,finish,vertex,0.51,0,Cirque Headwall,-5332,730,way/1451781823,way/772798771
+snowmass,Cirque Headwall,1,start,vertex,0.55,0,High Pass,-5545,-1046,way/772798771,way/772798770
+snowmass,Cirque Headwall,1,finish,vertex,0.68,0,Green Cabin (Upper),-5135,1437,way/772798771,way/556749629
+snowmass,East Wall,1,start,vertex,0.66,0,Cirque Headwall,-5536,-886,way/772798772,way/772798771
+snowmass,East Wall,1,finish,vertex,0.4,0,Cirque Headwall,-5479,342,way/772798772,way/772798771
+snowmass,K.T. Gully,1,finish,vertex,0.13,0,Cirque Headwall,-5411,532,way/772798779,way/772798771
+snowmass,Little Headwall,1,finish,vertex,1.88,0,Ptarmigan,-5693,-185,way/1451781827,way/772798776
+snowmass,Rock Island,1,start,vertex,1.88,0,Sheer Bliss,-5607,746,way/1451781851,way/772798778
+snowmass,Rock Island,1,finish,vertex,0.87,0,Cirque Headwall,-5301,827,way/1451781851,way/772798771
+snowmass,Dawdler,1,start,vertex,1.12,0,Lunchline (Lower),-6101,2889,way/556749583,way/556749697
+snowmass,Hal's Hollow (Lower),1,finish,vertex,0.15,0,Dawdler,-5534,3571,way/556749573,way/556749583
+snowmass,Hal's Hollow (Upper),1,start,vertex,0.96,0,Velvet Falls (Upper),-5871,2731,way/556749572,way/556749577
+snowmass,Nor Way,1,start,vertex,0.41,0,Velvet Falls (Lower),-5567,3176,way/556749565,way/556749575
+snowmass,Nor Way,1,finish,vertex,1.86,0,Hal's Hollow (Lower),-5576,3510,way/556749565,way/556749573
+snowmass,Scooper (Lower),1,start,vertex,0.04,0,Scooper (Upper),-5951,3111,way/556749571,way/556749574
+snowmass,Scooper (Lower),1,finish,vertex,0.27,0,Dawdler,-5630,3542,way/556749571,way/556749583
+snowmass,Velvet Falls (Lower),1,finish,vertex,0.54,0,Dawdler,-5263,3680,way/556749575,way/556749583
+snowmass,Adam's Avenue (Lower),1,finish,vertex,1.54,0,Fanny Hill,-4826,3907,way/556749617,way/556749580
+snowmass,Bear Bottom,1,start,vertex,0.32,0,Grey Wolf,-2628,-173,way/556749611,way/556749612
+snowmass,Bear Bottom,1,finish,vertex,2.84,0,Gunner's View,-3277,1330,way/556749611,way/556749610
+snowmass,Bottoms Up,1,start,vertex,1.51,0,Adam's Avenue (Upper),-3603,2289,way/556749602,way/556749625
+snowmass,Bull Run,1,finish,vertex,1.38,0,Grey Wolf,-3254,1751,way/556749613,way/556749612
+snowmass,Long Shot,1,finish,vertex,0.23,0,East Branch,-2449,3524,way/556749595,way/556749596
+snowmass,No Name,1,start,vertex,0.06,0,Galavant,-3875,2852,way/556749601,way/556749600
+snowmass,Sandy Park,1,start,vertex,0.75,0,Bear Bottom,-2857,-75,way/556749609,way/556749611
+snowmass,Baby Ruth,1,start,vertex,0.61,0,The Edge,-4611,308,way/1451781834,way/556749626
+snowmass,Baby Ruth,1,finish,vertex,0.22,0,Possible,-4359,482,way/1451781834,way/1378349660
+snowmass,Hanging Vly Headwall,1,start,vertex,0.46,0,Roberto's,-4459,-258,way/1451781831,way/1378349659
+snowmass,Lower Ladder,1,finish,vertex,1.0,0,Sandy Park,-3474,824,way/1451781832,way/556749609
+snowmass,Possible,1,start,vertex,2.25,0,The Edge,-4626,186,way/1378349660,way/556749626
+snowmass,Cookies,1,start,vertex,0.24,0,The Edge,-4618,701,way/556749587,way/556749626
+snowmass,Cookies,1,finish,vertex,0.49,0,Turkey Trot,-4437,1078,way/556749587,way/1451781824
+snowmass,Green Cabin (Upper),1,finish,vertex,0.65,0,Green Cabin (Lower),-5125,1497,way/556749629,way/556749644
+snowmass,Showcase,1,finish,vertex,0.89,0,Reidar's,-4849,1105,way/556749632,way/556749635
+snowmass,The Edge,1,finish,vertex,0.21,0,Turkey Trot,-4607,1210,way/556749626,way/556749627
+snowmass,Fast Draw,1,start,vertex,0.1,0,Banzai Ridge,-6367,1973,way/556749699,way/556749709
+snowmass,Fast Draw,1,finish,vertex,0.32,0,Ute Chute,-6142,2339,way/556749699,way/556749705
+snowmass,Pipeline,1,start,vertex,0.73,0,Sunnyside,-6365,1889,way/556749630,way/556749693
+snowmass,Promenade,1,start,vertex,0.11,0,Zugspitze,-6476,2031,way/556749701,way/556749703
+snowmass,Promenade,1,finish,vertex,2.05,0,Moonshine,-6117,2689,way/556749701,way/556749691
+snowmass,Sunnyside,1,start,vertex,1.24,0,Banzai Ridge,-6545,1867,way/556749693,way/556749709
+snowmass,Ute Chute,1,start,vertex,0.04,0,Banzai Ridge,-6265,2011,way/556749705,way/556749709
+snowmass,Ute Chute,1,finish,vertex,0.74,0,Moonshine,-6023,2571,way/556749705,way/556749691
+snowmass,Zugspitze,1,start,vertex,0.47,0,Banzai Ridge,-6499,1911,way/556749703,way/556749709
+snowmass,East Branch,1,finish,vertex,0.25,0,Creekside (Lower),-2104,4689,way/556749596,way/556749607
 purgatory,Yellow Brick Road,1,start,vertex,0.67,0,Divinity,998,681,way/775615161,way/775615155
 purgatory,Yellow Brick Road,1,finish,vertex,0.19,0,Lower Pandemonium,2236,418,way/775615161,way/52172098
 purgatory,Cherub,1,finish,vertex,1.98,0,Upper Demon,1707,483,way/378450087,way/52175377
@@ -2300,86 +2300,86 @@ arapahoe-basin,Tieze's Claim,1,start,vertex,0.25,0,Mountain Goat Traverse,168,-1
 arapahoe-basin,Torreys,1,start,vertex,0.07,0,Lightning Traverse,-221,-1699,way/403706306,way/403706318
 arapahoe-basin,Winning Card,1,finish,vertex,2.03,0,Gentling,-628,-1305,way/403508138,way/129284070
 arapahoe-basin,The Cellar,1,start,vertex,2.13,0,Castor,-884,224,way/1213733500,way/778414400
-buttermilk,Baby Doe,1,start,vertex,0.18,0,Homestead Road,306,342,way/772491600,way/99957793|way/99957805
-buttermilk,Friedl's,1,finish,vertex,2.12,0,No Problem,-336,-832,way/772491594,way/772491593
-buttermilk,Homestead Road,1,start,vertex,1.79,0,Tom's Thumb,-855,-1511,way/99957793|way/99957805,way/99957811
-buttermilk,Midway Avenue,1,start,vertex,3.04,0,Homestead Road,-21,-156,way/772491597,way/99957793|way/99957805
-buttermilk,Midway Avenue,1,finish,vertex,0.11,0,Homestead Road,130,150,way/772491597,way/99957793|way/99957805
-buttermilk,Buckskin,1,finish,vertex,0.64,0,Sterner Gulch,770,-350,way/99961336,way/99962997
-buttermilk,Javelin,1,start,vertex,2.44,0,Racer's Edge,355,-1058,way/99957867,way/99957861
-buttermilk,Ptarmigan,1,finish,vertex,0.66,0,Sterner Gulch,274,-477,way/99961334,way/99962997
-buttermilk,Ptarmigan,2,finish,vertex,0.32,0,Sterner,342,-517,way/1049113763,way/99957838
-buttermilk,Rabbit Run,1,start,vertex,1.0,0,Eagle Hill,922,-325,way/99961332,way/1049113757
-buttermilk,Rabbit Run,1,finish,vertex,1.56,0,Magic Carpet,927,-17,way/99961332,way/99962996
-buttermilk,Sterner,1,finish,vertex,1.29,0,Sterner Gulch,427,-470,way/99957838,way/99962997
-buttermilk,Sterner Gulch,1,start,vertex,1.54,0,Buckskin,204,-482,way/99962997,way/99961336
-buttermilk,Camp Bird,1,start,vertex,1.63,0,Westward Ho,-681,-1126,way/99957814,way/99957812
-buttermilk,Teaser,1,start,vertex,0.63,0,Homestead Road,-660,-1211,way/99961338,way/99957793|way/99957805
-buttermilk,Tom's Thumb,1,start,vertex,0.79,0,Big Face Hollow,-901,-1576,way/99957811,way/99957832
-buttermilk,Westward Ho,1,start,vertex,2.11,0,Homestead Road,-668,-1167,way/99957812,way/99957793|way/99957805
-buttermilk,Westward Ho,1,both,reverse,,,,-668,-1167,way/99957812,
-aspen-highlands,Ballroom,1,finish,vertex,2.24,0,North Fork,-680,-2736,way/1015108583,way/1049084947
-aspen-highlands,Boxcar,1,finish,vertex,0.3,0,North Fork,-738,-2768,way/1015108581,way/1049084947
-aspen-highlands,G-1,1,start,vertex,0.77,0,G-2,-542,-3076,way/1049084961,way/1015108592
-aspen-highlands,G-3,1,finish,vertex,0.14,0,South Fork,-575,-2739,way/1015108574,way/1015108586
-aspen-highlands,G-4,1,start,vertex,0.46,0,Hines Sight,-1030,-3230,way/1015108575,way/1049084913
-aspen-highlands,G-4,1,finish,vertex,0.33,0,South Fork,-642,-2761,way/1015108575,way/1015108586
-aspen-highlands,Hines Sight,1,start,vertex,1.21,0,G-6,-1043,-3231,way/1049084913,way/1015108590
-aspen-highlands,Hines Sight,1,finish,vertex,0.19,0,South Fork,-687,-2772,way/1049084913,way/1015108586
-aspen-highlands,Hot Y's,2,start,vertex,1.83,0,Hyde Park,-741,-2395,way/1049084920,way/1049084915
-aspen-highlands,Hot Y's,2,finish,vertex,1.2,0,North Fork,-407,-2576,way/1049084920,way/1049084947
-aspen-highlands,Middle Fork,1,start,vertex,1.24,0,North Fork,-258,-2472,way/1049084924,way/1049084947
-aspen-highlands,Middle Fork,1,finish,vertex,0.33,0,Bear Hollow Road,223,-2077,way/1049084924,way/579412472
-aspen-highlands,Moshpit,1,finish,vertex,0.3,0,North Fork,-711,-2754,way/1015108582,way/1049084947
-aspen-highlands,North Fork,1,start,vertex,2.06,0,White Kitchen,-799,-2792,way/1049084947,way/1015108577
-aspen-highlands,North Fork,1,finish,vertex,0.05,0,Bear Hollow Road,218,-2058,way/1049084947,way/579412472
-aspen-highlands,OZone,1,finish,vertex,0.62,0,Be One,-901,-2861,way/1015108587,way/1015108576
-aspen-highlands,Y-12,1,start,vertex,1.0,0,Hyde Park,-910,-2482,way/1049084938,way/1049084915
-aspen-highlands,Y-12,1,finish,vertex,0.55,0,North Fork,-494,-2627,way/1049084938,way/1049084947
-aspen-highlands,Jerome Park,1,start,vertex,2.44,0,Jerome Park,607,2312,way/772755577,way/772755575
-aspen-highlands,Jerome Park,3,start,vertex,0.22,0,Park Avenue,503,2046,way/1049084908,way/772755572
-aspen-highlands,Limelight,1,start,vertex,0.35,0,Park Avenue,758,2309,way/772755576,way/772755572
-aspen-highlands,Park Avenue,1,finish,vertex,0.62,0,Thunderbowl,855,2353,way/772755572,way/772755573
-aspen-highlands,Apple Strudel,1,finish,vertex,1.11,0,Red Onion,-34,1188,way/772755579,way/772755571
-aspen-highlands,Moment of Truth,1,finish,vertex,1.27,0,Robinson's Run,-542,566,way/580619679,way/580619680
-aspen-highlands,Prospector,1,start,vertex,0.09,0,Wine Ridge,-85,-59,way/772755564|way/745001953,way/580619671
-aspen-highlands,Prospector,1,finish,vertex,0.59,0,Prospector Gulch,26,248,way/772755564|way/745001953,way/772755565
-aspen-highlands,Riverside Drive,1,start,vertex,0.69,0,Prospector,-207,142,way/1049084934|way/1372693167,way/772755564|way/745001953
-aspen-highlands,Riverside Drive,1,finish,vertex,1.75,0,Nugget,121,1074,way/1049084934|way/1372693167,way/1049084917
-aspen-highlands,Willy's,1,finish,vertex,0.63,0,Moment of Truth,-541,257,way/772755557,way/580619679
-aspen-highlands,Spring Time,1,start,vertex,0.24,0,Lower Olympic,-730,-696,way/1049084922,way/1462870759
-aspen-highlands,Boomerang,1,start,vertex,0.84,0,Hayden,-322,-811,way/772755594,way/772755561
-aspen-highlands,Garmisch,1,start,vertex,0.32,0,Broadway,-763,-1476,way/1049084929,way/1049084936
-aspen-highlands,Kessler's,1,start,vertex,0.66,0,South Castle,-812,-1782,way/1049084937|way/1049084941,way/1049084927
-aspen-highlands,Soddbuster,1,start,vertex,1.0,0,Broadway,-799,-1598,way/1049084958,way/1049084936
-aspen-highlands,St. Moritz,1,start,vertex,0.77,0,Broadway,-724,-1366,way/1049084951|way/1049084942,way/1049084936
-aspen-highlands,Lucky Find,1,finish,vertex,0.3,0,South Castle,-129,-1767,way/1049084943|way/1049084946,way/1049084927
-aspen-highlands,Bob's Glades,1,finish,vertex,0.07,0,Nugget,160,1470,way/1049084923,way/1049084917
-aspen-highlands,Epicure,1,start,vertex,0.03,0,Thunderbowl,796,2054,way/1049084932,way/772755573
-aspen-highlands,Epicure,1,finish,vertex,0.5,0,Park Avenue,686,2216,way/1049084932,way/772755572
-aspen-highlands,Golden Horn Woods,1,start,vertex,0.87,0,Golden Horn,580,1568,way/1049084967,way/745013805
-aspen-highlands,Lower Golden Horn,1,finish,vertex,1.42,0,Upper Jerome,566,2028,way/772755589,way/772755574
-aspen-highlands,Suzi Q,1,finish,vertex,1.08,0,Riverside Drive,116,1036,way/1372693166,way/1049084934|way/1372693167
-aspen-highlands,Thunderbowl,1,start,vertex,2.01,0,Golden Horn,722,1812,way/1049084918,way/745013805
-aspen-highlands,Alps,1,start,vertex,0.61,0,Gunbarrel,-617,-740,way/772755562,way/580619674
-aspen-highlands,Alps,1,finish,vertex,0.22,0,Kandahar,-387,-664,way/772755562,way/772755560
-aspen-highlands,Deane's,1,start,vertex,0.32,0,Gunbarrel,-452,-133,way/580619675,way/580619674
-aspen-highlands,Deane's,2,start,vertex,0.63,0,Gunbarrel,-524,-367,way/1049084921,way/580619674
-aspen-highlands,Hayden,1,finish,vertex,0.44,0,Meadows,-289,-684,way/772755561,way/772755559
-aspen-highlands,Heatherbedlam,1,start,vertex,2.04,0,Scarlett's,-449,-427,way/580619672,way/580619673
-aspen-highlands,I-70,1,start,vertex,0.57,0,Meadows,-251,-451,way/772755595,way/772755559
-aspen-highlands,Kandahar,1,finish,vertex,0.17,0,Kandahar,-534,-925,way/1372693164,way/772755560
-aspen-highlands,Kandahar,2,start,vertex,0.49,0,Upper Meadows,-536,-1033,way/772755560,way/772755559
-aspen-highlands,Kandahar,2,finish,vertex,0.2,0,Meadows,-248,-377,way/772755560,way/772755559
-aspen-highlands,Le Chamonix,1,start,vertex,1.87,0,Meadows,-247,-404,way/772755596,way/772755559
-aspen-highlands,Mousetrap,1,start,vertex,0.46,0,Broadway,-856,-1719,way/1460650123,way/1049084936
-aspen-highlands,Mousetrap,1,finish,vertex,0.73,0,Broadway,-791,-1557,way/1460650123,way/1049084936
-aspen-highlands,Scarlett's,1,start,vertex,0.27,0,Gunbarrel,-593,-639,way/580619673,way/580619674
-aspen-highlands,The Wall,1,finish,vertex,2.2,0,Kandahar,-294,-478,way/772755563,way/772755560
-aspen-highlands,Upper Meadows,1,start,vertex,0.71,0,Hayden,-660,-1239,way/772755559,way/772755561
-aspen-highlands,Upper Robinson's,1,start,vertex,0.39,0,Pyramid Park,-802,-515,way/1049084964,way/580619677
-aspen-highlands,Upper Robinson's,1,finish,vertex,0.65,0,Pyramid Park,-760,-63,way/1049084964,way/580619677
-aspen-highlands,Wine Ridge,1,start,vertex,0.75,0,Heatherbedlam,-353,-343,way/580619671,way/580619672
+snowmass,Baby Doe,1,start,vertex,0.18,0,Homestead Road,2589,2937,way/772491600,way/99957793|way/99957805
+snowmass,Friedl's,1,finish,vertex,2.12,0,No Problem,1948,1763,way/772491594,way/772491593
+snowmass,Homestead Road,1,start,vertex,1.79,0,Tom's Thumb,1430,1084,way/99957793|way/99957805,way/99957811
+snowmass,Midway Avenue,1,start,vertex,3.04,0,Homestead Road,2263,2439,way/772491597,way/99957793|way/99957805
+snowmass,Midway Avenue,1,finish,vertex,0.11,0,Homestead Road,2413,2745,way/772491597,way/99957793|way/99957805
+snowmass,Buckskin (Buttermilk),1,finish,vertex,0.64,0,Sterner Gulch,3053,2245,way/99961336,way/99962997
+snowmass,Javelin,1,start,vertex,2.44,0,Racer's Edge,2638,1537,way/99957867,way/99957861
+snowmass,Ptarmigan (Buttermilk),1,finish,vertex,0.66,0,Sterner Gulch,2557,2118,way/99961334,way/99962997
+snowmass,Ptarmigan (Buttermilk),2,finish,vertex,0.32,0,Sterner,2625,2078,way/1049113763,way/99957838
+snowmass,Rabbit Run,1,start,vertex,1.0,0,Eagle Hill,3205,2270,way/99961332,way/1049113757
+snowmass,Rabbit Run,1,finish,vertex,1.56,0,Magic Carpet,3210,2578,way/99961332,way/99962996
+snowmass,Sterner,1,finish,vertex,1.29,0,Sterner Gulch,2710,2125,way/99957838,way/99962997
+snowmass,Sterner Gulch,1,start,vertex,1.54,0,Buckskin (Buttermilk),2487,2113,way/99962997,way/99961336
+snowmass,Camp Bird,1,start,vertex,1.63,0,Westward Ho,1603,1469,way/99957814,way/99957812
+snowmass,Teaser,1,start,vertex,0.63,0,Homestead Road,1624,1384,way/99961338,way/99957793|way/99957805
+snowmass,Tom's Thumb,1,start,vertex,0.79,0,Big Face Hollow,1384,1019,way/99957811,way/99957832
+snowmass,Westward Ho,1,start,vertex,2.11,0,Homestead Road,1616,1428,way/99957812,way/99957793|way/99957805
+snowmass,Westward Ho,1,both,reverse,,,,1616,1428,way/99957812,
+snowmass,Ballroom,1,finish,vertex,2.24,0,North Fork,2208,-4139,way/1015108583,way/1049084947
+snowmass,Boxcar,1,finish,vertex,0.3,0,North Fork,2151,-4171,way/1015108581,way/1049084947
+snowmass,G-1,1,start,vertex,0.77,0,G-2,2346,-4479,way/1049084961,way/1015108592
+snowmass,G-3,1,finish,vertex,0.14,0,South Fork,2313,-4142,way/1015108574,way/1015108586
+snowmass,G-4,1,start,vertex,0.46,0,Hines Sight,1859,-4633,way/1015108575,way/1049084913
+snowmass,G-4,1,finish,vertex,0.33,0,South Fork,2246,-4164,way/1015108575,way/1015108586
+snowmass,Hines Sight,1,start,vertex,1.21,0,G-6,1846,-4634,way/1049084913,way/1015108590
+snowmass,Hines Sight,1,finish,vertex,0.19,0,South Fork,2201,-4175,way/1049084913,way/1015108586
+snowmass,Hot Y's,2,start,vertex,1.83,0,Hyde Park,2148,-3798,way/1049084920,way/1049084915
+snowmass,Hot Y's,2,finish,vertex,1.2,0,North Fork,2481,-3979,way/1049084920,way/1049084947
+snowmass,Middle Fork,1,start,vertex,1.24,0,North Fork,2630,-3875,way/1049084924,way/1049084947
+snowmass,Middle Fork,1,finish,vertex,0.33,0,Bear Hollow Road,3110,-3480,way/1049084924,way/579412472
+snowmass,Moshpit,1,finish,vertex,0.3,0,North Fork,2177,-4157,way/1015108582,way/1049084947
+snowmass,North Fork,1,start,vertex,2.06,0,White Kitchen,2090,-4195,way/1049084947,way/1015108577
+snowmass,North Fork,1,finish,vertex,0.05,0,Bear Hollow Road,3105,-3461,way/1049084947,way/579412472
+snowmass,OZone,1,finish,vertex,0.62,0,Be One,1988,-4264,way/1015108587,way/1015108576
+snowmass,Y-12,1,start,vertex,1.0,0,Hyde Park,1979,-3885,way/1049084938,way/1049084915
+snowmass,Y-12,1,finish,vertex,0.55,0,North Fork,2394,-4030,way/1049084938,way/1049084947
+snowmass,Jerome Park,1,start,vertex,2.44,0,Jerome Park,3494,909,way/772755577,way/772755575
+snowmass,Jerome Park,3,start,vertex,0.22,0,Park Avenue,3390,643,way/1049084908,way/772755572
+snowmass,Limelight,1,start,vertex,0.35,0,Park Avenue,3645,906,way/772755576,way/772755572
+snowmass,Park Avenue,1,finish,vertex,0.62,0,Thunderbowl,3742,950,way/772755572,way/772755573
+snowmass,Apple Strudel,1,finish,vertex,1.11,0,Red Onion,2854,-215,way/772755579,way/772755571
+snowmass,Moment of Truth,1,finish,vertex,1.27,0,Robinson's Run,2346,-837,way/580619679,way/580619680
+snowmass,Prospector,1,start,vertex,0.09,0,Wine Ridge,2803,-1462,way/772755564|way/745001953,way/580619671
+snowmass,Prospector,1,finish,vertex,0.59,0,Prospector Gulch,2914,-1155,way/772755564|way/745001953,way/772755565
+snowmass,Riverside Drive,1,start,vertex,0.69,0,Prospector,2681,-1261,way/1049084934|way/1372693167,way/772755564|way/745001953
+snowmass,Riverside Drive,1,finish,vertex,1.75,0,Nugget,3009,-329,way/1049084934|way/1372693167,way/1049084917
+snowmass,Willy's,1,finish,vertex,0.63,0,Moment of Truth,2347,-1146,way/772755557,way/580619679
+snowmass,Spring Time,1,start,vertex,0.24,0,Lower Olympic,2159,-2099,way/1049084922,way/1462870759
+snowmass,Boomerang,1,start,vertex,0.84,0,Hayden,2566,-2214,way/772755594,way/772755561
+snowmass,Garmisch,1,start,vertex,0.32,0,Broadway,2126,-2879,way/1049084929,way/1049084936
+snowmass,Kessler's,1,start,vertex,0.66,0,South Castle,2077,-3185,way/1049084937|way/1049084941,way/1049084927
+snowmass,Soddbuster,1,start,vertex,1.0,0,Broadway,2090,-3001,way/1049084958,way/1049084936
+snowmass,St. Moritz,1,start,vertex,0.77,0,Broadway,2165,-2769,way/1049084951|way/1049084942,way/1049084936
+snowmass,Lucky Find,1,finish,vertex,0.3,0,South Castle,2759,-3170,way/1049084943|way/1049084946,way/1049084927
+snowmass,Bob's Glades,1,finish,vertex,0.07,0,Nugget,3048,67,way/1049084923,way/1049084917
+snowmass,Epicure,1,start,vertex,0.03,0,Thunderbowl,3683,651,way/1049084932,way/772755573
+snowmass,Epicure,1,finish,vertex,0.5,0,Park Avenue,3573,813,way/1049084932,way/772755572
+snowmass,Golden Horn Woods,1,start,vertex,0.87,0,Golden Horn,3467,165,way/1049084967,way/745013805
+snowmass,Lower Golden Horn,1,finish,vertex,1.42,0,Upper Jerome,3453,625,way/772755589,way/772755574
+snowmass,Suzi Q,1,finish,vertex,1.08,0,Riverside Drive,3004,-367,way/1372693166,way/1049084934|way/1372693167
+snowmass,Thunderbowl,1,start,vertex,2.01,0,Golden Horn,3609,409,way/1049084918,way/745013805
+snowmass,Alps,1,start,vertex,0.61,0,Gunbarrel,2271,-2143,way/772755562,way/580619674
+snowmass,Alps,1,finish,vertex,0.22,0,Kandahar,2501,-2067,way/772755562,way/772755560
+snowmass,Deane's,1,start,vertex,0.32,0,Gunbarrel,2436,-1536,way/580619675,way/580619674
+snowmass,Deane's,2,start,vertex,0.63,0,Gunbarrel,2364,-1770,way/1049084921,way/580619674
+snowmass,Hayden,1,finish,vertex,0.44,0,Meadows,2599,-2087,way/772755561,way/772755559
+snowmass,Heatherbedlam,1,start,vertex,2.04,0,Scarlett's,2439,-1830,way/580619672,way/580619673
+snowmass,I-70,1,start,vertex,0.57,0,Meadows,2637,-1854,way/772755595,way/772755559
+snowmass,Kandahar,1,finish,vertex,0.17,0,Kandahar,2354,-2328,way/1372693164,way/772755560
+snowmass,Kandahar,2,start,vertex,0.49,0,Upper Meadows,2352,-2436,way/772755560,way/772755559
+snowmass,Kandahar,2,finish,vertex,0.2,0,Meadows,2640,-1780,way/772755560,way/772755559
+snowmass,Le Chamonix,1,start,vertex,1.87,0,Meadows,2641,-1807,way/772755596,way/772755559
+snowmass,Mousetrap (Highlands),1,start,vertex,0.46,0,Broadway,2033,-3122,way/1460650123,way/1049084936
+snowmass,Mousetrap (Highlands),1,finish,vertex,0.73,0,Broadway,2098,-2960,way/1460650123,way/1049084936
+snowmass,Scarlett's,1,start,vertex,0.27,0,Gunbarrel,2295,-2042,way/580619673,way/580619674
+snowmass,The Wall,1,finish,vertex,2.2,0,Kandahar,2594,-1881,way/772755563,way/772755560
+snowmass,Upper Meadows,1,start,vertex,0.71,0,Hayden,2228,-2642,way/772755559,way/772755561
+snowmass,Upper Robinson's,1,start,vertex,0.39,0,Pyramid Park,2087,-1918,way/1049084964,way/580619677
+snowmass,Upper Robinson's,1,finish,vertex,0.65,0,Pyramid Park,2129,-1466,way/1049084964,way/580619677
+snowmass,Wine Ridge,1,start,vertex,0.75,0,Heatherbedlam,2535,-1746,way/580619671,way/580619672
 yellowstone-club,West Side Glades,1,start,vertex,2.66,0,Snabp Crajle Pop,1110,-962,way/898751342,way/766531917
 yellowstone-club,Dog Leg,1,start,vertex,0.59,0,Watson's Revenge,1338,-1239,way/898751337,way/766531894
 yellowstone-club,Dog Leg,1,finish,vertex,0.61,0,Watson's Revenge,1429,-487,way/898751337,way/766531894

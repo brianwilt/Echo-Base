@@ -2,18 +2,19 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=151';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=151';
-import {installSky, snowbowlSunlight} from './night.js?v=151';
+} from './resort.js?v=152';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=152';
+import {installSky, snowbowlSunlight} from './night.js?v=152';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=151';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=152';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 const svgNS = 'http://www.w3.org/2000/svg';
 const assetQuery = new URL(import.meta.url).search;
-const cacheKey = resort + '-report-v1';
-const forecastCacheKey = resort + '-forecast-v1';
+const reportVersion = ['snowmass','val-gardena'].includes(resort) ? 'v2' : 'v1';
+const cacheKey = resort + '-report-' + reportVersion;
+const forecastCacheKey = resort + '-forecast-' + reportVersion;
 const spritesPreferenceKey = 'snowbowl-sprites';
 const openSnowUrl = 'https://opensnow.com/location/arizonasnowbowl/snow-summary?units=imperial';
 const resortReportUrl = largeMap ? reportUrl : 'https://www.snowbowl.ski/the-mountain/weather-conditions-webcams/';
@@ -62,7 +63,7 @@ layers.addEventListener('keydown', event => {
 const resortToggle = $('#resort-toggle');
 const resortDialog = $('#resort-dialog');
 const shortNames = {'crystal-mountain':'Crystal', snoqualmie:'Snoqualmie', northstar:'Northstar', palisades:'Palisades', 'copper-mountain':'Copper',
-  'arapahoe-basin':'A-Basin', 'aspen-highlands':'Highlands'};
+  'arapahoe-basin':'A-Basin', snowmass:'Aspen', 'val-gardena':'Sella Ronda',tignes:'Tignes',verbier:'Verbier','portes-du-soleil':'Portes du Soleil'};
 resortToggle.textContent = shortNames[resort] ?? resortName;
 resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
 resortDialog.addEventListener('click', event => {
@@ -165,6 +166,19 @@ resortToggle.addEventListener('click', async () => {
 const passFilters = $$('.pass-filter button');
 const resortSearch = $('#resort-search');
 const aliases = {
+  'snowmass':"Aspen Mountain Ajax Snowmass Aspen Highlands Buttermilk Highland Bowl Colorado",
+  'verbier':"Verbier Nendaz Veysonnaz La Tzoumaz Siviez Bruson Verbier Four Valleys Thyon 4 Vallees",
+  'tignes':"Tignes Val d’Isère Val Claret La Daille Le Fornet Val d Isere Espace Killy",
+  'stowe':"Mansfield Spruce Peak Mount Mansfield Vermont",
+  'kitzbuhel':"Hahnenkamm Fleckalm Horn Jochberg Panoramabahn Kitzski Kirchberg Kitzbuehel",
+  'rusutsu':"East Mountain West Mountain Isola Hokkaido",
+  'portes-du-soleil':"Morzine Avoriaz Les Gets Champéry Châtel Morgins Switzerland Les Crosets",
+  'st-moritz':"Corviglia Corvatsch Celerina Diavolezza Lagalb Engadin Silvaplana",
+  'hakuba':"Happo-One Goryu Hakuba 47 Iwatake Tsugaike Norikura Cortina Sanosaka Kashimayari Jiigatake Nagano Japan",
+  'grandvalira':"Soldeu El Tarter Pas de la Casa Canillo Encamp ",
+  'solden':"Giggijoch Gaislachkogl Tiefenbach Rettenbach Soelden Ötztal",
+  'val-gardena':"Selva Corvara Arabba Canazei Colfosco La Villa Campitello Ortisei Santa Cristina Alpe di Siusi Marmolada Val Gardena Gröden Seiser Alm Dolomiti Superski Sellaronda Sella Ronda Groeden Seiseralm Alta Badia Val di Fassa Passo Pordoi",
+
   'lake-louise':'Banff Lake Louise SkiBig3 Canadian Rockies Canada',
   'banff-sunshine':'Sunshine Village SkiBig3 Canadian Rockies Canada',
   tremblant:'Mont-Tremblant Laurentides Laurentians Canada Quebec',
@@ -182,7 +196,6 @@ const aliases = {
   'skiwelt':'Ellmau Scheffau Brixen Westendorf Wilder Kaiser Brixental Söll Soell',
   'ischgl':'Ischgl Samnaun Gampen Switzerland Silvretta Arena',
   'campiglio':'Campiglio Pinzolo Folgarida Daolasa Dolomiti di Brenta Marilleva Val di Sole Val Rendena',
-  'val-gardena':'Selva Ortisei Alpe di Siusi Santa Cristina Gröden Seiser Alm Dolomiti Superski Sellaronda Groeden Seiseralm',
   'valle-nevado':'South America', 'park-city':'Canyons', 'winter-park':'Mary Jane',
 };
 function searchKey(text) {
@@ -213,10 +226,15 @@ for (const filter of passFilters) {
 
 let forecastSide = 'days';
 const bigBear = resort==='big-bear';
-let bearSide = startArea;
-function syncBearForecast(side) {
-  if (!bigBear || side==='all' || side===bearSide) return;
-  bearSide = side;
+const aspen = resort==='snowmass';
+const weatherSides = aspen ? {mountain:'Snowmass',ajax:'Ajax','aspen-highlands':'Highlands',buttermilk:'Buttermilk'}
+  : bigBear ? {mountain:'Snow Summit',bear:'Bear Mountain'} : null;
+let weatherArea = startArea;
+function syncAreaForecast(side) {
+  if (!weatherSides || side==='all') return;
+  if (aspen) side = ({burn:'mountain',elk:'mountain',bowl:'aspen-highlands'})[side] ?? side;
+  if (side===weatherArea || !weatherSides[side]) return;
+  weatherArea = side;
   renderForecast();
 }
 if (largeMap) {
@@ -227,7 +245,7 @@ if (largeMap) {
   $('.terrain-guide a[download]').href = mapUrl(resort,'routes.json');
   $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
-  if (whistler || international) {
+  if (whistler || international || ['snowmass','stowe'].includes(resort)) {
     $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
     $('.terrain-guide .terrain-source').textContent = 'Copernicus DEM GLO-30 · ESA WorldCover 2021';
     $('.terrain-guide .route-source').textContent = 'OpenSkiMap and local estimates';
@@ -243,7 +261,7 @@ for (const [id, area] of Object.entries(areas)) {
   button.setAttribute('aria-pressed', String(id === startArea));
   button.addEventListener('click', () => {
     clearSelection();
-    syncBearForecast(id);
+    syncAreaForecast(id);
     terrainScene?.village(id);
   });
   $('#village-views').append(button);
@@ -816,6 +834,11 @@ function roadReport(alert) {
     head.append(element('h3','','Roads & parking'), sourceLink(...roads),
       sourceLink('Parking',parkingUrl));
     card.append(head);
+    if (aspen) {
+      const travel = element('p','','The four mountains have separate bases. Take the bus between them. ');
+      travel.append(sourceLink('RFTA routes','https://www.rfta.com/'));
+      card.append(travel);
+    }
     if (bigBear) {
       const travel = element('p','','No ski connection between bases. The free shuttle runs on select dates. ');
       travel.append(sourceLink('Shuttle schedule','https://www.bigbearmountainresort.com/transportation/shuttles'));
@@ -858,7 +881,7 @@ function resortConditions(weather, name) {
   if (!snow && !update.length) return null;
   const card = element('section', 'resort-conditions');
   const heading = element('div', 'forecast-heading');
-  heading.append(element('h3', '', name + ' report'), sourceLink(whistler || bigBear ? 'Resort' : resortName, resortReportUrl));
+  heading.append(element('h3', '', name + ' report'), sourceLink(whistler || weatherSides ? 'Resort' : resortName, resortReportUrl));
   card.append(heading);
   if (snow && Object.keys(snow.values).length) {
     const totals = element('dl', 'resort-snow-totals');
@@ -921,16 +944,17 @@ function weatherPicker(sides, selected, change) {
 }
 
 function renderForecast() {
-  const weather = bigBear && bearSide==='bear' ? forecast?.bear : forecast;
+  const weather = aspen && weatherArea!=='mountain' ? forecast?.areas?.[weatherArea]
+    : bigBear && weatherArea==='bear' ? forecast?.bear : forecast;
   const panel = $('#forecast');
   const notices = activeAlerts();
   const road = notices.find(item => item.roadNotice);
   // Keep lift service badges even when a single notice covers both topics.
   const alerts = resortAlerts(notices.filter(item => item !== road ||
     Object.keys(item.lifts ?? {}).length || Object.keys(item.gondolaServices ?? {}).length));
-  const sides = bigBear && {mountain:presets.mountain.name, bear:presets.bear.name};
-  const picker = bigBear && weatherPicker(sides, bearSide, id=>{ bearSide=id; });
-  const reportCard = resortConditions(weather, bigBear ? sides[bearSide] : resortName);
+  const sides = weatherSides;
+  const picker = sides && weatherPicker(sides, weatherArea, id=>{ weatherArea=id; });
+  const reportCard = resortConditions(weather, sides ? sides[weatherArea] : resortName);
   const header = element('div', 'forecast-heading');
   const sources = element('div', 'forecast-sources');
   const days = weather?.[forecastSide] ?? weather?.days ?? [];
@@ -1058,7 +1082,7 @@ function showRunNotes(body, item) {
     }
     const credit = element('p', 'pitch-source');
     credit.append(document.createTextNode(pitch.comparison ? `Compared with ${notes.blueCount} mapped ${resortName} blues. ` : 'Elevation estimate. '),
-      sourceLink(pitch.derived ? (whistler || international ? 'Copernicus DEM' : 'USGS terrain') : 'Steep Seeker', pitch.url));
+      sourceLink(pitch.derived ? (pitch.url?.includes('copernicus') ? 'Copernicus DEM' : 'USGS terrain') : 'Steep Seeker', pitch.url));
     profile.append(readings, credit);
     body.append(profile);
   }
@@ -2391,7 +2415,7 @@ async function load() {
       // Only an explicit Map tap resets the view. List selections focus their own run.
       if (next === 'map') {
         clearSelection();
-        syncBearForecast(startArea);
+        syncAreaForecast(startArea);
         terrainScene?.reset();
       }
     });
@@ -2421,6 +2445,13 @@ async function load() {
     try { localStorage.setItem(spritesPreferenceKey, String(spritesEnabled)); } catch {}
     scheduleMountainSprites();
   });
+  const circuit = $('#sella-circuit');
+  circuit.hidden = resort!=='val-gardena';
+  circuit.onchange = () => {
+    layers.open = false;
+    if (circuit.value) terrainScene?.village('mountain');
+    terrainScene?.render();
+  };
   const findPlace = $('#find-place');
   const hotels = $('#layer-hotels');
   hotels.closest('label').hidden = !features.places.some(place=>place.kind==='hotel');

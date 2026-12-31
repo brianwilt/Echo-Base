@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=151">
-  <link rel="modulepreload" href="./terrain-3d.js?v=151">
-  <script type="module" src="./app.js?v=151"></script>
+  <link rel="stylesheet" href="./style.css?v=152">
+  <link rel="modulepreload" href="./terrain-3d.js?v=152">
+  <script type="module" src="./app.js?v=152"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -103,6 +103,11 @@
             <select id="find-place" aria-label="Find a place" hidden>
               <option value="" disabled selected>Find a place</option>
             </select>
+            <select id="sella-circuit" aria-label="Sella Ronda circuit" hidden>
+              <option value="">Sella Ronda · Off</option>
+              <option value="orange">Orange · Clockwise</option>
+              <option value="green">Green · Counterclockwise</option>
+            </select>
             <label><input id="layer-art" type="checkbox" checked>Terrain imagery</label>
             <label><input id="layer-trails" type="checkbox" checked>Trail lines</label>
             <label><input id="layer-labels" type="checkbox" checked>Trail names &amp; markers</label>
@@ -121,7 +126,7 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=151" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=152" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -239,14 +244,12 @@
     <section>
       <h3>Colorado</h3>
       <button value="arapahoe-basin" data-pass="ikon">Arapahoe Basin</button>
-      <button value="aspen-highlands" data-pass="ikon">Aspen Highlands</button>
+      <button value="snowmass" data-pass="ikon">Aspen Snowmass</button>
       <button value="beaver-creek" data-pass="epic">Beaver Creek</button>
       <button value="breckenridge" data-pass="epic">Breckenridge</button>
-      <button value="buttermilk" data-pass="ikon">Buttermilk</button>
       <button value="copper-mountain" data-pass="ikon">Copper Mountain</button>
       <button value="keystone" data-pass="epic">Keystone</button>
       <button value="purgatory" data-pass="power">Purgatory</button>
-      <button value="snowmass" data-pass="ikon">Snowmass</button>
       <button value="steamboat" data-pass="ikon">Steamboat</button>
       <button value="telluride" data-pass="epic">Telluride</button>
       <button value="vail" data-pass="epic">Vail</button>
@@ -275,6 +278,7 @@
     <section>
       <h3>Vermont</h3>
       <button value="killington" data-pass="ikon">Killington</button>
+      <button value="stowe" data-pass="epic">Stowe</button>
     </section>
     <section>
       <h3>Washington</h3>
@@ -288,11 +292,17 @@
       <button value="jackson-hole" data-pass="ikon">Jackson Hole</button>
     </section>
     <section>
+      <h3>Andorra</h3>
+      <button value="grandvalira" data-pass="mountain">Grandvalira</button>
+    </section>
+    <section>
       <h3>Austria</h3>
       <button value="ischgl" data-pass="mountain">Ischgl – Samnaun</button>
       <button value="saalbach" data-pass="epic">Saalbach Skicircus</button>
       <button value="ski-arlberg" data-pass="epic">Ski Arlberg</button>
       <button value="skiwelt" data-pass="mountain">SkiWelt</button>
+      <button value="kitzbuhel" data-pass="ikon">Kitzbühel</button>
+      <button value="solden" data-pass="mountain">Sölden</button>
     </section>
     <section>
       <h3>Chile</h3>
@@ -303,20 +313,26 @@
       <button value="chamonix" data-pass="ikon">Chamonix</button>
       <button value="courchevel" data-pass="epic">Les 3 Vallées</button>
       <button value="paradiski" data-pass="mountain">Paradiski</button>
+      <button value="tignes" data-pass="mountain">Tignes – Val d’Isère</button>
+      <button value="portes-du-soleil" data-pass="mountain">Portes du Soleil</button>
     </section>
     <section>
       <h3>Italy</h3>
       <button value="cortina" data-pass="ikon">Cortina d’Ampezzo</button>
       <button value="campiglio" data-pass="epic">Madonna di Campiglio</button>
-      <button value="val-gardena" data-pass="ikon">Val Gardena</button>
+      <button value="val-gardena" data-pass="ikon">Val Gardena · Sella Ronda</button>
     </section>
     <section>
       <h3>Japan</h3>
       <button value="niseko" data-pass="ikon">Niseko United</button>
+      <button value="rusutsu" data-pass="epic">Rusutsu</button>
+      <button value="hakuba" data-pass="epic">Hakuba Valley</button>
     </section>
     <section>
       <h3>Switzerland</h3>
       <button value="zermatt" data-pass="ikon">Zermatt</button>
+      <button value="verbier" data-pass="epic">Verbier · 4 Vallées</button>
+      <button value="st-moritz" data-pass="ikon">St. Moritz</button>
     </section>
   </div>
   <small id="snow-source">5-day snowfall estimated by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></small>

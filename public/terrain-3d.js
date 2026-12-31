@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=151';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=151';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=151';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=151';
+import {mapFile, mapImage} from './map-cache.js?v=152';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=152';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=152';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=152';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=151';
+import {batchSize,scenery} from './scenery.js?v=152';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -660,7 +660,7 @@ function spaceLiftBases(lines, project, stroke, scale) {
   }
 }
 
-function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home, zoom, night, orientation, unnamed) {
+function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home, zoom, night, orientation, unnamed, circuit) {
   const {project,width,height} = view;
   // A resort-wide view can contain several hundred paths. Keep fine runs distinct.
   const lineScale = largeMap ? clamp(view.scale*4,.57,1) : 1;
@@ -763,6 +763,18 @@ function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home
     if (!r.closed) stroke(r.path,'#f7fcff',r.lift ? 5.6 : r.groomed ? 7.5 : 5.2,.98);
     stroke(r.path,r.held ? '#677684' : r.color,r.groomed ? 4 : 3,r.closed ? .5 : 1);
   }
+  if (circuit) {
+    // OSM route members include lifts and walking links. Keep each member
+    // separate, since their ordering need not be contiguous.
+    const path = new Path2D();
+    for (const part of circuit.parts) {
+      path.moveTo(...project(part[0]));
+      for (let i=1; i<part.length; i++) path.lineTo(...project(part[i]));
+    }
+    stroke(path,'#132643',14,.85);
+    stroke(path,'white',11);
+    stroke(path,circuit.color,7);
+  }
   const baseScale = international ? clamp(zoom,.52,1) : 1;
   spaceLiftBases(lines,project,stroke,baseScale);
   const targets = [];
@@ -846,6 +858,12 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     roads:document.querySelector('#layer-roads'), nearby:document.querySelector('#layer-nearby'),
     lifts:document.querySelector('#layer-lifts'), hotels:document.querySelector('#layer-hotels'),
   });
+  const circuitPicker = document.querySelector('#sella-circuit');
+  const circuits = {};
+  for (const [name,lines] of Object.entries(data.circuits ?? {})) {
+    circuits[name] = {color:name==='orange' ? '#ff7700' : '#00aa50',
+      parts:lines.map(line=>line.map(field.point))};
+  }
   const drawLabels = labelPlanner(labels,orientation);
   const elevations = new Map();
   // Read once so cables, terminal dots and list swatches share a palette.
@@ -1054,7 +1072,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     paint(v,night);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,outlines,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night,orientation,unnamed);
+    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,outlines,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night,orientation,unnamed,circuits[circuitPicker.value]);
     if (sprites) crowd.update(v);
     projectLocation(v);
   }
