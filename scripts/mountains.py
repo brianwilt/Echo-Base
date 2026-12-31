@@ -26,8 +26,7 @@ KILLINGTON = "https://killington.com/lifts-and-trails-status"
 BIG_BEAR = "https://www.bigbearmountainresort.com/mountain-information"
 WIDGETS = {
     "mammoth": ("mammoth", "Mammoth Mountain", "https://www.mammothmountain.com/on-the-mountain/mountain-report"),
-    "snow-summit": ("big-bear-mountain", "Snow Summit", BIG_BEAR),
-    "bear-mountain": ("big-bear-mountain", "Bear Mountain", BIG_BEAR),
+    "big-bear": ("big-bear-mountain", "Snow Summit", BIG_BEAR),
     "winter-park": ("winter-park", "Winter Park", "https://www.winterparkresort.com/the-mountain/mountain-report"),
     "steamboat": ("steamboat", "Steamboat", "https://www.steamboat.com/the-mountain/mountain-report"),
     "palisades": ("palisades-tahoe", "Palisades Tahoe", "https://www.palisadestahoe.com/mountain-information/mountain-report"),
@@ -69,8 +68,7 @@ POINTS = {
     "ski-arlberg": (47.1295, 10.2469),
     "paradiski": (45.4992, 6.6781),
     "mammoth": (37.638, -119.032),
-    "snow-summit": (34.228, -116.890),
-    "bear-mountain": (34.222, -116.860),
+    "big-bear": (34.228, -116.890),
     "steamboat": (40.45, -106.77),
     "winter-park": (39.872, -105.779),
     "killington": (43.619, -72.798),
@@ -118,7 +116,7 @@ BIG_SKY = "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal
 def zone(resort):
     if resort in TIME_ZONES:
         return ZoneInfo(TIME_ZONES[resort])
-    if resort in ("northstar", "palisades", "heavenly", "mammoth", "snow-summit", "bear-mountain"):
+    if resort in ("northstar", "palisades", "heavenly", "mammoth", "big-bear"):
         return ZoneInfo("America/Los_Angeles")
     return ZoneInfo("Etc/GMT+7") if resort == "whistler-blackcomb" else parkcity.UTAH
 
@@ -176,6 +174,8 @@ def report(resort, previous=None):
         result = snowbird(parkcity.page(SNOWBIRD + "trails"), parkcity.page(SNOWBIRD + "lifts"), update)
     elif resort == "telluride":
         result = telluride(parkcity.page(TELLURIDE))
+    elif resort == "big-bear":
+        result = big_bear_report()
     elif resort in WIDGETS:
         result = palisades(mtnfeed.feed(*WIDGETS[resort][:2]), resort)
     elif resort in ASPEN:
@@ -413,6 +413,28 @@ def killington(html):
                 fetchedAt=datetime.now(zone("killington")).isoformat(), mountainUpdate=[])
 
 
+BIG_BEAR_AREAS = ("Snow Summit", "Bear Mountain")
+
+
+def big_bear_report():
+    """The two ski areas share a feed and reuse chair numbers. Keep each lift distinct."""
+    result = dict(trails=[], lifts=[], mountainUpdate=[], areaUpdates={}, sourceUrl=BIG_BEAR,
+                  fetchedAt=datetime.now(zone("big-bear")).isoformat())
+    for area in BIG_BEAR_AREAS:
+        part = palisades(mtnfeed.feed(WIDGETS["big-bear"][0], area), "big-bear")
+        if not part["trails"] or not part["lifts"]:
+            raise ValueError(f"Incomplete report for {area}")
+        for kind in ("trails", "lifts"):
+            for item in part[kind]:
+                item["area"] = area
+                if kind == "lifts":
+                    item["name"] = area + " · " + item["name"]
+                result[kind].append(item)
+        result["areaUpdates"][area] = part["mountainUpdate"]
+        result["mountainUpdate"].extend(part["mountainUpdate"])
+    return result
+
+
 def palisades(data, resort="palisades"):
     """Keep both base areas and the two directions of the connector distinct."""
     grades = {**deervalley.GRADES, "Park": "park", "Halfpipe": "park", "BlueBlackSquare": "blue",
@@ -589,7 +611,7 @@ def big_sky(data, brighton=False):
                 sourceUrl="https://www.brightonresort.com/conditions" if brighton else "https://www.bigskyresort.com/current-conditions", mountainUpdate=updates)
 
 
-def snowfall(resort):
+def snowfall(resort, area=None):
     if resort in MAP_ONLY or resort == "killington":
         return None
     if resort == "copper-mountain":
@@ -599,8 +621,11 @@ def snowfall(resort):
     if resort in ("telluride", "snowbird"):
         return measured_snow(resort, parkcity.page(TELLURIDE if resort == "telluride" else SNOWBIRD + "snow-reports"))
     if resort in WIDGETS:
-        snow = mtnfeed.feed(*WIDGETS[resort][:2])["SnowReport"]
+        slug, name, _ = WIDGETS[resort]
+        snow = mtnfeed.feed(slug, area or name)["SnowReport"]
         mid = snow["MidMountainArea"]
+        if resort == "big-bear" and not parkcity.inches(mid.get("BaseIn")):
+            mid = snow.get("BaseArea") or mid
         values = dict(last24=mid.get("Last24HoursIn"), last48=mid.get("Last48HoursIn"),
                       last7=mid.get("Last7DaysIn"), base=mid.get("BaseIn"), season=snow.get("SeasonTotalIn"))
         return dict(values={k: str(v) + "″" for k, v in values.items() if parkcity.inches(v)},
@@ -645,15 +670,24 @@ def snowfall(resort):
 
 
 def forecast(resort, previous=None):
+    if resort != "big-bear":
+        return mountain_forecast(resort, POINTS[resort], previous)
+    # Keep both locations and their measured totals in one offline snapshot.
+    summit = mountain_forecast(resort, POINTS[resort], previous, "Snow Summit")
+    bear = mountain_forecast(resort, (34.222, -116.860), (previous or {}).get("bear"), "Bear Mountain")
+    return {**summit, "bear": bear}
+
+
+def mountain_forecast(resort, coordinates, previous, area=None):
     previous = previous or {}
     now = datetime.now(zone(resort))
-    hourly = outlook.hourly_at(*POINTS[resort], now.tzinfo)
+    hourly = outlook.hourly_at(*coordinates, now.tzinfo)
     days = outlook.model_days(hourly, [now.date() + timedelta(days=i) for i in range(10)])
     for day in days[:5]:
         del day["extended"]
     retain_today(days, previous.get("days", []), now, {}, None)
     try:
-        snow = snowfall(resort)
+        snow = snowfall(resort, area)
     except Exception as error:
         print(f"{resort}: snow report unavailable ({error})")
         snow = previous.get("reportedSnow")

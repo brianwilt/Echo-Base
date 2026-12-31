@@ -1,12 +1,12 @@
 import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
-  landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=145';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=145';
-import {installSky, snowbowlSunlight} from './night.js?v=145';
+  landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
+} from './resort.js?v=146';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=146';
+import {installSky, snowbowlSunlight} from './night.js?v=146';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=145';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=146';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -61,15 +61,10 @@ layers.addEventListener('keydown', event => {
 });
 const resortToggle = $('#resort-toggle');
 const resortDialog = $('#resort-dialog');
-const bigBearGroup = $('#big-bear');
-const bigBearMaps = $$('#big-bear button').map(b=>b.value);
-const atBigBear = bigBearMaps.includes(resort);
-const displayName = atBigBear ? 'Big Bear · ' + resortName : resortName;
-bigBearGroup.open = atBigBear;
 const shortNames = {northstar:'Northstar', palisades:'Palisades', 'copper-mountain':'Copper',
   'arapahoe-basin':'A-Basin', 'aspen-highlands':'Highlands'};
-resortToggle.textContent = atBigBear ? 'Big Bear' : shortNames[resort] ?? resortName;
-resortToggle.setAttribute('aria-label', 'Choose resort, ' + displayName + ', ' + resortState);
+resortToggle.textContent = shortNames[resort] ?? resortName;
+resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
 resortDialog.addEventListener('click', event => {
   if (event.target !== resortDialog) return;
   const box = resortDialog.getBoundingClientRect();
@@ -77,7 +72,6 @@ resortDialog.addEventListener('click', event => {
       event.clientY < box.top || event.clientY > box.bottom) resortDialog.close();
 });
 const resortRows = $$('#resort-choice button');
-const statsRows = [...resortRows, bigBearGroup.querySelector('summary')];
 const snowPeriod = $('#snow-period');
 const statsKey = 'echo-resort-summary-day';
 let stats = JSON.parse($('#resort-snapshot').textContent);
@@ -87,14 +81,13 @@ const periodKey = 'echo-snow-period';
 const rememberedPeriod = readStored(periodKey);
 if ([...snowPeriod.options].some(option => option.value === rememberedPeriod)) snowPeriod.value = rememberedPeriod;
 
-for (const button of statsRows) {
+for (const button of resortRows) {
   const badge = new Image();
   const pass = button.dataset.pass;
   badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass', private:'Private club', mountain:''}[pass];
   badge.src = './assets/' + pass + '.svg' + assetQuery;
   button.replaceChildren(badge, element('span', 'resort-name', button.textContent),
     element('span', 'resort-lifts'), element('span', 'resort-snow'), element('span', 'resort-base'));
-  if (button.tagName === 'SUMMARY') continue;
   if (button.value === resort) button.setAttribute('aria-current', 'true');
   button.addEventListener('click', () => {
     resortDialog.close();
@@ -109,18 +102,6 @@ function snowAmount(value) {
   return Math.round(value * 10) / 10 + '″';
 }
 
-function bigBearStats(period) {
-  const rows = bigBearMaps.map(id=>stats.resorts?.[id]);
-  // Lift inventories are separate. Snow depth and snowfall are measurements, never sums.
-  const shared = key => rows.every(row=>row?.[key] === rows[0]?.[key]) ? rows[0]?.[key] : null;
-  const combined = {base:shared('base'), [period]:shared(period)};
-  if (rows.every(row=>Number.isInteger(row?.open) && row.total>0)) {
-    combined.open = rows.reduce((sum,row)=>sum+row.open,0);
-    combined.total = rows.reduce((sum,row)=>sum+row.total,0);
-  }
-  return combined;
-}
-
 let summaryUnavailable = false;
 function renderResortStats() {
   const period = snowPeriod.selectedOptions[0];
@@ -130,8 +111,8 @@ function renderResortStats() {
   const offline = !navigator.onLine;
   const old = summaryUnavailable || offline || snapshotMode(stats) === 'saved';
   stamp.textContent = offline ? 'Offline · saved maps only' : old && stats.fetchedAt ? 'Updated · ' + clock(stats.fetchedAt) : '';
-  for (const button of statsRows) {
-    const row = button.tagName === 'SUMMARY' ? bigBearStats(period.value) : stats.resorts?.[button.value];
+  for (const button of resortRows) {
+    const row = stats.resorts?.[button.value];
     const lift = button.querySelector('.resort-lifts');
     const snow = button.querySelector('.resort-snow');
     const base = button.querySelector('.resort-base');
@@ -184,7 +165,7 @@ resortToggle.addEventListener('click', async () => {
 const passFilters = $$('.pass-filter button');
 const resortSearch = $('#resort-search');
 const aliases = {
-  zermatt:'Breuil Cervinia Italy',
+  'big-bear':'Big Bear Mountain Resort Snow Summit Big Bear Lake Los Angeles BBMR', zermatt:'Breuil Cervinia Italy',
   niseko:'Hirafu Hanazono Annupuri',
   'courchevel':'Courchevel Méribel Val Thorens Les Menuires Orelle Trois Vallées Three Valleys Brides-les-Bains La Tania Les Trois Vallées 3 Valleys Moriond Le Praz',
   'paradiski':'La Plagne Les Arcs Vallandry Montalbert Villaroger Peisey Arc 1800 Belle Plagne',
@@ -206,18 +187,11 @@ function filterResorts() {
     const region = group.querySelector('h3').textContent;
     for (const row of group.querySelectorAll('button')) {
       const name = row.querySelector('.resort-name').textContent;
-      const terms = [name, region, aliases[row.value] ?? ''];
-      if (bigBearMaps.includes(row.value)) {
-        terms.push('Big Bear ' + name, 'Big Bear Lake', 'Los Angeles', 'BBMR');
-        if (query.startsWith('big')) terms.push('Big Bear Mountain Resort');
-      }
-      const matches = terms.some(text=>searchKey(text).includes(query));
+      const matches = [name, region, aliases[row.value] ?? ''].some(text=>searchKey(text).includes(query));
       row.hidden = !matches || (pass !== 'all' && row.dataset.pass !== pass);
     }
     group.hidden = !group.querySelector('button:not([hidden])');
   }
-  bigBearGroup.hidden = !bigBearGroup.querySelector('button:not([hidden])');
-  bigBearGroup.open = atBigBear || (!!query && !bigBearGroup.hidden && !searchKey('California').includes(query));
   $('#resort-empty').hidden = resortRows.some(b=>!b.hidden);
   $('#resort-choice').scrollTop = 0;
 }
@@ -230,13 +204,20 @@ for (const filter of passFilters) {
 }
 
 let forecastSide = 'days';
+const bigBear = resort==='big-bear';
+let bearSide = startArea;
+function syncBearForecast(side) {
+  if (!bigBear || side==='all' || side===bearSide) return;
+  bearSide = side;
+  renderForecast();
+}
 if (largeMap) {
-  document.title = 'Echo Base · ' + displayName;
-  $('.location').textContent = (displayName + ', ' + resortState).toUpperCase();
+  document.title = 'Echo Base · ' + resortName;
+  $('.location').textContent = (resortName + ', ' + resortState).toUpperCase();
   $('h1').textContent = parkCity ? 'Park City Mountain' : resortName;
   $('footer span').textContent = 'Trail information © ' + $('h1').textContent + '.';
   $('.terrain-guide a[download]').href = mapUrl(resort,'routes.json');
-  $('#terrain-canvas').setAttribute('aria-label', '3D ' + displayName + ' trail map');
+  $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   if (whistler || international) {
     $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
@@ -251,9 +232,10 @@ const areas = presets ?? (parkCity
 for (const [id, area] of Object.entries(areas)) {
   const button = element('button', '', area.name);
   button.dataset.village = id;
-  button.setAttribute('aria-pressed', String(id === 'mountain'));
+  button.setAttribute('aria-pressed', String(id === startArea));
   button.addEventListener('click', () => {
     clearSelection();
+    syncBearForecast(id);
     terrainScene?.village(id);
   });
   $('#village-views').append(button);
@@ -817,6 +799,11 @@ function roadReport(alert) {
     head.append(element('h3','','Roads & parking'), sourceLink(...roads),
       sourceLink('Parking',parkingUrl));
     card.append(head);
+    if (bigBear) {
+      const travel = element('p','','No ski connection between bases. The free shuttle runs on select dates. ');
+      travel.append(sourceLink('Shuttle schedule','https://www.bigbearmountainresort.com/transportation/shuttles'));
+      card.append(travel);
+    }
     for (const road of report?.roads ?? []) card.append(element('p','',road));
     return card;
   }
@@ -848,13 +835,13 @@ function roadReport(alert) {
   return card;
 }
 
-function resortConditions() {
-  const snow = forecast?.reportedSnow;
-  const update = report?.mountainUpdate ?? [];
+function resortConditions(weather, name) {
+  const snow = weather?.reportedSnow;
+  const update = report?.areaUpdates?.[name] ?? report?.mountainUpdate ?? [];
   if (!snow && !update.length) return null;
   const card = element('section', 'resort-conditions');
   const heading = element('div', 'forecast-heading');
-  heading.append(element('h3', '', resortName + ' report'), sourceLink(whistler ? 'Resort' : resortName, resortReportUrl));
+  heading.append(element('h3', '', name + ' report'), sourceLink(whistler || bigBear ? 'Resort' : resortName, resortReportUrl));
   card.append(heading);
   if (snow && Object.keys(snow.values).length) {
     const totals = element('dl', 'resort-snow-totals');
@@ -873,7 +860,7 @@ function resortConditions() {
   if (update.length) {
     const note = element('section', 'resort-update');
     const title = element('h4', '', 'Mountain update');
-    const published = forecast?.mountainUpdateAt;
+    const published = weather?.mountainUpdateAt;
     if (published && Date.parse(published) <= Date.parse(report.fetchedAt)) {
       title.append(element('small', '', clock(published)));
     }
@@ -905,49 +892,54 @@ function resortAlerts(alerts) {
   return section;
 }
 
+function weatherPicker(sides, selected, change) {
+  const picker = element('div','weather-side');
+  for (const [id,name] of Object.entries(sides)) {
+    const button = element('button','',name);
+    button.setAttribute('aria-pressed',String(id===selected));
+    button.onclick = () => { change(id); renderForecast(); };
+    picker.append(button);
+  }
+  return picker;
+}
+
 function renderForecast() {
+  const weather = bigBear && bearSide==='bear' ? forecast?.bear : forecast;
   const panel = $('#forecast');
   const notices = activeAlerts();
   const road = notices.find(item => item.roadNotice);
   // Keep lift service badges even when a single notice covers both topics.
   const alerts = resortAlerts(notices.filter(item => item !== road ||
     Object.keys(item.lifts ?? {}).length || Object.keys(item.gondolaServices ?? {}).length));
-  const reportCard = resortConditions();
+  const sides = bigBear && {mountain:presets.mountain.name, bear:presets.bear.name};
+  const picker = bigBear && weatherPicker(sides, bearSide, id=>{ bearSide=id; });
+  const reportCard = resortConditions(weather, bigBear ? sides[bearSide] : resortName);
   const header = element('div', 'forecast-heading');
   const sources = element('div', 'forecast-sources');
-  const days = forecast?.[forecastSide] ?? forecast?.days ?? [];
-  const nwsUrl = largeMap ? forecast?.[forecastSide + 'Nws'] : forecast?.windChillSourceUrl;
-  sources.append(sourceLink(forecast?.source === 'Open-Meteo' ? 'Open-Meteo' : largeMap ? resortName : 'OpenSnow', forecast?.sourceUrl ?? (largeMap ? forecastUrl : openSnowUrl)));
+  const days = weather?.[forecastSide] ?? weather?.days ?? [];
+  const nwsUrl = largeMap ? weather?.[forecastSide + 'Nws'] : weather?.windChillSourceUrl;
+  sources.append(sourceLink(weather?.source === 'Open-Meteo' ? 'Open-Meteo' : largeMap ? resortName : 'OpenSnow', weather?.sourceUrl ?? (largeMap ? forecastUrl : openSnowUrl)));
   if (nwsUrl && days.some(day => !day.extended && day.skiHours?.some(hour => !hour?.model && hour?.temperature != null))) {
     const nws = sourceLink('NWS', nwsUrl);
     nws.title = 'National Weather Service ski-hours temperatures and wind chill';
     sources.append(nws);
   }
-  if (forecast?.observationSourceUrl && forecast.days.some(day => day.skiHours?.some(hour => hour?.observedAt))) {
-    const station = sourceLink('Station', forecast.observationSourceUrl);
+  if (weather?.observationSourceUrl && weather.days.some(day => day.skiHours?.some(hour => hour?.observedAt))) {
+    const station = sourceLink('Station', weather.observationSourceUrl);
     station.title = 'Snowbowl weather station observations';
     sources.append(station);
   }
   header.append(element('h3', '', vail ? 'Vail Summit' : 'Mid-mountain'), sources);
-  panel.replaceChildren(...[!international && roadReport(road), alerts, reportCard, header].filter(Boolean));
+  panel.replaceChildren(...[!international && roadReport(road), alerts, picker, reportCard, header].filter(Boolean));
   const freshness = element('p', 'forecast-freshness');
-  if (!forecast) {
+  if (!weather) {
     freshness.textContent = forecastRequest ? 'Checking the forecast…'
       : navigator.onLine ? 'Forecast unavailable' : 'Offline · no saved forecast';
     panel.append(freshness);
     return;
   }
-  if (parkCity) {
-    const picker = element('div','weather-side');
-    for (const [id, name] of [['days','Mountain'],['canyons','Canyons']]) {
-      const button = element('button','',name);
-      button.setAttribute('aria-pressed',String(id===forecastSide));
-      button.onclick = () => { forecastSide=id; renderForecast(); };
-      picker.append(button);
-    }
-    panel.append(picker);
-  }
-  const from = (forecast.source === 'Open-Meteo' ? 'Checked ' : 'Source updated ') + clock(forecast.updatedAt);
+  if (parkCity) panel.append(weatherPicker({days:'Mountain',canyons:'Canyons'},forecastSide,id=>{ forecastSide=id; }));
+  const from = (weather.source === 'Open-Meteo' ? 'Checked ' : 'Source updated ') + clock(weather.updatedAt);
   const state = !navigator.onLine ? 'Offline · saved forecast' : forecastMode !== 'live' ? 'Saved forecast' : '';
   freshness.textContent = state ? state + ' · ' + from : from;
   if (days.some(day => day.skiHours?.some(hour => hour?.model))) {
@@ -966,8 +958,8 @@ function renderForecast() {
     if (day === firstExtended) {
       const heading = element('div', 'forecast-heading');
       heading.append(element('h3', '', 'Extended outlook'), sourceLink('Open-Meteo', 'https://open-meteo.com/'));
-      const saved = state || forecast[forecastSide + 'OutlookSaved'];
-      const stamp = forecast[forecastSide + 'OutlookAt'];
+      const saved = state || weather[forecastSide + 'OutlookSaved'];
+      const stamp = weather[forecastSide + 'OutlookAt'];
       const checked = stamp ? (saved ? 'Saved ' : 'Checked ') + clock(stamp) + ' · ' : '';
       panel.append(heading, element('p', 'forecast-freshness', checked + 'Lower confidence this far out'));
     }
@@ -987,13 +979,13 @@ function renderForecast() {
       card.append(high);
     }
     if (day.dayWeather) {
-      const weather = weatherReading(day.dayWeather);
-      if (day.dayWeatherSource) weather.title = day.dayWeatherSource;
-      card.append(weather);
+      const reading = weatherReading(day.dayWeather);
+      if (day.dayWeatherSource) reading.title = day.dayWeatherSource;
+      card.append(reading);
     }
     const previousDate = new Date(date.valueOf() - 86_400_000).toISOString().slice(0, 10);
-    const priorNight = (day.extended || forecast.source === 'Open-Meteo') ? day.modelOvernight : day.overnight ?? forecastByDate.get(previousDate)?.nightSnow;
-    const reported = forecast.reportedSnow;
+    const priorNight = (day.extended || weather.source === 'Open-Meteo') ? day.modelOvernight : day.overnight ?? forecastByDate.get(previousDate)?.nightSnow;
+    const reported = weather.reportedSnow;
     const reportedToday = isToday && reported?.updatedAt?.slice(0, 10) === day.date && reported.values?.last24;
     if (reportedToday && !(snowInTenths(priorNight) && snowInTenths(day.daySnow))) {
       const snowfall = element('div', 'forecast-reported-snow');
@@ -1093,7 +1085,7 @@ function makeFeature(item, type) {
   if (largeMap) {
     // Keep shared state hooks for resorts without a painted SVG map.
     const label = svg('text');
-    label.textContent = (item.tripleBlack ? '◆◆◆ ' : item.grade === 'expert' ? '◆◆ ' : item.doubleBlue ? '■■ ' : '') + item.name;
+    label.textContent = (item.tripleBlack ? '◆◆◆ ' : item.grade === 'expert' ? '◆◆ ' : item.doubleBlue ? '■■ ' : '') + (item.mapLabel ?? item.name);
     const zoneHit = item.zone ? svg('g') : null;
     group.append(svg('path',{class:'groomed'}));
     features[type].set(id,{group,label,item,zoneHit});
@@ -1488,7 +1480,7 @@ function liftCameraPlayer(camera, video) {
   frame.allowFullscreen = true;
   if (largeMap) frame.loading = 'lazy';
   if (camera.embed) frame.src = video;
-  else if (deerValley || ['big-sky','winter-park','snow-summit','bear-mountain'].includes(resort)) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
+  else if (deerValley || ['big-sky','winter-park','big-bear'].includes(resort)) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
   else if (resort === 'palisades') frame.src = 'https://relay.ozolio.com/pub.api?cmd=embed&oid='+video;
   else if (resort === 'telluride') frame.src = 'https://g1.ipcamlive.com/player/player.php?alias='+video;
   else if (largeMap && !['brighton','solitude','mammoth'].includes(resort)) frame.src = 'https://player.brownrice.com/embed/'+video;
@@ -1529,7 +1521,7 @@ function renderCameras() {
   panel.replaceChildren(...feeds.map(({camera, video}) => {
     const card = element('section', 'camera-card');
     const heading = element('div', 'forecast-heading');
-    const link = largeMap ? sourceLink(resortName, cameraUrl) : sourceLink('YouTube', `https://www.youtube.com/watch?v=${video}`);
+    const link = largeMap ? sourceLink(resortName, camera.url ?? cameraUrl) : sourceLink('YouTube', `https://www.youtube.com/watch?v=${video}`);
     link.setAttribute('aria-label', `Watch ${camera.name} on ${largeMap ? resortName : 'YouTube'}`);
     heading.append(element('h3', '', camera.name), link);
     card.append(heading);
@@ -1573,7 +1565,7 @@ function showLiftDetails(body, item) {
     body.append(sourceLink(resortName+' lift report',resortReportUrl));
     if (camera) {
       const heading = element('div','forecast-heading');
-      heading.append(element('h3','notes-title',camera.name),sourceLink('Cameras',cameraUrl));
+      heading.append(element('h3','notes-title',camera.name),sourceLink('Cameras',camera.url ?? cameraUrl));
       body.append(heading);
       body.append(navigator.onLine ? liftCameraPlayer(camera,camera.video) : element('p','','Live webcam available when you’re online.'));
     }
@@ -2345,6 +2337,7 @@ async function load() {
       // Only an explicit Map tap resets the view. List selections focus their own run.
       if (next === 'map') {
         clearSelection();
+        syncBearForecast(startArea);
         terrainScene?.reset();
       }
     });

@@ -2,8 +2,8 @@ resort,line_parts,point_only,touching_ends,flagged_ends,both_ends_flagged,isolat
 alta,119,8,152,34,9,9,10
 arapahoe-basin,148,4,128,34,11,12,14
 aspen-highlands,107,7,137,23,1,1,1
-bear-mountain,25,0,42,0,0,0,0
 beaver-creek,184,1,151,46,2,1,1
+big-bear,60,0,86,3,0,0,0
 big-sky,449,5,702,67,4,4,7
 breckenridge,200,5,127,111,34,37,47
 brian-head,66,7,85,4,0,0,0
@@ -29,7 +29,6 @@ purgatory,113,0,138,26,2,2,2
 saalbach,319,0,475,11,0,0,0
 ski-arlberg,407,0,535,21,1,1,1
 skiwelt,392,0,546,14,2,2,2
-snow-summit,35,0,44,3,0,0,0
 snowbasin,152,0,230,13,2,2,2
 snowbird,200,5,310,25,2,2,2
 snowbowl,65,3,93,11,2,2,2

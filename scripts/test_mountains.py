@@ -284,14 +284,15 @@ class MountainTests(TestCase):
         for name in names:
             runs = [dict(Name=name+state, StatusEnglish=state, TrailIcon='BlueSquare', Grooming='Nightly')
                     for state in ['open', 'closed']]
-            rows.append(dict(Name=name, MountainAreas=[dict(Name=name, Trails=runs, Lifts=[])], SnowReport={}))
+            chair = dict(Name="Chair 3", LiftType="Quad", StatusEnglish="Open" if name=="Snow Summit" else "On Hold")
+            rows.append(dict(Name=name, MountainAreas=[dict(Name=name, Trails=runs, Lifts=[chair])], SnowReport={}))
         fetch.side_effect = [BytesIO(json.dumps(data).encode()) for data in
                              [dict(resortIds=[1, 2], bearerToken='test'), dict(Resorts=rows)]]
-        for resort, name in zip(['bear-mountain', 'snow-summit'], names):
-            data = mtnfeed.feed(*mountains.WIDGETS[resort][:2])
-            self.assertEqual(data['Name'], name)
-            result = mountains.palisades(data, resort)
-            self.assertEqual([r['groomed'] for r in result['trails']], [True, False])
+        with patch('mountains.parkcity.weather_alerts', return_value=[]):
+            result = mountains.report("big-bear")
+        self.assertEqual([r['groomed'] for r in result['trails']], [True, False, True, False])
+        self.assertEqual([r['name'] for r in result['lifts']], ['Snow Summit · Chair 3', 'Bear Mountain · Chair 3'])
+        self.assertEqual(result['alerts'][0]['lifts'], {'bearmountainchair3': 'on-hold'})
         self.assertEqual(fetch.call_count, 2)
         self.assertEqual(parse_qs(urlsplit(fetch.call_args.args[0]).query)['resortId[]'], ['1', '2'])
 

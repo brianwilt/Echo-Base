@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly ski map for 45 ski areas in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly app with 44 maps covering 45 ski areas in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
@@ -18,13 +18,12 @@ Run `npm test` with Python 3.11+ and Node 20+. Build with `python3 scripts/build
 
 ## December coverage expansion
 
-The six additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming, and neighboring mountain outline. The twelve international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
+The five additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming and boundary. The twelve international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
 
 | Map | Operations source or official site | Runs and parks mapped | Lifts mapped |
 | --- | --- | ---: | ---: |
 | [Mammoth Mountain](https://brianwilt.github.io/Echo-Base/?resort=mammoth) | [Conditions](https://www.mammothmountain.com/on-the-mountain/mountain-report) | 159 / 184 | 25 / 25 |
-| [Snow Summit](https://brianwilt.github.io/Echo-Base/?resort=snow-summit) | [Conditions](https://www.bigbearmountainresort.com/mountain-information) | 32 / 33 | 11 / 11 |
-| [Bear Mountain](https://brianwilt.github.io/Echo-Base/?resort=bear-mountain) | [Conditions](https://www.bigbearmountainresort.com/mountain-information) | 25 / 28 | 7 / 7 |
+| [Big Bear](https://brianwilt.github.io/Echo-Base/?resort=big-bear) | [Conditions](https://www.bigbearmountainresort.com/mountain-information) | 57 / 61 | 18 / 18 |
 | [Steamboat](https://brianwilt.github.io/Echo-Base/?resort=steamboat) | [Conditions](https://www.steamboat.com/the-mountain/mountain-report) | 182 / 187 | 22 / 24 |
 | [Winter Park](https://brianwilt.github.io/Echo-Base/?resort=winter-park) | [Conditions](https://www.winterparkresort.com/the-mountain/mountain-report) | 158 / 172 | 24 / 26 |
 | [Killington](https://brianwilt.github.io/Echo-Base/?resort=killington) | [Conditions](https://killington.com/lifts-and-trails-status) | 166 / 171 | 18 / 19 |
@@ -49,7 +48,7 @@ Geometry and derived data in each [resort folder](public/assets/) use [OpenStree
 
 ## Resort picker and additional mountains
 
-Choose a resort at top right. Expand **Big Bear** in California to choose Snow Summit or Bear Mountain. The [Big Bear link](https://brianwilt.github.io/Echo-Base/?resort=big-bear) opens Snow Summit. The picker combines lift counts for these two maps and shows a shared snow reading only when both agree. Each mountain keeps its own reports and offline download. Resorts are grouped by state, province or country. Filter by [Epic Pass](https://www.epicpass.com/regions.aspx), [Ikon Pass](https://www.ikonpass.com/en/destinations) or [Power Pass](https://www.thepowerpass.ski/). Logos identify the pass family. Access days, reservations and restrictions vary by pass and date. The area buttons below the map frame the whole resort or fly to individual zones. Select **All** to explore closed terrain. Open each resort online once to save its report and forecast on this device.
+Choose a resort at top right. [Big Bear](https://brianwilt.github.io/Echo-Base/?resort=big-bear) opens at Snow Summit. Use **Snow Summit**, **Both** or **Bear Mountain** to move around the same offline map. The two mountains have separate conditions and no connecting lift or trail. Shuttle areas near the bases are approximate. Check the [resort shuttle schedule](https://www.bigbearmountainresort.com/transportation/shuttles) for service dates and stops. The picker combines lift counts and shows a shared snow reading only when both agree. Resorts are grouped by state, province or country. Filter by [Epic Pass](https://www.epicpass.com/regions.aspx), [Ikon Pass](https://www.ikonpass.com/en/destinations) or [Power Pass](https://www.thepowerpass.ski/). Logos identify the pass family. Access days, reservations and restrictions vary by pass and date. The area buttons below the map frame the whole resort or fly to individual zones. Select **All** to explore closed terrain. Open each resort online once to save its report and forecast on this device.
 
 The picker compares daily lift service, snowfall and base depth. **Lifts today** counts distinct lifts reported open during each resort’s local calendar day. A lift stays in the count after closing or going on hold. The map and lift list still use the latest status. A lift that opens and closes between observations can be missed. Tap the snowfall heading to switch between an [Open-Meteo](https://open-meteo.com/) mid-mountain estimate over the last 120 completed hours and resort-reported 24-hour or seven-day totals. Snow and base depths use inches. A dash means the source did not supply that figure. The build includes a copy of the summary for offline use. Opening the picker online checks for a newer copy of `api/resorts.json`.
 

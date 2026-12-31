@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=145';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=145';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=145';
-import {largeMap, international, metresPerDegree, presets, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=145';
+import {mapFile, mapImage} from './map-cache.js?v=146';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=146';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=146';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=146';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=145';
+import {batchSize,scenery} from './scenery.js?v=146';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -44,7 +44,10 @@ void main() {
   vec4 root = pine ? roots[int(tint.a)-2] : vec4(0.,0.,0.,1.);
   project(root.xyz + position*root.w);
   paint = tint.rgb;
-  if (pine) paint *= .77 + .025*root.w;
+  if (pine) {
+    paint *= .77 + .025*root.w;
+    paint = mix(paint,vec3(.78,.87,.92),night ? .06 : .115);
+  }
   if (night) {
     paint = paint*vec3(.43,.55,.76)+vec3(.02,.035,.095);
     if (!pine && tint.a>0.) paint = mix(vec3(.91,.36,.08),vec3(1.,.86,.49),tint.a);
@@ -82,6 +85,8 @@ void main() {
   float snow = smoothstep(.235,.45,level + .5*(photo.r-photo.g));
   snow = max(snow, smoothstep(3440.,3610.,ground.z)*.94);
   vec3 trees = mix(vec3(.022,.105,.175),vec3(.32,.53,.56),level*2.85);
+  // Soften the forest first. Snow and the separate trail overlays keep their contrast.
+  trees = mix(trees,vec3(.78,.87,.92),night ? .07 : .145);
   vec3 ice = mix(vec3(.65,.8,.965),vec3(.98,.985,.99),smoothstep(.21,.71,level));
   vec3 surface = imagery ? mix(trees,ice,snow) : vec3(.89,.95,1.);
   vec3 n = normalize(vec3(-slope*1.4,1.));
@@ -644,7 +649,7 @@ function spaceLiftBases(lines, project, stroke, scale) {
   }
 }
 
-function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home, zoom, night, orientation, unnamed) {
+function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home, zoom, night, orientation, unnamed) {
   const {project,width,height} = view;
   // A resort-wide view can contain several hundred paths. Keep fine runs distinct.
   const lineScale = largeMap ? clamp(view.scale*4,.57,1) : 1;
@@ -691,7 +696,7 @@ function drawRoutes(ctx, view, routes, places, parks, boundary, drawLabels, home
   }
   const hits = drawLabels([...places,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
   if (document.querySelector('#layer-boundary').checked) {
-    strokeBoundary(ctx, night, polygon(boundary,project));
+    for (const outline of outlines) strokeBoundary(ctx, night, polygon(outline,project));
     // Foreshortening can project the far edge onto a nearer trail. Knock
     // out just the outline underneath, including under translucent closures.
     const clearance = new Path2D();
@@ -876,7 +881,11 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     targetLayer.append(button);
     route.target = button;
   }
-  const boundary = drape(data.boundary,field);
+  // Disconnected ski areas share the camera bounds, never a line between them.
+  const rings = data.boundaries ?? [data.boundary];
+  const outlines = rings.map(ring=>drape(ring,field));
+  const boundary = outlines.flat();
+  const bounds = rings.flat();
   const crowd = terrainCrowd(routes,field,createSprites);
   let sprites = false;
   function setSprites(enabled) {
@@ -898,7 +907,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     // room on the right for Sunset and the Fremont base area.
     return {yaw:102,pitch:portrait ? 18 : 16,zoom:1,x:-canvas.clientWidth*(portrait ? .06 : .015),y:0};
   };
-  function initial(side = 'mountain') {
+  function initial(side = startArea) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     const neighbor = orientation?.neighbors.find(n=>n.name===side);
     if (neighbor && width && height) {
@@ -926,7 +935,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
         [x,y] = project(field.point(preset.target));
         if (!portrait) zoom *= .84;
       } else {
-        const points = boundary.map(project);
+        const points = boundary.concat((preset.fit ?? []).map(field.point)).map(project);
         const xs = points.map(p=>p[0]), ys = points.map(p=>p[1]);
         const left = Math.min(...xs), right = Math.max(...xs);
         const top = Math.min(...ys), bottom = Math.max(...ys);
@@ -984,8 +993,8 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     render();
   }
   // Large connected ski areas can extend beyond the original GPS window.
-  const eastLimit = Math.max(patrol ? 6100 : largeMap ? 5100 : 3000, ...data.boundary.map(([x])=>Math.abs(x)+100));
-  const northLimit = Math.max(largeMap ? 5500 : 2300, ...data.boundary.map(([,y])=>Math.abs(y)+100));
+  const eastLimit = Math.max(patrol ? 6100 : largeMap ? 5100 : 3000, ...bounds.map(([x])=>Math.abs(x)+100));
+  const northLimit = Math.max(largeMap ? 5500 : 2300, ...bounds.map(([,y])=>Math.abs(y)+100));
   function setLocation(coords, recenter=false) {
     if (!coords) {
       position = null;
@@ -1027,7 +1036,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     paint(v,night);
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
-    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,boundary,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night,orientation,unnamed);
+    hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,outlines,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night,orientation,unnamed);
     if (sprites) crowd.update(v);
     projectLocation(v);
   }
@@ -1067,9 +1076,9 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       }
     }
   }
-  function reset() { village('mountain',true); }
+  function reset() { village(startArea,true); }
   // A distant valley can be more than one screen from the origin at unit zoom.
-  const panRadius = Math.max(...data.boundary.map(([x,y])=>Math.hypot(x,y)));
+  const panRadius = Math.max(...bounds.map(([x,y])=>Math.hypot(x,y)));
   function zoomTarget(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
     const v = view();

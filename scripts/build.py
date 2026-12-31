@@ -96,6 +96,8 @@ def validate_snapshot(data, kind):
                 raise ValueError(f"Invalid {field} row")
     if kind == "forecast" and not data.get("updatedAt"):
         raise ValueError("Missing forecast timestamp")
+    if kind == "forecast" and "bear" in data:
+        validate_snapshot(data["bear"], kind)
 
 
 def collect(destination, name, base):
@@ -197,6 +199,13 @@ def resort_stats(operations, weather, now, zone=None):
     if zone and datetime.fromisoformat(operations["fetchedAt"]).astimezone(zone).date() < now.astimezone(zone).date():
         count = None  # A failed refresh must not describe yesterday’s lifts as today’s.
     totals = (weather.get("reportedSnow") or {}).get("values") or {}
+    if weather.get("bear"):
+        # Never sum snowfall across sites or present one mountain's readings as both.
+        other = weather["bear"]
+        bear_totals = (other.get("reportedSnow") or {}).get("values") or {}
+        totals = {k: v for k, v in totals.items() if v == bear_totals.get(k)}
+        if weather.get("modelSnow5d") != other.get("modelSnow5d"):
+            weather = {**weather, "modelSnow5d": None}
     return dict(open=count, total=len(lifts), base=totals.get("base"),
                 reportChecked=operations.get("checkedAt", operations.get("fetchedAt")),
                 forecastChecked=weather.get("checkedAt", weather.get("fetchedAt")),

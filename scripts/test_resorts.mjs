@@ -19,9 +19,17 @@ test('Big Bear defaults to Snow Summit and both existing map links still work', 
   for (const id of ['big-bear','snow-summit','bear-mountain']) {
     globalThis.location = {search:'?resort='+id};
     const map = await import('../public/resort.js?destination='+id);
-    assert.equal(map.resort,id==='big-bear' ? 'snow-summit' : id);
-    assert.equal(map.presets.mountain.name,map.name);
+    assert.equal(map.resort,'big-bear');
+    assert.equal(map.startArea,id==='bear-mountain' ? 'bear' : 'mountain');
+    assert.deepEqual(Object.values(map.presets).map(v=>v.name),['Snow Summit','Both','Bear Mountain']);
+    assert.equal(Object.keys(map.resortCameras).length,8);
   }
+  const data = JSON.parse(await readFile(new URL('../public/assets/big-bear/routes.json',import.meta.url)));
+  const report = JSON.parse(await readFile(new URL('big-bear-saved/report.json',import.meta.url)));
+  assert.equal(data.boundaries.length,2);
+  assert.equal(Object.keys(data.lifts).length,18);
+  assert.deepEqual(Object.keys(data.lifts).sort(),report.lifts.map(l=>l.name).sort());
+  assert.notDeepEqual(data.lifts['Bear Mountain · Chair 3'],data.lifts['Snow Summit · Chair 3']);
 });
 
 test('Maps agree with their local coordinates, time zone and selector links', async () => {

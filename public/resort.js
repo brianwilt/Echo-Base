@@ -40,11 +40,12 @@ const steam = 'https://www.steamboat.com/the-mountain';
 const wp = 'https://www.winterparkresort.com/the-mountain';
 const killington = 'https://killington.com';
 const caltrans = ['Caltrans','https://quickmap.dot.ca.gov/'];
-function bigBear(id) {
-  const site = 'https://www.bigbearmountainresort.com';
-  const map = site+'/mountain-information/trail-maps';
-  return {site, map, parks:map, report:site+'/mountain-information', camera:site+'/webcams/'+id,
-    parking:site+'/transportation/parking', roads:caltrans, state:'California', metres:92000, zone:'America/Los_Angeles'};
+const bigBearSite = 'https://www.bigbearmountainresort.com';
+const bigBearMap = bigBearSite+'/mountain-information/trail-maps';
+function bigBearCameras(id,area,feeds) {
+  return Object.fromEntries(feeds.map(([key,name,video])=>[key,{
+    name:area+' · '+name,video,url:bigBearSite+'/webcams/'+id
+  }]));
 }
 function internationalMap(site, zone) {
   return {site, zone, report:site, map:site, parks:site, parking:site, camera:site, roads:null,
@@ -63,29 +64,30 @@ const additions = {
     cameras:cameras([['panoramalower','Main Lodge','Q1mIJCvtx-8'],['summit','Summit','awxz_oIlJE0'],
       ['schoolyardexpress17','Canyon Lodge','9--ZgYEZBhk'],['panoramaupper','McCoy Station','jFK8bVYad0M'],['village','The Village','MwHWDokyUhw']]),
   },
-  'snow-summit': {
-    ...bigBear('snow-summit'), name:'Snow Summit', origin:[-116.890,34.228],
-    meadow:'Bear Bottom Beginner Area', patrol:['Cruiser','Miracle Mile'],
-    presets:{mountain:view('Snow Summit',190,0,0,3.65),all:{name:'Resort',yaw:190},base:view('Base',190,80,600,7)},
-    landmarks:[lodge('Summit Base',90,860),lodge('Skyline Taphouse',-90,-765),area('Bear Bottom',380,755),
-      town('Big Bear Lake',-2180,1740)],
-    cameras:cameras([
-      ['chair1', 'Base Area', 'PuHd0uQzzwr4J7jK90OdQ4pb8RkzONcnrcF6LKUD'],
-      ['mile', 'Miracle Mile', '6voUqxnwy6czzHMjNExPov1rHCMR2cKvz8Hk5OlO'],
-      ['deck', 'Slopeside Deck', 'bvSqCwu5muNnNKavjrONMrV6kVWRvcsi2sEN2SHV'],
-      ['west', 'Westridge', 'QkEwge5ZJvR25YiLsWfbZlfb3lZvIdpYhE6d3oOs']]),
-  },
-  'bear-mountain': {
-    ...bigBear('bear-mountain'), name:'Bear Mountain', origin:[-116.860,34.222],
-    meadow:'Easy Street', patrol:['Inspiration','Easy Street'],
-    presets:{mountain:view('Bear Mountain',181,0,-240,3.6),all:{name:'Resort',yaw:185},peak:view('Peak',151,500,-790,5.9)},
-    landmarks:[lodge('Bear Mountain Base',-90,653),area('Beginner Area',50,580),area('Goldmine Mountain',-579,-1010),
-      peak('Bear Peak',845,-1308,8805),town('Moonridge',-900,1430)],
-    cameras:cameras([
-      ['chair9', 'Base Area', 'r7wclUUoi5yQNSU1UOaqLOLBsFoIHq6r9cRj216e'],
-      ['chair8', 'Bear Peak', 'CGe2VBFnva0Xtz4cUkELesjftjTPM4nEJIByGTj7'],
-      ['beginner', 'Beginner Area', 'RdgRi1B65dxntTAVheSuzfxyuMVx27oyhUC8ACuw'],
-      ['scene', 'The Scene', 'fGUbAbUZbkh6VmHADXzMCNWhCyYY8UsDFMtb4iXY']]),
+  'big-bear': {
+    name:'Big Bear', state:'California', origin:[-116.890,34.228], metres:92000, zone:'America/Los_Angeles',
+    site:bigBearSite, map:bigBearMap, parks:bigBearMap, report:bigBearSite+'/mountain-information',
+    camera:bigBearSite+'/webcams', parking:bigBearSite+'/transportation/parking', roads:caltrans,
+    meadow:'Bear Bottom Beginner Area', patrol:['Cruiser','Miracle Mile (Lower)','Inspiration','Easy Street'],
+    presets:{mountain:view('Snow Summit',190,0,0,3.65),all:{name:'Both',yaw:104,fit:[[155,1999],[643,1986],[1900,1292]]},
+      bear:view('Bear Mountain',181,2760,-906,3.6)},
+    landmarks:[lodge('Snow Summit Base',90,860),lodge('Skyline Taphouse',-90,-765),
+      lodge('Bear Mountain Base',2670,-13),area('Bear Bottom',380,755),
+      area('Beginner Area',2810,-86),area('Goldmine Mountain',2181,-1676),
+      peak('Bear Peak',3605,-1974,8805),town('Moonridge',1860,764),town('Big Bear Lake',-2180,1740),
+      area('Summit shuttle area',122,926),area('Bear shuttle area',2680,69)],
+    cameras:{
+      ...bigBearCameras('snow-summit','Snow Summit',[
+        ['snowsummitchair1', 'Base Area', 'PuHd0uQzzwr4J7jK90OdQ4pb8RkzONcnrcF6LKUD'],
+        ['mile', 'Miracle Mile', '6voUqxnwy6czzHMjNExPov1rHCMR2cKvz8Hk5OlO'],
+        ['deck', 'Slopeside Deck', 'bvSqCwu5muNnNKavjrONMrV6kVWRvcsi2sEN2SHV'],
+        ['west', 'Westridge', 'QkEwge5ZJvR25YiLsWfbZlfb3lZvIdpYhE6d3oOs']]),
+      ...bigBearCameras('bear-mountain','Bear Mountain',[
+        ['bearmountainchair9', 'Base Area', 'r7wclUUoi5yQNSU1UOaqLOLBsFoIHq6r9cRj216e'],
+        ['bearmountainchair8', 'Bear Peak', 'CGe2VBFnva0Xtz4cUkELesjftjTPM4nEJIByGTj7'],
+        ['beginner', 'Beginner Area', 'RdgRi1B65dxntTAVheSuzfxyuMVx27oyhUC8ACuw'],
+        ['scene', 'The Scene', 'fGUbAbUZbkh6VmHADXzMCNWhCyYY8UsDFMtb4iXY']]),
+    },
   },
   steamboat: {
     name:'Steamboat', state:'Colorado', origin:[-106.77,40.45], metres:84800,
@@ -609,15 +611,17 @@ const additions = {
 
 // An explicit link wins. Remember the last resort for standalone and offline launches.
 const requested = new URLSearchParams(location.search).get('resort');
-// Big Bear shares a picker entry. Keep the two mountains' downloads and reports independent.
-const chosen = requested === 'big-bear' ? 'snow-summit' : requested;
 // Start existing installations on Park City too, then honor subsequent choices.
 const preference = 'echo-resort-v2';
 let saved;
 try { saved = localStorage.getItem(preference); } catch {}
+// Old bookmarks and installed apps still open the requested side of the shared map.
+const destination = requested ?? saved;
+const chosen = ['bear-mountain','snow-summit'].includes(destination) ? 'big-bear' : destination;
+export const startArea = destination==='bear-mountain' ? 'bear' : 'mountain';
 const names = {'park-city':'Park City', snowbowl:'Snowbowl', vail:'Vail', 'deer-valley':'Deer Valley'};
 for (const [id, config] of Object.entries(additions)) names[id] = config.name;
-export const resort = Object.hasOwn(names, chosen ?? saved) ? chosen ?? saved : 'park-city';
+export const resort = Object.hasOwn(names, chosen) ? chosen : 'park-city';
 export const name = names[resort];
 const config = additions[resort];
 export const international = !!config?.international;

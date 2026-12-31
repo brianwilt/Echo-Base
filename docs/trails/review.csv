@@ -141,6 +141,9 @@ beaver-creek,Stone Creek Chutes,1,start,gap,3088,-3885,Red Buffalo,73.8,Red Buff
 beaver-creek,Stone Creek Chutes,1,finish,gap,3441,-3143,Ripsaw,196.1,Red Buffalo Express,635.9,1
 beaver-creek,Overshot,1,finish,gap,46,-737,Lamplighter,199.7,Elkhorn Lift,188.0,
 beaver-creek,Thresher Glade,1,finish,gap,397,-1281,President Ford's - Lower,28.5,Strawberry Park Express,773.5,
+big-bear,Bear Bottom Beginner Area,3,finish,gap,322,872,Bear Bottom Beginner Area,84.2,Snow Summit · Chair 4,84.2,
+big-bear,Olympic,1,start,gap,218,-441,Log Chute (Upper),51.5,Snow Summit · Chair 7,154.4,
+big-bear,The Wall,1,start,gap,144,-475,Olympic,81.4,Snow Summit · Chair 7,147.1,
 big-sky,Lower Pinnacles,1,start,gap,-339,133,Upper Pinnacles,51.6,Headwaters 2,77.4,
 big-sky,Three Moons,1,start,gap,-435,59,Upper Pinnacles,68.6,Headwaters 2,197.8,
 big-sky,Upper Pinnacles,1,start,gap,-385,106,Lower Pinnacles,53.1,Headwaters 2,130.6,
@@ -1018,9 +1021,6 @@ skiwelt,Unnamed blue,18,finish,gap,-3821,4670,Übungslift Abfahrt,74.5,Hexentepp
 skiwelt,Unnamed blue,58,finish,gap,-2340,-2963,Unnamed blue,55.1,Schneeberg,75.4,
 skiwelt,Unnamed blue,67,start,gap,4053,5722,Unnamed blue,73.7,Kirchbichl,262.3,
 skiwelt,Unnamed blue,79,finish,gap,-1813,-2523,Unnamed blue,550.6,Schneeberg,615.3,
-snow-summit,Bear Bottom Beginner Area,3,finish,gap,322,872,Bear Bottom Beginner Area,84.2,Chair 4,84.2,
-snow-summit,Olympic,1,start,gap,218,-441,Log Chute (Upper),51.5,Chair 7,154.4,
-snow-summit,The Wall,1,start,gap,144,-475,Olympic,81.4,Chair 7,147.1,
 snowbasin,Janis',1,finish,gap,213,413,Hollywood,116.3,Porcupine,464.0,
 snowbasin,Lower Pyramid,1,start,gap,-640,592,No Name,27.6,John Paul Lodge,762.1,1
 snowbasin,Lower Pyramid,1,finish,gap,374,1193,FTS,359.3,John Paul Express,614.4,1
