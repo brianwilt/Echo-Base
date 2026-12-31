@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {carrier} from '../public/lift-capacity.js';
-import {projection,clusters} from '../public/globe.js';
+import {projection,markers,moveView} from '../public/globe.js';
 
 test('Lift badges use riders per carrier, with no guesses from names or throughput',()=>{
   assert.equal(carrier('vail',{name:'Game Creek Express #7'}).count,6);
@@ -21,15 +21,21 @@ test('Globe shows only the front hemisphere and separates neighboring resorts on
   const view=projection([-111.52,40.63,1],440,400);
   assert.deepEqual(view.point([-111.52,40.63]).slice(0,2).map(Math.round),[220,200]);
   assert.ok(view.point([68.48,-40.63])[2]<0);
-  const pins = map=>['park-city','deer-valley'].map(id=>{
-    const [x,y]=map.point(resortOrigins[id]);
-    return {x,y,id};
-  });
-  assert.equal(clusters(pins(view))[0].items.length,2);
-  assert.equal(clusters(pins(projection([-111.52,40.63,500],440,400))).length,2);
-  const rows=Object.values(resortOrigins).map(coords=>{
-    const [x,y,z]=view.point(coords);
-    return {x,y,z};
-  }).filter(p=>p.z>0);
-  assert.equal(clusters(rows).flatMap(g=>g.items).length,rows.length);
+  const rows=Object.values(resortOrigins).map(coords=>({coords}));
+  const world=markers(rows,true);
+  assert.equal(world.flatMap(g=>g.items).length,rows.length);
+  assert.equal(new Set(world.map(g=>g.region)).size,world.length);
+  const local=markers(rows,false);
+  assert.deepEqual(local.map(pin=>pin.coords),Object.values(resortOrigins));
+  assert.ok(local.every(pin=>pin.items.length===1));
+});
+
+test('An off-center resort follows a moving pinch midpoint when zooming in or out',()=>{
+  const vail=[-106.351,39.603], view=[-107.65,39,19];
+  const [x,y]=projection(view,420,396).point(vail);
+  for (const scale of [1.8,.65]) {
+    const moved=moveView(view,420,396,-8,15,scale,[x,y]);
+    const [u,v]=projection(moved,420,396).point(vail);
+    assert.ok(Math.hypot(u-x+8,v-y-15)<.01);
+  }
 });

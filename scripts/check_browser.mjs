@@ -55,7 +55,25 @@ try {
   const matches=page.locator('#resort-choice [data-pass]:visible');
   // The globe and capacity labels work without a fresh report or extra resort downloads.
   await page.click('#globe-toggle');
-  await page.waitForSelector('.globe-group');
+  await page.waitForSelector('.globe-group:visible');
+  await search.fill('Colorado');
+  await page.waitForSelector('.globe-point span:visible');
+  assert.equal(await page.locator('.globe-group').count(),0);
+  assert.equal(await page.locator('.globe-point:visible').count(),await matches.count());
+  // During a gesture the same markers should move with their fixed label offsets.
+  const stable=await page.evaluate(async()=>{
+    const stage=document.querySelector('.globe-stage');
+    const labels=[...stage.querySelectorAll('.globe-point span:not([hidden])')];
+    const offsets=labels.map(tag=>tag.style.cssText);
+    const rows=document.querySelector('#resort-choice');
+    rows.scrollTop=70;
+    const before=rows.scrollTop;
+    stage.dispatchEvent(new WheelEvent('wheel',{clientX:215,clientY:370,deltaY:-430}));
+    await new Promise(requestAnimationFrame);
+    return before>0 && rows.scrollTop===before && labels.length>0 &&
+      labels.every((tag,i)=>tag.isConnected && !tag.hidden && tag.style.cssText===offsets[i]);
+  });
+  assert.ok(stable);
   await search.fill('Megève');
   const unsaved=page.locator('.globe-point');
   await unsaved.waitFor();

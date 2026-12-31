@@ -1,4 +1,4 @@
-import {land, coast, borders} from './world.js?v=160';
+import {land, coast, borders} from './world.js?v=161';
 
 const radians = Math.PI/180;
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
@@ -23,24 +23,47 @@ export function projection([lon,lat,zoom],w,h) {
   return {radius,project,point:coords=>project(vector(coords))};
 }
 
-// Keep all destinations reachable, including pairs that share a valley.
-export function clusters(points) {
-  const groups = points.map(p=>({x:p.x,y:p.y,items:[p]}));
-  for (let i=0;i<groups.length;i++) {
-    const a = groups[i];
-    for (let j=i+1;j<groups.length;j++) {
-      const b = groups[j];
-      if (Math.hypot(a.x-b.x,a.y-b.y)>=41) continue;
-      const share = b.items.length/(a.items.length+b.items.length);
-      a.x += (b.x-a.x)*share;
-      a.y += (b.y-a.y)*share;
-      a.items.push(...b.items);
-      groups.splice(j,1);
-      i=-1;
-      break;
+// Only the world overview uses counts. Fixed regions keep groups independent
+// of the viewport edges and the order of the resort list.
+function regionName([lon,lat]) {
+  if (lat<0) return lon>0 ? 'Australia' : 'Chile';
+  if (lon>90) return 'Japan';
+  if (lon>-30) return 'Europe';
+  return lon<-90 ? 'West' : 'East';
+}
+
+export function markers(rows, overview) {
+  if (!overview) return rows.map(row=>({items:[row],coords:row.coords}));
+  const regions=new Map();
+  for (const row of rows) {
+    const key=regionName(row.coords);
+    if (!regions.has(key)) regions.set(key,[]);
+    regions.get(key).push(row);
+  }
+  return Array.from(regions,([region,items])=>({
+    region,items,coords:[mean(items,0),mean(items,1)]
+  }));
+}
+
+// Hold the geography under the pinch midpoint (or wheel cursor) in place.
+// Away from the rim the orthographic projection can be inverted directly.
+export function moveView(view,w,h,dx,dy,factor,anchor) {
+  const [lon,lat,z]=view, next=clamp(z*factor,1,2400);
+  const r=.458*Math.min(w,h)*z;
+  if (anchor && next!==z) {
+    const x=(anchor[0]-w/2)/r, y=(h/2-anchor[1])/r;
+    const u=(x+dx/r)*z/next, v=(y-dy/r)*z/next;
+    if (x*x+y*y<.97 && u*u+v*v<.97) {
+      const depth=Math.sqrt(1-x*x-y*y), after=Math.sqrt(1-u*u-v*v);
+      const a=lat*radians;
+      const sinLat=y*Math.cos(a)+depth*Math.sin(a);
+      const b=Math.asin(clamp(sinLat/Math.hypot(v,after),-1,1))-Math.atan2(v,after);
+      const beforeLon=Math.atan2(x,depth*Math.cos(a)-y*Math.sin(a));
+      const afterLon=Math.atan2(u,after*Math.cos(b)-v*Math.sin(b));
+      return [lon+(beforeLon-afterLon)/radians,clamp(b/radians,-85,85),next];
     }
   }
-  return groups;
+  return [lon-dx/(r*radians*Math.max(.22,Math.cos(lat*radians))),clamp(lat+dy/(r*radians),-85,85),next];
 }
 
 const mean = (rows,axis) => rows.reduce((sum,p)=>sum+p.coords[axis],0)/rows.length;
@@ -62,7 +85,8 @@ export function createGlobe(root,rows,origins,showRows) {
     grid.push(Array.from({length:91},(_,j)=>vector([i,j*2-90])));
     if (Math.abs(i)<90) grid.push(Array.from({length:181},(_,j)=>vector([j*2-180,i])));
   }
-  let view=world, points=[], frame=0, flight=0, radius=1;
+  let view=world, points=[], frame=0, flight=0, settle=0;
+  let overview=true, pins=[];
   const pointers = new Map();
   const visible = () => root.closest('dialog').open && !root.hidden;
   let lastVisible;
@@ -80,7 +104,8 @@ export function createGlobe(root,rows,origins,showRows) {
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
     const map=projection(view,w,h);
-    radius=map.radius;
+    const radius=map.radius;
+
     ctx.save();
     ctx.beginPath(); ctx.arc(w/2,h/2,radius,0,2*Math.PI);
     ctx.strokeStyle='#88d9ff'; ctx.lineWidth=1.5;
@@ -127,60 +152,122 @@ export function createGlobe(root,rows,origins,showRows) {
     light.addColorStop(0,'#99e2ff4a');light.addColorStop(.66,'#04274a12');
     light.addColorStop(.95,'#02173387');light.addColorStop(1,'#92dfff80');
     ctx.fillStyle=light;ctx.fillRect(0,0,w,h);ctx.restore();
-    const onscreen=[];
-    for (const row of points) {
-      const [x,y,z]=map.point(row.coords);
-      if (z>0 && x>5 && y>5 && x<w-5 && y<h-5) onscreen.push({...row,x,y});
-    }
-    const subset=view[2]>1.3 ? onscreen : points;
-    const key=subset.map(row=>row.button.value).join('/');
-    if (lastVisible!==key) {
-      lastVisible=key;
-      showRows(new Set(subset.map(row=>row.button)));
-    }
-    const groups=clusters(onscreen);
-    const reserved=groups.map(g=>[g.x,g.y,20,20]);
-    ctx.font='bold 12px system-ui';
-    const buttons=[];
-    for (const {items,x,y} of groups) {
-      const one=items.length===1, row=items[0];
+    drawMarkers(map,w,h);
+  }
+
+  function buildMarkers() {
+    pins=markers(points,overview);
+    for (const pin of pins) {
+      const {items,region}=pin, one=items.length===1, row=items[0];
       const button=document.createElement('button');
-      button.className=one?'globe-point':'globe-group';
+      pin.button=button;
+      button.hidden=true;
+      pin.favorite=items.some(i=>i.button.nextElementSibling.getAttribute('aria-pressed')==='true');
+      pin.priority=pin.favorite ? 2 : row.button.hasAttribute('aria-current') ? 1 : 0;
+      pin.label=one ? row.name : region;
       button.type='button';
-      button.style.left=x+'px';button.style.top=y+'px';
-      const favorite=items.some(i=>i.button.nextElementSibling.getAttribute('aria-pressed')==='true');
-      button.classList.toggle('starred',favorite);
+      button.className=one?'globe-point':'globe-group';
+      button.classList.toggle('starred',pin.favorite);
       button.disabled=one && row.button.disabled;
-      button.textContent=one ? (favorite?'★':'') : items.length;
-      button.setAttribute('aria-label',one?'Open '+row.name:'Zoom to '+items.length+' resorts, '+items.slice(0,3).map(i=>i.name).join(', '));
-      button.onclick=()=>{
-        if (one) row.button.click();
-        else go(fit(items));
-      };
-      const sameRegion=items.every(i=>i.button.dataset.region===row.button.dataset.region);
-      const label=one ? row.name : view[2]<1.3 ? regionName(items) : sameRegion ? row.button.dataset.region : '';
-      if (label) {
-        const dx=ctx.measureText(label).width/2+7;
-        const tx=clamp(x,dx+4,w-dx-4);
-        for (const yOffset of [-31,31]) {
-          const ty=y+yOffset;
-          if (ty<13 || ty>h-13 || reserved.some(([a,b,u,v],i)=>i!==buttons.length && Math.abs(a-tx)<dx+u && Math.abs(b-ty)<11+v)) continue;
-          reserved.push([tx,ty,dx,11]);
-          const tag=document.createElement('span');
-          tag.textContent=label;tag.style.left=(tx-x)+'px';tag.style.top=yOffset+'px';
-          button.append(tag); break;
+      button.textContent=one ? (pin.favorite?'★':'') : items.length;
+      button.setAttribute('aria-label',one?'Open '+row.name:'Zoom to '+items.length+' resorts in '+region);
+      pin.tag=document.createElement('span');
+      pin.tag.hidden=true;
+      pin.tag.textContent=pin.label;
+      button.append(pin.tag);
+      button.onclick=e=>{
+        if (!one) return go(fit(items));
+        // A name or keyboard activation always opens that resort. Zoom into
+        // overlapping touch targets instead of picking an arbitrary neighbor.
+        if (e.detail && e.target!==pin.tag && view[2]<2400) {
+          const near=pins.filter(p=>!p.button.hidden && Math.hypot(p.x-pin.x,p.y-pin.y)<23);
+          if (near.length>1) {
+            const target=fit(near);
+            target[2]=clamp(target[2],view[2],Math.min(2400,view[2]*12));
+            return go(target);
+          }
         }
-      }
-      buttons.push(button);
+        row.button.click();
+      };
     }
-    layer.replaceChildren(...buttons);
+    pins.sort((a,b)=>b.priority-a.priority);
+    layer.replaceChildren(...pins.map(pin=>pin.button).reverse());
   }
-  function regionName(items) {
-    const lon=mean(items,0);
-    return lon>120 ? (mean(items,1)<0?'Australia':'Japan') : lon>-20?'Europe':lon<-90?'West':'East';
+
+  function drawMarkers(map,w,h) {
+    const moving=flight || settle || pointers.size;
+    // Switch to dots early when approaching a region. On the way out keep
+    // them anchored until the gesture ends, with a small dead band.
+    if (overview ? view[2]>1.55 : !moving && view[2]<1.35) {
+      overview=!overview;
+      buildMarkers();
+    }
+    const visiblePins=[];
+    for (const p of pins) {
+      const [x,y,z]=map.point(p.coords);
+      p.x=x; p.y=y;
+      const hidden=z<=0 || x<0 || x>w || y<0 || y>h;
+      p.button.hidden=hidden;
+      if (hidden) continue;
+      p.button.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+      visiblePins.push(p);
+    }
+    if (!moving) {
+      const subset=overview ? points : visiblePins.map(p=>p.items[0]);
+      const key=subset.map(row=>row.button.value).join('/');
+      if (lastVisible!==key) {
+        lastVisible=key;
+        showRows(new Set(subset.map(row=>row.button)));
+      }
+      placeLabels(visiblePins,w,h);
+    }
+    // A short leader identifies which dot owns an offset name in dense valleys.
+    if (!overview) {
+      ctx.strokeStyle='#153d54';
+      ctx.lineWidth=1.4;
+      ctx.beginPath();
+      for (const p of visiblePins) {
+        if (p.tag.hidden) continue;
+        const [dx,dy]=p.offset;
+        ctx.moveTo(p.x,p.y);
+        ctx.lineTo(p.x+Math.sign(dx)*Math.min(Math.abs(dx),21),p.y+dy);
+      }
+      ctx.stroke();
+    }
   }
-  function go(target,animate=true) {
-    cancelAnimationFrame(flight);
+
+  function placeLabels(visiblePins,w,h) {
+    ctx.font='bold 12px system-ui';
+    const reserved=[[w-27,h-47,23,43]];
+    for (const p of visiblePins) {
+      const r=p.items.length>1 ? 19 : p.favorite ? 11 : 7;
+      reserved.push([p.x,p.y,r,r]);
+    }
+    // Keep an existing label ahead of a newly visible peer at the same priority.
+    visiblePins.sort((a,b)=>b.priority-a.priority || a.tag.hidden-b.tag.hidden);
+    for (const p of visiblePins) {
+      const half=ctx.measureText(p.label).width/2+7;
+      const side=half+(p.favorite ? 16 : 12);
+      const offsets=overview ? [[0,-32],[0,32]] :
+        [[side,0],[-side,0],[0,-25],[0,25],[side,-22],[-side,22],[side,22],[-side,-22]];
+      if (!overview && view[2]>10) offsets.push([0,39],[0,-39],[side,40],[-side,-40]);
+      if (p.offset && !p.tag.hidden) offsets.unshift(p.offset);
+      const slot=offsets.find(([dx,dy])=>{
+        const x=p.x+dx,y=p.y+dy;
+        return x>half+2 && x<w-half-2 && y>13 && y<h-13 &&
+          !reserved.some(([a,b,u,v])=>Math.abs(a-x)<half+u+3 && Math.abs(b-y)<13+v);
+      });
+      p.tag.hidden=!slot;
+      if (!slot) continue;
+      p.offset=slot;
+      const [dx,dy]=slot;
+      reserved.push([p.x+dx,p.y+dy,half,11]);
+      p.tag.style.left=dx+'px';
+      p.tag.style.top=dy+'px';
+    }
+  }
+  function go(target,animate=true,regionalJump=false) {
+    cancelAnimationFrame(flight); flight=0;
     if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       view=target;redraw();return;
     }
@@ -189,24 +276,24 @@ export function createGlobe(root,rows,origins,showRows) {
     const dx=delta-360*Math.round(delta/360);
     function step(time) {
       const t=clamp((time-start)/600,0,1), u=t*t*(3-2*t);
-      const far=Math.hypot(dx,from[1]-target[1])*from[2]>80;
+      const far=regionalJump && Math.hypot(dx,from[1]-target[1])*from[2]>80;
       const zoom=far ? (t<.5 ? from[2]**(1-2*u) : target[2]**(2*u-1)) : from[2]*(target[2]/from[2])**u;
       view=[from[0]+dx*u,from[1]+(target[1]-from[1])*u,zoom];
       redraw();
-      if (t<1 && visible()) flight=requestAnimationFrame(step);
+      flight=t<1 && visible() ? requestAnimationFrame(step) : 0;
     }
     flight=requestAnimationFrame(step);
   }
   for (const [name,target] of regions) {
     const button=document.createElement('button');
     button.type='button';button.textContent=name;
-    button.onclick=()=>go(target);
+    button.onclick=()=>go(target,true,true);
     regionsBar.append(button);
   }
-  function adjust(dx,dy,factor) {
-    const [lon,lat,z]=view;
-    const scale=radius*radians;
-    go([lon-dx/(scale*Math.max(.22,Math.cos(lat*radians))),clamp(lat+dy/scale,-85,85),clamp(z*factor,1,2400)],false);
+  function adjust(dx,dy,factor,x,y) {
+    const box=stage.getBoundingClientRect();
+    const anchor=x==null ? null : [x-box.left,y-box.top];
+    go(moveView(view,box.width,box.height,dx,dy,factor,anchor),false);
   }
   function position() {
     const [a,b=a]=pointers.values();
@@ -215,7 +302,7 @@ export function createGlobe(root,rows,origins,showRows) {
   let start,drag;
   stage.addEventListener('pointerdown',e=>{
     if (e.button!==0) return;
-    cancelAnimationFrame(flight);
+    cancelAnimationFrame(flight); flight=0;
     pointers.set(e.pointerId,e);
     if (pointers.size===1) {start=position();drag=false;}
     else drag=true;
@@ -228,18 +315,21 @@ export function createGlobe(root,rows,origins,showRows) {
     if (!drag && Math.hypot(a-start[0],b-start[1])<5) return;
     drag=true;
     for (const id of pointers.keys()) if (!stage.hasPointerCapture(id)) stage.setPointerCapture(id);
-    adjust(a-x,b-y,n/d);
+    adjust(a-x,b-y,n/d,x,y);
   });
   for (const event of ['pointerup','pointercancel','lostpointercapture','pointerleave']) {
     stage.addEventListener(event,e=>{
       if (event==='pointerleave' && stage.hasPointerCapture(e.pointerId)) return;
       if (event==='lostpointercapture' && e.target!==stage) return;
-      pointers.delete(e.pointerId);
+      if (pointers.delete(e.pointerId) && !pointers.size) redraw();
     });
   }
   stage.addEventListener('click',e=>{if(drag && e.detail) e.stopPropagation();},true);
   stage.addEventListener('wheel',e=>{
-    e.preventDefault();adjust(0,0,Math.exp(-e.deltaY*.003));
+    e.preventDefault();
+    clearTimeout(settle);
+    settle=setTimeout(()=>{settle=0;redraw();},140);
+    adjust(0,0,Math.exp(-e.deltaY*.003),e.clientX,e.clientY);
   },{passive:false});
   stage.addEventListener('keydown',e=>{
     const step={ArrowLeft:[30,0,1],ArrowRight:[-30,0,1],ArrowUp:[0,30,1],ArrowDown:[0,-30,1],'+':[0,0,2],'-':[0,0,.5]}[e.key];
@@ -247,12 +337,20 @@ export function createGlobe(root,rows,origins,showRows) {
   });
   for (const button of root.querySelectorAll('[data-zoom]')) button.onclick=()=>adjust(0,0,+button.dataset.zoom);
   new ResizeObserver(redraw).observe(stage);
-  root.closest('dialog').addEventListener('close',()=>{pointers.clear();cancelAnimationFrame(flight);});
+  root.closest('dialog').addEventListener('close',()=>{
+    pointers.clear();cancelAnimationFrame(flight);clearTimeout(settle);
+    flight=settle=0;
+  });
   return function refresh(reset,search) {
     lastVisible=null;
     points=dots.filter(p=>p.button.parentElement.matchesFilter);
-    if (reset) go(search && points.length ? fit(points) : world,false);
-    else redraw();
+    if (reset) {
+      clearTimeout(settle);settle=0;
+      go(search && points.length ? fit(points) : world,false);
+      overview=view[2]<1.5;
+    }
+    buildMarkers();
+    redraw();
     regionsBar.querySelectorAll('button').forEach((b,i)=>{
       if (!i) return;
       const [lon,lat]=regions[i][1];
