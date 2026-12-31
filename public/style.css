@@ -400,3 +400,31 @@ img.lift-camera{object-fit:contain}
 .private-label{font-size:13px;font-weight:700;padding:10px 12px;color:#384d5d}
 .map-only .mobile-nav{grid-template-columns:repeat(3,1fr)}
 .map-only .tabs{grid-template-columns:repeat(2,1fr)}
+
+.grade.lift.capacity{background:none;width:28px;height:22px;display:flex;align-items:center;justify-content:center}
+.grade.lift.capacity canvas{width:28px;height:22px}
+.lift-row .grade.lift.capacity{margin-left:-3px}
+
+.resort-tools{display:flex;align-items:stretch;margin:3px 17px 10px;gap:7px}
+.resort-tools #resort-search{flex:1;width:0;margin:0}
+#globe-toggle{display:flex;align-items:center;justify-content:center;gap:5px;border:none;border-radius:20px;padding:0 12px;color:#173f57;background:#e5f1fa;font-size:14px;font-weight:650}
+#globe-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7}
+#globe-toggle[aria-expanded=true] svg:first-child,#globe-toggle[aria-expanded=false] svg:nth-child(2){display:none}
+#globe-toggle[aria-expanded=true]{background:#173f57;color:white}
+#resort-globe{margin:8px 10px 2px;position:relative;overflow:hidden;border-radius:18px;flex:none;color:white;background:radial-gradient(ellipse at 46% 38%,#163d5b,#071b30 72%)}
+.globe-stage{position:relative;touch-action:none;cursor:grab;height:min(44dvh,396px);user-select:none;-webkit-user-select:none;background-image:radial-gradient(#b8e4ff77 .7px,transparent 1px),radial-gradient(#cce7ff44 .6px,transparent 1px);background-size:71px 67px,43px 53px}
+.globe-stage:active{cursor:grabbing}
+.globe-stage canvas,.globe-pins{position:absolute;inset:0;width:100%;height:100%}
+.globe-pins button{position:absolute;transform:translate(-50%,-50%);border:2px solid white;color:#112d45;box-shadow:0 2px 6px #04132799;border-radius:50%;background:#ffac4a;width:34px;height:34px;padding:0;font:bold 15px system-ui;touch-action:none}
+.globe-pins button::before{content:"";position:absolute;inset:-6px;border-radius:50%}
+.globe-pins .globe-point{width:18px;height:18px}
+.globe-pins .globe-point::before{inset:-12px}
+.globe-pins .globe-point.starred{background:#ffdb66;width:25px;height:25px}
+.globe-pins .globe-group.starred{border-color:#ffe08a}
+.globe-pins button:disabled{background:#adbecb}
+.globe-pins span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;border-radius:7px;background:#092540ed;color:#fff;font:700 12px/22px system-ui;padding:0 6px;margin:0 0 0 calc(50%);margin-top:50%}
+.globe-zoom{position:absolute;right:8px;bottom:50px;display:grid;border-radius:12px;overflow:hidden}
+.globe-zoom button{width:38px;height:38px;background:#0c2845e6;color:white;font-size:22px;border:0}
+.globe-regions{display:flex;overflow-x:auto;scrollbar-width:none;gap:5px;padding:4px 9px 9px;background:#071b30}
+.globe-regions button{font-size:12px;font-weight:600;color:white;padding:8px;border:0;border-radius:18px;white-space:nowrap;background:#21425e}
+@media(max-height:600px){.globe-stage{height:35dvh}#resort-dialog:has(#resort-globe:not([hidden])){overflow-y:auto}#resort-dialog:has(#resort-globe:not([hidden])) #resort-choice{flex:none}}

@@ -1,4 +1,4 @@
-import {hotels} from './hotels.js?v=159';
+import {hotels} from './hotels.js?v=160';
 
 // Local coordinates are metres east and north of each map origin.
 function place(name, kind, east, north, feet) {
@@ -60,6 +60,137 @@ const bigWhite = 'https://www.bigwhite.com';
 const whiteCam = bigWhite+'/sites/default/files/';
 const blueMountain = 'https://www.bluemountain.ca';
 const additions = {
+  'megeve': {
+    ...internationalMap('https://forfait.megeve.com/','Europe/Paris'),
+    name:'Megève · Évasion Mont-Blanc', state:'France', origin:[6.62755,45.83539], metres:77559,
+    presets:{mountain:view('Mont d’Arbois',76,1750,2343,1.46),all:{name:'Resort',fit:true,yaw:90},
+      lebettex:view('Le Bettex',210,3739,3080,1.46),jaillet:view('Jaillet',291,-1585,3586,1.46)},
+    landmarks:[area('Mont d’Arbois',365,2007),area('Le Bettex',4490,4387),
+      area('Jaillet',-742,3256)],
+  },
+  'grand-massif': {
+    ...internationalMap('https://www.grand-massif.com/','Europe/Paris'),
+    name:'Grand Massif', state:'France', origin:[6.70783,46.02984], metres:77288,
+    presets:{mountain:view('Flaine',137,313,-4146,1.46),all:{name:'Resort',fit:true,yaw:180},
+      samoens:view('Samoëns',212,159,3782,1.46),morillon:view('Morillon',187,-2957,2299,1.46)},
+    landmarks:[area('Flaine',-877,-2850),area('Samoëns',1036,5185),
+      area('Morillon',-2767,3945)],
+  },
+  'alpe-dhuez': {
+    ...internationalMap('https://www.alpedhuez.com/','Europe/Paris'),
+    name:'Alpe d’Huez', state:'France', origin:[6.08266,45.10855], metres:78566,
+    presets:{mountain:view('Alpe d’Huez',52,-298,-665,1.46),all:{name:'Resort',fit:true,yaw:0},
+      vaujany:view('Vaujany',150,410,4217,1.46),oz:view('Oz',157,-536,1290,1.46)},
+    landmarks:[area('Alpe d’Huez',-989,-1197),area('Vaujany',-284,5422),
+      area('Oz',-893,2115)],
+  },
+  'deux-alpes': {
+    ...internationalMap('https://www.les2alpes.com','Europe/Paris'),
+    name:'Les 2 Alpes', state:'France', origin:[6.17131,45.00939], metres:78702,
+    presets:{mountain:view('Jandri',111,-1372,-763,1.46),all:{name:'Resort',fit:true,yaw:90},
+      venosc:view('Venosc',9,-4184,-1416,1.46),valleeblanche:view('Vallée Blanche',281,-4739,-207,1.46)},
+    landmarks:[area('Jandri',-3528,51),area('Venosc',-4348,-2419),
+      area('Vallée Blanche',-4086,-339)],
+  },
+  'les-sybelles': {
+    ...internationalMap('https://www.sybelles.ski/','Europe/Paris'),
+    name:'Les Sybelles', state:'France', origin:[6.23886,45.24636], metres:78376,
+    presets:{mountain:view('Le Corbier',257,1065,-925,1.46),all:{name:'Resort',fit:true,yaw:180},
+      saintsorlin:view('Saint-Sorlin',235,-1737,-3895,1.46),latoussuire:view('La Toussuire',263,-2020,-3075,1.46)},
+    landmarks:[area('Le Corbier',2235,-644),area('Saint-Sorlin',-730,-3194),
+      area('La Toussuire',-923,-2942)],
+  },
+  'via-lattea': {
+    ...internationalMap('https://www.vialattea.it','Europe/Rome'),
+    name:'Via Lattea', state:'Italy', origin:[6.81484,44.95995], metres:78770,
+    presets:{mountain:view('Sestriere',325,4142,89,1.46),all:{name:'Resort',fit:true,yaw:90},
+      sauze:view('Sauze',129,3985,7008,1.46),montgenevre:view('Montgenèvre',149,-7110,-4378,1.46),
+      pragelato:view('Pragelato',205,7492,1763,1.46)},
+    landmarks:[area('Sestriere',4679,-678),area('Sauze',3604,7321),
+      area('Montgenèvre',-7639,-3488),area('Pragelato',8144,3134)],
+  },
+  'schladming': {
+    ...internationalMap('https://www.schladming-dachstein.at/de/aktivitaeten/skifahren/4berge-skischaukel','Europe/Vienna'),
+    name:'Schladming', state:'Austria', origin:[13.68787,47.38353], metres:75373,
+    presets:{mountain:view('Planai',137,1060,323,1.46),all:{name:'Resort',fit:true,yaw:90},
+      hauserkaibling:view('Hauser Kaibling',190,6650,1657,1.46),hochwurzen:view('Hochwurzen',212,-3215,-1873,1.46),
+      reiteralm:view('Reiteralm',219,-6398,-1978,1.46)},
+    landmarks:[area('Planai',403,1039),area('Hauser Kaibling',6911,3108),
+      area('Hochwurzen',-2553,-824),area('Reiteralm',-5602,-982)],
+  },
+  'serfaus': {
+    ...internationalMap('https://www.serfaus-fiss-ladis.at/de/winter','Europe/Vienna'),
+    name:'Serfaus–Fiss–Ladis', state:'Austria', origin:[10.55791,47.04959], metres:75850,
+    presets:{mountain:view('Serfaus',267,1394,-1031,1.46),all:{name:'Resort',fit:true,yaw:90},
+      fiss:view('Fiss',281,3261,983,1.46),ladis:view('Ladis',237,5191,1402,1.46)},
+    landmarks:[area('Serfaus',2907,-958),area('Fiss',4227,793),
+      area('Ladis',6615,2312)],
+  },
+  'arosa': {
+    ...internationalMap('https://arosalenzerheide.swiss/en','Europe/Zurich'),
+    name:'Arosa Lenzerheide', state:'Switzerland', origin:[9.5927,46.75758], metres:76264,
+    presets:{mountain:view('Arosa',258,3335,1305,1.46),all:{name:'Resort',fit:true,yaw:90},
+      churwalden:view('Churwalden',209,-4352,1345,1.46),rothorn:view('Rothorn',90,-383,-1658,1.46)},
+    landmarks:[area('Arosa',5107,1682),area('Churwalden',-3892,2190),
+      area('Rothorn',-1486,-1656)],
+  },
+  'laax': {
+    ...internationalMap('https://www.laax.com/','Europe/Zurich'),
+    name:'Flims Laax Falera', state:'Switzerland', origin:[9.22137,46.83573], metres:76153,
+    presets:{mountain:view('Laax',295,1020,-727,1.46),all:{name:'Resort',fit:true,yaw:90},
+      flims:view('Flims',290,2357,547,1.46),vorab:view('Vorab',349,-2849,3206,1.46)},
+    landmarks:[area('Laax',3190,-1728),area('Flims',4561,-239),
+      area('Vorab',-2566,1735)],
+  },
+  'andermatt': {
+    ...internationalMap('https://andermatt-sedrun-disentis.ch','Europe/Zurich'),
+    name:'Andermatt–Sedrun', state:'Switzerland', origin:[8.66797,46.63521], metres:76437,
+    presets:{mountain:view('Gütsch',36,-4003,1729,1.46),all:{name:'Resort',fit:true,yaw:90},
+      gemsstock:view('Gemsstock',162,-5521,-1241,1.46),milez:view('Milez',262,4610,3613,1.46)},
+    landmarks:[area('Gütsch',-4652,830),area('Gemsstock',-5820,-309),
+      area('Milez',5787,3771)],
+  },
+  'baqueira': {
+    ...internationalMap('https://www.baqueira.es/','Europe/Madrid'),
+    name:'Baqueira Beret', state:'Spain', origin:[0.96909,42.69362], metres:81819,
+    presets:{mountain:view('Baqueira',115,-569,202,1.46),all:{name:'Resort',fit:true,yaw:180},
+      beret:view('Beret',118,582,2861,1.46),dossau:view('Dossau',63,1398,4523,1.46)},
+    landmarks:[area('Baqueira',-1777,770),area('Beret',-424,3396),
+      area('Dossau',213,3914)],
+  },
+  'perisher': {
+    ...internationalMap('https://www.perisher.com.au/','Australia/Sydney'),
+    name:'Perisher', state:'Australia', origin:[148.39991,-36.39505], metres:89606,
+    presets:{mountain:view('Perisher Valley',293,-39,-843,2.58),all:{name:'Resort',fit:true,yaw:90},
+      bluecow:view('Blue Cow',68,-1454,1499,2.58),ridge:view('Ridge',281,58,1906,2.58)},
+    landmarks:[area('Perisher Valley',834,-1207),area('Blue Cow',-1840,1347),
+      area('Ridge',667,1785)],
+  },
+  'thredbo': {
+    ...internationalMap('https://www.thredbo.com.au/','Australia/Sydney'),
+    name:'Thredbo', state:'Australia', origin:[148.29356,-36.49367], metres:89493,
+    presets:{mountain:view('Kosciuszko',308,50,-460,3.5),all:{name:'Resort',fit:true,yaw:90},
+      merritts:view('Merritts',13,1117,-314,3.5),cruiser:view('Cruiser',338,1051,837,3.5)},
+    landmarks:[area('Kosciuszko',889,-1110),area('Merritts',939,-1101),
+      area('Cruiser',1269,303)],
+  },
+  'zillertal': {
+    ...internationalMap('https://www.zillertalarena.com/','Europe/Vienna'),
+    name:'Zillertal Arena', state:'Austria', origin:[12.02741,47.24515], metres:75571,
+    presets:{mountain:view('Zell',84,-8609,-772,1.46),all:{name:'Resort',fit:true,yaw:90},
+      gerlos:view('Gerlos',328,1011,-720,1.46),konigsleiten:view('Königsleiten',342,6312,545,1.46)},
+    landmarks:[area('Zell',-9671,-884),area('Gerlos',1634,-1725),
+      area('Königsleiten',6617,-383)],
+  },
+  'mayrhofen': {
+    ...internationalMap('https://www.zillertal.at/en/winter/holidays/ski-areas/ski-und-gletscherwelt-3000.html','Europe/Vienna'),
+    name:'Mayrhofen', state:'Austria', origin:[11.7883,47.16995], metres:75678,
+    presets:{mountain:view('Penken',299,4053,77,1.46),all:{name:'Resort',fit:true,yaw:90},
+      ahorn:view('Ahorn',163,5895,-2651,1.46),finkenberg:view('Finkenberg',314,1900,-1295,1.46),
+      eggalm:view('Eggalm',297,-5250,-1056,1.46)},
+    landmarks:[area('Penken',5474,-725),area('Ahorn',5405,-1066),
+      area('Finkenberg',2563,-1938),area('Eggalm',-4523,-1426)],
+  },
   'crested-butte': {
     name:'Crested Butte', state:'Colorado', origin:[-106.94365,38.89696], metres:86638,
     site:'https://www.skicb.com', zone:'America/Denver', roads:cotrip,
@@ -483,7 +614,7 @@ const additions = {
   'courchevel': {
     ...internationalMap('https://www.les3vallees.com/en','Europe/Paris'),
     name:'Les 3 Vallées', state:'France', origin:[6.58549,45.32908], metres:78262,
-    presets:{mountain:view('Courchevel',194,3605,7876,1.05),all:{name:'Resort',yaw:180},
+    presets:{mountain:view('Courchevel',194,3605,7876,1.05),all:{name:'Resort',fit:true,yaw:180},
       meribel:view('Méribel',184,-1598,5872,1.72),valthorens:view('Val Thorens',100,1207,-4009,1.72),
       lesmenuires:view('Les Menuires',118,-2839,-159,1.72),orelle:view('Orelle',20,-1400,-9550,1.0),
       moriond:view('Moriond',175,5354,8386,2.1),tania:view('La Tania',164,1586,10056,2.35)},
@@ -1171,8 +1302,11 @@ export const assetRoot = './assets/' + (largeMap ? resort + '/' : '');
 // B.C. moved to permanent UTC−7 in March 2026. Older WebKit still falls back in November.
 export const zone = config?.zone ?? (resort === 'northstar' || resort === 'palisades' || resort === 'heavenly' ? 'America/Los_Angeles' : whistler ? 'Etc/GMT+7' : largeMap ? 'America/Denver' : 'America/Phoenix');
 export const state = config?.state ?? (vail ? 'Colorado' : largeMap ? 'Utah' : 'Arizona');
-export const origin = config?.origin ?? (vail ? [-106.351,39.603] : deerValley ? [-111.484,40.615] :
-  parkCity ? [-111.549,40.654] : [-111.696,35.331]);
+export const resortOrigins = {
+  vail:[-106.351,39.603], 'deer-valley':[-111.484,40.615], 'park-city':[-111.549,40.654], snowbowl:[-111.696,35.331],
+  ...Object.fromEntries(Object.entries(additions).map(([id, entry]) => [id, entry.origin])),
+};
+export const origin = resortOrigins[resort];
 export const metresPerDegree = [config?.metres ?? (vail ? 85800 : largeMap ? 84600 : 90880), largeMap ? 111050 : 110946];
 
 const site = config?.site ?? (vail ? 'https://www.vail.com' : 'https://www.parkcitymountain.com');

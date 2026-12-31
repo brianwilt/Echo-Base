@@ -1,12 +1,13 @@
-import {mapFile, mapImage} from './map-cache.js?v=159';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=159';
-import {areaFlight, pairGesture, tapZoom, resortFrame, approachFrame} from './map-gesture.js?v=159';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=159';
+import {drawCarrier} from './lift-capacity.js?v=160';
+import {mapFile, mapImage} from './map-cache.js?v=160';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=160';
+import {areaFlight, pairGesture, tapZoom, resortFrame, approachFrame} from './map-gesture.js?v=160';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=160';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=159';
+import {batchSize,scenery} from './scenery.js?v=160';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -427,8 +428,9 @@ function labelPlanner(ctx,orientation) {
     const beside = [0,18,-18,32,-32].map(d=>[(side || -1)*(dx+(largeMap ? 24 : 12)),d]);
     return side ? [...beside,...below] : [...below,...beside];
   }
+  const carrierExtra = r => !r.held && r.feature.carrier ? r.feature.carrier.width-12 : 0;
   function layout(home, entries, font) {
-    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.pairSide ? r.pairSide.x+','+r.pairSide.y : '')+(r.kind && r.active ? '*' : r.paired ? '+' : '')+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
+    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.feature?.carrier?.width || '')+(r.pairSide ? r.pairSide.x+','+r.pairSide.y : '')+(r.kind && r.active ? '*' : r.paired ? '+' : '')+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
     if (nextKey===key) return plan;
     key = nextKey;
     plan = new Map();
@@ -444,7 +446,7 @@ function labelPlanner(ctx,orientation) {
       const rows = r.text.split('\n');
       if (r.elevation) rows.push(r.elevation);
       const w = Math.max(...rows.map(line=>ctx.measureText(line).width))+
-        (r.kind==='hotel' ? 35 : r.lift ? 32 : r.park ? 12 : r.groomed ? 23 : 6);
+        (r.kind==='hotel' ? 35 : r.lift ? 32 + carrierExtra(r) : r.park ? 12 : r.groomed ? 23 : 6);
       return {...r,pts,length,priority,w,h:r.kind==='hotel' ? 37 : r.lift ? 23 : 17+14*(rows.length-1)};
     }).sort((a,b)=>b.priority-a.priority);
     for (const level of [1,1.5,2.2,3.2,4.6,6.5,8.5,...(largeMap ? [12,17,24,34] : [])]) {
@@ -573,19 +575,22 @@ function labelPlanner(ctx,orientation) {
         ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,6); ctx.fill();
         ctx.fillStyle = r.active ? '#17283e' : '#fff';
         ctx.save();
-        ctx.translate(-w/2+13,0);
+        const extra = carrierExtra(r);
+        ctx.translate(-w/2+13+extra/2,0);
         ctx.strokeStyle = r.active || r.held ? ctx.fillStyle : '#ffa441';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         if (r.held) {
           ctx.roundRect(-4.5,-5,3,10,1); ctx.roundRect(1.5,-5,3,10,1); ctx.fill();
+        } else if (r.feature.carrier) {
+          drawCarrier(ctx,r.feature.carrier,r.active);
         } else {
           ctx.moveTo(-6,-4); ctx.lineTo(6,-7);
           ctx.moveTo(0,-5.5); ctx.lineTo(0,5);
           ctx.roundRect(-5,-2,10,7,2); ctx.stroke();
         }
         ctx.restore();
-        ctx.translate(8,0);
+        ctx.translate(8+extra/2,0);
       } else if (r.groomed) {
         // Match the Groomers icon, with a snow-white edge over busy terrain.
         const left = -w/2+3;
@@ -810,7 +815,7 @@ function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home
       r.target.classList.toggle('lift-hold', r.held);
       r.target.classList.toggle('is-closed', r.closed);
       const status = r.held ? ' · On hold' : r.closed ? ' · Closed' : '';
-      r.target.setAttribute('aria-label',r.feature.item.name + status);
+      r.target.setAttribute('aria-label',r.feature.item.name + status + (r.feature.carrier ? ' · '+r.feature.carrier.label : ''));
     } else r.target.setAttribute('aria-label',(badge || label).getAttribute('aria-label'));
     if (badge) continue;
     const radius = r.held ? 20 : r.lift ? 16 : clamp(85*view.perspective(anchor),18,96);
@@ -1021,7 +1026,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     if (presets && width && height) {
       const preset = presets[side];
       const labelView = side === 'all' ? overview() : {...overview(),yaw:preset.yaw,pitch:preset.pitch ?? 51};
-      if (resort==='courchevel' && side==='all') {
+      if (side==='all' && preset.fit) {
         return {...labelView,labelView,...fullResort(width,height,labelView)};
       }
       const {project,cx,cy} = camera(width,height,labelView);
@@ -1261,7 +1266,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function zoomTarget(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
     const v = view();
-    const fit = resort==='courchevel' && factor<1 ? fullResort(v.width,v.height,state) : null;
+    const fit = presets?.all?.fit && factor<1 ? fullResort(v.width,v.height,state) : null;
     const next = clamp(state.zoom*factor,Math.min(fit?.zoom ?? .8,state.zoom),largeMap ? 38 : 9);
     const ratio = next/state.zoom;
     const reach = international ? panRadius*v.scale*ratio/(1-panRadius/depthRange) : 0;

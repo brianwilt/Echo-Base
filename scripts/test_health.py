@@ -6,7 +6,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import health
-from build import validate_snapshot
+from build import recent_model, validate_snapshot
 import outlook
 from snowbowl import ARIZONA
 
@@ -27,6 +27,19 @@ class MonitorTests(unittest.TestCase):
                 validate_snapshot({**data,**broken},"report")
         with self.assertRaises(ValueError):
             validate_snapshot(dict(days=[],fetchedAt=self.now.isoformat()),"forecast")
+
+    def test_model_reuse_does_not_hide_stale_data_or_roll_into_tomorrow(self):
+        stamp = self.now.isoformat()
+        previous = dict(source="Open-Meteo", fetchedAt=stamp, updatedAt=stamp,
+                        days=[dict(date=self.now.date().isoformat())])
+        self.assertTrue(recent_model(previous, self.now+timedelta(minutes=54)))
+        self.assertFalse(recent_model(previous, self.now+timedelta(minutes=55)))
+        self.assertFalse(recent_model(previous, self.now-timedelta(minutes=1)))
+        for change in (dict(stale=True), dict(days=[]), dict(fetchedAt="invalid"), dict(source="NWS")):
+            self.assertFalse(recent_model({**previous, **change}, self.now))
+        evening = self.now.replace(hour=23, minute=50)
+        previous["fetchedAt"] = evening.isoformat()
+        self.assertFalse(recent_model(previous, evening+timedelta(minutes=15)))
 
     def test_alert_threshold_is_distinct_from_recovery(self):
         def result(minutes):

@@ -6,8 +6,13 @@ from urllib.request import urlopen
 from urllib.error import HTTPError, URLError
 from http.client import IncompleteRead
 from time import sleep
+from threading import Lock
 
 from snowbowl import SKI_HOURS
+
+
+model_requests = 0
+_counter_lock = Lock()
 
 
 def fetch_hourly(point_url, zone, elevation_feet):
@@ -16,6 +21,7 @@ def fetch_hourly(point_url, zone, elevation_feet):
 
 
 def hourly_at(lat, lon, zone, elevation_feet=None, past_days=5):
+    global model_requests
     params = dict(latitude=lat, longitude=lon, past_days=past_days,
                   hourly="temperature_2m,wind_speed_10m,weather_code,snowfall",
                   timezone=zone.key, forecast_days=10, temperature_unit="fahrenheit",
@@ -26,6 +32,8 @@ def hourly_at(lat, lon, zone, elevation_feet=None, past_days=5):
     # Retry transient failures once. Never retry quotas or client errors.
     for attempt in range(2):
         try:
+            with _counter_lock:
+                model_requests += 1
             with urlopen(url, timeout=12) as response:
                 data = json.load(response)
             break

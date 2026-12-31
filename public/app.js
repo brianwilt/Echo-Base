@@ -1,12 +1,13 @@
+import {carrier, drawCarrier} from './lift-capacity.js?v=160';
 import {
-  largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
+  largeMap, mapOnly, international, resortOrigins, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=159';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=159';
-import {installSky, snowbowlSunlight} from './night.js?v=159';
+} from './resort.js?v=160';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=160';
+import {installSky, snowbowlSunlight} from './night.js?v=160';
 
-import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=159';
+import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=160';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -62,7 +63,7 @@ layers.addEventListener('keydown', event => {
 });
 const resortToggle = $('#resort-toggle');
 const resortDialog = $('#resort-dialog');
-const shortNames = {'crystal-mountain':'Crystal', snoqualmie:'Snoqualmie', northstar:'Northstar', palisades:'Palisades', 'copper-mountain':'Copper',
+const shortNames = {megeve:'Megève',laax:'Laax',serfaus:'Serfaus','crystal-mountain':'Crystal', snoqualmie:'Snoqualmie', northstar:'Northstar', palisades:'Palisades', 'copper-mountain':'Copper',
   'arapahoe-basin':'A-Basin', snowmass:'Aspen', 'val-gardena':'Sella Ronda',tignes:'Tignes',verbier:'Verbier','portes-du-soleil':'Portes du Soleil'};
 resortToggle.textContent = shortNames[resort] ?? resortName;
 resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
@@ -257,6 +258,7 @@ snowPeriod.addEventListener('change', () => {
 async function syncOfflineChoices() {
   const saved = navigator.onLine ? null : await savedMaps(resortRows.map(b=>b.value));
   for (const b of resortRows) b.disabled = !navigator.onLine && b.value!==resort && !saved?.has(b.value);
+  if (!globePanel.hidden) refreshGlobe(false);
 }
 for (const event of ['online','offline']) window.addEventListener(event,()=>{
   if (resortDialog.open) { renderResortStats(); syncOfflineChoices(); }
@@ -287,7 +289,42 @@ resortToggle.addEventListener('click', async () => {
 });
 const passFilters = $$('.pass-filter button');
 const resortSearch = $('#resort-search');
+const globeToggle = $('#globe-toggle');
+const globePanel = $('#resort-globe');
+let refreshGlobe;
+globeToggle.addEventListener('click', async () => {
+  if (!refreshGlobe) {
+    globeToggle.disabled = true;
+    try {
+      const {createGlobe} = await import('./globe.js' + assetQuery);
+      refreshGlobe = createGlobe(globePanel, resortRows, resortOrigins, showResortRows);
+    } catch {
+      favoriteStatus.textContent = 'Globe unavailable';
+      return;
+    } finally { globeToggle.disabled = false; }
+  }
+  globePanel.hidden = !globePanel.hidden;
+  globeToggle.setAttribute('aria-expanded', String(!globePanel.hidden));
+  globeToggle.querySelector('span').textContent = globePanel.hidden ? 'Globe' : 'List';
+  filterResorts();
+});
 const aliases = {
+  'megeve':'Mont d’Arbois Le Bettex Jaillet Megève Saint-Gervais Les Contamines Combloux',
+  'grand-massif':'Flaine Samoëns Morillon Les Carroz Sixt',
+  'alpe-dhuez':'Alpe d’Huez Vaujany Oz Grand Domaine',
+  'deux-alpes':'Jandri Venosc Vallée Blanche Les Deux Alpes',
+  'les-sybelles':'Le Corbier Saint-Sorlin La Toussuire Saint-Jean-d’Arves',
+  'via-lattea':'Sestriere Sauze Montgenèvre Pragelato Milky Way Vialattea Claviere France Sansicario Sauze d’Oulx',
+  'schladming':'Planai Hauser Kaibling Hochwurzen Reiteralm Ski amadé 4 Berge',
+  'serfaus':'Serfaus Fiss Ladis',
+  'arosa':'Arosa Churwalden Rothorn Lenzerheide',
+  'laax':'Laax Flims Vorab Weisse Arena',
+  'andermatt':'Gütsch Gemsstock Milez Nätschen Gurschen',
+  'baqueira':'Baqueira Beret Dossau Val d’Aran',
+  'perisher':'Perisher Valley Blue Cow Ridge Smiggin Holes Guthega NSW',
+  'thredbo':'Kosciuszko Merritts Cruiser New South Wales NSW',
+  'zillertal':'Zell Gerlos Königsleiten Zell am Ziller',
+  'mayrhofen':'Penken Ahorn Finkenberg Eggalm Hippach Zillertal',
   'snowmass':"Aspen Mountain Ajax Snowmass Aspen Highlands Buttermilk Highland Bowl Colorado",
   'verbier':"Verbier Nendaz Veysonnaz La Tzoumaz Siviez Bruson Verbier Four Valleys Thyon 4 Vallees",
   'tignes':"Tignes Val d’Isère Val Claret La Daille Le Fornet Val d Isere Espace Killy",
@@ -333,21 +370,31 @@ const aliases = {
 function searchKey(text) {
   return key(text.normalize('NFD'));
 }
-function filterResorts(resetScroll = true) {
-  const pass = passFilters.find(button=>button.getAttribute('aria-pressed') === 'true').value;
-  const query = searchKey(resortSearch.value);
+function showResortRows(inView, resetScroll = true) {
   for (const group of $$('#resort-choice section')) {
     for (const row of group.querySelectorAll('.resort-row')) {
-      const button = row.querySelector('[data-pass]');
-      const name = button.querySelector('.resort-name').textContent;
-      const matches = [name, button.dataset.region, aliases[button.value] ?? '']
-        .some(text => searchKey(text).includes(query));
-      row.hidden = !matches || (pass !== 'all' && button.dataset.pass !== pass);
+      row.hidden = !row.matchesFilter || (inView && !inView.has(row.querySelector('[data-pass]')));
     }
     group.hidden = !group.querySelector('.resort-row:not([hidden])');
   }
-  $('#resort-empty').hidden = !!$('#resort-choice section:not([hidden])');
+  const empty = $('#resort-empty');
+  empty.hidden = !!$('#resort-choice section:not([hidden])');
+  if (!empty.hidden) empty.textContent = inView && resortRows.some(b=>b.parentElement.matchesFilter)
+    ? 'No resorts in view. Zoom out or choose a region.' : 'No resorts match these filters.';
   if (resetScroll) $('#resort-choice').scrollTop = 0;
+}
+
+function filterResorts(resetScroll = true) {
+  const pass = passFilters.find(button=>button.getAttribute('aria-pressed') === 'true').value;
+  const query = searchKey(resortSearch.value);
+  for (const button of resortRows) {
+    const name = button.querySelector('.resort-name').textContent;
+    const matches = [name, button.dataset.region, aliases[button.value] ?? '']
+      .some(text => searchKey(text).includes(query));
+    button.parentElement.matchesFilter = matches && (pass === 'all' || button.dataset.pass === pass);
+  }
+  if (!globePanel.hidden) refreshGlobe(resetScroll,query);
+  else showResortRows(null,resetScroll);
 }
 resortSearch.addEventListener('input', () => filterResorts());
 for (const filter of passFilters) {
@@ -636,7 +683,7 @@ async function fetchSnapshot(name, force) {
 
 function snapshotMode(data) {
   const hour = Number(liftClock.format(new Date()).slice(0, 2));
-  const limit = hour >= 8 && hour < 18 ? 30 : 90;
+  const limit = hour >= 8 && hour < 18 ? (mapOnly && data?.days ? 70 : 30) : 90;
   return !data.stale && snapshotTime(data) > Date.now() - limit * 60_000 ? 'live' : 'saved';
 }
 
@@ -751,6 +798,26 @@ function waitText(item) {
   return item.wait + ' min';
 }
 
+function liftCarrier(item, status, snapshot = report) {
+  return carrier(resort, item, status, !largeMap && gondolaServiceNotice(snapshot).chairsOnly);
+}
+
+function showCapacity(target, item, status) {
+  const icon = liftCarrier(item, status);
+  if (!icon) return;
+  const canvas = element('canvas');
+  canvas.width = 84;
+  canvas.height = 66;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(3,3);
+  ctx.translate(14,11);
+  drawCarrier(ctx, icon);
+  target.append(canvas);
+  target.classList.add('capacity');
+  target.title = icon.label;
+  target.setAttribute('aria-label', icon.label);
+}
+
 function renderCatalog() {
   for (const button of $$('[data-filter]')) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === trailFilter));
@@ -806,6 +873,7 @@ function renderListings(type, list, listingFilter) {
       row.append(grooming, reading);
     } else {
       row.classList.add('lift-row');
+      showCapacity(difficulty, item, current);
       if (row.dataset.key === gondolaLiftId) row.append(gondolaServiceBadges(current.status));
       else {
         const badge = stateBadge(current.status);
@@ -1563,9 +1631,11 @@ function updateLayers() {
   const source = mapReport();
   const liftsHidden = !$('#layer-lifts').checked;
   for (const type of ['trails', 'lifts']) {
-    for (const [id, {group, label, item, zoneHit, baseMarker}] of features[type]) {
+    for (const [id, feature] of features[type]) {
+      const {group, label, item, zoneHit, baseMarker} = feature;
       const status = statusFor(item, type, source);
       const isLift = type === 'lifts';
+      if (isLift) feature.carrier = liftCarrier(item, status, source.snapshot);
       const held = isLift && status.status === 'on-hold';
       const isClosed = status.status === 'closed' || (!mapOnly && status.status === 'unknown') ||
         (isLift && (status.status === 'delayed' || status.status === 'expected' || (whistler && !status.status)));
@@ -1743,7 +1813,8 @@ function showLiftDetails(body, item) {
     const status = statusFor(item, 'lifts');
     const info = [];
     if (status.liftType) info.push(status.liftType==='gondola' ? 'Gondola' : status.liftType==='tram' ? 'Aerial tram' : ['conveyor','t-bar','poma','rope tow'].includes(status.liftType) ? status.liftType : 'Chairlift');
-    if (status.capacity) info.push(status.capacity + ' riders');
+    const icon = liftCarrier(item, status);
+    if (icon) info.push(icon.label);
     if (status.closes) {
       const [h,m] = status.closes.split(':');
       info.push('Closes ' + (Number(h)%12 || 12) + ':' + m + (Number(h)<12 ? ' AM' : ' PM'));
@@ -1759,6 +1830,8 @@ function showLiftDetails(body, item) {
     }
     return;
   }
+  const icon = liftCarrier(item, statusFor(item, 'lifts'));
+  if (icon && id !== gondolaLiftId) body.append(element('p', 'lift-hardware', icon.label));
   if (!camera) return;
   if (id === gondolaLiftId) {
     const hardware = element('p', 'lift-hardware', '6-seat chairs and 8-seat gondola cabins.');
@@ -1819,6 +1892,7 @@ function openDetail() {
   difficulty.setAttribute('aria-label', item.tripleBlack ? 'Triple black diamond' : item.doubleBlue ? 'Advanced intermediate' : grades[grade] ?? 'Trail');
   difficulty.classList.toggle('double-blue', Boolean(item.doubleBlue));
   difficulty.classList.toggle('triple-black', Boolean(item.tripleBlack));
+  if (type === 'lifts') showCapacity(difficulty, item, status);
   const base = !largeMap && type === 'lifts' && liftCameras[key(item.name)] ? liftDetailStatus(item) : null;
   const opening = base?.opening;
   const badge = status.inferredFromAccess || status.inferredFromLift ? element('span', 'state closed', 'Likely closed')

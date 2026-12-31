@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=159">
-  <link rel="modulepreload" href="./terrain-3d.js?v=159">
-  <script type="module" src="./app.js?v=159"></script>
+  <link rel="stylesheet" href="./style.css?v=160">
+  <link rel="modulepreload" href="./terrain-3d.js?v=160">
+  <script type="module" src="./app.js?v=160"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -149,7 +149,7 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=159" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=160" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -222,12 +222,30 @@
     <small id="resort-stamp"></small>
     <button class="icon-button" data-dismiss aria-label="Close resorts" autofocus><svg><use href="#close"/></svg></button>
   </div>
-  <input id="resort-search" type="search" placeholder="Search resorts or regions" aria-label="Search resorts or regions" autocomplete="off" spellcheck="false">
+  <div class="resort-tools">
+    <input id="resort-search" type="search" placeholder="Search resorts or regions" aria-label="Search resorts or regions" autocomplete="off" spellcheck="false">
+    <button id="globe-toggle" type="button" aria-expanded="false" aria-controls="resort-globe">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M3 5h2m3 0h13M3 12h2m3 0h13M3 19h2m3 0h13"/></svg>
+      <span>Globe</span>
+    </button>
+  </div>
   <div class="pass-filter" role="group" aria-label="Filter by pass">
     <button value="all" aria-pressed="true">All</button>
     <button value="epic" aria-pressed="false">Epic</button>
     <button value="ikon" aria-pressed="false">Ikon</button>
     <button value="power" aria-pressed="false">Power</button>
+  </div>
+  <div id="resort-globe" hidden>
+    <div class="globe-stage" tabindex="0" role="group" aria-label="Resort globe. Drag or use arrow keys to spin. Tap a group to zoom or a resort to open.">
+      <canvas aria-hidden="true"></canvas>
+      <div class="globe-pins"></div>
+    </div>
+    <div class="globe-zoom">
+      <button type="button" data-zoom="2" aria-label="Zoom globe in">+</button>
+      <button type="button" data-zoom="0.5" aria-label="Zoom globe out">−</button>
+    </div>
+    <div class="globe-regions" role="group" aria-label="Jump to region"></div>
   </div>
   <div class="resort-columns">
     <span>Resort</span>
@@ -327,7 +345,16 @@
       <button value="grandvalira" data-pass="ikon">Grandvalira</button>
     </section>
     <section>
+      <h3>Australia</h3>
+      <button value="perisher" data-pass="epic">Perisher</button>
+      <button value="thredbo" data-pass="ikon">Thredbo</button>
+    </section>
+    <section>
       <h3>Austria</h3>
+      <button value="schladming" data-pass="mountain">Schladming</button>
+      <button value="serfaus" data-pass="mountain">Serfaus–Fiss–Ladis</button>
+      <button value="zillertal" data-pass="epic">Zillertal Arena</button>
+      <button value="mayrhofen" data-pass="epic">Mayrhofen</button>
       <button value="ischgl" data-pass="ikon">Ischgl – Samnaun</button>
       <button value="saalbach" data-pass="epic">Saalbach Skicircus</button>
       <button value="ski-arlberg" data-pass="epic">Ski Arlberg</button>
@@ -353,6 +380,11 @@
     </section>
     <section>
       <h3>France</h3>
+      <button value="megeve" data-pass="ikon">Megève · Évasion Mont-Blanc</button>
+      <button value="grand-massif" data-pass="mountain">Grand Massif</button>
+      <button value="alpe-dhuez" data-pass="mountain">Alpe d’Huez</button>
+      <button value="deux-alpes" data-pass="mountain">Les 2 Alpes</button>
+      <button value="les-sybelles" data-pass="mountain">Les Sybelles</button>
       <button value="chamonix" data-pass="ikon">Chamonix</button>
       <button value="courchevel" data-pass="epic">Les 3 Vallées</button>
       <button value="paradiski" data-pass="mountain">Paradiski</button>
@@ -361,6 +393,7 @@
     </section>
     <section>
       <h3>Italy</h3>
+      <button value="via-lattea" data-pass="mountain">Via Lattea</button>
       <button value="cortina" data-pass="ikon">Cortina d’Ampezzo</button>
       <button value="campiglio" data-pass="epic">Madonna di Campiglio</button>
       <button value="val-gardena" data-pass="ikon">Val Gardena · Sella Ronda</button>
@@ -372,7 +405,14 @@
       <button value="hakuba" data-pass="epic">Hakuba Valley</button>
     </section>
     <section>
+      <h3>Spain</h3>
+      <button value="baqueira" data-pass="mountain">Baqueira Beret</button>
+    </section>
+    <section>
       <h3>Switzerland</h3>
+      <button value="arosa" data-pass="mountain">Arosa Lenzerheide</button>
+      <button value="laax" data-pass="mountain">Flims Laax Falera</button>
+      <button value="andermatt" data-pass="epic">Andermatt–Sedrun</button>
       <button value="crans-montana" data-pass="epic">Crans-Montana</button>
       <button value="zermatt" data-pass="ikon">Zermatt</button>
       <button value="verbier" data-pass="epic">Verbier · 4 Vallées</button>

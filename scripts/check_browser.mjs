@@ -53,6 +53,18 @@ try {
   assert.equal(await page.locator('#resort-choice [data-pass]:enabled').count(),2);
   const search=page.locator('#resort-search');
   const matches=page.locator('#resort-choice [data-pass]:visible');
+  // The globe and capacity labels work without a fresh report or extra resort downloads.
+  await page.click('#globe-toggle');
+  await page.waitForSelector('.globe-group');
+  await search.fill('Megève');
+  const unsaved=page.locator('.globe-point');
+  await unsaved.waitFor();
+  assert.ok(await unsaved.isDisabled());
+  await search.fill('Park City');
+  await page.waitForSelector('.globe-point:enabled');
+  assert.equal(await matches.getAttribute('value'),'park-city');
+  await page.click('#globe-toggle');
+  assert.equal(downloads.length,16);
   for (const term of ['Snow Summit', 'Bear Mountain', 'Los Angeles', 'Big Bear Mountain Resort', 'big bear']) {
     await search.fill(term);
     assert.equal(await matches.getAttribute('value'),'big-bear',term);
@@ -187,6 +199,8 @@ try {
   });
   await page.click('[data-village="all"]');
   await allLiftsVisible();
+  assert.ok(await page.locator('.lift-base[aria-label*="per cabin"]').count()>0);
+  assert.ok(await page.locator('.lift-base[aria-label*="per chair"]').count()>0);
   const surface=page.locator('#terrain-canvas');
   await surface.press('+');
   await page.waitForFunction(()=>document.querySelector('#terrain-targets .lift-base[hidden]'));

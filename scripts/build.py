@@ -5,6 +5,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from hashlib import sha256
 import json
+import os
+from time import monotonic
+import outlook
 import re
 from pathlib import Path
 from shutil import copytree, ignore_patterns
@@ -100,9 +103,28 @@ def validate_snapshot(data, kind):
         validate_snapshot(data["bear"], kind)
 
 
+def recent_model(previous, now):
+    """Reuse a published model run for up to 55 minutes, never across local midnight."""
+    if not previous or previous.get("stale") or previous.get("source") != "Open-Meteo":
+        return False
+    try:
+        validate_snapshot(previous, "forecast")
+        stamp = datetime.fromisoformat(previous["fetchedAt"])
+        return (0 <= (now - stamp).total_seconds() < 55 * 60
+                and previous["days"][0]["date"] == now.date().isoformat())
+    except (ValueError, TypeError, KeyError):
+        return False
+
+
 def collect(destination, name, base):
-    previous = previous_snapshot(base, name)
     resort, _, kind = name.rpartition("/")
+    # Map-only reports are a local catalog. No reason to download yesterday's copy.
+    static = resort in mountains.MAP_ONLY
+    previous = None if static and kind == "report" else previous_snapshot(base, name)
+    if static and kind == "forecast" and recent_model(previous, datetime.now(mountains.zone(resort))):
+        # Preserve checkedAt and fetchedAt so the monitor sees the actual upstream check.
+        (destination / f"{name}.json").write_text(json.dumps(previous, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        return True
     # Older deployments only covered one of Aspen Snowmass’s four mountains.
     if resort == "snowmass" and previous and ("areas" if kind == "forecast" else "areaUpdates") not in previous:
         previous = None
@@ -260,11 +282,23 @@ def main():
     # A terrain change refreshes the cached index, a conditions update does not.
     worker = args.output / "sw.js"
     worker.write_text(worker.read_text().replace("/*map-hash*/", sha256(revisions.encode()).hexdigest()[:12]))
+    started = monotonic()
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(
             lambda name: collect(destination, name, args.published_base.rstrip("/")),
             snapshots,
         ))
+    seconds = round(monotonic() - started)
+    requests = outlook.model_requests
+    summary = (f"Collected conditions for {len(resorts)+1} maps in {seconds}s with 4 workers. "
+               f"Made {requests} Open-Meteo HTTP requests including retries. "
+               f"The entire build job has an 8-minute limit.")
+    print(summary)
+    if path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(path, "a", encoding="utf-8") as output:
+            print(summary, file=output)
+    if seconds >= 300 or requests >= 110:
+        print("::warning::Check refresh headroom. " + summary)
     if not all(results):
         raise SystemExit("Could not populate all conditions snapshots. The existing deployment stays live.")
 

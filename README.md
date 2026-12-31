@@ -1,10 +1,14 @@
 # Echo Base
 
-Echo Base is an offline-friendly app with 74 destination maps in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly app with 90 destination maps in North America, Europe, Japan, Australia and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
 Tap the star beside a resort to pin it in **Favorites** at the top of the picker. Tap it again to return it to its region. Search and pass filters include favorites. Stars are stored in this browser or installed app and disappear if you clear its site data. Open a map once while online to download it for offline use.
+
+Choose **Globe** beside the resort search box to spin the globe or jump to a region. Tap a numbered cluster to zoom, then tap a named pin to open its map. Search and pass filters apply to both views. The globe uses [Natural Earth](https://www.naturalearthdata.com/) public-domain geography and local map origins. It works offline and does not request terrain files.
+
+Lift icons show riders per chair or cabin where known. The numbers come from resort reports, explicit chair types and [OpenSkiMap](https://openskimap.org/) occupancy data matched by carrier type and both terminals within 35 m. See the [offline lookup](public/lift-capacity.js) © OpenStreetMap contributors, ODbL 1.0. Arizona Gondola normally shows 6/8 for chairs and cabins and switches to 6 during a chairs-only advisory. Operating restrictions can change the actual boarding limit.
 
 In [Zermatt](https://brianwilt.github.io/Echo-Base/?resort=zermatt), choose **Cervinia** for the Italian side or **Matterhorn** for a view across Zermatt village and the ski runs toward the summit. Summit relief uses [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) © swisstopo, 2024. The 2 m survey is sampled onto the map’s 35 m grid near the summit and blended into the regional Copernicus terrain. Lighting, rock and snow are illustrative.
 
@@ -13,6 +17,8 @@ In [Zermatt](https://brianwilt.github.io/Echo-Base/?resort=zermatt), choose **Ce
 The public repository uses standard GitHub-hosted Linux runners and no paid service or personal access token. Keep the repository public for this setup. The app never calls a workflow or the forecast provider directly. Opening the app, returning to it and pulling down use shared published data. The foreground app checks each ten-minute window.
 
 - **Publish Echo Base** requests updates at minutes 03, 13, 23, 33, 43 and 53 between 8 AM and 6 PM Arizona time, then hourly. Jobs also run on pushes and manual requests. GitHub can delay or drop scheduled jobs or pause schedules after 60 days without repository activity. A resort may update less frequently than the app checks.
+- Each publish collects data with four workers. On the 45 maps without live operations, the catalog is local and a published Open-Meteo forecast can be reused for up to 55 minutes on the same local day. A reused forecast keeps its original check time. Live operations still refresh every run.
+- The Actions summary reports collection time and Open-Meteo HTTP requests including retries. Collection above five minutes or 110 requests triggers a warning. The full build has eight minutes. [Open-Meteo’s noncommercial free API](https://open-meteo.com/en/pricing) allows 10,000 weighted calls per day. Requests covering more than two weeks count fractionally higher. A commercial launch requires reviewing these terms.
 - **Check Echo Base** verifies the public HTML and the checked times of both feeds for all resorts after a publish and on a separate schedule five minutes later in ski hours. When the deployment is over 12 minutes old (65 overnight), the scheduled check can request one recovery run if there is no recent or active publish. A recovery publish cannot dispatch another recovery. Both timers depend on Actions availability.
 - A failed production run, unreachable site or missing data raises an incident. The monitor raises a stale-data incident after 12 hours without a successful publication or a successful check of an individual report or forecast, day or night. A brief fallback generates a warning and keeps the previous timestamp. A successful check means the source was reachable, not that a resort posted a new report. Alerts reuse a single GitHub issue assigned to the owner and close it after recovery. Delivery follows GitHub notification preferences. Only public status information belongs in alerts.
 - To investigate, check the [Actions runs](https://github.com/brianwilt/Echo-Base/actions), the [public summary](https://brianwilt.github.io/Echo-Base/api/resorts.json) and the individual source timestamp. **Publish Echo Base → Run workflow** triggers a refresh. For a single retry after a failed source check use the same workflow. Do not clear saved data.
@@ -65,7 +71,7 @@ Baker lists planned operations separately from confirmed openings. Trail status 
 
 ## December coverage expansion
 
-The six additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming and boundary. The 25 international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
+The six additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming and boundary. The 41 international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
 
 | Map | Operations source or official site | Runs and parks mapped | Lifts mapped |
 | --- | --- | ---: | ---: |
@@ -81,6 +87,22 @@ The six additional US maps use public resort operations reports. Snow Summit and
 | [Banff Sunshine](https://brianwilt.github.io/Echo-Base/?resort=banff-sunshine) | [Official report](https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report) | 134 | 13 |
 | [Mont Tremblant](https://brianwilt.github.io/Echo-Base/?resort=tremblant) | [Official report](https://www.tremblant.ca/mountain-village/mountain-report) | 117 | 14 |
 | [Chamonix](https://brianwilt.github.io/Echo-Base/?resort=chamonix) | [Official report](https://www.montblancnaturalresort.com/en/info-live) | 115 | 49 |
+| [Megève · Évasion Mont-Blanc](https://brianwilt.github.io/Echo-Base/?resort=megeve) | [Official site](https://forfait.megeve.com/) | 227 | 100 |
+| [Grand Massif](https://brianwilt.github.io/Echo-Base/?resort=grand-massif) | [Official site](https://www.grand-massif.com/) | 148 | 64 |
+| [Alpe d’Huez](https://brianwilt.github.io/Echo-Base/?resort=alpe-dhuez) | [Official site](https://www.alpedhuez.com/) | 135 | 73 |
+| [Les 2 Alpes](https://brianwilt.github.io/Echo-Base/?resort=deux-alpes) | [Official site](https://www.les2alpes.com) | 81 | 45 |
+| [Les Sybelles](https://brianwilt.github.io/Echo-Base/?resort=les-sybelles) | [Official site](https://www.sybelles.ski/) | 134 | 64 |
+| [Via Lattea](https://brianwilt.github.io/Echo-Base/?resort=via-lattea) | [Official site](https://www.vialattea.it) | 258 | 76 |
+| [Schladming](https://brianwilt.github.io/Echo-Base/?resort=schladming) | [Official site](https://www.schladming-dachstein.at/de/aktivitaeten/skifahren/4berge-skischaukel) | 108 | 46 |
+| [Serfaus–Fiss–Ladis](https://brianwilt.github.io/Echo-Base/?resort=serfaus) | [Official site](https://www.serfaus-fiss-ladis.at/de/winter) | 111 | 39 |
+| [Arosa Lenzerheide](https://brianwilt.github.io/Echo-Base/?resort=arosa) | [Official site](https://arosalenzerheide.swiss/en) | 153 | 46 |
+| [Flims Laax Falera](https://brianwilt.github.io/Echo-Base/?resort=laax) | [Official site](https://www.laax.com/) | 102 | 36 |
+| [Andermatt–Sedrun](https://brianwilt.github.io/Echo-Base/?resort=andermatt) | [Official site](https://andermatt-sedrun-disentis.ch) | 76 | 18 |
+| [Baqueira Beret](https://brianwilt.github.io/Echo-Base/?resort=baqueira) | [Official site](https://www.baqueira.es/) | 120 | 35 |
+| [Perisher](https://brianwilt.github.io/Echo-Base/?resort=perisher) | [Official site](https://www.perisher.com.au/) | 85 | 41 |
+| [Thredbo](https://brianwilt.github.io/Echo-Base/?resort=thredbo) | [Official site](https://www.thredbo.com.au/) | 53 | 15 |
+| [Zillertal Arena](https://brianwilt.github.io/Echo-Base/?resort=zillertal) | [Official site](https://www.zillertalarena.com/) | 97 | 44 |
+| [Mayrhofen](https://brianwilt.github.io/Echo-Base/?resort=mayrhofen) | [Official site](https://www.zillertal.at/en/winter/holidays/ski-areas/ski-und-gletscherwelt-3000.html) | 93 | 43 |
 | [Les 3 Vallées](https://brianwilt.github.io/Echo-Base/?resort=courchevel) | [Official site](https://www.les3vallees.com/en) | 354 | 142 |
 | [Paradiski](https://brianwilt.github.io/Echo-Base/?resort=paradiski) | [Official site](https://paradiski.com/) | 269 | 146 |
 | [Ski Arlberg](https://brianwilt.github.io/Echo-Base/?resort=ski-arlberg) | [Official site](https://www.skiarlberg.at/) | 183 | 85 |
