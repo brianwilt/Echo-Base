@@ -1,4 +1,4 @@
-import {hotels} from './hotels.js?v=157';
+import {hotels} from './hotels.js?v=158';
 
 // Local coordinates are metres east and north of each map origin.
 function place(name, kind, east, north, feet) {

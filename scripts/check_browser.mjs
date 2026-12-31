@@ -148,8 +148,39 @@ try {
   assert.match(await page.locator('.hotel-pair').first().innerText(),/ft · [\d,]+ m/);
   await page.locator('.hotel-pair').first().click();
   assert.match(await page.locator('.hotel-lift').getAttribute('aria-label'),/Sunrise Gondola/);
+  // The mobile edge guard belongs only to the map, not nearby controls.
+  assert.deepEqual(await page.evaluate(()=>{
+    function blocked(selector,x) {
+      const target=document.querySelector(selector);
+      const touch=new Touch({identifier:1,target,clientX:x,clientY:280});
+      return !target.dispatchEvent(new TouchEvent('touchstart',{touches:[touch],cancelable:true,bubbles:true}));
+    }
+    return [blocked('#terrain-canvas',5),blocked('#terrain-canvas',innerWidth-5),
+      blocked('#terrain-canvas',140),blocked('#resort-toggle',innerWidth-5)];
+  }),[true,true,false,false]);
+
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('details.layers summary').click();
+  await page.selectOption('#find-place','@nearby/Deer Valley');
+  const tag=page.getByRole('button',{name:'Open Deer Valley map'});
+  await tag.waitFor();
+  const box=await tag.boundingBox();
+  const tapName=()=>page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  const historySize=await page.evaluate(()=>history.length);
+  await tapName();
+  await page.waitForSelector('#switch-status:visible');
+  assert.match(await page.locator('#switch-status').innerText(),/Deer Valley.*online/);
+  assert.equal(downloads.length,16);
+  await page.context().setOffline(false);
+  await tapName();
+  await page.waitForURL('**/?resort=deer-valley');
+  await page.waitForFunction(()=>document.querySelector('#terrain-status').hidden &&
+    document.querySelector('#terrain-canvas').width>300);
+  assert.equal(await page.evaluate(()=>history.length),historySize);
+  assert.equal(downloads.length,24,downloads.join(', '));
+  assert.ok(downloads.slice(16).every(f=>f.startsWith('/assets/deer-valley/')));
   assert.deepEqual(errors,[]);
-  console.log('Verified selective downloads, offline navigation, favorites and pass filtering');
+  console.log('Verified selective downloads, offline navigation, favorites, edge touches and resort links');
 } finally {
   await browser?.close();
   server.close();

@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=157';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=157';
-import {installSky, snowbowlSunlight} from './night.js?v=157';
+} from './resort.js?v=158';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=158';
+import {installSky, snowbowlSunlight} from './night.js?v=158';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=157';
+import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=158';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -150,8 +150,70 @@ for (const button of resortRows) {
   if (button.value === resort) button.setAttribute('aria-current', 'true');
   button.addEventListener('click', () => {
     resortDialog.close();
-    if (button.value !== resort) location.assign('./?resort=' + button.value);
+    if (button.value !== resort) navigateResort(button.value);
   });
+}
+
+function navigateResort(id) {
+  const url = './?resort=' + id;
+  // Switching mountains on a phone should not stack up swipe-back destinations.
+  if (phoneLayout.matches || navigator.standalone || matchMedia('(display-mode: standalone)').matches) location.replace(url);
+  else location.assign(url);
+}
+
+const switchStatus = $('#switch-status');
+let statusTimer;
+function showSwitchStatus(text) {
+  clearTimeout(statusTimer);
+  switchStatus.hidden = !text;
+  switchStatus.textContent = text;
+  if (text) statusTimer = setTimeout(()=>{ switchStatus.hidden = true; },3600);
+}
+
+let switching = false;
+async function switchNeighbor(link) {
+  if (switching || !resortRows.some(b=>b.value===link.id)) return;
+  switching = true;
+  showSwitchStatus('');
+  const controller = new AbortController();
+  const {signal} = controller;
+  const cancel = ()=>{
+    controller.abort();
+    showSwitchStatus('');
+  };
+  const events = ['pointerdown','wheel','keydown','pagehide'];
+  for (const name of events) window.addEventListener(name,cancel,true);
+  const timeout = setTimeout(()=>controller.abort('timeout'),25000);
+  const progress = setTimeout(()=>showSwitchStatus('Opening '+link.name+'…'),1100);
+  let flight;
+  try {
+    if (!navigator.onLine && !(await savedMaps([link.id])).has(link.id)) throw new Error('Offline');
+    if (signal.aborted) return;
+    flight = terrainScene.depart(link);
+    await Promise.all([prepareMap(link.id,signal),new Promise(resolve=>setTimeout(resolve,flight.duration))]);
+    if (signal.aborted) return;
+    showSwitchStatus('');
+    try {
+      sessionStorage.setItem('echo-map-flight', JSON.stringify({
+        to:link.id, time:Date.now(),previewMode,previewUntil,...flight.snapshot()
+      }));
+    } catch { /* Navigation still works when session storage is disabled. */ }
+    const restore = flight.restore;
+    window.addEventListener('pageshow',event=>{ if (event.persisted) restore(); },{once:true});
+    navigateResort(link.id);
+  } catch {
+    if (!signal.aborted || signal.reason==='timeout') {
+      showSwitchStatus(navigator.onLine ? 'Couldn’t load '+link.name+'. Try again.' :
+        'Open '+link.name+' online once to save its map.');
+      flight?.restore();
+    }
+    controller.abort();
+  } finally {
+    clearTimeout(progress);
+    clearTimeout(timeout);
+    for (const name of events) window.removeEventListener(name,cancel,true);
+    switching = false;
+  }
 }
 
 function snowAmount(value) {
@@ -1955,17 +2017,23 @@ mapSpace.addEventListener('touchmove', event => {
   if (event.cancelable) event.preventDefault();
 }, {passive: false});
 
-function preventMultiTouchPageZoom(event) {
-  if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+function preventMapPageGestures(event) {
+  if (!event.cancelable) return;
+  // Safari claims edge swipes at touchstart. Reserve just the canvas edges,
+  // leaving controls, lists and normal browser navigation outside it alone.
+  const x = event.touches[0]?.clientX;
+  const edge = event.type==='touchstart' && event.target.id==='terrain-canvas' &&
+    (x<=24 || x>=window.innerWidth-24);
+  if (edge || event.touches.length > 1) event.preventDefault();
 }
 
 function syncMapZoomGuard() {
   const protectMap = phoneLayout.matches && phoneView === 'map';
   for (const signal of ['touchstart', 'touchmove']) {
     if (protectMap) {
-      document.addEventListener(signal, preventMultiTouchPageZoom, {capture: true, passive: false});
+      document.addEventListener(signal, preventMapPageGestures, {capture: true, passive: false});
     } else {
-      document.removeEventListener(signal, preventMultiTouchPageZoom, true);
+      document.removeEventListener(signal, preventMapPageGestures, true);
     }
   }
 }
@@ -1992,7 +2060,7 @@ let terrainScene;
 const retryTerrain = $('#terrain-retry');
 async function startTerrain() {
   const message = $('#terrain-status');
-  message.hidden = false;
+  message.hidden = !!$('#arrival-frame');
   retryTerrain.hidden = true;
   message.querySelector('span').textContent = 'Loading terrain…';
   try {
@@ -2000,7 +2068,8 @@ async function startTerrain() {
     terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-labels'), assetQuery, features,
       parkFeatures, createSprites,
       (item, type) => {
-        if (type==='hotel') openHotel(item);
+        if (type==='neighbor') switchNeighbor(item);
+        else if (type==='hotel') openHotel(item);
         else if (item) select(item,type,true);
         else clearSelection();
       });
@@ -2023,10 +2092,14 @@ async function startTerrain() {
     if (selected && detailDialog.open) terrainScene.focus(selected.type, selected.item.name);
     scheduleMountainSprites();
     terrainScene.render();
+    if (window.mapFlight) terrainScene.arrive(window.mapFlight);
+    delete window.mapFlight;
     message.hidden = true;
     syncLocation();
   } catch (error) {
     console.warn(error);
+    $('#arrival-frame')?.remove();
+    message.hidden = false;
     // A failed module import can remain cached for the life of this page.
     if (error instanceof TypeError && /import|module/i.test(error.message)) retryTerrain.dataset.reload = 'true';
     message.querySelector('span').textContent = 'Couldn’t load the 3D map.';
@@ -2341,8 +2414,8 @@ function enableConditionsPull() {
 const lightingToggle = $('#lighting-toggle');
 let duringSkiHours = false;
 let nightMode = false;
-let previewUntil = 0;
-let previewMode = null;
+let previewUntil = window.mapFlight?.previewUntil ?? 0;
+let previewMode = window.mapFlight?.previewMode ?? null;
 let dayPreview = false;
 let mapTimeTimer;
 
@@ -2572,6 +2645,8 @@ async function load() {
 }
 load().catch((error) => {
   console.error(error);
+  $('#arrival-frame')?.remove();
+  $('#terrain-status').hidden = false;
   reportLabel.textContent = 'Map data could not be loaded. Refresh to try again.';
   $('#terrain-status span').textContent = navigator.onLine ? 'Couldn’t load map data.' : 'Open this resort online once to save its map.';
   retryTerrain.dataset.reload = 'true';

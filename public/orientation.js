@@ -25,6 +25,9 @@ export function strokeBoundary(ctx, night, path) {
   ctx.restore();
 }
 
+// Only a visible name is a link. Leave all adjacent runs and lifts decorative.
+export const neighborId = name => name.split(' · ')[0].toLowerCase().replaceAll(' ','-');
+
 export function orientationLayer(data, point, controls) {
   const neighbors = (data.nearby ?? []).map(nearby=>prepare({nearby,roads:[]},point,controls));
   const roads = prepare({roads:data.roads,toward:data.toward},point,controls);
@@ -34,9 +37,9 @@ export function orientationLayer(data, point, controls) {
       if (controls.nearby.checked) for (const n of neighbors) n.lines(ctx,view,night);
       if (controls.roads.checked) roads.lines(ctx,view,night);
     },
-    labels(ctx,view,placed) {
-      if (controls.nearby.checked) for (const n of neighbors) n.labels(ctx,view,placed);
-      if (controls.roads.checked) roads.labels(ctx,view,placed);
+    labels(ctx,view,placed,hits=[]) {
+      if (controls.nearby.checked) for (const n of neighbors) n.labels(ctx,view,placed,hits);
+      if (controls.roads.checked) roads.labels(ctx,view,placed,hits);
     },
   };
 }
@@ -115,7 +118,7 @@ function prepare(data, point, controls) {
   }
 
   // The active resort always gets first choice of label positions.
-  function labels(ctx,view,placed) {
+  function labels(ctx,view,placed,hits) {
     const {project,scale} = view;
     ctx.save();
     function tag(text,[x,y],style,direction) {
@@ -123,7 +126,7 @@ function prepare(data, point, controls) {
       if (direction) y += 22; // Fixed signpost below the road, clear of village names.
       const title = style==='resort', road = style==='road', poi = style==='poi';
       ctx.font = (title ? '750 14px' : '650 11px')+' system-ui,sans-serif';
-      const dx = ctx.measureText(text).width/2+(direction ? 16 : title ? 10 : 5);
+      const dx = ctx.measureText(text).width/2+(direction ? 16 : title ? 16 : 5);
       const dy = title ? 13 : 9;
       if (x+dx<0 || x-dx>view.width || y+dy<0 || y-dy>view.height) return;
       let opacity = 1;
@@ -172,6 +175,17 @@ function prepare(data, point, controls) {
         ctx.restore();
         ctx.translate(6,0);
       }
+      if (title || direction) {
+        const name = title ? other.name : sign.name;
+        if (opacity>.55) hits.push({x,y,w:dx*2,h:dy*2,angle:0,
+          r:{kind:'neighbor',id:neighborId(name),name,center:title ? center : sign.direction,sign:!!direction}});
+        if (title) {
+          ctx.beginPath();
+          ctx.moveTo(dx-13,-4); ctx.lineTo(dx-9,0); ctx.lineTo(dx-13,4);
+          ctx.lineWidth=2; ctx.strokeStyle='#d5ecff'; ctx.stroke();
+          ctx.translate(-5,0);
+        }
+      }
       ctx.fillText(text,0,0);
       ctx.restore();
       return true;
@@ -180,7 +194,7 @@ function prepare(data, point, controls) {
       const anchor = resortAnchor(view);
       if (anchor) {
         ctx.font='750 14px system-ui,sans-serif';
-        const edge = 14+ctx.measureText(other.name).width/2;
+        const edge = 20+ctx.measureText(other.name).width/2;
         anchor[0] = Math.max(edge, Math.min(view.width-edge,anchor[0]));
         for (const offset of [0,-30,30]) {
           const y = anchor[1]+offset;

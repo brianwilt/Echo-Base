@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {orientationLayer, strokeBoundary} from '../public/orientation.js';
+import {neighborId, orientationLayer, strokeBoundary} from '../public/orientation.js';
 
 const contexts = JSON.parse(await readFile(new URL('../public/assets/orientation.json',import.meta.url)));
-const id = name => name.split(' · ')[0].toLowerCase().replaceAll(' ','-');
-const pairs = key => contexts[key].nearby?.map(n=>id(n.name)) ?? [];
+const html = await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+const pairs = key => contexts[key].nearby?.map(n=>neighborId(n.name)) ?? [];
 
-test('Every neighboring map has reciprocal, non-interactive context', () => {
+test('All neighboring names and I-70 destinations open real resort maps', () => {
   for (const [resort, data] of Object.entries(contexts)) {
     assert.ok(data.roads.length>0, resort);
+    for (const tag of [...(data.nearby ?? []), ...(data.toward ? [data.toward] : [])]) {
+      assert.ok(html.includes('<button value="'+neighborId(tag.name)+'" data-pass='),tag.name);
+    }
     for (const other of data.nearby ?? []) {
-      const neighbor = id(other.name);
+      const neighbor = neighborId(other.name);
       assert.notEqual(resort, neighbor);
       assert.ok(pairs(neighbor).includes(resort), resort+' / '+neighbor);
       assert.deepEqual(Object.keys(other).sort(),['area','at','lifts','name','places']);
@@ -26,7 +29,7 @@ test('Every neighboring map has reciprocal, non-interactive context', () => {
   assert.equal(contexts.vail.toward.name,'Beaver Creek');
 });
 
-test('Neighbor layer never emits sprites or hit targets and respects visibility', () => {
+test('Only the visible resort tag gets a target, including after avoiding a collision', () => {
   const controls = {nearby:{checked:true},roads:{checked:false},lifts:{checked:true},hotels:{checked:false}};
   const data = contexts['big-sky'];
   const layer = orientationLayer(data,p=>p,controls);
@@ -37,10 +40,18 @@ test('Neighbor layer never emits sprites or hit targets and respects visibility'
     {get:(obj,key)=>obj[key] ?? (()=>{})});
   assert.deepEqual(Object.keys(layer).sort(),['labels','lines','neighbors']);
   layer.lines(ctx,view,false);
-  layer.labels(ctx,view,[{x:220,y:450,dx:100,dy:10,opacity:1}]);
+  const hits = [];
+  layer.labels(ctx,view,[{x:220,y:450,dx:100,dy:10,opacity:1}],hits);
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].r.id,'yellowstone-club');
+  assert.equal(hits[0].y,420);
+  hits.length = 0;
+  layer.labels(ctx,view,[{x:220,y:450,dx:100,dy:60,opacity:1}],hits);
+  assert.equal(hits.length,0);
   assert.deepEqual(labels,['Yellowstone Club · Private']);
   controls.nearby.checked = false;
-  layer.labels(ctx,view,[]);
+  layer.labels(ctx,view,[],hits);
+  assert.equal(hits.length,0);
   assert.equal(labels.length,1);
 });
 
@@ -97,7 +108,12 @@ test('I-70 signs pan with one road point, even at edges and label collisions', (
         fillText:text=>labels.push({text,angle,...placed.at(-1)})},
         {get:(obj,key)=>obj[key] ?? (()=>{})});
       const project = ([x,y])=>[offset+(x-at[0])*scale,398-(y-at[1])*scale];
-      layer.labels(ctx,{width:440,height:956,scale,project},placed);
+      const hits = [];
+      layer.labels(ctx,{width:440,height:956,scale,project},placed,hits);
+      if (labels.some(l=>l.text==='I-70 · '+name && l.opacity>.55)) {
+        assert.deepEqual(hits.map(h=>h.r.id),[neighborId(name)]);
+        assert.ok(hits[0].r.sign);
+      } else assert.deepEqual(hits,[]);
       return labels.find(l=>l.text==='I-70 · '+name);
     }
     for (const x of [-12,24,120,220,396,444]) {

@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=157';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=157';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=157';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=157';
+import {mapFile, mapImage} from './map-cache.js?v=158';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=158';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=158';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=158';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=157';
+import {batchSize,scenery} from './scenery.js?v=158';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -629,7 +629,7 @@ function labelPlanner(ctx,orientation) {
       if ((!r.kind || r.kind==='hotel') && opacity>.5) hits.push({r,x,y,w,h,angle});
       if (r.kind==='hotel' && opacity>.5) hits.push({r,x:px,y:py,w:14,h:14,angle:0});
     }
-    orientation?.labels(ctx,view,placed);
+    orientation?.labels(ctx,view,placed,hits);
     return hits;
   };
 }
@@ -823,7 +823,14 @@ function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home
       ctx.globalAlpha=1;
     }
   }
-  return (x,y) => {
+  const links = hits.filter(hit=>hit.r.kind==='neighbor');
+  function linkAt(x,y,extra=0) {
+    return links.find(hit=>Math.abs(x-hit.x)<=hit.w/2+extra &&
+      Math.abs(y-hit.y)<=Math.max(hit.h/2,extra ? 22 : 0))?.r;
+  }
+  function pick(x,y) {
+    const link = linkAt(x,y);
+    if (link) return link;
     // Keep a lift base or area center tappable even beside a line or park.
     const nearest = targets.map(t=>({...t,d:Math.hypot(t.x-x,t.y-y)})).sort((a,b)=>a.d-b.d);
     if (nearest[0]?.d<=9) return nearest[0].r;
@@ -831,6 +838,8 @@ function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home
       const dx = x-hit.x, dy = y-hit.y, c = Math.cos(hit.angle), s = Math.sin(hit.angle);
       if (Math.abs(dx*c+dy*s)<hit.w/2+3 && Math.abs(dy*c-dx*s)<hit.h/2+4) return hit.r;
     }
+    const nearby = linkAt(x,y,4);
+    if (nearby) return nearby;
     const liftBase = nearest.find(t=>t.r.lift && t.d<=t.radius);
     if (liftBase) return liftBase.r;
     ctx.save();
@@ -849,7 +858,8 @@ function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home
       if (hit) { ctx.restore(); return hit; }
     }
     ctx.restore();
-  };
+  }
+  return Object.assign(pick,{links,linkAt});
 }
 
 export async function createTerrain(canvas, overlay, version, features, parkFeatures, createSprites, select) {
@@ -917,9 +927,31 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   targetLayer.replaceChildren();
   function activate(route) {
     if (!route) markBase();
-    if (route?.kind==='hotel') select(route.id,'hotel');
+    if (route?.kind==='neighbor') select(route,'neighbor');
+    else if (route?.kind==='hotel') select(route.id,'hotel');
     else if (route?.park) route.feature.open();
     else select(route?.feature.item,route?.type);
+  }
+  // Keyboard and VoiceOver targets mirror the drawn tags. Pointer gestures
+  // always stay on the canvas, even when a drag begins on a resort name.
+  const neighborButtons = new Map();
+  function syncLinks(links) {
+    for (const [id,button] of neighborButtons) button.hidden = !links.some(hit=>hit.r.id===id);
+    for (const {r,x,y,w} of links) {
+      let button = neighborButtons.get(r.id);
+      if (!button) {
+        button = document.createElement('button');
+        button.className = 'neighbor-link';
+        button.type = 'button';
+        button.setAttribute('aria-label','Open '+r.name+' map');
+        button.addEventListener('click',()=>activate(r));
+        targetLayer.append(button);
+        neighborButtons.set(r.id,button);
+      }
+      button.style.width = w+'px';
+      button.style.height = '44px';
+      button.style.transform = 'translate('+(x-w/2)+'px,'+(y-22)+'px)';
+    }
   }
   for (const route of [...routes,...parks]) {
     const {zoneHit,badge} = route.feature;
@@ -1095,6 +1127,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     ctx.setTransform(density,0,0,density,0,0);
     labels.setTransform(density,0,0,density,0,0);
     hitTest = drawRoutes(ctx,v,routes,hotelLayer.checked ? places : withoutHotels,parks,outlines,drawLabels,camera(v.width,v.height,state.labelView ?? overview()),state.zoom,night,orientation,unnamed,circuits[circuitPicker.value]);
+    syncLinks(hitTest.links);
     if (sprites) crowd.update(v);
     projectLocation(v);
   }
@@ -1156,6 +1189,57 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
         }
       }
     }
+  }
+  // The two resorts use different map origins. Carry the geographic point
+  // under the departing camera across the page change, then land at home.
+  function centered(point,yaw,pitch,zoom) {
+    const pose = {yaw,pitch,zoom,x:0,y:0};
+    const v = view(pose);
+    const [x,y] = v.project(point);
+    return {...pose,x:v.cx-x,y:v.cy-y,labelView:{...pose,zoom:1}};
+  }
+  function depart(link) {
+    const before = state;
+    const {center,sign} = link;
+    const pose = centered(center,state.yaw,55,sign ? .92 : 1.18);
+    const duration = reduceMotion.matches ? 0 : 980;
+    if (duration) travel(pose,duration,areaFlight);
+    return {
+      duration,
+      restore() { transition=null; state=before; render(); },
+      snapshot() {
+        if (!duration) return {};
+        const image = document.createElement('canvas');
+        const scale = Math.min(1,1440/Math.max(canvas.width,canvas.height));
+        image.width = canvas.width*scale;
+        image.height = canvas.height*scale;
+        const ctx = image.getContext('2d');
+        ctx.fillStyle = document.querySelector('#map-board').classList.contains('night-mode') ? '#101e3a' : '#a8d2ed';
+        ctx.fillRect(0,0,image.width,image.height);
+        // Only terrain and routes. The GPS marker is a separate DOM element.
+        for (const layer of [canvas,lineLayer,overlay]) ctx.drawImage(layer,0,0,image.width,image.height);
+        const coords = sign ? null : data.origin.map((v,i)=>v+center[i]/metresPerDegree[i]);
+        return {image:image.toDataURL('image/jpeg',.87),coords,yaw:pose.yaw,zoom:pose.zoom};
+      }
+    };
+  }
+  function arrive(flight) {
+    const cover = document.querySelector('#arrival-frame');
+    if (!cover || reduceMotion.matches) { cover?.remove(); return; }
+    const home = initial();
+    if (flight.coords) {
+      const local = flight.coords.map((v,i)=>(v-data.origin[i])*metresPerDegree[i]);
+      state = centered(field.point(local),flight.yaw,55,flight.zoom);
+    } else {
+      // I-70 links span the gap between two non-overlapping terrain grids.
+      state = {...home,zoom:home.zoom*.8,x:home.x*.8,y:home.y*.8};
+    }
+    render();
+    requestAnimationFrame(()=>{
+      cover.animate([{opacity:1},{opacity:0}],{duration:440,easing:'ease-in-out',fill:'forwards'})
+        .finished.finally(()=>cover.remove());
+      travel(home,950,areaFlight);
+    });
   }
   function reset() { village(startArea,true); }
   // A distant valley can be more than one screen from the origin at unit zoom.
@@ -1325,7 +1409,10 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   });
   canvas.addEventListener('pointermove',e=>{
     const a = pointers.get(e.pointerId);
-    if (!a) return;
+    if (!a) {
+      if (e.pointerType==='mouse') canvas.style.cursor = hitTest?.linkAt(...local(e)) ? 'pointer' : '';
+      return;
+    }
     const b = local(e);
     if (start && distance(start,b)<5) return;
     start = null;
@@ -1377,5 +1464,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {nearby:orientation?.neighbors.map(n=>n.name) ?? [],hasRoads:!!context,render,zoom,reset,resetGesture,village,flyToPlace,hotelLifts,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
+  return {depart,arrive,nearby:orientation?.neighbors.map(n=>n.name) ?? [],hasRoads:!!context,render,zoom,reset,resetGesture,village,flyToPlace,hotelLifts,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
 }

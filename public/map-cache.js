@@ -27,7 +27,16 @@ export async function savedMaps(ids) {
   return saved;
 }
 
-export async function mapFile(id,file) {
+// Called only after the user chooses another resort. A failed download leaves
+// the current scene live and retains any completed files for the next attempt.
+export async function prepareMap(id,signal) {
+  if ((await savedMaps([id])).has(id)) return;
+  if (!navigator.onLine) throw new Error('Map is not saved');
+  if (!('caches' in window)) return;
+  await Promise.all(files(id).map(file=>mapFile(id,file,signal)));
+}
+
+export async function mapFile(id,file,signal) {
   const url = mapUrl(id,file);
   let cache;
   try {
@@ -35,7 +44,7 @@ export async function mapFile(id,file) {
     const hit = await cache.match(url);
     if (hit) return hit;
   } catch { /* Private browsing can deny Cache Storage. */ }
-  const response = await fetch(url);
+  const response = await fetch(url,{signal});
   if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
     throw new Error('Missing map file ' + file);
   }
