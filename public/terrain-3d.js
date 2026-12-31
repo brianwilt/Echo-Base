@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=146';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=146';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=146';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=146';
+import {mapFile, mapImage} from './map-cache.js?v=147';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=147';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=147';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=147';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=146';
+import {batchSize,scenery} from './scenery.js?v=147';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -46,7 +46,7 @@ void main() {
   paint = tint.rgb;
   if (pine) {
     paint *= .77 + .025*root.w;
-    paint = mix(paint,vec3(.78,.87,.92),night ? .06 : .115);
+    if (!night) paint = mix(paint,vec3(.78,.87,.92),.18);
   }
   if (night) {
     paint = paint*vec3(.43,.55,.76)+vec3(.02,.035,.095);
@@ -76,8 +76,11 @@ void main() {
   vec2 delta = ground.xy / vec2(${metresPerDegree[0]}., -${metresPerDegree[1]}.);
   vec2 uv = ${largeMap ? '(delta + vec2(.08))/.16' : '(delta + vec2(.029,.029))/vec2(.061,.05)'};
   vec2 edge = min(uv, 1.-uv);
-  vec3 wide = texture(regional, ${largeMap ? '(delta + vec2(.21))/.42' : '(delta + vec2(.074,.084))/.17'}).rgb;
-  vec3 photo = mix(wide, texture(local, uv).rgb, smoothstep(.0,.07,min(edge.x,edge.y)));
+  // Quiet fine canopy texture at overview scale. The original resolution
+  // returns as the camera approaches the snow, without a separate blur pass.
+  float bias = night ? 0. : .95;
+  vec3 wide = texture(regional, ${largeMap ? '(delta + vec2(.21))/.42' : '(delta + vec2(.074,.084))/.17'},bias).rgb;
+  vec3 photo = mix(wide, texture(local, uv, bias).rgb, smoothstep(.0,.07,min(edge.x,edge.y)));
   // Estimate open ground from NAIP reflectance. Preserve detail in the canopy.
   float level = dot(photo,vec3(.48,.4,.12));
   // The Little Cottonwood Canyon flight captured snow cover even in the lower forest.
@@ -85,8 +88,8 @@ void main() {
   float snow = smoothstep(.235,.45,level + .5*(photo.r-photo.g));
   snow = max(snow, smoothstep(3440.,3610.,ground.z)*.94);
   vec3 trees = mix(vec3(.022,.105,.175),vec3(.32,.53,.56),level*2.85);
-  // Soften the forest first. Snow and the separate trail overlays keep their contrast.
-  trees = mix(trees,vec3(.78,.87,.92),night ? .07 : .145);
+  // Lift the dark blue-green forest shadows before blending in snow.
+  if (!night) trees = mix(trees,vec3(.78,.87,.92),.145);
   vec3 ice = mix(vec3(.65,.8,.965),vec3(.98,.985,.99),smoothstep(.21,.71,level));
   vec3 surface = imagery ? mix(trees,ice,snow) : vec3(.89,.95,1.);
   vec3 n = normalize(vec3(-slope*1.4,1.));
@@ -104,7 +107,11 @@ void main() {
         surface = mix(surface,vec3(1.,.69,.34),lightPool*.72);
       }
     }
-  } else surface = mix(surface,vec3(.71,.85,.96),.65*haze);
+  } else {
+    // Lower the contrast of the backdrop under the white trail casings.
+    if (imagery) surface = mix(surface,vec3(.65,.735,.80),.21);
+    surface = mix(surface,vec3(.71,.85,.96),.65*haze);
+  }
   // The night sky contains the moon and stars. Keep haze in the surface
   // color so no sky can show through the distant mountains.
   color = vec4(surface,night ? 1. : 1.-horizon);
