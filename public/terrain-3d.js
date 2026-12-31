@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=147';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=147';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=147';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=147';
+import {mapFile, mapImage} from './map-cache.js?v=148';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=148';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=148';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=148';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=147';
+import {batchSize,scenery} from './scenery.js?v=148';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;

@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=147';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=147';
-import {installSky, snowbowlSunlight} from './night.js?v=147';
+} from './resort.js?v=148';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=148';
+import {installSky, snowbowlSunlight} from './night.js?v=148';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=147';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=148';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -61,7 +61,7 @@ layers.addEventListener('keydown', event => {
 });
 const resortToggle = $('#resort-toggle');
 const resortDialog = $('#resort-dialog');
-const shortNames = {northstar:'Northstar', palisades:'Palisades', 'copper-mountain':'Copper',
+const shortNames = {'crystal-mountain':'Crystal', snoqualmie:'Snoqualmie', northstar:'Northstar', palisades:'Palisades', 'copper-mountain':'Copper',
   'arapahoe-basin':'A-Basin', 'aspen-highlands':'Highlands'};
 resortToggle.textContent = shortNames[resort] ?? resortName;
 resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
@@ -165,6 +165,9 @@ resortToggle.addEventListener('click', async () => {
 const passFilters = $$('.pass-filter button');
 const resortSearch = $('#resort-search');
 const aliases = {
+  'crystal-mountain':'Seattle Crystal WA', 'stevens-pass':'Seattle Stevens WA',
+  'mt-baker':'Seattle Mount Baker Mt Baker Bellingham WA',
+  snoqualmie:'Seattle Snoqualmie Pass Alpental Summit West Summit Central Summit East Hyak WA',
   'big-bear':'Big Bear Mountain Resort Snow Summit Big Bear Lake Los Angeles BBMR', zermatt:'Breuil Cervinia Italy',
   niseko:'Hirafu Hanazono Annupuri',
   'courchevel':'Courchevel Méribel Val Thorens Les Menuires Orelle Trois Vallées Three Valleys Brides-les-Bains La Tania Les Trois Vallées 3 Valleys Moriond Le Praz',
@@ -259,7 +262,7 @@ let tab = 'trails';
 const initialTrailFilter = mapOnly ? 'all' : 'open';
 let trailFilter = initialTrailFilter;
 if (mapOnly) {
-  $('.run-filter').replaceChildren(element('span','private-label',international ? 'Map only' : 'Private · Map only'));
+  $('.run-filter').replaceChildren(element('span','private-label',international ? 'Map only' : resort==='mt-baker' ? 'Trail map' : 'Private · Map only'));
   $('.metrics').hidden = true;
   for (const button of $$('[data-tab=cameras], [data-phone-view=cameras]')) button.hidden = true;
   document.body.classList.add('map-only');
@@ -478,9 +481,18 @@ function clock(iso) {
   });
 }
 
+function planDay(date) {
+  return new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:zone,weekday:'short',month:'short',day:'numeric'});
+}
+
 function renderReportStatus() {
   const prefix = !navigator.onLine ? 'Offline' : dataMode === 'live' ? 'Checked' : 'Last checked';
-  reportLabel.textContent = international ? 'Check resort for lift status' : mapOnly ? 'Private · No public operations report' : report ? `${prefix} · ${clock(report.fetchedAt)}`
+  if (resort==='mt-baker' && report?.planDate) {
+    const date = planDay(report.planDate);
+    reportLabel.textContent = 'Lift plan · ' + date + ' · ' + prefix + ' ' + clock(report.fetchedAt);
+    return;
+  }
+  reportLabel.textContent = resort==='mt-baker' ? 'Lift plan unavailable' : international ? 'Check resort for lift status' : mapOnly ? 'Private · No public operations report' : report ? `${prefix} · ${clock(report.fetchedAt)}`
     : navigator.onLine ? resortName + '’s report unavailable' : 'Offline · no saved report';
   $('#status-dot').classList.toggle('live', !mapOnly && navigator.onLine && dataMode === 'live');
 }
@@ -1480,7 +1492,7 @@ function liftCameraPlayer(camera, video) {
   frame.allowFullscreen = true;
   if (largeMap) frame.loading = 'lazy';
   if (camera.embed) frame.src = video;
-  else if (deerValley || ['big-sky','winter-park','big-bear'].includes(resort)) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
+  else if (deerValley || ['big-sky','winter-park','big-bear','snoqualmie'].includes(resort)) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
   else if (resort === 'palisades') frame.src = 'https://relay.ozolio.com/pub.api?cmd=embed&oid='+video;
   else if (resort === 'telluride') frame.src = 'https://g1.ipcamlive.com/player/player.php?alias='+video;
   else if (largeMap && !['brighton','solitude','mammoth'].includes(resort)) frame.src = 'https://player.brownrice.com/embed/'+video;
@@ -1606,6 +1618,9 @@ function openDetail() {
   const badge = status.inferredFromAccess || status.inferredFromLift ? element('span', 'state closed', 'Likely closed')
     : stateBadge(base?.status ?? status.status ?? (item.zone && report ? 'status unlisted' : undefined));
   if (status.midOnly) badge.textContent = 'Mid-station only';
+  if (type==='lifts' && report?.planDate && status.status) {
+    badge.textContent += ' · ' + planDay(report.planDate);
+  }
   if (opening) badge.textContent = 'Opens ' + opening;
   const statusDisplay = type === 'lifts' && key(item.name) === gondolaLiftId
     ? gondolaServiceBadges(base?.status ?? status.status, {showUnlisted: true, opening}) : badge;

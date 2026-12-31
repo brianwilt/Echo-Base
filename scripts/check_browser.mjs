@@ -60,6 +60,11 @@ try {
   await page.click('.pass-filter [value=epic]');
   assert.ok(await page.isVisible('#resort-empty'));
   await page.click('.pass-filter [value=all]');
+  await search.fill('Seattle');
+  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
+    ['crystal-mountain','mt-baker','snoqualmie','stevens-pass']);
+  await search.fill('Alpental');
+  assert.equal(await matches.getAttribute('value'),'snoqualmie');
   await search.fill('Japan');
   assert.equal(await matches.getAttribute('value'),'niseko');
   for (const [query,id] of [['Les Arcs','paradiski'],['La Plagne','paradiski'],

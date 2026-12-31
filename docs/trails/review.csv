@@ -446,6 +446,109 @@ courchevel,Unnamed green,73,start,gap,-57,-3608,Unnamed blue,144.2,Castor Pollux
 courchevel,Unnamed green,80,finish,gap,5690,7322,Bel Air,26.6,Ariondaz,104.8,
 courchevel,Unnamed black,2,start,gap,3086,9264,Loze (red),62.7,Epicea,533.5,
 courchevel,Unnamed black,6,start,gap,-1818,6854,Stade de compétition,72.5,Stade,198.4,
+crystal-mountain,After Burn,1,finish,gap,225,-221,Broadway,22.2,Forest Queen Express,159.3,
+crystal-mountain,Boondoggle,1,finish,gap,652,-305,Quicksilver,72.3,Forest Queen Express,329.4,
+crystal-mountain,Lower Arwine's,1,start,gap,271,-205,Broadway,26.4,Forest Queen Express,150.1,1
+crystal-mountain,Lower Arwine's,1,finish,gap,974,524,Discover Meadow,51.5,Chinook Express,99.2,1
+crystal-mountain,Lower Chappelle's,1,finish,gap,-42,-510,Lower Magoo,40.0,Forest Queen Express,402.4,
+crystal-mountain,Lower Magoo,1,start,gap,-43,-470,Lower Chappelle's,40.0,Forest Queen Express,388.7,
+crystal-mountain,Quicksilver,1,finish,gap,604,-247,Tinkerbell,30.0,Forest Queen Express,295.7,
+crystal-mountain,Rolling Knolls,1,finish,gap,104,-38,Broadway,38.7,Chinook Express,146.9,
+crystal-mountain,Sideburn,1,start,gap,110,-243,After Burn,23.6,Forest Queen Express,238.0,
+crystal-mountain,Stump Farm,1,start,gap,189,-3,Broadway,43.2,Chinook Express,216.2,1
+crystal-mountain,Stump Farm,1,finish,gap,409,-50,Lower Arwine's,21.3,Forest Queen Express,306.7,1
+crystal-mountain,Wally's Way,1,start,gap,-160,-125,Rolling Knolls,22.8,Rainier Express,171.2,
+crystal-mountain,Berry Patch,1,start,gap,207,1123,Kelly's Gap Road,27.3,Green Valley,357.6,
+crystal-mountain,Blazing Elk,1,start,gap,-951,1302,Snorting Elk Bowl,185.2,Green Valley,327.1,1
+crystal-mountain,Blazing Elk,1,finish,gap,-687,1370,Snorting Elk,44.0,Northway,392.9,1
+crystal-mountain,Buck,1,start,gap,-445,1600,Upper Otto Bahn,22.3,Northway,379.1,1
+crystal-mountain,Buck,1,finish,gap,-367,1479,Snorting Elk,23.0,Green Valley,357.6,1
+crystal-mountain,Bull Run,1,start,gap,-33,749,Melby's,68.0,Green Valley,465.0,1
+crystal-mountain,Bull Run,1,finish,gap,423,490,Lower Ferk's,42.7,Chinook Express,561.0,1
+crystal-mountain,Deer Fly,1,start,gap,5,334,Lower Ferk's,36.4,Chinook Express,301.4,1
+crystal-mountain,Deer Fly,1,finish,gap,602,172,Lower Arwine's,30.7,Quicksilver,338.0,1
+crystal-mountain,Exterminator,1,start,gap,-42,865,Bull Run,116.3,Green Valley,350.6,
+crystal-mountain,Gandy's Run,1,start,group only,-531,212,Lucky Shot,18.8,Rainier Express,533.4,4
+crystal-mountain,Gandy's Run,1,finish,gap,-175,33,Mel's Right,32.1,Rainier Express,137.3,4
+crystal-mountain,Howeirds,1,start,gap,-222,165,Mel's Left,26.7,Chinook Express,237.4,3
+crystal-mountain,Howeirds,1,finish,group only,-92,80,Mel's Left,19.8,Chinook Express,82.1,3
+crystal-mountain,Huckleberry,1,finish,gap,-489,1490,Snorting Elk,23.5,Northway,399.5,
+crystal-mountain,Kelly's Gap Road,1,finish,gap,887,785,I-5,33.5,Mt. Rainier Gondola,118.5,
+crystal-mountain,Left Angle Trees,1,start,gap,410,1710,Employee Housing,108.2,Green Valley,750.9,
+crystal-mountain,Little Portillo,1,start,group only,-1081,218,Lucky Shot,0.0,Chair 6,354.0,4
+crystal-mountain,Little Portillo,1,finish,group only,-766,274,Lucky Shot,1.0,Rainier Express,466.7,4
+crystal-mountain,Little Shot,1,start,group only,-806,282,Lucky Shot,7.9,Rainier Express,446.1,4
+crystal-mountain,Little Shot,1,finish,gap,-461,300,Upper Arwine's,51.4,Chinook Express,511.6,4
+crystal-mountain,Lower Ferk's,1,start,gap,18,368,Deer Fly,34.7,Chinook Express,336.6,1
+crystal-mountain,Lower Ferk's,1,finish,gap,766,480,Lower Arwine's,103.3,Chinook Express,247.5,1
+crystal-mountain,Lucky Shot,1,start,group only,-1081,218,Little Portillo,0.0,Chair 6,354.0,4
+crystal-mountain,Lucky Shot,1,finish,group only,-548,220,Gandy's Run,18.8,Rainier Express,552.2,4
+crystal-mountain,Melby's,1,start,gap,-93,717,Bull Run,68.0,Green Valley,486.5,1
+crystal-mountain,Melby's,1,finish,gap,-37,597,Bull Run,110.7,Chinook Express,563.2,1
+crystal-mountain,Mel's Left,1,start,gap,-396,145,Gandy's Run,24.5,Rainier Express,382.9,3
+crystal-mountain,Mel's Left,1,finish,gap,-101,62,Howeirds,20.1,Chinook Express,81.9,3
+crystal-mountain,Mel's Right,1,start,group only,-252,130,Mel's Left,16.7,Chinook Express,247.4,3
+crystal-mountain,Mel's Right,1,finish,gap,-119,40,Mel's Left,28.4,Rainier Express,87.2,3
+crystal-mountain,Memorial Forest,1,start,gap,-400,662,Upper Ferk's,57.4,Rainier Express,537.1,1
+crystal-mountain,Memorial Forest,1,finish,gap,-248,379,Upper Arwine's,106.1,Chinook Express,411.3,1
+crystal-mountain,Middle Ferk's,1,start,gap,-345,794,Upper Ferk's,38.5,Green Valley,454.8,1
+crystal-mountain,Middle Ferk's,1,finish,gap,-42,366,Deer Fly,56.9,Chinook Express,332.5,1
+crystal-mountain,Pro Course,1,start,gap,-824,671,Upper Ferk's,21.9,Rainier Express,117.3,
+crystal-mountain,Right Angle,1,start,gap,44,1634,Spook Hill,120.5,Green Valley,471.3,1
+crystal-mountain,Right Angle,1,finish,gap,414,1547,Right Angle Trees,55.0,Green Valley,654.9,1
+crystal-mountain,Right Angle Trees,1,start,gap,469,1547,Right Angle,55.0,Green Valley,702.2,1
+crystal-mountain,Right Angle Trees,1,finish,gap,722,1556,I-5,28.5,Mt. Rainier Gondola,860.1,1
+crystal-mountain,Sled Face,1,start,gap,673,780,Kelly's Gap Road,30.9,Mt. Rainier Gondola,326.3,1
+crystal-mountain,Sled Face,1,finish,gap,836,753,Exterminator,44.0,Mt. Rainier Gondola,161.4,1
+crystal-mountain,Snorting Elk,1,start,gap,-645,1383,Blazing Elk,44.0,Northway,394.2,
+crystal-mountain,Snorting Elk,1,finish,gap,-161,1344,Kelly's Gap Road,24.1,Green Valley,144.3,
+crystal-mountain,Snorting Elk Bowl,1,start,gap,-856,1143,Grubstake,86.5,Green Valley,175.8,1
+crystal-mountain,Snorting Elk Bowl,1,finish,gap,-538,1404,Snorting Elk,30.9,Northway,428.8,1
+crystal-mountain,Sunnyside,1,start,gap,-602,637,Upper Ferk's,54.4,Rainier Express,340.7,1
+crystal-mountain,Sunnyside,1,finish,gap,-470,426,Little Shot,85.6,Rainier Express,544.3,1
+crystal-mountain,The Doors,1,start,gap,-835,529,Upper Ferk's,119.8,Rainier Express,205.9,1
+crystal-mountain,The Doors,1,finish,gap,-737,377,Little Shot,28.8,Rainier Express,386.6,1
+crystal-mountain,Upper Arwine's,1,start,gap,-532,240,Lucky Shot,25.6,Rainier Express,546.1,1
+crystal-mountain,Upper Arwine's,1,finish,gap,-64,188,Howeirds,90.1,Chinook Express,159.1,1
+crystal-mountain,Upper Ferk's,1,start,gap,-840,652,Pro Course,24.8,Rainier Express,110.8,1
+crystal-mountain,Upper Ferk's,1,finish,gap,-383,800,Middle Ferk's,38.5,Green Valley,467.8,1
+crystal-mountain,West Face,1,start,gap,-162,848,Exterminator,121.2,Green Valley,353.6,
+crystal-mountain,Willie's Run,1,start,gap,-133,1603,Upper Otto Bahn,38.1,Green Valley,402.1,1
+crystal-mountain,Willie's Run,1,finish,gap,-135,1385,Kelly's Gap Road,43.2,Green Valley,184.1,1
+crystal-mountain,Bear Pits,1,start,gap,-912,-82,Little Portillo,188.2,Chair 6,360.0,1
+crystal-mountain,Bear Pits,1,finish,gap,-514,-29,Gandy's Run,175.1,Rainier Express,472.8,1
+crystal-mountain,Brand X,1,start,gap,-660,2684,Pucker's Gulch,163.5,Northway,798.9,1
+crystal-mountain,Brand X,1,finish,gap,-316,2703,Northway,29.0,Northway,497.7,1
+crystal-mountain,Bruce's Bowl,1,start,gap,-691,1793,Upper Otto Bahn,90.2,Northway,112.4,
+crystal-mountain,Employee Housing,1,start,gap,86,1750,Right Angle,122.9,Green Valley,594.5,1
+crystal-mountain,Employee Housing,1,finish,gap,668,1864,I-5,26.9,Green Valley,1046.7,1
+crystal-mountain,Glory Days,1,start,gap,-609,2378,Penny Dawg's,74.9,Northway,656.6,1
+crystal-mountain,Glory Days,1,finish,gap,-374,2404,Northway,112.4,Northway,760.7,1
+crystal-mountain,I-5,1,finish,gap,881,818,Kelly's Gap Road,28.3,Mt. Rainier Gondola,139.2,
+crystal-mountain,Lower Brand-X Cliff,1,start,gap,-500,2823,Brand X,125.2,Northway,597.3,1
+crystal-mountain,Lower Brand-X Cliff,1,finish,gap,-314,2815,Northway,38.9,Northway,431.3,1
+crystal-mountain,Morning Glory Bowl,1,start,gap,-964,2181,Upper Northway,224.5,Northway,465.2,1
+crystal-mountain,Morning Glory Bowl,1,finish,gap,-815,2460,Pucker's Gulch,199.2,Northway,712.3,1
+crystal-mountain,Niagaras,1,start,gap,25,1900,Employee Housing,161.9,Green Valley,718.7,1
+crystal-mountain,Niagaras,1,finish,gap,313,2032,Employee Housing,228.0,Green Valley,947.4,1
+crystal-mountain,O-Meadows,1,start,gap,98,2190,Niagaras,220.2,Northway,838.8,1
+crystal-mountain,O-Meadows,1,finish,gap,297,2302,I-5,52.7,Northway,763.4,1
+crystal-mountain,Paradise,1,finish,gap,-185,1908,Spook Hill,86.4,Northway,629.7,
+crystal-mountain,Paradise Bowl,1,start,gap,-620,1718,Upper Otto Bahn,39.2,Northway,176.6,1
+crystal-mountain,Paradise Bowl,1,finish,gap,-400,1840,Paradise,20.5,Northway,404.6,1
+crystal-mountain,Paradise Trees,1,start,gap,-451,1882,Paradise Bowl,56.7,Northway,368.2,1
+crystal-mountain,Paradise Trees,1,finish,gap,-213,2029,Paradise,124.2,Northway,645.4,1
+crystal-mountain,Penny Dawg's,1,start,gap,-648,2314,Glory Days,74.9,Northway,584.5,1
+crystal-mountain,Penny Dawg's,1,finish,gap,-505,2208,Northway,61.7,Northway,543.3,1
+crystal-mountain,Pucker's Gulch,1,start,gap,-626,2523,Glory Days,146.0,Northway,793.0,
+crystal-mountain,Spook Hill,1,start,gap,-70,1673,Upper Otto Bahn,27.8,Green Valley,477.5,1
+crystal-mountain,Spook Hill,1,finish,gap,-150,1829,Paradise,86.4,Green Valley,628.1,1
+crystal-mountain,The Nose,1,start,gap,-506,1997,Upper Northway,99.7,Northway,380.7,1
+crystal-mountain,The Nose,1,finish,gap,-389,2090,Northway,98.6,Northway,530.1,1
+crystal-mountain,Upper Northway,1,start,gap,-979,1858,Upper Otto Bahn,243.0,Northway,215.2,
+crystal-mountain,Upper Otto Bahn,1,finish,gap,-87,1651,Spook Hill,27.8,Green Valley,453.3,
+crystal-mountain,Silver Basin,1,start,gap,-1156,-1466,Queens,751.4,Chair 6,732.1,1
+crystal-mountain,Silver Basin,1,finish,gap,-567,-1608,Queens,779.8,Chair 6,1009.5,1
 deer-valley,Black Forest,1,finish,gap,854,-202,Edgar's Alley,53.5,Mayflower,385.2,
 deer-valley,Gilt Edge,1,start,gap,-183,283,Birdseye,42.6,Judge,289.4,
 deer-valley,Little Reb,1,start,gap,-191,400,Ottobahn,24.5,Judge,218.6,
@@ -737,6 +840,12 @@ mammoth,Juniper,1,start,gap,2309,-210,Lupin,35.3,Eagle Express 15,285.6,
 mammoth,Ricochet (Lower),1,finish,gap,1569,-1142,Slot,34.2,Cloud Nine Express 9,572.0,
 mammoth,Slot,1,finish,gap,2035,-1122,Goldhill (Lower),60.1,Cloud Nine Express 9,105.9,
 mammoth,Wazoo,1,start,gap,786,-1401,Dragon's Back,169.8,Cloud Nine Express 9,513.0,
+mt-baker,Daytona,1,start,gap,1089,-720,Easy Money,90.1,Chair 5,415.0,
+mt-baker,Austin,1,finish,gap,-415,266,Heather,104.5,Heather Meadows Tow,185.0,
+mt-baker,Diehl's,1,start,gap,743,-680,Natural Halfpipe,39.7,Chair 5,73.5,
+mt-baker,Easy Money,2,start,gap,872,-779,White Salmon,68.3,Chair 5,236.0,
+mt-baker,Lower Canuck's,1,finish,gap,608,-61,Sticky Wicket,39.0,Chair 6,319.0,
+mt-baker,Blueberry,1,start,gap,-323,-336,Pan Face,81.3,Chair 1,86.5,
 niseko,Hinode Ski Run,1,finish,gap,546,-1452,Next Stage,203.6,Upper Village Gondola,174.3,
 niseko,Ritz Ski Run,1,finish,gap,1140,-1545,Ageimo,58.6,Village Express,122.3,
 niseko,Kogen,2,finish,gap,2458,642,Kogen,49.3,King Holiday Pair #1,129.3,
@@ -1021,6 +1130,28 @@ skiwelt,Unnamed blue,18,finish,gap,-3821,4670,Übungslift Abfahrt,74.5,Hexentepp
 skiwelt,Unnamed blue,58,finish,gap,-2340,-2963,Unnamed blue,55.1,Schneeberg,75.4,
 skiwelt,Unnamed blue,67,start,gap,4053,5722,Unnamed blue,73.7,Kirchbichl,262.3,
 skiwelt,Unnamed blue,79,finish,gap,-1813,-2523,Unnamed blue,550.6,Schneeberg,615.3,
+snoqualmie,Dom,1,finish,gap,-1022,2584,Debbie's Gold,74.7,Internationale Chair,120.4,
+snoqualmie,Eisfallen,1,finish,gap,-996,2512,Debbie's Gold,36.2,Internationale Chair,196.4,
+snoqualmie,Kante,1,finish,gap,-1501,1920,The Fan,54.0,Armstrong Express,280.5,
+snoqualmie,360 Bowl,1,finish,gap,-348,462,Julie's,77.5,Julie's Chair,92.5,
+snoqualmie,Beaver Lake,1,start,gap,-451,-257,Thunderbird,46.0,Wildside Chair,106.7,
+snoqualmie,Thunderbird,1,start,gap,-425,-219,Beaver Lake,35.8,Wildside Chair,141.0,
+snoqualmie,West to Central Lower,1,finish,gap,56,-750,Holiday,68.3,Holiday Chair,116.1,
+snoqualmie,Bonanza Face,1,start,gap,-213,-1714,Alpine,154.5,Easy Street Chair,303.5,1
+snoqualmie,Bonanza Face,1,finish,gap,-38,-1631,Alpine,140.2,Reggie's Chair,218.9,1
+snoqualmie,Central to West Upper,1,finish,gap,-236,-122,Thunderbolt,28.5,Little Thunder Chair,168.6,
+snoqualmie,Golden Nugget,1,finish,gap,363,-1375,Alpine,117.0,Central Express,144.9,
+snoqualmie,Mountaineers,1,finish,gap,-24,-268,West to Central Lower,110.8,Wildside Chair,295.2,
+snoqualmie,Nose Dive,1,finish,gap,-22,-1169,Broadway,22.6,Gallery Chair,277.2,
+snoqualmie,Silver Nugget,1,start,gap,-372,-2103,Hog Wild,26.9,Silver Fir Express,102.0,
+snoqualmie,Tanner's Pass,1,finish,gap,150,-1962,Sunrise,41.2,Easy Street Chair,146.8,
+snoqualmie,Blowdown,3,finish,gap,1090,-3118,Creek Run,31.6,Rampart Chair,377.3,
+snoqualmie,Chikamin,1,start,gap,488,-3385,Milwaukee Ridge,41.2,Rampart Chair,397.3,
+snoqualmie,East Peak,1,finish,gap,1589,-3247,Hyak Face,44.7,East Peak Chair,80.7,
+snoqualmie,Milwaukee Ridge,1,finish,gap,472,-3423,Chikamin,41.2,Rampart Chair,390.5,
+snoqualmie,New Cut,1,start,gap,828,-3289,Blowdown,51.4,Rampart Chair,326.4,
+snoqualmie,Roz's,1,finish,gap,1329,-3260,Hyak Face,26.4,East Peak Chair,322.4,
+snoqualmie,Solitude,3,start,gap,936,-3857,Revelation,22.6,East Peak Chair,72.4,
 snowbasin,Janis',1,finish,gap,213,413,Hollywood,116.3,Porcupine,464.0,
 snowbasin,Lower Pyramid,1,start,gap,-640,592,No Name,27.6,John Paul Lodge,762.1,1
 snowbasin,Lower Pyramid,1,finish,gap,374,1193,FTS,359.3,John Paul Express,614.4,1
@@ -1130,6 +1261,9 @@ steamboat,The Gully,1,start,gap,2425,668,Wake Up Call,59.6,Morningside,253.0,
 steamboat,Twister,1,start,gap,1051,618,Nelson's Run,21.0,Four Points,147.4,
 steamboat,Two Step,1,finish,gap,1041,2820,Boulder Field,271.2,Mahogany Ridge Express,885.8,
 steamboat,Wild Blue Way,1,start,gap,-2415,1011,Stampede,38.1,Wrangler,314.8,
+stevens-pass,Waterfall,1,finish,gap,-334,858,SkyLine,67.2,Skyline Express,73.5,
+stevens-pass,Lower Terminal,1,finish,gap,-1104,371,Broadway,44.8,Brooks Express,266.2,
+stevens-pass,Orion,1,finish,gap,1050,-576,Lower Gemini,44.9,Jupiter Express,400.6,
 telluride,Prospect Creek,1,finish,gap,-119,1107,Sundance,75.5,Polar Queen Express,693.7,
 telluride,Jackpot,1,start,gap,-153,-1930,Audrey,109.3,Lynx,687.1,
 telluride,Jello’s Bowl,1,start,gap,1269,-2765,Mountain Quail,83.9,Prospect Express,785.0,9

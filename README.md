@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly app with 44 maps covering 45 ski areas in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly app with 48 maps covering 49 ski areas in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
@@ -15,6 +15,19 @@ The public repository uses standard GitHub-hosted Linux runners and no paid serv
 - The configured publish workflow checks the offline test suites before deployment. Pushes and pull requests additionally test a mobile Chrome visit, two resort downloads and offline reopening. The repository may also have legacy branch publishing enabled. In that case the custom publish waits for that job on push.
 
 Run `npm test` with Python 3.11+ and Node 20+. Build with `python3 scripts/build.py` in a clean checkout with curl and serve `dist/` using a static server. To run the browser check, use `npm ci --ignore-scripts`, then `node scripts/check_browser.mjs dist` with Chrome or Chromium installed. Set `CHROME_BIN` for a nonstandard executable path.
+
+## Washington
+
+Search for **Seattle** to see all four. Each map downloads separately. Snoqualmie includes Alpental, Summit West, Summit Central and Summit East. Its downhill report excludes Nordic and uphill trails. The separate Alpental outline indicates that switching areas requires ground transportation. Snow totals use the Alpental station.
+
+| Map | Resort report | Runs and parks mapped | Lifts mapped |
+| --- | --- | ---: | ---: |
+| [Crystal Mountain](https://brianwilt.github.io/Echo-Base/?resort=crystal-mountain) | [Mountain report](https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams) | 80 / 86 | 11 / 11 |
+| [Stevens Pass](https://brianwilt.github.io/Echo-Base/?resort=stevens-pass) | [Lifts and terrain](https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx) | 46 / 49 | 14 / 14 |
+| [The Summit at Snoqualmie](https://brianwilt.github.io/Echo-Base/?resort=snoqualmie) | [Mountain report](https://www.summitatsnoqualmie.com/mountain-report) | 91 / 102 | 25 / 25 |
+| [Mt. Baker](https://brianwilt.github.io/Echo-Base/?resort=mt-baker) | [Snow report and dated lift plan](https://www.mtbaker.us/snow-report/) | 29 selected runs | 10 / 10 |
+
+Baker lists planned operations separately from confirmed openings. Trail status and grooming are unknown. The map omits backcountry routes. All four maps are for orientation. Mapped trails may have gaps, particularly at Crystal. Check posted signs, closures and the resort map. Some section breaks, runs and park locations are estimated from the [Summit](https://www.summitatsnoqualmie.com/trail-maps) and [Stevens Pass](https://www.stevenspass.com/the-mountain/about-the-mountain/trail-maps.aspx) trail maps.
 
 ## December coverage expansion
 

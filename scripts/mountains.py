@@ -24,7 +24,10 @@ BRIGHTON = "https://www.brightonresort.com/api/reportpal?resortName=br&useReport
 ASPEN = {"snowmass": "Snowmass", "aspen-highlands": "AspenHighlands", "buttermilk": "Buttermilk"}
 KILLINGTON = "https://killington.com/lifts-and-trails-status"
 BIG_BEAR = "https://www.bigbearmountainresort.com/mountain-information"
+BAKER = "https://www.mtbaker.us/snow-report/"
+SNOQUALMIE = "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true"
 WIDGETS = {
+    "crystal-mountain": ("crystal-mountain", "Crystal Mountain", "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams"),
     "mammoth": ("mammoth", "Mammoth Mountain", "https://www.mammothmountain.com/on-the-mountain/mountain-report"),
     "big-bear": ("big-bear-mountain", "Snow Summit", BIG_BEAR),
     "winter-park": ("winter-park", "Winter Park", "https://www.winterparkresort.com/the-mountain/mountain-report"),
@@ -49,6 +52,10 @@ MAP_ONLY = {
     "valle-nevado": "https://www.vallenevado.com/en/mountain-report/",
 }
 TIME_ZONES = {
+    "crystal-mountain": "America/Los_Angeles",
+    "stevens-pass": "America/Los_Angeles",
+    "snoqualmie": "America/Los_Angeles",
+    "mt-baker": "America/Los_Angeles",
     "val-gardena": "Europe/Rome",
     "campiglio": "Europe/Rome",
     "ischgl": "Europe/Vienna",
@@ -60,6 +67,10 @@ TIME_ZONES = {
     "cortina": "Europe/Rome", "niseko": "Asia/Tokyo", "valle-nevado": "America/Santiago",
 }
 POINTS = {
+    "crystal-mountain": (46.929, -121.488),
+    "stevens-pass": (47.736, -121.089),
+    "snoqualmie": (47.419, -121.418),
+    "mt-baker": (48.856, -121.673),
     "val-gardena": (46.546, 11.7576),
     "campiglio": (46.2283, 10.8135),
     "ischgl": (47.0021, 10.3093),
@@ -102,6 +113,7 @@ POINTS = {
     "beaver-creek": (39.585, -106.511),
 }
 EPIC = {
+    "stevens-pass": "https://www.stevenspass.com/the-mountain/mountain-conditions/",
     "breckenridge": "https://www.breckenridge.com/the-mountain/mountain-conditions/",
     "keystone": "https://www.keystoneresort.com/the-mountain/mountain-conditions/",
     "heavenly": "https://www.skiheavenly.com/the-mountain/mountain-conditions/",
@@ -142,7 +154,7 @@ def clean(text):
 
 def report(resort, previous=None):
     if resort in EPIC:
-        url = EPIC[resort] + "terrain-and-lift-status.aspx"
+        url = EPIC[resort] + ("lift-and-terrain-status.aspx" if resort == "stevens-pass" else "terrain-and-lift-status.aspx")
         result = parkcity.terrain(parkcity.page(url), url, previous, point(resort))
         unique = {}
         gates = []
@@ -164,7 +176,11 @@ def report(resort, previous=None):
         result["trails"] = list(unique.values())
         return result
 
-    if resort == "alta":
+    if resort == "mt-baker":
+        result = baker_report(parkcity.page(BAKER))
+    elif resort == "snoqualmie":
+        result = big_sky(json.loads(parkcity.page(SNOQUALMIE)), snoqualmie=True)
+    elif resort == "alta":
         result = alta(alta_data("lift-terrain-status"))
     elif resort == "snowbird":
         try:
@@ -584,14 +600,61 @@ def jackson(data):
                 trails=trails, lifts=lifts, mountainUpdate=list(filter(None, updates)))
 
 
-def big_sky(data, brighton=False):
+def baker_report(html):
+    """Baker posts a dated operating plan, not live trail or chair status."""
+    catalog = Path(__file__).resolve().parents[1] / "public/assets/mt-baker/catalog.json"
+    result = json.loads(catalog.read_text())
+    date = re.search(r'conditions-update_ops_show_date[^>]*>\s*([^<]+)', html)
+    if not date:
+        raise ValueError("Missing Baker operations date")
+    day = datetime.strptime(date[1].strip(), "%B %d, %Y").date()
+    plan = {}
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.S):
+        lift = re.search(r'(?:chair|tow)-num">\s*([1-8]|HM|WS)\s*<', row)
+        state = re.search(r'lift-status[^>]*>.*?status-icon status-([a-z-]+)', row, re.S)
+        if lift and state:
+            name = {"HM": "Heather Meadows Tow", "WS": "White Salmon Tow"}.get(lift[1], "Chair " + lift[1])
+            plan[name] = {"open": "planned", "closed": "not-planned"}.get(state[1], "unknown")
+    if not any(name.startswith("Chair ") for name in plan):
+        raise ValueError("Missing Baker chair plan")
+    for lift in result["lifts"]:
+        lift["status"] = plan.get(lift["name"], "unknown")
+    for trail in result["trails"]:
+        trail.update(status="unknown", groomed=False)
+    expected = ", ".join(name for name, state in plan.items() if state == "planned")
+    message = "Lift plan for " + day.strftime("%a, %b %d") + " · " + (expected or "No openings listed")
+    result.update(fetchedAt=datetime.now(zone("mt-baker")).isoformat(), sourceUrl=BAKER,
+                  planDate=day.isoformat(), mountainUpdate=[message, "Individual trail openings and grooming are unreported."])
+    return result
+
+
+def baker_snow(html):
+    values = {}
+    for field, key in (("snow_24", "last24"), ("snow_48", "last48"), ("base_hm", "base")):
+        match = re.search(r'conditions-stat_' + field + r' unit-i">\s*([0-9.]+)<', html)
+        if match and parkcity.inches(match[1]):
+            values[key] = match[1] + "″"
+    if not values:
+        raise ValueError("Missing Baker measurements")
+    date = re.search(r'conditions-reportdate[^>]*>([^<]+)', html)
+    time = re.search(r'Last Updated\s*</span>\s*([^<]+)', html)
+    result = dict(values=values, conditions="Base at Heather Meadows")
+    if date and time:
+        stamp = datetime.strptime(date[1].strip() + " " + time[1].strip(), "%B %d, %Y %I:%M %p")
+        result["updatedAt"] = stamp.replace(tzinfo=zone("mt-baker")).isoformat()
+    return result
+
+
+def big_sky(data, brighton=False, snoqualmie=False):
     grades = {"beginner": "green", "intermediate": "blue", "advanced intermediate": "blue",
               "advanced": "black", "expert": "expert", "high exposure": "expert"}
     trails, lifts = [], []
     for area in data["facilities"]["areas"]["area"]:
+        if snoqualmie and area["name"] not in {"Alpental", "Summit West", "Summit Central", "Summit East", "Terrain Parks"}:
+            continue
         for row in area["trails"]["trail"] or []:
             state = status(row["status"])
-            level = row["difficultyIcon"] if brighton else row["difficulty"]
+            level = row["difficultyIcon"] if brighton or snoqualmie else row["difficulty"]
             trails.append(dict(name=row["name"], status=state, grade=grades[level], area=area["name"],
                                groomed=state == "open" and bool(row["groomed"]),
                                doubleBlue=level == "advanced intermediate", tripleBlack=level == "high exposure"))
@@ -600,7 +663,7 @@ def big_sky(data, brighton=False):
                                grade="park", groomed=False))
         for row in area["lifts"]["lift"] or []:
             kind = row["type"].lower()
-            if "carpet" in row["name"].lower():
+            if "carpet" in row["name"].lower() or "carpet" in kind:
                 kind = "conveyor"
             if "tram" in row["name"].lower():
                 kind = "tram"
@@ -608,10 +671,13 @@ def big_sky(data, brighton=False):
                               liftType=kind, capacity=row.get("capacity"), closes=row.get("closeTime")))
     updates = [clean(row["text"]) for row in data["comments"]["comment"] if row.get("text")]
     return dict(fetchedAt=data["updated"], trails=trails, lifts=lifts,
-                sourceUrl="https://www.brightonresort.com/conditions" if brighton else "https://www.bigskyresort.com/current-conditions", mountainUpdate=updates)
+                sourceUrl="https://www.summitatsnoqualmie.com/mountain-report" if snoqualmie else
+                "https://www.brightonresort.com/conditions" if brighton else "https://www.bigskyresort.com/current-conditions", mountainUpdate=updates)
 
 
 def snowfall(resort, area=None):
+    if resort == "mt-baker":
+        return baker_snow(parkcity.page(BAKER))
     if resort in MAP_ONLY or resort == "killington":
         return None
     if resort == "copper-mountain":
@@ -654,14 +720,23 @@ def snowfall(resort, area=None):
         fields = ["newSnowLast24H", "newSnowLast48H", "newSnowLast7D", "totalSnowDepth", "seasonTotalSnow"]
         values = [(snow.get(field) or {}).get("value") for field in fields]
         stamp = data["lastModified"]
-    elif resort in ("big-sky", "brighton"):
-        data = json.loads(parkcity.page(BRIGHTON if resort == "brighton" else BIG_SKY))
-        snow = data["currentConditions"]["resortLocations"]["location"][0]
+    elif resort in ("big-sky", "brighton", "snoqualmie"):
+        data = json.loads(parkcity.page({"brighton": BRIGHTON, "snoqualmie": SNOQUALMIE, "big-sky": BIG_SKY}[resort]))
+        stations = data["currentConditions"]["resortLocations"]["location"]
+        snow = next(r for r in stations if r["name"] == "Alpental") if resort == "snoqualmie" else stations[0]
         fields = ["snow24Hours", "snow48Hours", "snow7Days", "base", "snowSeasonTotal"]
         values = [(snow.get(field) or {}).get("inches") for field in fields]
         stamp = data["updated"]
+        if resort == "snoqualmie":
+            # The upstream can send a placeholder zero for a missing weekly total.
+            week = parkcity.inches(values[2])
+            if week and any(parkcity.inches(v) and parkcity.inches(v)[0] > week[1] for v in values[:2]):
+                values[2] = None
+            return dict(values={k: str(v) + "″" for k, v in zip(parkcity.TOTALS, values) if parkcity.inches(v)},
+                        updatedAt=stamp, conditions="Measured at Alpental")
     else:
-        snow = parkcity.field(parkcity.page(EPIC[resort] + "snow-and-weather-report.aspx"), "snowReportData")
+        page = "weather-report.aspx" if resort == "stevens-pass" else "snow-and-weather-report.aspx"
+        snow = parkcity.field(parkcity.page(EPIC[resort] + page), "snowReportData")
         values = [(snow.get(field) or {}).get("Inches") for field in parkcity.TOTALS.values()]
         text = re.sub(r" [MP][SD]T$", "", snow["LastUpdatedText"])
         stamp = datetime.strptime(text, "Updated %B %d, %Y at %I:%M %p").replace(tzinfo=zone(resort)).isoformat()

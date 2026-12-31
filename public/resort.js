@@ -51,7 +51,69 @@ function internationalMap(site, zone) {
   return {site, zone, report:site, map:site, parks:site, parking:site, camera:site, roads:null,
     international:true, mapOnly:true, patrol:[], cameras:{}};
 }
+const washington = {startArea:'all',state:'Washington',zone:'America/Los_Angeles',
+  roads:['WSDOT','https://wsdot.com/travel/real-time/mountainpasses/']};
+const crystal = 'https://www.crystalmountainresort.com';
+const stevens = 'https://www.stevenspass.com';
+const summit = 'https://www.summitatsnoqualmie.com';
+const baker = 'https://www.mtbaker.us';
 const additions = {
+  'crystal-mountain': {
+    ...washington, name:'Crystal Mountain', origin:[-121.488,46.929], metres:76100,
+    site:crystal, report:crystal+'/the-mountain/mountain-report-and-webcams',
+    map:crystal+'/the-mountain/trail-maps', parks:crystal+'/the-mountain/trail-maps',
+    camera:crystal+'/the-mountain/mountain-report-and-webcams', cameras:{},
+    parking:crystal+'/-/media/Parking-Maps/Crystal/Crystal-winter-parking-app-map.png',
+    meadow:'Discover Meadow', patrol:['Lucky Shot','Broadway','Queens'],
+    presets:{mountain:view('Base',252,200,479,2.02),all:{name:'Resort',yaw:343},
+      north:view('Northway',213,-436,2120,2.95),south:view('Campbell',263,-485,-558,2.9)},
+    landmarks:[lodge('Base Area',1064,712),lodge('Summit House',-957,749),lodge('Campbell Basin Lodge',-1045,-562),
+      area('Northway',-20,3002),area('Green Valley',-162,1207),area('Gold Hills',1502,191)],
+  },
+  'stevens-pass': {
+    ...washington, name:'Stevens Pass', origin:[-121.089,47.736], metres:75000,
+    site:stevens, report:stevens+'/the-mountain/mountain-conditions/lift-and-terrain-status.aspx',
+    map:stevens+'/the-mountain/about-the-mountain/trail-maps.aspx', parks:stevens+'/the-mountain/about-the-mountain/trail-maps.aspx',
+    parking:stevens+'/explore-the-resort/about-the-resort/getting-here-and-parking.aspx',
+    meadow:'Easy Street', patrol:['Showcase','SkyLine','Gemini'],
+    presets:{mountain:view('Front Side',194,-324,275,2.4),all:{name:'Resort',yaw:114},
+      back:view('Mill Valley',313,785,-606,3.28)},
+    landmarks:[lodge('Stevens Pass Base',-151,948),area('Brooks',-1324,222),area('Tye Mill',285,-490),
+      area('Mill Valley',1468,-602),area('Seventh Heaven',-1110,-263)],
+    cameras:cameras([['snowstake','Snow Stake','stevenspasssnowstake'],['courtyard','Courtyard','stevenspasscourtyard'],
+      ['school','Ski School','stevenspassschool'],['jupiterexpress','Jupiter','stevenspassjupiter'],['skylineexpress','Skyline','stevenspassskyline']]),
+  },
+  snoqualmie: {
+    ...washington, name:'The Summit at Snoqualmie', origin:[-121.418,47.419], metres:75400,
+    site:summit, report:summit+'/mountain-report', map:summit+'/trail-maps', parks:summit+'/trail-maps',
+    parking:summit+'/parking-guide', camera:summit+'/webcams',
+    meadow:'Little Thunder', patrol:['Dodge Ridge','Holiday','East Peak','Sessel'],
+    presets:{all:{name:'All',yaw:338},alpental:view('Alpental',231,-1310,2380,3.68),
+      west:view('West',235,-214,170,4.3),mountain:view('Central',234,98,-1600,3.44),
+      east:view('East',214,942,-3485,3.86)},
+    landmarks:[lodge('Alpental Base',-676,2960),lodge('Summit West',126,631),lodge('Summit Central',417,-1146),
+      lodge('Silver Fir Lodge',791,-2001),lodge('Summit East',1667,-3149),
+      peak('Mt. Hyak',986,-3877,3745),area('Hidden Valley',551,-4205)],
+    cameras:cameras([
+      ['armstrongexpress', 'Alpental Base', 'NGuSbRSJyOJLLfafRPZsW8AR5KwumAsKQehw7Gwy'],
+      ['alpentalmid', 'Alpental Mid-Mountain', '1YTKigZZMcTdoGQChDNXgUCOKbiPlb1IpAszCo7p'],
+      ['edelweisschair', 'Alpental Top', 'a9V1ciODovvZjDVJ7ySHFMBhfRq5Z8Dhs4wYbBMw'],
+      ['pacificcrestchair', 'Summit West Base', 'PZyoJBnQWsgYwwHoRAmjihHkxPi4lD8yZSOFkJZk'],
+      ['silverfirexpress', 'Silver Fir Base', 'QOEw0n5iYoDuo29nGI2ROCZhB3nwB2KSF5jEPy99'],
+      ['centralexpress', 'Summit Central Top', 'QmtJtO3Wu8E9ENHmhB7piw3WgETrtRAW18bz69ib'],
+      ['centralbase', 'Summit Central Base', 'fd40qLVRwed5kxqpbDiphgPpYnRZRoEP9bCGBE20']
+    ]),
+  },
+  'mt-baker': {
+    ...washington, name:'Mt. Baker', origin:[-121.673,48.856], metres:73400,
+    site:baker, report:baker+'/snow-report/', map:baker+'/the-mountain/trail-map/',
+    parks:baker+'/the-mountain/trail-map/', parking:baker+'/getting-here/parking-travel-tips/',
+    mapOnly:true, cameras:{}, patrol:[],
+    presets:{mountain:view('Heather Meadows',171,-64,119,3.6),all:{name:'Resort',yaw:105},
+      white:view('White Salmon',200,1146,-129,3.75)},
+    landmarks:[lodge('Heather Meadows',-528,681),lodge('White Salmon',1390,648),lodge('Raven Hut',910,207),
+      peak('Panorama Dome',-211,-202,5020),area('Shuksan Side',579,-816)],
+  },
   mammoth: {
     name:'Mammoth Mountain', state:'California', origin:[-119.032,37.638], metres:88100, zone:'America/Los_Angeles',
     site:mammoth, report:mammoth+'/mountain-report', map:mammoth+'/winter-trail-map', parks:mammoth+'/winter-trail-map',
@@ -618,12 +680,12 @@ try { saved = localStorage.getItem(preference); } catch {}
 // Old bookmarks and installed apps still open the requested side of the shared map.
 const destination = requested ?? saved;
 const chosen = ['bear-mountain','snow-summit'].includes(destination) ? 'big-bear' : destination;
-export const startArea = destination==='bear-mountain' ? 'bear' : 'mountain';
 const names = {'park-city':'Park City', snowbowl:'Snowbowl', vail:'Vail', 'deer-valley':'Deer Valley'};
 for (const [id, config] of Object.entries(additions)) names[id] = config.name;
 export const resort = Object.hasOwn(names, chosen) ? chosen : 'park-city';
 export const name = names[resort];
 const config = additions[resort];
+export const startArea = destination==='bear-mountain' ? 'bear' : (config?.startArea ?? 'mountain');
 export const international = !!config?.international;
 export const mapOnly = !!config?.mapOnly;
 export const whistler = resort === 'whistler-blackcomb';
