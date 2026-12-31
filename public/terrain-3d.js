@@ -1,13 +1,13 @@
-import {drawCarrier} from './lift-capacity.js?v=161';
-import {mapFile, mapImage} from './map-cache.js?v=161';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=161';
-import {areaFlight, pairGesture, tapZoom, resortFrame, approachFrame} from './map-gesture.js?v=161';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=161';
+import {drawCarrier} from './lift-capacity.js?v=162';
+import {mapFile, mapImage} from './map-cache.js?v=162';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=162';
+import {areaFlight, pairGesture, tapZoom, resortFrame, approachFrame} from './map-gesture.js?v=162';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=162';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=161';
+import {batchSize,scenery} from './scenery.js?v=162';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;

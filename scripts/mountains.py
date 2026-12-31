@@ -32,6 +32,8 @@ SUN_VALLEY = "https://www.sunvalley.com/the-mountain/mountain-report"
 BACHELOR = "https://api.mtbachelor.com/api/v1/dor/agent-friendly/"
 TAOS = "https://www.skitaos.com/weather"
 WIDGETS = {
+    "stratton": ("stratton", "Stratton", "https://www.stratton.com/the-mountain/mountain-report"),
+    "sugarbush": ("sugarbush", "Sugarbush", "https://www.sugarbush.com/mountain/conditions"),
     "schweitzer": ("schweitzer", "Schweitzer", "https://www.schweitzer.com/mountain-info/mountain-report"),
     "june-mountain": ("june-mountain", "June Mountain", "https://www.junemountain.com/mountain-information/mountain-report"),
     "blue-mountain": ("blue-mountain", "Blue", "https://www.bluemountain.ca/mountain/mountain-report"),
@@ -111,6 +113,16 @@ TIME_ZONES = {
     "crested-butte": "America/Denver",
     "kirkwood": "America/Los_Angeles",
     "fernie": "America/Edmonton",
+    "mount-snow": "America/New_York",
+    "hunter": "America/New_York",
+    "stratton": "America/New_York",
+    "sugarbush": "America/New_York",
+    "wildcat": "America/New_York",
+    "attitash": "America/New_York",
+    "seven-springs": "America/New_York",
+    "sunapee": "America/New_York",
+    "loon": "America/New_York",
+    "sunday-river": "America/New_York",
     "okemo": "America/New_York",
     "crans-montana": "Europe/Zurich",
     "sun-valley": "America/Boise",
@@ -170,6 +182,16 @@ POINTS = {
     "crested-butte": (38.89696, -106.94365),
     "kirkwood": (38.67385, -120.06466),
     "fernie": (49.45703, -115.10618),
+    "mount-snow": (42.96006, -72.90694),
+    "hunter": (42.20313, -74.225),
+    "stratton": (43.10125, -72.90763),
+    "sugarbush": (44.15237, -72.91127),
+    "wildcat": (44.25715, -71.2323),
+    "attitash": (44.07382, -71.23547),
+    "seven-springs": (40.02276, -79.30301),
+    "sunapee": (43.32393, -72.07572),
+    "loon": (44.04571, -71.63965),
+    "sunday-river": (44.47472, -70.87787),
     "okemo": (43.40727, -72.73328),
     "crans-montana": (46.33566, 7.50115),
     "sun-valley": (43.66598, -114.37304),
@@ -240,6 +262,12 @@ POINTS = {
 }
 EPIC = {
     "crested-butte": "https://www.skicb.com/the-mountain/mountain-conditions/",
+    "attitash": "https://www.attitash.com/the-mountain/mountain-conditions/",
+    "wildcat": "https://www.skiwildcat.com/the-mountain/mountain-conditions/",
+    "seven-springs": "https://www.7springs.com/the-mountain/mountain-conditions/",
+    "sunapee": "https://www.mountsunapee.com/the-mountain/mountain-conditions/",
+    "hunter": "https://www.huntermtn.com/the-mountain/mountain-conditions/",
+    "mount-snow": "https://www.mountsnow.com/the-mountain/mountain-conditions/",
     "okemo": "https://www.okemo.com/the-mountain/mountain-conditions/",
     "kirkwood": "https://www.kirkwood.com/the-mountain/mountain-conditions/",
     "stowe": "https://www.stowe.com/the-mountain/mountain-conditions/",
@@ -252,7 +280,16 @@ EPIC = {
     "beaver-creek": "https://www.beavercreek.com/the-mountain/mountain-conditions/",
 }
 JACKSON = "https://jacksonhole-prod.zaneray.com/api/all.json"
+BOYNE_EAST = {
+    "loon": ("https://www.loonmtn.com", "lm"),
+    "sunday-river": ("https://www.sundayriver.com", "sr"),
+}
 BIG_SKY = "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal=true"
+
+
+def eastern_report(resort):
+    site, code = BOYNE_EAST[resort]
+    return json.loads(parkcity.page(f"{site}/api/reportpal?resortName={code}&useReportPal=true"))
 
 
 def zone(resort):
@@ -284,7 +321,7 @@ def clean(text):
 
 def report(resort, previous=None):
     if resort in EPIC:
-        url = EPIC[resort] + ("lift-and-terrain-status.aspx" if resort in ("stevens-pass", "crested-butte", "okemo") else "terrain-and-lift-status.aspx")
+        url = EPIC[resort] + ("lift-and-terrain-status.aspx" if resort in ("stevens-pass", "crested-butte", "okemo", "attitash", "sunapee", "seven-springs") else "terrain-and-lift-status.aspx")
         result = parkcity.terrain(parkcity.page(url), url, previous, point(resort))
         unique = {}
         gates = []
@@ -341,6 +378,8 @@ def report(resort, previous=None):
         result = palisades(mtnfeed.feed(*WIDGETS[resort][:2]), resort)
     elif resort == "snowmass":
         result = aspen_report()
+    elif resort in BOYNE_EAST:
+        result = big_sky(eastern_report(resort), east=resort)
     elif resort == "brighton":
         result = big_sky(json.loads(parkcity.page(BRIGHTON)), brighton=True)
     elif resort == "copper-mountain":
@@ -926,21 +965,25 @@ def baker_snow(html):
     return result
 
 
-def big_sky(data, brighton=False, snoqualmie=False):
+def big_sky(data, brighton=False, snoqualmie=False, east=None):
     grades = {"beginner": "green", "intermediate": "blue", "advanced intermediate": "blue",
               "advanced": "black", "expert": "expert", "high exposure": "expert"}
     trails, lifts = [], []
     for area in data["facilities"]["areas"]["area"]:
+        if east and area["name"].lower() in ("uphill routes", "nordic"):
+            continue
         if snoqualmie and area["name"] not in {"Alpental", "Summit West", "Summit Central", "Summit East", "Terrain Parks"}:
             continue
         for row in area["trails"]["trail"] or []:
             state = status(row["status"])
-            level = row["difficultyIcon"] if brighton or snoqualmie else row["difficulty"]
+            level = row["difficultyIcon"] if brighton or snoqualmie or east else row["difficulty"]
             trails.append(dict(name=row["name"], status=state, grade=grades[level], area=area["name"],
                                groomed=state == "open" and bool(row["groomed"]),
                                doubleBlue=level == "advanced intermediate", tripleBlack=level == "high exposure"))
         for row in (area["freestyleTerrain"]["parks"] or {}).get("park", []):
-            trails.append(dict(name=row["name"], status=status(row["status"]), area=area["name"],
+            # Loon publishes independent grooming and park-feature statuses for the same slope.
+            name = "Loon Mountain Park Features" if east == "loon" and row["name"] == "Loon Mountain Park" else row["name"]
+            trails.append(dict(name=name, status=status(row["status"]), area=area["name"],
                                grade="park", groomed=False))
         for row in area["lifts"]["lift"] or []:
             kind = row["type"].lower()
@@ -952,7 +995,8 @@ def big_sky(data, brighton=False, snoqualmie=False):
                               liftType=kind, capacity=row.get("capacity"), closes=row.get("closeTime")))
     updates = [clean(row["text"]) for row in data["comments"]["comment"] if row.get("text")]
     return dict(fetchedAt=data["updated"], trails=trails, lifts=lifts,
-                sourceUrl="https://www.summitatsnoqualmie.com/mountain-report" if snoqualmie else
+                sourceUrl=BOYNE_EAST[east][0] + "/mountain-report" if east else
+                "https://www.summitatsnoqualmie.com/mountain-report" if snoqualmie else
                 "https://www.brightonresort.com/conditions" if brighton else "https://www.bigskyresort.com/current-conditions", mountainUpdate=updates)
 
 
@@ -1011,8 +1055,9 @@ def snowfall(resort, area=None):
         fields = ["newSnowLast24H", "newSnowLast48H", "newSnowLast7D", "totalSnowDepth", "seasonTotalSnow"]
         values = [(snow.get(field) or {}).get("value") for field in fields]
         stamp = data["lastModified"]
-    elif resort in ("big-sky", "brighton", "snoqualmie"):
-        data = json.loads(parkcity.page({"brighton": BRIGHTON, "snoqualmie": SNOQUALMIE, "big-sky": BIG_SKY}[resort]))
+    elif resort in ("big-sky", "brighton", "snoqualmie") or resort in BOYNE_EAST:
+        urls = {"brighton": BRIGHTON, "snoqualmie": SNOQUALMIE, "big-sky": BIG_SKY}
+        data = eastern_report(resort) if resort in BOYNE_EAST else json.loads(parkcity.page(urls[resort]))
         stations = data["currentConditions"]["resortLocations"]["location"]
         snow = next(r for r in stations if r["name"] == "Alpental") if resort == "snoqualmie" else stations[0]
         fields = ["snow24Hours", "snow48Hours", "snow7Days", "base", "snowSeasonTotal"]
@@ -1026,7 +1071,7 @@ def snowfall(resort, area=None):
             return dict(values={k: str(v) + "″" for k, v in zip(parkcity.TOTALS, values) if parkcity.inches(v)},
                         updatedAt=stamp, conditions="Measured at Alpental")
     else:
-        page = "weather-report.aspx" if resort in ("stevens-pass", "crested-butte") else "snow-and-weather-report.aspx"
+        page = "weather-report.aspx" if resort in ("stevens-pass", "crested-butte", "mount-snow") else "snow-and-weather-report.aspx"
         snow = parkcity.field(parkcity.page(EPIC[resort] + page), "snowReportData")
         values = [(snow.get(field) or {}).get("Inches") for field in parkcity.TOTALS.values()]
         text = re.sub(r" [EMP][SD]T$", "", snow["LastUpdatedText"])

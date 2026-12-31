@@ -1,4 +1,4 @@
-import {land, coast, borders} from './world.js?v=161';
+import {land, coast, borders} from './world.js?v=162';
 
 const radians = Math.PI/180;
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));

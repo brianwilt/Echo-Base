@@ -8,10 +8,11 @@ from time import sleep
 from urllib.request import urlopen
 
 from mountains import MAP_ONLY, POINTS
-from snowbowl import ARIZONA
 
 RESORTS = {"snowbowl", "park-city", "deer-valley", "vail", *POINTS}
 STALE_MINUTES = 12 * 60
+# Allow 20 minutes for an hourly job to start, collect and deploy.
+RECOVERY_MINUTES = 80
 TITLE = "Echo Base · publication or conditions need attention"
 
 
@@ -19,17 +20,11 @@ def age(stamp, now):
     return (now - datetime.fromisoformat(stamp)).total_seconds() / 60
 
 
-def recovery_minutes(now):
-    # Include a 20-minute ramp for the first scheduled ski-hours build.
-    local = now.astimezone(ARIZONA)
-    return 12 if (8, 20) <= (local.hour, local.minute) < (18, 0) else 65
-
-
 def check(summary, now, warn=print):
     rows = summary["resorts"]
     if set(rows) != RESORTS:
         raise ValueError("Resort roster is incomplete")
-    elapsed = age(summary["fetchedAt"], now)
+    elapsed = age(summary.get("fullAt", summary["fetchedAt"]), now)
     problems = []
     if elapsed >= STALE_MINUTES:
         problems.append(f"Last publication was {int(elapsed)} minutes ago.")
@@ -46,7 +41,7 @@ def check(summary, now, warn=print):
                 warn(f"::warning::{name} {kind} is using saved data.")
             if elapsed < STALE_MINUTES and (minutes >= STALE_MINUTES or minutes < -5):
                 problems.append(f"{name} {kind} has no recent successful check ({int(minutes)} min).")
-    return problems, elapsed > recovery_minutes(now)
+    return problems, elapsed > RECOVERY_MINUTES
 
 
 def read_site(base, now, expected=None):
@@ -97,6 +92,8 @@ def recover(repo, now):
     # Only the independent scheduled check may dispatch, never a failed publish.
     runs = gh(f"repos/{repo}/actions/workflows/pages.yml/runs?branch=main&per_page=10")["workflow_runs"]
     for job in runs:
+        if job.get("display_title") == "Check lift disruptions":
+            continue
         if job["event"] != "pull_request" and (job["status"] != "completed" or age(job["created_at"], now) < 9):
             return
     gh(f"repos/{repo}/actions/workflows/pages.yml/dispatches", data={"ref":"main"})
@@ -109,7 +106,9 @@ def main():
     now = datetime.now(timezone.utc)
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     publish = event.get("workflow_run")
-    expected = datetime.fromisoformat(publish["run_started_at"]) if publish and publish["conclusion"] == "success" else None
+    expected = None
+    if publish and publish["conclusion"] == "success" and publish.get("display_title") != "Check lift disruptions":
+        expected = datetime.fromisoformat(publish["run_started_at"])
     problems, late = read_site(f"https://{owner}.github.io/{project}", now, expected)
     if publish and publish['conclusion'] != 'success':
         problems.append("The publishing workflow did not complete successfully.")

@@ -1,7 +1,7 @@
-import {layoutCables, cableRide} from './lift-spacing.js?v=161';
-import {resort} from './resort.js?v=161';
-import {createCameos, defineCameos} from './cameos.js?v=161';
-import {defineNightSprites, nightWalkers} from './night.js?v=161';
+import {layoutCables, cableRide} from './lift-spacing.js?v=162';
+import {resort} from './resort.js?v=162';
+import {createCameos, defineCameos} from './cameos.js?v=162';
+import {defineNightSprites, nightWalkers} from './night.js?v=162';
 const skiersOnly = resort === 'deer-valley' || resort === 'alta';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
@@ -162,7 +162,7 @@ function startDescent(actor, start, now) {
   const styleIndex = route.catwalk && !previous ? actor.slot % group.length :
     group.length > 1 ? differentIndex(group.length, previous?.styleIndex) : 0;
   const style = group[styleIndex];
-  const speed = (route.catwalk ? 4.7 : downhillSpeed[grade]) * style.pace * randomBetween(.83, 1.2);
+  const speed = (route.catwalk ? 4.7 : downhillSpeed[grade] ?? downhillSpeed.blue) * style.pace * randomBetween(.83, 1.2);
   const move = route.feature.item.name === 'Logjam' && Math.random() < .17 ? 'fall' : style.move;
   const eventAt = randomBetween(.3, .65);
   const duration = (1 - start) * route.length / speed;
@@ -586,7 +586,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
     if (!showActor(node, point)) return;
     const turn = Math.sin(elapsed * descent.turns + descent.phase);
     const width = route.catwalk ? 3 : route.width ?? trailWidthOverrides[route.feature.item.name] ??
-      trailHalfWidth[route.feature.item.grade];
+      trailHalfWidth[route.feature.item.grade] ?? trailHalfWidth.blue;
     const access = ramp(progress, 0, .09) * ramp(1 - progress, 0, .1);
     const carve = (turn * descent.amplitude + descent.lane) * width * access;
     const tangent = Math.hypot(point.dx, point.dy) || 1;

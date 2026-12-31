@@ -6,7 +6,9 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import health
-from build import recent_model, validate_snapshot
+from build import already_checked, collect, refresh_slot, validate_snapshot
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import outlook
 from snowbowl import ARIZONA
 
@@ -28,29 +30,55 @@ class MonitorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_snapshot(dict(days=[],fetchedAt=self.now.isoformat()),"forecast")
 
-    def test_model_reuse_does_not_hide_stale_data_or_roll_into_tomorrow(self):
-        stamp = self.now.isoformat()
-        previous = dict(source="Open-Meteo", fetchedAt=stamp, updatedAt=stamp,
+    def test_local_refresh_windows(self):
+        expected = [0]*4 + [4]*4 + list(range(8, 17)) + [17]*3 + [20]*4
+        for hour, slot in enumerate(expected):
+            self.assertEqual(refresh_slot(self.now.replace(hour=hour, minute=59)),
+                             self.now.replace(hour=slot))
+        self.assertEqual(len(set(expected)), 13)
+
+    def test_late_lifts_continue_hourly_through_close(self):
+        for hour, status, reuse in [(18, 'open', False), (19, 'on-hold', False),
+                                    (19, 'closed', True), (21, 'open', False), (22, 'open', True)]:
+            now = self.now.replace(hour=hour, minute=13)
+            stamp = (now-timedelta(hours=1)).isoformat()
+            lift = dict(name="Night lift", status=status, closes="20:30")
+            data = dict(checkedAt=stamp, fetchedAt=stamp, trails=[lift], lifts=[lift])
+            self.assertEqual(already_checked(data, 'report', now), reuse)
+
+    def test_reuse_rejects_failed_checks_and_rolls_over_at_midnight(self):
+        stamp = self.now.replace(hour=20).isoformat()
+        previous = dict(fetchedAt=stamp, checkedAt=stamp, updatedAt=stamp,
                         days=[dict(date=self.now.date().isoformat())])
-        self.assertTrue(recent_model(previous, self.now+timedelta(minutes=54)))
-        self.assertFalse(recent_model(previous, self.now+timedelta(minutes=55)))
-        self.assertFalse(recent_model(previous, self.now-timedelta(minutes=1)))
-        for change in (dict(stale=True), dict(days=[]), dict(fetchedAt="invalid"), dict(source="NWS")):
-            self.assertFalse(recent_model({**previous, **change}, self.now))
-        evening = self.now.replace(hour=23, minute=50)
-        previous["fetchedAt"] = evening.isoformat()
-        self.assertFalse(recent_model(previous, evening+timedelta(minutes=15)))
+        evening = self.now.replace(hour=23, minute=59)
+        self.assertTrue(already_checked(previous, "forecast", evening))
+        self.assertFalse(already_checked(previous, "forecast", evening+timedelta(minutes=1)))
+        self.assertFalse(already_checked(previous, "forecast", self.now))
+        for change in (dict(stale=True), dict(days=[]), dict(fetchedAt="invalid"), dict(checkedAt=None)):
+            self.assertFalse(already_checked({**previous, **change}, "forecast", evening))
+
+    def test_same_publish_reuses_evening_but_refreshes_daytime(self):
+        now = self.now.replace(hour=17, minute=13)  # 7:13 PM in Vermont
+        row = dict(name="Example", status="open")
+        previous = dict(trails=[row], lifts=[row], fetchedAt=self.now.isoformat(),
+                        checkedAt=(now-timedelta(hours=1)).isoformat())
+        self.assertFalse(already_checked(previous, 'report', now))
+        with TemporaryDirectory() as tmp, patch('build.previous_snapshot', return_value=previous), \
+                patch('build.mountains.report') as fetch:
+            (Path(tmp)/"stowe").mkdir()
+            self.assertTrue(collect(Path(tmp), "stowe/report", "test", now))
+            fetch.assert_not_called()
+            self.assertEqual(json.loads((Path(tmp)/"stowe/report.json").read_text()), previous)
 
     def test_alert_threshold_is_distinct_from_recovery(self):
         def result(minutes):
             problems, late = health.check(self.summary,self.now+timedelta(minutes=minutes))
             return bool(problems),late
         self.assertEqual(result(5),(False,False))
-        self.assertEqual(result(15),(False,True))
-        self.assertEqual(result(31),(False,True))
+        self.assertEqual(result(80),(False,False))
+        self.assertEqual(result(81),(False,True))
         self.assertEqual(result(719),(False,True))
         self.assertEqual(result(720),(True,True))
-        self.assertEqual(health.recovery_minutes(self.now.replace(hour=20)),65)
         # Age at 11 AM Arizona time must have the same threshold as at 11 PM.
         for minutes in (719,720):
             self.summary["fetchedAt"] = (self.now-timedelta(minutes=minutes)).isoformat()

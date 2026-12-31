@@ -1,14 +1,14 @@
-const CACHE = 'snowbowl-static-161-/*map-hash*/';
+const CACHE = 'snowbowl-static-162-/*map-hash*/';
 const ASSETS = [
-  './lift-capacity.js?v=161', './globe.js?v=161', './world.js?v=161',
-  './orientation.js?v=161', './assets/orientation.json?v=161',
-  './assets/mountain.svg?v=161', './assets/private.svg?v=161', './assets/epic.svg?v=161', './assets/ikon.svg?v=161', './assets/power.svg?v=161',
-  './resort.js?v=161', './hotels.js?v=161',
-  './map-cache.js?v=161',
-  './', './index.html', './app.js?v=161', './style.css?v=161', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './sprites.js?v=161', './lift-spacing.js?v=161', './cameos.js?v=161', './night.js?v=161', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
+  './lift-capacity.js?v=162', './globe.js?v=162', './world.js?v=162',
+  './orientation.js?v=162', './assets/orientation.json?v=162',
+  './assets/mountain.svg?v=162', './assets/private.svg?v=162', './assets/epic.svg?v=162', './assets/ikon.svg?v=162', './assets/power.svg?v=162',
+  './resort.js?v=162', './hotels.js?v=162',
+  './map-cache.js?v=162',
+  './', './index.html', './app.js?v=162', './style.css?v=162', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './sprites.js?v=162', './lift-spacing.js?v=162', './cameos.js?v=162', './night.js?v=162', './assets/pixel-skiers.webp?v=84', './assets/mountain-crew.webp?v=85', './assets/blue-gondola.webp?v=86', './assets/rider-palettes.webp?v=87', './assets/wardrobe.webp?v=98',
   './assets/apres-ski.webp?v=88', './assets/lift-passengers.webp?v=88', './assets/sitting-snowboarders.webp?v=89',
-  './terrain-3d.js?v=161', './map-gesture.js?v=161', './scenery.js?v=161',
+  './terrain-3d.js?v=162', './map-gesture.js?v=162', './scenery.js?v=162',
 ];
 self.addEventListener('install', (event) => {
   const fresh = ASSETS.map(url => new Request(url, {cache: 'reload'}));

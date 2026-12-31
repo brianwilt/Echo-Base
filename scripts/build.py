@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from hashlib import sha256
+import gzip
 import json
 import os
 from time import monotonic
@@ -21,6 +22,27 @@ from outlook import extend_forecast
 from snowbowl import ARIZONA, forecast, report
 
 SOURCE = Path(__file__).resolve().parents[1]
+
+
+RESORTS = ("snowbowl", "park-city", "vail", "deer-valley", *mountains.POINTS)
+
+
+def snapshot_name(resort, kind):
+    return kind if resort == "snowbowl" else f"{resort}/{kind}"
+
+
+def previous_bundle(base):
+    """One compressed copy of the public JSON instead of a request per file."""
+    if base:
+        try:
+            with urlopen(f"{base}/api/conditions.gz?t={int(datetime.now().timestamp())}", timeout=15) as response:
+                raw = response.read()
+            data = json.loads(gzip.decompress(raw) if raw.startswith(b"\x1f\x8b") else raw)
+            if isinstance(data.get("snapshots"), dict) and data.get("fullAt"):
+                return data
+        except (OSError, EOFError, ValueError, AttributeError):
+            print("No prior conditions bundle available.")
+    return {}
 
 
 def previous_snapshot(base, name):
@@ -103,31 +125,57 @@ def validate_snapshot(data, kind):
         validate_snapshot(data["bear"], kind)
 
 
-def recent_model(previous, now):
-    """Reuse a published model run for up to 55 minutes, never across local midnight."""
-    if not previous or previous.get("stale") or previous.get("source") != "Open-Meteo":
+def refresh_slot(now):
+    """Start of the current resort-local window. Catch up if a scheduled run was late."""
+    hour = now.hour
+    if hour < 8 or hour >= 20:
+        hour = hour // 4 * 4
+    else:
+        hour = min(hour, 17)
+    return now.replace(hour=hour, minute=0, second=0, microsecond=0)
+
+
+def already_checked(previous, kind, now):
+    if not previous or previous.get("stale"):
         return False
     try:
-        validate_snapshot(previous, "forecast")
-        stamp = datetime.fromisoformat(previous["fetchedAt"])
-        return (0 <= (now - stamp).total_seconds() < 55 * 60
-                and previous["days"][0]["date"] == now.date().isoformat())
+        validate_snapshot(previous, kind)
+        # A resort's own report time can lag hours behind a successful request.
+        stamp = datetime.fromisoformat(previous["checkedAt"])
+        start = refresh_slot(now)
+        if kind == "report" and now.hour >= 18:
+            # During night skiing keep checking through the first closing update.
+            # Ignore lifts already closed for the day and missing or malformed hours.
+            for lift in previous["lifts"]:
+                closes = lift.get("closes") or ""
+                if (lift["status"] in ("open", "scheduled", "on-hold", "delayed")
+                        and re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", closes)
+                        and closes > "17:00"):
+                    closing_hour = min(23, int(closes[:2]) + (closes[3:] != "00"))
+                    start = max(start, start.replace(hour=min(now.hour, closing_hour)))
+        return start <= stamp <= now
     except (ValueError, TypeError, KeyError):
         return False
 
 
-def collect(destination, name, base):
+def collect(destination, name, base, at=None, prior=None, force=False):
     resort, _, kind = name.rpartition("/")
     # Map-only reports are a local catalog. No reason to download yesterday's copy.
     static = resort in mountains.MAP_ONLY
-    previous = None if static and kind == "report" else previous_snapshot(base, name)
-    if static and kind == "forecast" and recent_model(previous, datetime.now(mountains.zone(resort))):
-        # Preserve checkedAt and fetchedAt so the monitor sees the actual upstream check.
-        (destination / f"{name}.json").write_text(json.dumps(previous, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        return True
+    previous = (prior or {}).get(name)
+    if static and kind == "report":
+        previous = None
+    elif not previous:
+        previous = previous_snapshot(base, name)
     # Older deployments only covered one of Aspen Snowmass’s four mountains.
     if resort == "snowmass" and previous and ("areas" if kind == "forecast" else "areaUpdates") not in previous:
         previous = None
+    zone = mountains.zone(resort) if resort else ARIZONA
+    now = (at or datetime.now(ARIZONA)).astimezone(zone)
+    if not force and already_checked(previous, kind, now):
+        # Keep the actual timestamps for the app, the picker and the health check.
+        (destination / f"{name}.json").write_text(json.dumps(previous, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        return True
     if not previous and resort:
         # The first deployment has no previous snapshot. Keep the original
         # timestamp and stale flag if the resort is temporarily unavailable.
@@ -165,7 +213,6 @@ def collect(destination, name, base):
         data = {**previous, "stale": True}
         print(f"::warning::{name} unavailable. Keeping the last known snapshot.")
     if kind == "report":
-        zone = mountains.zone(resort) if resort else ARIZONA
         packaged = None
         if resort and "operatedLifts" not in (previous or {}):
             packaged = json.loads((SOURCE / "scripts" / (resort + "-saved") / "report.json").read_text())
@@ -258,6 +305,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=SOURCE / "dist")
     parser.add_argument("--published-base", default="")
+    parser.add_argument("--prepared", type=Path, help="Validated operations-only refresh from watch.py")
     args = parser.parse_args()
     # A new build directory contains only the public site assets and generated JSON.
     # Retain the painted map sources in the repository only.
@@ -273,7 +321,7 @@ def main():
     (args.output / ".nojekyll").touch()
     destination = args.output / "api"
     snapshots = ["report", "forecast"]
-    resorts = ("park-city", "vail", "deer-valley", *mountains.POINTS)
+    resorts = RESORTS[1:]
     for resort in resorts:
         (destination / resort).mkdir(parents=True)
         snapshots.extend([resort + "/report", resort + "/forecast"])
@@ -283,14 +331,23 @@ def main():
     worker = args.output / "sw.js"
     worker.write_text(worker.read_text().replace("/*map-hash*/", sha256(revisions.encode()).hexdigest()[:12]))
     started = monotonic()
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(
-            lambda name: collect(destination, name, args.published_base.rstrip("/")),
-            snapshots,
-        ))
+    base = args.published_base.rstrip("/")
+    if args.prepared:
+        bundle = json.loads(args.prepared.read_text())
+        full_at = bundle["fullAt"]
+        for name in snapshots:
+            snapshot = bundle["snapshots"][name]
+            validate_snapshot(snapshot, name.rpartition("/")[2])
+            (destination / f"{name}.json").write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
+    else:
+        full_at = built_at.isoformat()
+        prior = previous_bundle(base).get("snapshots")
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            if not all(pool.map(lambda name: collect(destination, name, base, built_at, prior), snapshots)):
+                raise SystemExit("Could not populate conditions. The existing deployment stays live.")
     seconds = round(monotonic() - started)
     requests = outlook.model_requests
-    summary = (f"Collected conditions for {len(resorts)+1} maps in {seconds}s with 4 workers. "
+    summary = (f"Prepared conditions for {len(resorts)+1} maps in {seconds}s with 4 workers. "
                f"Made {requests} Open-Meteo HTTP requests including retries. "
                f"The entire build job has an 8-minute limit.")
     print(summary)
@@ -299,8 +356,11 @@ def main():
             print(summary, file=output)
     if seconds >= 300 or requests >= 110:
         print("::warning::Check refresh headroom. " + summary)
-    if not all(results):
-        raise SystemExit("Could not populate all conditions snapshots. The existing deployment stays live.")
+    # Only public report and forecast documents go into the next run's input.
+    bundle = dict(fullAt=full_at, snapshots={
+        name: json.loads((destination / f"{name}.json").read_text()) for name in snapshots})
+    (destination / "conditions.gz").write_bytes(gzip.compress(
+        json.dumps(bundle, separators=(",", ":"), ensure_ascii=False).encode(), compresslevel=4))
 
     # The installed app has all rows even before the first offline picker open.
     # Online, just this small file needs refreshing for the entire resort list.
@@ -310,7 +370,7 @@ def main():
         rows[resort] = resort_stats(json.loads((folder / "report.json").read_text()),
                                     json.loads((folder / "forecast.json").read_text()), built_at,
                                     ARIZONA if resort == "snowbowl" else mountains.zone(resort))
-    summary = json.dumps(dict(fetchedAt=built_at.isoformat(), resorts=rows), separators=(",", ":"))
+    summary = json.dumps(dict(fetchedAt=built_at.isoformat(), fullAt=full_at, resorts=rows), separators=(",", ":"))
     (destination / "resorts.json").write_text(summary, encoding="utf-8")
     html = html.replace('id="resort-snapshot">{}', 'id="resort-snapshot">' + summary.replace("<", r"\u003c"))
     index.write_text(html, encoding="utf-8")

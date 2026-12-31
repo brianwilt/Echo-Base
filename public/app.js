@@ -1,13 +1,13 @@
-import {carrier, drawCarrier} from './lift-capacity.js?v=161';
+import {carrier, drawCarrier} from './lift-capacity.js?v=162';
 import {
   largeMap, mapOnly, international, resortOrigins, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=161';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=161';
-import {installSky, snowbowlSunlight} from './night.js?v=161';
+} from './resort.js?v=162';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=162';
+import {installSky, snowbowlSunlight} from './night.js?v=162';
 
-import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=161';
+import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=162';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -640,8 +640,8 @@ function refreshReport(force = false) {
     renderReport();
     if (detailDialog.open && selected) {
       const lift = selected.type === 'lifts';
-      const wasHeld = Boolean($('#detail-body .state.on-hold'));
-      if (!lift || wasHeld !== (statusFor(selected.item, 'lifts').status === 'on-hold')) openDetail();
+      const badge = $('#detail-body .state');
+      if (!lift || !badge?.classList.contains(statusFor(selected.item, 'lifts').status)) openDetail();
     }
   });
   return reportRequest;
@@ -668,12 +668,14 @@ async function fetchReport(force) {
 
 // Share a cache key across users for each publication window. A manual
 // refresh still gets a new minute-level key when Pages has an older copy.
-const refreshPeriod = 600_000;
-function snapshotQuery(force=false) {
-  return force ? '?refresh=' + Math.floor(Date.now()/60_000) : '?window=' + Math.floor(Date.now()/refreshPeriod);
+// Pages starts at :13. Allow time to collect and deploy before foreground checks.
+function snapshotQuery(force=false, operations=false) {
+  if (force) return '?refresh=' + Math.floor(Date.now()/60_000);
+  const minutes = operations && !mapOnly ? 15 : 60;
+  return '?window=' + Math.floor((Date.now()/60_000 - 20) / minutes);
 }
 async function fetchSnapshot(name, force) {
-  const refresh = snapshotQuery(force);
+  const refresh = snapshotQuery(force, name === 'report');
   const result = await fetch('./api/' + (largeMap ? resort+'/' : '') + name + '.json' + refresh, {
     cache: 'no-store', signal: AbortSignal.timeout(11000),
   });
@@ -683,8 +685,9 @@ async function fetchSnapshot(name, force) {
 
 function snapshotMode(data) {
   const hour = Number(liftClock.format(new Date()).slice(0, 2));
-  const limit = hour >= 8 && hour < 18 ? (mapOnly && data?.days ? 70 : 30) : 90;
-  return !data.stale && snapshotTime(data) > Date.now() - limit * 60_000 ? 'live' : 'saved';
+  const limit = hour >= 8 && hour < 18 ? 90 : 270;
+  const checked = Date.parse(data.checkedAt) || snapshotTime(data);
+  return !data.stale && checked > Date.now() - limit * 60_000 ? 'live' : 'saved';
 }
 
 function snapshotTime(data) {
@@ -705,10 +708,10 @@ function renderReportStatus() {
   const prefix = !navigator.onLine ? 'Offline' : dataMode === 'live' ? 'Checked' : 'Last checked';
   if (resort==='mt-baker' && report?.planDate) {
     const date = planDay(report.planDate);
-    reportLabel.textContent = 'Lift plan · ' + date + ' · ' + prefix + ' ' + clock(report.fetchedAt);
+    reportLabel.textContent = 'Lift plan · ' + date + ' · ' + prefix + ' ' + clock(report.checkedAt ?? report.fetchedAt);
     return;
   }
-  reportLabel.textContent = resort==='mt-baker' ? 'Lift plan unavailable' : international ? 'Check resort for lift status' : mapOnly ? 'Private · No public operations report' : report ? `${prefix} · ${clock(report.fetchedAt)}`
+  reportLabel.textContent = resort==='mt-baker' ? 'Lift plan unavailable' : international ? 'Check resort for lift status' : mapOnly ? 'Private · No public operations report' : report ? `${prefix} · ${clock(report.checkedAt ?? report.fetchedAt)}`
     : navigator.onLine ? resortName + '’s report unavailable' : 'Offline · no saved report';
   $('#status-dot').classList.toggle('live', !mapOnly && navigator.onLine && dataMode === 'live');
 }
@@ -794,7 +797,7 @@ function compareListings(a, b, type) {
 
 function waitText(item) {
   if (!largeMap || item.status !== 'open' || !Number.isFinite(item.wait) || !navigator.onLine ||
-      dataMode !== 'live' || snapshotMode(report) !== 'live') return '';
+      dataMode !== 'live' || snapshotMode(report) !== 'live' || snapshotTime(report) <= Date.now() - 30 * 60_000) return '';
   return item.wait + ' min';
 }
 
@@ -1738,10 +1741,10 @@ function liftCameraPlayer(camera, video) {
   frame.allowFullscreen = true;
   if (largeMap) frame.loading = 'lazy';
   if (camera.embed) frame.src = video;
-  else if (deerValley || ['big-sky','winter-park','big-bear','snoqualmie'].includes(resort)) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
+  else if (deerValley || ['big-sky','winter-park','big-bear','snoqualmie','loon','sunday-river'].includes(resort)) frame.src = 'https://camstreamer.com/embed/'+video+'?autoplay=1&mute=1&playsinline=1&rel=0&controls=1';
   else if (resort === 'palisades') frame.src = 'https://relay.ozolio.com/pub.api?cmd=embed&oid='+video;
   else if (resort === 'telluride') frame.src = 'https://g1.ipcamlive.com/player/player.php?alias='+video;
-  else if (largeMap && !['brighton','solitude','mammoth'].includes(resort)) frame.src = 'https://player.brownrice.com/embed/'+video;
+  else if (largeMap && !['brighton','solitude','mammoth','sugarbush'].includes(resort)) frame.src = 'https://player.brownrice.com/embed/'+video;
   else frame.src = `https://www.youtube.com/embed/${video}?playsinline=1&rel=0&autoplay=1&mute=1`;
   return frame;
 }
@@ -2594,15 +2597,21 @@ async function load() {
   };
   window.addEventListener('online', refreshLiftDetail);
   let lastWindow = snapshotQuery();
+  let lastReport = snapshotQuery(false, true);
   const refreshOnResume = () => {
     if (document.visibilityState !== 'visible') return;
     syncMapTime();
     if (!navigator.onLine) return;
+    const reportWindow = snapshotQuery(false, true);
+    if (reportWindow !== lastReport) {
+      lastReport = reportWindow;
+      refreshReport();
+    }
     const currentWindow = snapshotQuery();
-    if (currentWindow === lastWindow) return;
-    lastWindow = currentWindow;
-    refreshReport();
-    refreshForecast();
+    if (currentWindow !== lastWindow) {
+      lastWindow = currentWindow;
+      refreshForecast();
+    }
   };
   document.addEventListener('visibilitychange', refreshOnResume);
   window.addEventListener('pageshow', event => { if (event.persisted) refreshOnResume(); });
