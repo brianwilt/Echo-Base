@@ -88,6 +88,9 @@ try {
   await page.locator('details.layers summary').click();
   await page.selectOption('#find-place','Hyatt Centric Park City');
   assert.equal(await page.locator('#detail-title').textContent(),'Hyatt Centric Park City');
+  assert.match(await page.locator('.hotel-program').innerText(),/Category 8/);
+  assert.match(await page.locator('.hotel-access').innerText(),/Ski-in\/ski-out/);
+  assert.match(await page.locator('.hotel-pair').first().innerText(),/ft · [\d,]+ m/);
   await page.locator('.hotel-pair').first().click();
   assert.match(await page.locator('.hotel-lift').getAttribute('aria-label'),/Sunrise Gondola/);
   assert.deepEqual(errors,[]);

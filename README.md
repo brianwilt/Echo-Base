@@ -119,20 +119,33 @@ Tap a purple hotel label to check its ski access and compare nearby lift bases. 
 
 Open **Layers → Find a place** to center the map on a hotel, village, lodge or peak. In Vail, try Lionshead or Vail Village. Turn off **Hotels** to hide the purple pins. Selecting a hotel turns them back on. The coordinates are bundled with the offline map and indicate the property, which may be some distance from its entrance or ski access.
 
+Hotel details are available offline. Lift distances use the property pin and the mapped base in feet and metres. Separate walking estimates use [OpenStreetMap pedestrian routing](https://routing.openstreetmap.de/) or a property’s description. Winter entrances, stairs, snow cover and operating schedules can change access. The Aspen Highlands pin uses [City of Aspen address points](https://maps.cityofaspen.com/server/rest/services/Aspen/AspenEditEnabled/FeatureServer/0) for 75 Prospector Road.
+
+Numbered award categories come from the [World of Hyatt directory](https://www.hyatt.com/explore-hotels) in December 2026. Marriott Bonvoy and Hyatt’s Mr & Mrs Smith partners have variable pricing. The Ritz-Carlton Club at Aspen Highlands has separate club inventory. Follow the property link to confirm current rates and availability.
+
 | Resort | Property sources |
 | --- | --- |
-| Beaver Creek | [Park Hyatt](https://www.hyatt.com/park-hyatt/en-US/beave-park-hyatt-beaver-creek-resort-and-spa), [Ritz-Carlton Bachelor Gulch](https://www.ritzcarlton.com/en/hotels/whrrz-the-ritz-carlton-bachelor-gulch/overview/), [Westin Riverfront](https://www.marriott.com/en-us/hotels/egeav-the-westin-riverfront-resort-and-spa-avon-vail-valley/overview/) |
-| Breckenridge | [Marriott’s Mountain Valley Lodge](https://www.marriott.com/en-us/hotels/qkbvi-marriotts-mountain-valley-lodge-at-breckenridge/overview/), [Residence Inn](https://www.marriott.com/en-us/hotels/qkbri-residence-inn-breckenridge/overview/) |
-| Deer Valley | [Grand Hyatt](https://www.hyatt.com/grand-hyatt/en-US/slcgp-grand-hyatt-deer-valley), [St. Regis](https://www.marriott.com/en-us/hotels/slcxr-the-st-regis-deer-valley/overview/) |
-| Heavenly | [Marriott’s Timber Lodge](https://www.marriott.com/en-us/hotels/rnotl-marriotts-timber-lodge/overview/) |
+| Aspen Highlands | [The Ritz-Carlton Club, Aspen Highlands](https://www.ritzcarltonclub.com/accommodations/ritz-carlton-club-destinations/aspen-highlands-colorado/) |
+| Beaver Creek | [Park Hyatt Beaver Creek](https://www.hyatt.com/park-hyatt/en-US/beave-park-hyatt-beaver-creek-resort-and-spa), [The Ritz-Carlton, Bachelor Gulch](https://www.ritzcarlton.com/en/hotels/whrrz-the-ritz-carlton-bachelor-gulch/overview/), [Westin Riverfront Resort & Spa](https://www.marriott.com/en-us/hotels/egeav-the-westin-riverfront-resort-and-spa-avon-vail-valley/overview/), [Beaver Creek Lodge, Autograph Collection](https://www.marriott.com/en-us/hotels/egeak-beaver-creek-lodge-autograph-collection/overview/), [The Residences at Mountain Lodge](https://www.hyatt.com/hyatt-vacation-club/en-US/beash-the-residences-at-mountain-lodge), [The Westin Riverfront Mountain Villas](https://www.marriott.com/en-us/hotels/egewr-the-westin-riverfront-mountain-villas-beaver-creek-mountain/overview/) |
+| Breckenridge | [Marriott’s Mountain Valley Lodge](https://www.marriott.com/en-us/hotels/qkbvi-marriotts-mountain-valley-lodge-at-breckenridge/overview/), [Residence Inn Breckenridge](https://www.marriott.com/en-us/hotels/qkbri-residence-inn-breckenridge/overview/) |
+| Les 3 Vallées | [Portetta](https://www.hyatt.com/mr-and-mrs-smith/m0213-portetta), [Ultima Hotel Courchevel](https://www.hyatt.com/mr-and-mrs-smith/m1880-ultima-hotel-courchevel), [Le Fitz Roy](https://www.hyatt.com/mr-and-mrs-smith/m0422-le-fitz-roy), [Le Val Thorens](https://www.hyatt.com/mr-and-mrs-smith/m0540-le-val-thorens), [M Lodge & Spa](https://www.hyatt.com/mr-and-mrs-smith/m0622-m-lodge) |
+| Deer Valley | [Grand Hyatt Deer Valley](https://www.hyatt.com/grand-hyatt/en-US/slcgp-grand-hyatt-deer-valley), [St. Regis Deer Valley](https://www.marriott.com/en-us/hotels/slcxr-the-st-regis-deer-valley/overview/) |
+| Heavenly | [Marriott’s Timber Lodge](https://www.marriott.com/en-us/hotels/rnotl-marriotts-timber-lodge/overview/), [Marriott Grand Residence Club, Lake Tahoe](https://www.marriott.com/en-us/hotels/rnogr-marriott-grand-residence-club-lake-tahoe/overview/) |
+| Jackson Hole | [Caldera House](https://www.hyatt.com/mr-and-mrs-smith/m0402-caldera-house) |
 | Keystone | [Hyatt Place Keystone / Dillon](https://www.hyatt.com/hyatt-place/en-US/denzk-hyatt-place-keystone-dillon) |
-| Northstar | [Ritz-Carlton Lake Tahoe](https://www.ritzcarlton.com/en/hotels/rnorz-the-ritz-carlton-lake-tahoe/overview/) |
+| Mammoth Mountain | [The Westin Monache Resort, Mammoth](https://www.marriott.com/en-us/hotels/mmhwi-the-westin-monache-resort-mammoth/overview/) |
+| Niseko United | [Park Hyatt Niseko Hanazono](https://www.hyatt.com/park-hyatt/en-US/ctsph-park-hyatt-niseko-hanazono), [Moxy Niseko Village](https://www.marriott.com/en-us/hotels/ctsox-moxy-niseko-village/overview/), [Higashiyama Niseko Village, a Ritz-Carlton Reserve](https://www.ritzcarlton.com/en/hotels/ctsrz-higashiyama-niseko-village-a-ritz-carlton-reserve/overview/) |
+| Northstar California | [The Ritz-Carlton, Lake Tahoe](https://www.ritzcarlton.com/en/hotels/rnorz-the-ritz-carlton-lake-tahoe/overview/), [One Village Place Residences](https://www.hyatt.com/hyatt-vacation-club/en-US/tvlsv-one-village-place-residences), [Hyatt Vacation Club at Northstar Lodge](https://www.hyatt.com/hyatt-vacation-club/en-US/tvlsn-hyatt-vacation-club-at-northstar-lodge) |
 | Palisades Tahoe | [Everline Resort & Spa](https://www.hyatt.com/destination-by-hyatt/en-US/rnodh-everline-resort-and-spa-lake-tahoe) |
-| Park City | [Hyatt Centric](https://www.hyatt.com/hyatt-centric/en-US/slcpc-hyatt-centric-park-city), [Hyatt Place](https://www.hyatt.com/hyatt-place/en-US/slczp-hyatt-place-park-city), [Marriott’s MountainSide](https://www.marriott.com/en-us/hotels/slcms-marriotts-mountainside/overview/), [Marriott’s Summit Watch](https://www.marriott.com/en-us/hotels/slcvi-marriotts-summit-watch/overview/) |
-| Snowmass | [Viewline Resort](https://www.marriott.com/en-us/hotels/aseak-viewline-resort-snowmass-autograph-collection/overview/) |
-| Vail | [Grand Hyatt](https://www.hyatt.com/grand-hyatt/en-US/egegh-grand-hyatt-vail-resort-and-spa) |
-| Mont Tremblant | [Le Westin](https://www.marriott.com/en-us/hotels/ymywi-le-westin-tremblant/overview/), [Residence Inn Manoir Labelle](https://www.marriott.com/en-us/hotels/ymymt-residence-inn-mont-tremblant-manoir-labelle/overview/) |
-| Whistler Blackcomb | [Westin Whistler](https://www.marriott.com/en-us/hotels/ysewi-the-westin-resort-and-spa-whistler/overview/) |
+| Park City | [Hyatt Place Park City](https://www.hyatt.com/hyatt-place/en-US/slczp-hyatt-place-park-city), [Marriott’s MountainSide](https://www.marriott.com/en-us/hotels/slcms-marriotts-mountainside/overview/), [Marriott’s Summit Watch](https://www.marriott.com/en-us/hotels/slcvi-marriotts-summit-watch/overview/), [Hyatt Centric Park City](https://www.hyatt.com/hyatt-centric/en-US/slcpc-hyatt-centric-park-city) |
+| Ski Arlberg | [Rote Wand Gourmet Hotel](https://www.marriott.com/en-us/hotels/innrw-rote-wand-gourmet-hotel-a-member-of-design-hotels/overview/) |
+| Snowmass | [Viewline Resort Snowmass](https://www.marriott.com/en-us/hotels/aseak-viewline-resort-snowmass-autograph-collection/overview/) |
+| Steamboat | [Sheraton Steamboat Resort Villas](https://www.marriott.com/en-us/hotels/hdnss-sheraton-steamboat-resort-villas/overview/) |
+| Telluride | [Dunton Town House](https://www.hyatt.com/mr-and-mrs-smith/m0325-dunton-town-house) |
+| Mont Tremblant | [Le Westin Tremblant](https://www.marriott.com/en-us/hotels/ymywi-le-westin-tremblant/overview/), [Residence Inn Mont Tremblant Manoir Labelle](https://www.marriott.com/en-us/hotels/ymymt-residence-inn-mont-tremblant-manoir-labelle/overview/) |
+| Vail | [Grand Hyatt Vail](https://www.hyatt.com/grand-hyatt/en-US/egegh-grand-hyatt-vail-resort-and-spa), [Austria Haus](https://www.hyatt.com/destination-by-hyatt/en-US/denda-austria-haus) |
+| Val Gardena | [Gardena Grödnerhof Hotel & Spa](https://www.hyatt.com/mr-and-mrs-smith/m2086-gardena-grodnerhof-hotel-and-spa) |
+| Whistler Blackcomb | [Westin Resort & Spa, Whistler](https://www.marriott.com/en-us/hotels/ysewi-the-westin-resort-and-spa-whistler/overview/) |
 
 ## Breckenridge, Keystone and Heavenly
 

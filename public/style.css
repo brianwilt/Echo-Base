@@ -238,8 +238,13 @@ footer button{border:0;padding:0;background:none;color:inherit;text-decoration:u
 .state.on-hold{background:#ffebc8;color:#744000}
 #terrain-targets .lift-hold{z-index:1;background:center/22px 22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' stroke-linecap='round'%3E%3Cpath d='M5 5L17 17M5 17L17 5' stroke='white' stroke-width='7'/%3E%3Cpath d='M5 5L17 17M5 17L17 5' stroke='%23c3212c' stroke-width='4'/%3E%3C/svg%3E")}
 #terrain-targets .hotel-lift{outline:3px solid #572d85;box-shadow:0 0 0 5px white}
+.hotel-program{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 0 15px}
+.hotel-program .source-link{font-size:14px}
+.hotel-program span{background:#f2ebfa;color:#572d85;padding:5px 9px;border-radius:7px;font-size:13px;font-weight:700}
+.hotel-access{background:#eef4f7;color:#163c55;font-weight:730;font-size:16px;border-radius:10px;padding:12px 14px}
+.hotel-access p{margin:4px 0 0;font-size:14px;font-weight:450;line-height:1.4}
 .hotel-pair{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;padding:13px 0;color:#163c55;font-weight:650;font-size:15px;background:none;border:0;border-top:1px solid var(--line)}
-.hotel-pair span{color:#572d85;white-space:nowrap;font-size:14px}
+.hotel-pair span{color:#572d85;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
 #detail-body .hotel-note{font-size:13px;margin-bottom:0}
 #terrain-targets button:focus-visible{outline:3px solid #ffda52;box-shadow:0 0 0 5px #102d48}
 .is-terrain-3d .map-space{visibility:hidden}

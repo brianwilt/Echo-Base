@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=150';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=150';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=150';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=150';
+import {mapFile, mapImage} from './map-cache.js?v=151';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=151';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=151';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=151';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=150';
+import {batchSize,scenery} from './scenery.js?v=151';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -414,7 +414,7 @@ function labelPlanner(ctx,orientation) {
     return side ? [...beside,...below] : [...below,...beside];
   }
   function layout(home, entries, font) {
-    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.kind && r.active ? '*' : r.paired ? '+' : '')+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
+    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.pairSide ? r.pairSide.x+','+r.pairSide.y : '')+(r.kind && r.active ? '*' : r.paired ? '+' : '')+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
     if (nextKey===key) return plan;
     key = nextKey;
     plan = new Map();
@@ -461,8 +461,10 @@ function labelPlanner(ctx,orientation) {
           if (r.kind==='peak') shifts = py<60 ? [47,16,-19] : [-19,20,-52];
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
-          if (r.paired) shifts = [-37,37,-76,76];
-          const offsets = r.kind==='hotel' ? hotelOffsets(dx)
+          // Frame paired labels on opposite sides of the two terminals.
+          // Keep those offsets stable throughout the flight and subsequent pans.
+          const offsets = r.pairSide ? [[r.pairSide.x*Math.max(0,dx+6-home.width*.26),r.pairSide.y*(r.lift ? 37 : 47)]]
+            : r.kind==='hotel' ? hotelOffsets(dx)
             : r.kind==='lodge' || r.kind==='town' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
           const clear = ([ox,oy]) => !occupied.some(o=>
             Math.abs(px*level+ox-o.x)<dx+o.dx+3 && Math.abs(py*level+oy-o.y)<dy+o.dy+2);
@@ -679,8 +681,11 @@ function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home
     const {group,label} = r.feature;
     r.held = r.lift && group.classList.contains('is-held');
     const active = group.classList.contains('is-selected');
-    const hidden = group.classList.contains('hidden') && !active;
-    const named = !label.classList.contains('hidden') || active;
+    // A selected base is useful for planning even when closed. Preserve its
+    // closed styling, the user's run filter, and the lift layer toggle.
+    const paired = r.paired && document.querySelector('#layer-lifts').checked;
+    const hidden = group.classList.contains('hidden') && !active && !paired;
+    const named = !label.classList.contains('hidden') || active || paired;
     if (hidden && !named) {
       if (r.target) r.target.hidden = true;
       continue;
@@ -1063,10 +1068,12 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       name, metres:distance(hotel.ground,liftBases.get(name)),
     }));
   }
-  function markBase(name) {
+  function markBase(name,place,side) {
+    for (const p of places) p.pairSide = p===place ? side : null;
     for (const r of routes) {
       if (!r.lift) continue;
-      r.paired = r.feature.item.name===name;
+      r.paired = !!side && r.feature.item.name===name;
+      r.pairSide = r.paired ? {x:-side.x,y:-side.y} : null;
       r.target.classList.toggle('hotel-lift',r.paired);
     }
   }
@@ -1077,12 +1084,12 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     previous = null;
     for (const p of places) p.active = p===place;
     const target = {...(state ?? initial()),zoom:largeMap ? 9 : 4,x:0,y:0};
-    markBase(lift);
     const base = liftBases.get(lift);
     if (base) target.zoom = 1;
     const v = view(target);
     const [x,y] = v.project(place.primary[0]);
     const [u,w] = base ? v.project(base) : [x,y];
+    markBase(lift,place,base ? {x:x<u ? 1 : -1,y:y<w ? -1 : 1} : null);
     if (base) target.zoom = Math.min(17,v.width*.48/Math.abs(u-x),v.height*.46/Math.abs(w-y));
     const ratio = base ? target.zoom : 1;
     target.x = (v.cx-(x+u)/2)*ratio;

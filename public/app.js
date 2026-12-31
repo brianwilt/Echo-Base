@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=150';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=150';
-import {installSky, snowbowlSunlight} from './night.js?v=150';
+} from './resort.js?v=151';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=151';
+import {installSky, snowbowlSunlight} from './night.js?v=151';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=150';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=151';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -1611,12 +1611,18 @@ function openHotel(name) {
   clearSelection();
   $('#detail-title').textContent = name;
   const body = $('#detail-body');
-  body.replaceChildren(sourceLink(hotel.program,hotel.url),element('p','',hotel.access),
-    element('h3','notes-title','Show hotel and lift on the map'));
+  const program = element('div','hotel-program');
+  const award = hotel.category ? 'Category '+hotel.category :
+    hotel.program==='Ritz-Carlton Club' ? 'Club inventory' : 'Variable points';
+  program.append(sourceLink(hotel.program,hotel.url),element('span','',award));
+  const access = element('div','hotel-access',hotel.access);
+  if (hotel.note) access.append(element('p','',hotel.note));
+  body.replaceChildren(program,access,element('h3','notes-title','Show hotel and lift on map'));
   for (const {name:lift,metres} of terrainScene.hotelLifts(hotel)) {
     const button = element('button','hotel-pair',lift.replace(/\s+/g,' '));
     const feet = Math.round(metres * 3.28084 / 10)*10;
-    button.append(element('span','',feet.toLocaleString('en-US')+' ft ›'));
+    const metric = Math.round(metres / 5)*5;
+    button.append(element('span','',feet.toLocaleString('en-US')+' ft · '+metric.toLocaleString('en-US')+' m ›'));
     button.addEventListener('click',()=>{
       detailDialog.close();
       $('#layer-lifts').checked = true;
@@ -1625,7 +1631,7 @@ function openHotel(name) {
     });
     body.append(button);
   }
-  body.append(element('p','hotel-note','Straight-line distances to lift bases. Walking routes and ski access depend on terrain and conditions.'));
+  body.append(element('p','hotel-note','Lift distances are straight lines from the hotel pin. Walking routes may be longer. Ski access depends on snow and lift service.'));
   detailDialog.showModal();
 }
 
