@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=156';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=156';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=156';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=156';
+import {mapFile, mapImage} from './map-cache.js?v=157';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=157';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=157';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=157';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=156';
+import {batchSize,scenery} from './scenery.js?v=157';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -980,11 +980,17 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
       const labelView = side === 'all' ? overview() : {...overview(),yaw:preset.yaw,pitch:preset.pitch ?? 51};
       const {project,cx,cy} = camera(width,height,labelView);
       const portrait = height>width;
+      const screenY = preset.screenY ?? (portrait ? .475 : .5);
+      const screenX = preset.screenX ?? .5;
       let zoom = preset.zoom;
       let x, y;
       if (preset.target) {
         [x,y] = project(field.point(preset.target));
-        if (!portrait) zoom *= .84;
+        if (preset.frameBase) {
+          // Keep the village below the summit and above the area controls.
+          const [,baseY] = project(field.point(preset.frameBase));
+          if (baseY > y) zoom = Math.min(zoom,height*(.78-screenY)/(baseY-y));
+        } else if (!portrait) zoom *= .84;
       } else {
         const points = boundary.concat((preset.fit ?? []).map(field.point)).map(project);
         const xs = points.map(p=>p[0]), ys = points.map(p=>p[1]);
@@ -994,8 +1000,8 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
         y = (top+bottom)/2;
         zoom = Math.min(width*.89/(right-left),height*.77/(bottom-top));
       }
-      const screenY = preset.screenY ?? (portrait ? .475 : .5);
-      return {...labelView,labelView,zoom,x:(cx-x)*zoom,y:(cy-y)*zoom+height*(screenY-.5)};
+      return {...labelView,labelView,zoom,
+        x:(cx-x)*zoom+width*(screenX-.5),y:(cy-y)*zoom+height*(screenY-.5)};
     }
     if (!largeMap || side === 'all') return overview();
     const mountain = side === 'mountain';

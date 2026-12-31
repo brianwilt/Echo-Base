@@ -6,7 +6,7 @@ GitHub Pages serves a shared app shell and read-only condition snapshots. Only t
 
 Tap the star beside a resort to pin it in **Favorites** at the top of the picker. Tap it again to return it to its region. Search and pass filters include favorites. Stars are stored in this browser or installed app and disappear if you clear its site data. Open a map once while online to download it for offline use.
 
-In [Zermatt](https://brianwilt.github.io/Echo-Base/?resort=zermatt), choose **Cervinia** for the Italian side or **Matterhorn** for a close view from the northeast. Summit relief uses [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) © swisstopo, 2024. The 2 m survey is sampled onto the map’s 35 m grid near the summit and blended into the regional Copernicus terrain. Lighting, rock and snow are illustrative.
+In [Zermatt](https://brianwilt.github.io/Echo-Base/?resort=zermatt), choose **Cervinia** for the Italian side or **Matterhorn** for a view across Zermatt village and the ski runs toward the summit. Summit relief uses [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) © swisstopo, 2024. The 2 m survey is sampled onto the map’s 35 m grid near the summit and blended into the regional Copernicus terrain. Lighting, rock and snow are illustrative.
 
 ## Publishing and monitoring
 

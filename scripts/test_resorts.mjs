@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
-test('Zermatt ends with a close view of the Matterhorn summit above Cervinia', async () => {
+test('Zermatt frames the Matterhorn summit and the village together', async () => {
   globalThis.location = {search:'?resort=zermatt'};
   const {presets,landmarks} = await import('../public/resort.js?view=matterhorn');
   const peak = landmarks.find(p => p.name==='Matterhorn');
   assert.equal(Object.values(presets).at(-1),presets.matterhorn);
   assert.deepEqual(presets.matterhorn.target,peak.ground);
   assert.ok(presets.matterhorn.pitch < presets.italy.pitch);
-  assert.ok(presets.matterhorn.zoom > presets.italy.zoom);
+  assert.deepEqual(presets.matterhorn.frameBase,landmarks.find(p => p.name==='Zermatt').ground);
+  assert.ok(presets.matterhorn.screenY < .3);
   // The first row of the elevation file contains the axis for both dimensions.
   const file = await readFile(new URL('../public/assets/zermatt/peaks.bin',import.meta.url));
   const grid = new Int16Array(file.buffer,file.byteOffset,file.byteLength/2);
