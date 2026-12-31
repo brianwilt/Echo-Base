@@ -95,6 +95,28 @@ aspen-highlands,Powder Bowl,1,start,gap,990,2088,Thunderbowl,56.5,Thunderbowl,59
 aspen-highlands,Powder Bowl,1,finish,gap,937,2364,Thunderbowl,81.2,Thunderbowl,367.3,1
 aspen-highlands,I-70,1,finish,gap,-133,-394,Le Chamonix,64.0,Exhibition,468.5,
 aspen-highlands,Le Chamonix,1,finish,gap,-132,-311,Meadows,71.1,Exhibition,386.7,
+banff-sunshine,Donkey's Tail,1,start,gap,-1248,-1760,Donkey's Tail,36.8,Magic Carpet 1,336.6,
+banff-sunshine,Wildslide,1,start,gap,1381,259,Goat's Head Soup,54.5,Goat's Eye Express Quad,239.1,
+banff-sunshine,Fall Line,1,start,gap,1139,434,Eagle,39.0,Goat's Eye Express Quad,110.4,
+banff-sunshine,Farside,1,start,gap,1463,209,Wildslide,96.0,Goat's Eye Express Quad,328.9,
+banff-sunshine,Eagle Creek,2,start,gap,846,-63,Cleavage,23.5,Goat's Eye Express Quad,656.7,
+banff-sunshine,The Waterfall,2,start,gap,-1229,-1482,Paris,61.9,Standish Express Quad,241.1,
+banff-sunshine,Renegade,1,start,gap,1499,96,Stampede,52.9,Goat's Eye Express Quad,440.3,
+banff-sunshine,Lower Canyon,1,finish,gap,299,2583,Ski-Out,37.5,Sunshine Village Gondola I,86.0,
+banff-sunshine,Old T-Bar,1,start,gap,-1466,-1178,Birdcage,26.4,Wawa Quad Chair,112.1,
+banff-sunshine,Mother-In-Law,1,start,gap,1305,333,Goat's Head Soup,51.7,Goat's Eye Express Quad,136.9,
+banff-sunshine,Banff Avenue,1,finish,gap,-201,27,Roller Coaster,25.8,Wolverine Express Quad,319.7,
+banff-sunshine,Think Again,1,start,gap,1445,74,Renegade,39.7,Goat's Eye Express Quad,431.2,
+banff-sunshine,Virgins,1,start,gap,-1219,-1811,Virgins,45.1,Magic Carpet 1,348.7,
+banff-sunshine,Virgins,2,start,gap,-1190,-1847,Standish (blue),29.0,Magic Carpet 1,357.6,
+banff-sunshine,Tower 30,1,start,gap,-428,-342,Wolverine,70.9,Jackrabbit Quad,497.4,
+banff-sunshine,Wolverine Liftline,1,finish,gap,-293,-226,Goat Chicken Gully,29.2,Wolverine Express Quad,547.2,
+banff-sunshine,Kid's Play,1,finish,gap,-400,-460,Kid's Play,95.5,Jackrabbit Quad,389.6,
+banff-sunshine,Kid's Play,2,finish,gap,-448,-661,Upper Canyon,54.9,Jackrabbit Quad,184.2,
+banff-sunshine,Stampede,1,start,gap,1558,98,Renegade,59.0,Goat's Eye Express Quad,475.0,
+banff-sunshine,Ewe First,1,start,gap,1277,382,Cleavage,44.0,Goat's Eye Express Quad,80.8,
+banff-sunshine,Goat's Head Soup,1,start,gap,1340,295,Mother-In-Law,51.3,Goat's Eye Express Quad,186.8,
+banff-sunshine,Saddledome,1,start,gap,1576,-31,Stampede,70.4,Goat's Eye Express Quad,588.5,
 beaver-creek,1876,1,finish,gap,1699,-757,Haymeadow,58.5,Centennial Express: Chair 6,89.2,
 beaver-creek,Dakota Skiway,1,finish,gap,-1833,2731,Cresta,470.7,Arrow Bahn Express,470.8,
 beaver-creek,Golden Bear,1,start,gap,-1502,629,Piece O' Cake,31.6,Arrow Bahn Express,229.7,
@@ -372,6 +394,12 @@ campiglio,55 Belvedere,2,finish,gap,-510,-969,91 Miramonti,210.4,Pradalago,226.4
 campiglio,66 Pozza vecia,1,finish,gap,253,-303,78 Skiweg Fortini,49.0,Grostè 1 express,209.7,
 campiglio,Unnamed blue,50,start,gap,592,93,76 Nube d'argento,150.6,Nube d'Argento,150.6,
 campiglio,Unnamed blue,50,finish,gap,447,-176,Unnamed blue,35.5,Nube d'Argento,301.5,
+chamonix,Grands Bois,1,start,gap,-4869,-9233,Grands Bois,35.9,Grands Bois,78.6,
+chamonix,Retour Planpraz Verte,2,start,gap,941,-2213,Combe Vioz,60.4,Planpraz,113.3,
+chamonix,Stade,1,start,gap,-5008,-9223,Aillouds,96.4,Mont Blanc,94.6,
+chamonix,Kandahar Inférieur Schuss Battendier,1,finish,gap,-4102,-7280,Jorland retour Téléphérique,161.7,Bellevue,195.2,
+chamonix,Unnamed green,1,start,gap,8326,5241,Caisets,39.6,Charamillon,82.2,
+chamonix,Unnamed green,2,start,gap,8304,5196,Unnamed green,49.3,Charamillon,86.4,
 copper-mountain,Too Much,1,start,gap,1224,403,Far East,26.6,Alpine,81.0,
 copper-mountain,Triple Treat,1,start,gap,1188,425,Andy's Encore (U),28.4,Alpine,73.3,
 copper-mountain,Black Bear Glade,1,finish,gap,1664,1643,Formidable,42.1,Alpine,307.3,
@@ -712,6 +740,42 @@ killington,Edgemont / Whiffletree,1,finish,gap,732,661,Trail Creek,112.1,Snowshe
 killington,Fall Line,1,finish,gap,1038,729,Highridge,150.5,Snowshed Double,866.8,
 killington,Highridge,1,finish,gap,1435,1320,Fall Line,635.1,Snowshed Double,1411.0,
 killington,Trail Creek,1,finish,gap,597,677,Edgemont / Whiffletree,135.9,Snowshed Double,425.2,
+lake-louise,Drop Out,1,start,gap,-60,695,Reads' Way,27.5,Top of the World Express,142.0,
+lake-louise,F Gully,1,finish,gap,-393,1533,E Gully,42.0,Summit,330.5,
+lake-louise,Jackpot,1,finish,gap,31,971,The Beast,26.5,Pipestone Express,315.3,
+lake-louise,Lake Pitch,1,start,group only,-126,2225,North Cornice,0.0,Summit,1068.3,4
+lake-louise,Lake Pitch,1,finish,gap,-30,1996,Ghostly Gully,118.8,Summit,917.6,4
+lake-louise,Blueberry,1,start,gap,-1470,-431,Egress,54.3,Juniper Express,71.3,
+lake-louise,G Gully,1,finish,gap,-416,1579,H Gully,24.4,Summit,360.2,
+lake-louise,Upper Boomerang,1,start,gap,-585,2017,Boomerang,96.5,Summit,765.2,
+lake-louise,North Cornice,1,start,gap,-279,2271,Wild Gully,28.4,Summit,1058.9,4
+lake-louise,North Cornice,1,finish,gap,-74,2202,Lake Pitch,36.2,Summit,1070.3,4
+lake-louise,Split Rock,1,start,gap,263,1028,Upper Kiddies',76.3,Paradise,513.8,
+lake-louise,Brown Cow 1st,1,start,gap,-521,2134,Upper Boomerang,116.2,Summit,883.2,1
+lake-louise,Brown Cow 1st,1,finish,gap,-277,2042,Brown Cow,95.4,Summit,841.5,1
+lake-louise,Boundary Bowl,1,start,gap,-413,2355,North Cornice,158.2,Summit,1113.7,
+lake-louise,D Gully,1,finish,gap,-336,1436,C Gully,67.7,Summit,295.3,
+lake-louise,B Gully,1,finish,gap,-260,1324,C Gully,67.6,Summit,315.3,
+lake-louise,Lower 5,1,start,gap,530,555,Paradise Bowl,40.2,Paradise,458.0,
+lake-louise,I Gully,1,start,gap,-604,1702,Boomerang,56.5,Summit,451.5,
+lake-louise,Peyto's Pitch,1,start,gap,-173,845,The Beast,29.7,Pipestone Express,77.9,
+lake-louise,Ghostly Gully,1,start,group only,-168,2244,North Cornice,0.0,Summit,1069.2,4
+lake-louise,Ghostly Gully,1,finish,gap,-123,2070,Lake Pitch,57.8,Summit,930.7,4
+lake-louise,Vertical Cornice,1,start,gap,-100,731,Reads' Way,22.9,Top of the World Express,94.6,
+lake-louise,4/5 Shoulder,1,finish,gap,462,504,Paradise Bowl,30.3,Paradise,392.8,
+lake-louise,Wild Gully,1,start,group only,-251,2266,North Cornice,0.0,Summit,1062.1,4
+lake-louise,Wild Gully,1,finish,gap,-178,2089,Ghostly Gully,48.5,Summit,923.0,4
+lake-louise,E.R. 6,1,finish,gap,118,921,Big 7,20.4,Top of the World Express,359.7,
+lake-louise,C Gully,1,finish,gap,-298,1380,B Gully,67.5,Summit,297.9,
+lake-louise,Upper 5,1,finish,gap,414,714,Lower 5,34.7,Paradise,378.9,
+lake-louise,Wounded Knee,1,finish,gap,128,1100,Saddleback Bowl (green),53.4,Pipestone Express,471.8,
+lake-louise,Upper Kiddies',1,start,gap,168,856,E.R. 6,44.4,Paradise,319.8,1
+lake-louise,Upper Kiddies',1,finish,gap,306,965,Split Rock,75.0,Paradise,475.6,1
+lake-louise,Kiddies' Corner,1,start,gap,387,927,Upper Kiddies',89.5,Paradise,490.5,
+lake-louise,E Gully,1,finish,gap,-375,1495,F Gully,42.0,Summit,309.7,
+lake-louise,A Gully,1,finish,gap,-205,1259,Ridge Run,73.4,Summit,362.1,
+lake-louise,Buffaloberry,1,start,gap,-1469,-492,Blueberry,61.0,Juniper Express,73.4,
+lake-louise,Flight Chutes Cat Track,1,finish,gap,-155,415,Upshoots,57.4,Paradise,264.6,
 mammoth,Agee's Run,1,start,gap,-564,576,Blue Ox,33.1,Chair 23,283.6,
 mammoth,Andy's Double Gold,1,start,gap,-531,675,Blue Ox,63.2,Broadway Express 1,345.6,1
 mammoth,Andy's Double Gold,1,finish,gap,-590,1130,St. Anton,35.0,Broadway Express 1,246.2,1
@@ -1314,6 +1378,15 @@ telluride,Gold Hill 9,1,start,gap,1920,-3001,Gold Hill 10,30.9,Revelation Lift,1
 telluride,Gold Hill 9,1,finish,group only,1667,-2982,Palmyra Basin,0.0,Prospect Express,1236.9,12
 telluride,Gold Hill 10,1,start,gap,1912,-3031,Gold Hill 9,30.8,Revelation Lift,1382.2,12
 telluride,Gold Hill 10,1,finish,group only,1802,-2992,Gold Hill 9,0.0,Revelation Lift,1352.4,12
+tremblant,Tunnel,1,finish,gap,972,836,Banzai,28.2,Expo Express,255.6,
+tremblant,Taiga,1,start,gap,440,273,Boomerang,23.3,Duncan Express,171.8,
+tremblant,Banzai,1,finish,gap,975,808,Tunnel,28.0,Expo Express,246.1,
+tremblant,Sissy Schuss,1,finish,gap,1259,1196,Fuddle Duddle,79.7,Lowell Thomas Express,308.5,
+tremblant,Marie-Claude Asselin,1,finish,gap,984,773,Banzai,34.6,Expo Express,233.2,
+tremblant,Chalumeau,1,finish,gap,-1790,-414,Sentier des Pruches,149.8,Casino Express,270.4,
+tremblant,Unnamed black,4,start,gap,-1576,327,Ligne de Pente,40.7,Flying Mile Express,310.6,
+tremblant,Unnamed blue,5,finish,gap,1437,1432,Unnamed blue,24.0,Edge,438.3,
+tremblant,Unnamed blue,6,start,gap,1374,1363,Unnamed blue,34.8,Lowell Thomas Express,448.8,
 vail,In The Wuides,1,start,gap,1665,-3974,The Divide,68.3,Skyline Express #37,467.9,
 vail,Champagne Glade,1,finish,gap,768,-3673,In The Wuides,73.1,Earl's Express #38,75.0,
 vail,Heavy Metal,1,start,gap,1507,-3156,The Divide,43.5,Pete's Express #39,827.7,

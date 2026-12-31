@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=148';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=148';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=148';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=148';
+import {mapFile, mapImage} from './map-cache.js?v=150';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=150';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=150';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=150';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=148';
+import {batchSize,scenery} from './scenery.js?v=150';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -414,7 +414,7 @@ function labelPlanner(ctx,orientation) {
     return side ? [...beside,...below] : [...below,...beside];
   }
   function layout(home, entries, font) {
-    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.kind && r.active ? '*' : '')+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
+    const nextKey = [home.width,home.height,home.right[0],...entries.map(r=>r.id+(r.kind && r.active ? '*' : r.paired ? '+' : '')+(r.held ? 'h' : r.closed ? 'c' : r.groomed ? 'g' : 'o'))].join('/');
     if (nextKey===key) return plan;
     key = nextKey;
     plan = new Map();
@@ -422,7 +422,7 @@ function labelPlanner(ctx,orientation) {
     const rows = entries.map(r=>{
       const pts = r.primary.map(home.project);
       const length = pts.slice(1).reduce((d,p,i)=>d+distance(p,pts[i]),0);
-      const priority = (r.closed ? -10000 : 0) + length + (
+      const priority = r.paired ? 19000 : (r.closed ? -10000 : 0) + length + (
         r.kind && r.active ? 20000 :
         r.kind==='hotel' ? 5100 : r.kind==='peak' ? 5000 : r.kind==='town' ? 4900 :
         r.park ? 3500 : r.kind ? 3200 : r.lift ? 2500 : r.groomed ? 1200 : r.feature.zoneHit ? 1800 : 0
@@ -461,6 +461,7 @@ function labelPlanner(ctx,orientation) {
           if (r.kind==='peak') shifts = py<60 ? [47,16,-19] : [-19,20,-52];
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
+          if (r.paired) shifts = [-37,37,-76,76];
           const offsets = r.kind==='hotel' ? hotelOffsets(dx)
             : r.kind==='lodge' || r.kind==='town' ? lodgeOffsets(r.side,dx) : shifts.map(d=>[-d*a,d*b]);
           const clear = ([ox,oy]) => !occupied.some(o=>
@@ -469,7 +470,7 @@ function labelPlanner(ctx,orientation) {
           // leave no free slot at the planner's lowest zoom.
           const village = international && (r.kind==='area' || r.kind==='town');
           const offset = offsets.find(clear) ?? (village ? [0,32] :
-            r.kind && r.active || vail && r.kind==='hotel' ? offsets[0] : null);
+            r.kind && r.active || vail && r.kind==='hotel' || r.paired ? offsets[0] : null);
           if (offset) {
             const [ox,oy] = offset;
             const slot = {index,w,h,px,py,angle,dx,dy,ox,oy,level};
@@ -608,7 +609,8 @@ function labelPlanner(ctx,orientation) {
         ctx.fillText(line,0,y);
       });
       ctx.restore();
-      if (!r.kind && opacity>.5) hits.push({r,x,y,w,h,angle});
+      if ((!r.kind || r.kind==='hotel') && opacity>.5) hits.push({r,x,y,w,h,angle});
+      if (r.kind==='hotel' && opacity>.5) hits.push({r,x:px,y:py,w:14,h:14,angle:0});
     }
     orientation?.labels(ctx,view,placed);
     return hits;
@@ -701,7 +703,9 @@ function drawRoutes(ctx, view, routes, places, parks, outlines, drawLabels, home
     const path = polygon(park.points,project);
     parkAreas.push({...park,closed,path});
   }
-  const hits = drawLabels([...places,...parkAreas,...lines.filter(r=>r.named)],home,view,zoom);
+  // Keep the chosen lift name beside its loading point when the upper cable is offscreen.
+  const captions = lines.filter(r=>r.named).map(r=>r.paired ? {...r,primary:[r.primary[0]]} : r);
+  const hits = drawLabels([...places,...parkAreas,...captions],home,view,zoom);
   if (document.querySelector('#layer-boundary').checked) {
     for (const outline of outlines) strokeBoundary(ctx, night, polygon(outline,project));
     // Foreshortening can project the far edge onto a nearer trail. Knock
@@ -874,7 +878,9 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const targetLayer = document.querySelector('#terrain-targets');
   targetLayer.replaceChildren();
   function activate(route) {
-    if (route?.park) route.feature.open();
+    if (!route) markBase();
+    if (route?.kind==='hotel') select(route.id,'hotel');
+    else if (route?.park) route.feature.open();
     else select(route?.feature.item,route?.type);
   }
   for (const route of [...routes,...parks]) {
@@ -1050,21 +1056,42 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function render() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
-  function flyToPlace(name) {
+  // Use the loading terminal, never a point halfway along an overhead cable.
+  const liftBases = new Map(routes.filter(r=>r.lift).map(r=>[r.feature.item.name,r.primary[0]]));
+  function hotelLifts(hotel) {
+    return hotel.lifts.filter(name=>liftBases.has(name)).map(name=>({
+      name, metres:distance(hotel.ground,liftBases.get(name)),
+    }));
+  }
+  function markBase(name) {
+    for (const r of routes) {
+      if (!r.lift) continue;
+      r.paired = r.feature.item.name===name;
+      r.target.classList.toggle('hotel-lift',r.paired);
+    }
+  }
+  function flyToPlace(name,lift) {
     const place = places.find(p=>p.id===name);
     if (!place) return;
     resetGesture();
     previous = null;
     for (const p of places) p.active = p===place;
     const target = {...(state ?? initial()),zoom:largeMap ? 9 : 4,x:0,y:0};
+    markBase(lift);
+    const base = liftBases.get(lift);
+    if (base) target.zoom = 1;
     const v = view(target);
     const [x,y] = v.project(place.primary[0]);
-    target.x = v.width/2-x;
-    target.y = v.height/2-y;
+    const [u,w] = base ? v.project(base) : [x,y];
+    if (base) target.zoom = Math.min(17,v.width*.48/Math.abs(u-x),v.height*.46/Math.abs(w-y));
+    const ratio = base ? target.zoom : 1;
+    target.x = (v.cx-(x+u)/2)*ratio;
+    target.y = (v.cy-(y+w)/2)*ratio;
     travel(target,1050,areaFlight);
     for (const button of document.querySelectorAll('[data-village]')) button.setAttribute('aria-pressed','false');
   }
   function village(side,instant=false) {
+    markBase();
     for (const p of places) p.active = false;
     resetGesture();
     previous = null;
@@ -1147,6 +1174,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     center(park.primary[0]);
   }
   function focus(type,name) {
+    markBase();
     const route = routes.find(r=>r.type===type && r.feature.item.name===name);
     if (!route) return;
     transition = null;
@@ -1302,5 +1330,5 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{ paint = renderer(gl,field,images,forest,lodges); render(); });
   new ResizeObserver(render).observe(canvas);
-  return {nearby:orientation?.neighbors.map(n=>n.name) ?? [],hasRoads:!!context,render,zoom,reset,resetGesture,village,flyToPlace,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
+  return {nearby:orientation?.neighbors.map(n=>n.name) ?? [],hasRoads:!!context,render,zoom,reset,resetGesture,village,flyToPlace,hotelLifts,focus,focusPark,restore,setSprites,findFamily,setLocation,elevations,estimated:new Set(data.estimated)};
 }

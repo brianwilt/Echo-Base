@@ -60,6 +60,13 @@ try {
   await page.click('.pass-filter [value=epic]');
   assert.ok(await page.isVisible('#resort-empty'));
   await page.click('.pass-filter [value=all]');
+  for (const term of ['Banff','SkiBig3']) {
+    await search.fill(term);
+    assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
+      ['banff-sunshine','lake-louise']);
+  }
+  await search.fill('Canada');
+  assert.equal(await matches.count(),4);
   await search.fill('Seattle');
   assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
     ['crystal-mountain','mt-baker','snoqualmie','stevens-pass']);
@@ -67,7 +74,8 @@ try {
   assert.equal(await matches.getAttribute('value'),'snoqualmie');
   await search.fill('Japan');
   assert.equal(await matches.getAttribute('value'),'niseko');
-  for (const [query,id] of [['Les Arcs','paradiski'],['La Plagne','paradiski'],
+  for (const [query,id] of [['Quebec','tremblant'],['Les Houches','chamonix'],
+    ['Brevent','chamonix'],['Sunshine Village','banff-sunshine'],['Les Arcs','paradiski'],['La Plagne','paradiski'],
     ['Courchevel','courchevel'],['Meribel','courchevel'],['St. Anton','ski-arlberg'],
     ['Hinterglemm','saalbach'],['Samnaun','ischgl'],['Ellmau','skiwelt'],
     ['Pinzolo','campiglio'],['Seiser Alm','val-gardena']]) {
@@ -76,6 +84,12 @@ try {
   }
   assert.equal(downloads.length,16,'search downloaded map assets');
   await visit('park-city');
+  // The hotel card and its lift comparison must also work offline.
+  await page.locator('details.layers summary').click();
+  await page.selectOption('#find-place','Hyatt Centric Park City');
+  assert.equal(await page.locator('#detail-title').textContent(),'Hyatt Centric Park City');
+  await page.locator('.hotel-pair').first().click();
+  assert.match(await page.locator('.hotel-lift').getAttribute('aria-label'),/Sunrise Gondola/);
   assert.deepEqual(errors,[]);
   console.log('Verified two selective downloads, reuse and offline navigation');
 } finally {

@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=148';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=148';
-import {installSky, snowbowlSunlight} from './night.js?v=148';
+} from './resort.js?v=150';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=150';
+import {installSky, snowbowlSunlight} from './night.js?v=150';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=148';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=150';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -165,6 +165,11 @@ resortToggle.addEventListener('click', async () => {
 const passFilters = $$('.pass-filter button');
 const resortSearch = $('#resort-search');
 const aliases = {
+  'lake-louise':'Banff Lake Louise SkiBig3 Canadian Rockies Canada',
+  'banff-sunshine':'Sunshine Village SkiBig3 Canadian Rockies Canada',
+  tremblant:'Mont-Tremblant Laurentides Laurentians Canada Quebec',
+  'whistler-blackcomb':'Canada BC',
+  chamonix:'Chamonix Mont Blanc Brévent Flégère Grands Montets Les Houches Argentière Le Tour Balme Vallorcine',
   'crystal-mountain':'Seattle Crystal WA', 'stevens-pass':'Seattle Stevens WA',
   'mt-baker':'Seattle Mount Baker Mt Baker Bellingham WA',
   snoqualmie:'Seattle Snoqualmie Pass Alpental Summit West Summit Central Summit East Hyak WA',
@@ -1600,6 +1605,30 @@ function showLiftDetails(body, item) {
   body.append(liftCameraPlayer(camera, cameraVideoId(id)));
 }
 
+function openHotel(name) {
+  const hotel = features.places.find(p=>p.kind==='hotel' && p.name===name);
+  if (!hotel || !terrainScene) return;
+  clearSelection();
+  $('#detail-title').textContent = name;
+  const body = $('#detail-body');
+  body.replaceChildren(sourceLink(hotel.program,hotel.url),element('p','',hotel.access),
+    element('h3','notes-title','Show hotel and lift on the map'));
+  for (const {name:lift,metres} of terrainScene.hotelLifts(hotel)) {
+    const button = element('button','hotel-pair',lift.replace(/\s+/g,' '));
+    const feet = Math.round(metres * 3.28084 / 10)*10;
+    button.append(element('span','',feet.toLocaleString('en-US')+' ft ›'));
+    button.addEventListener('click',()=>{
+      detailDialog.close();
+      $('#layer-lifts').checked = true;
+      updateLayers();
+      terrainScene.flyToPlace(name,lift);
+    });
+    body.append(button);
+  }
+  body.append(element('p','hotel-note','Straight-line distances to lift bases. Walking routes and ski access depend on terrain and conditions.'));
+  detailDialog.showModal();
+}
+
 function openDetail() {
   if (!selected) return;
   const {item, type} = selected;
@@ -1855,7 +1884,11 @@ async function startTerrain() {
     const {createTerrain} = await import('./terrain-3d.js' + assetQuery);
     terrainScene = await createTerrain($('#terrain-canvas'), $('#terrain-labels'), assetQuery, features,
       parkFeatures, createSprites,
-      (item, type) => item ? select(item, type, true) : clearSelection());
+      (item, type) => {
+        if (type==='hotel') openHotel(item);
+        else if (item) select(item,type,true);
+        else clearSelection();
+      });
     $('#find-family').hidden = false;
     const picker = $('#find-place');
     picker.hidden = false;
@@ -2405,6 +2438,7 @@ async function load() {
       terrainScene.village(name.slice('@nearby/'.length));
     } else terrainScene.flyToPlace(name);
     $('#terrain-canvas').focus({preventScroll:true});
+    if (features.places.some(p=>p.name===name && p.kind==='hotel')) openHotel(name);
   });
   $('#find-family').addEventListener('click', () => {
     layers.open = false;

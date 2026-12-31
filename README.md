@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly app with 48 maps covering 49 ski areas in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly app with 52 destination maps in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
@@ -31,7 +31,7 @@ Baker lists planned operations separately from confirmed openings. Trail status 
 
 ## December coverage expansion
 
-The five additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming and boundary. The twelve international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
+The five additional US maps use public resort operations reports. Snow Summit and Bear Mountain share a single upstream widget request. Each has its own lift and trail names, grooming and boundary. The sixteen international maps below show terrain and local forecasts. Openings and grooming are unknown on those maps. Check the linked resort before skiing.
 
 | Map | Operations source or official site | Runs and parks mapped | Lifts mapped |
 | --- | --- | ---: | ---: |
@@ -40,6 +40,10 @@ The five additional US maps use public resort operations reports. Snow Summit an
 | [Steamboat](https://brianwilt.github.io/Echo-Base/?resort=steamboat) | [Conditions](https://www.steamboat.com/the-mountain/mountain-report) | 182 / 187 | 22 / 24 |
 | [Winter Park](https://brianwilt.github.io/Echo-Base/?resort=winter-park) | [Conditions](https://www.winterparkresort.com/the-mountain/mountain-report) | 158 / 172 | 24 / 26 |
 | [Killington](https://brianwilt.github.io/Echo-Base/?resort=killington) | [Conditions](https://killington.com/lifts-and-trails-status) | 166 / 171 | 18 / 19 |
+| [Lake Louise](https://brianwilt.github.io/Echo-Base/?resort=lake-louise) | [Official report](https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/) | 159 | 13 |
+| [Banff Sunshine](https://brianwilt.github.io/Echo-Base/?resort=banff-sunshine) | [Official report](https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report) | 134 | 13 |
+| [Mont Tremblant](https://brianwilt.github.io/Echo-Base/?resort=tremblant) | [Official report](https://www.tremblant.ca/mountain-village/mountain-report) | 117 | 14 |
+| [Chamonix](https://brianwilt.github.io/Echo-Base/?resort=chamonix) | [Official report](https://www.montblancnaturalresort.com/en/info-live) | 115 | 49 |
 | [Les 3 Vallées](https://brianwilt.github.io/Echo-Base/?resort=courchevel) | [Official site](https://www.les3vallees.com/en) | 354 | 142 |
 | [Paradiski](https://brianwilt.github.io/Echo-Base/?resort=paradiski) | [Official site](https://paradiski.com/) | 269 | 146 |
 | [Ski Arlberg](https://brianwilt.github.io/Echo-Base/?resort=ski-arlberg) | [Official site](https://www.skiarlberg.at/) | 183 | 85 |
@@ -52,6 +56,8 @@ The five additional US maps use public resort operations reports. Snow Summit an
 | [Cortina d’Ampezzo](https://brianwilt.github.io/Echo-Base/?resort=cortina) | [Official site](https://www.dolomitisuperski.com/en/areas/cortina-d-ampezzo) | 64 | 28 |
 | [Niseko United](https://brianwilt.github.io/Echo-Base/?resort=niseko) | [Official site](https://www.niseko.ne.jp/en/niseko-lift-status/) | 69 | 27 |
 | [Valle Nevado](https://brianwilt.github.io/Echo-Base/?resort=valle-nevado) | [Official site](https://www.vallenevado.com/en/mountain-report/) | 36 | 15 |
+
+Search Banff or SkiBig3 for Lake Louise and Banff Sunshine. Chamonix has one picker entry and separate outlines for Brévent–Flégère, Grands Montets, Balme–Vallorcine and Les Houches. These outlines are approximate. Do not assume a connection between areas. The Chamonix forecast represents the Planpraz side. Check official signs and reports for restrictions, especially on ungroomed expert terrain.
 
 The Alpine expansion prioritizes [historically busy ski areas](https://snowbrains.com/the-9-busiest-ski-resorts-in-the-world-by-visitor-numbers/). Linked areas share an entry. Search for Les Arcs or La Plagne to find Paradiski, or Courchevel, Méribel or Val Thorens to find Les 3 Vallées. Swipe across the area buttons to see more villages. Each map uses one local forecast point, so weather can vary across valleys. Counts exclude unnamed connections, which are drawn and included in the geometry audit. Terrain and route files download only when you visit a map.
 
@@ -109,6 +115,8 @@ Yellowstone Club is private. Its map shows terrain, a trail list and weather. Th
 
 ## Finding a place
 
+Tap a purple hotel label to check its ski access and compare nearby lift bases. Select a lift to frame the hotel and lift together. Distances measure a straight line from the published property location to a mapped loading point. Access depends on snow and operations.
+
 Open **Layers → Find a place** to center the map on a hotel, village, lodge or peak. In Vail, try Lionshead or Vail Village. Turn off **Hotels** to hide the purple pins. Selecting a hotel turns them back on. The coordinates are bundled with the offline map and indicate the property, which may be some distance from its entrance or ski access.
 
 | Resort | Property sources |
@@ -123,6 +131,7 @@ Open **Layers → Find a place** to center the map on a hotel, village, lodge or
 | Park City | [Hyatt Centric](https://www.hyatt.com/hyatt-centric/en-US/slcpc-hyatt-centric-park-city), [Hyatt Place](https://www.hyatt.com/hyatt-place/en-US/slczp-hyatt-place-park-city), [Marriott’s MountainSide](https://www.marriott.com/en-us/hotels/slcms-marriotts-mountainside/overview/), [Marriott’s Summit Watch](https://www.marriott.com/en-us/hotels/slcvi-marriotts-summit-watch/overview/) |
 | Snowmass | [Viewline Resort](https://www.marriott.com/en-us/hotels/aseak-viewline-resort-snowmass-autograph-collection/overview/) |
 | Vail | [Grand Hyatt](https://www.hyatt.com/grand-hyatt/en-US/egegh-grand-hyatt-vail-resort-and-spa) |
+| Mont Tremblant | [Le Westin](https://www.marriott.com/en-us/hotels/ymywi-le-westin-tremblant/overview/), [Residence Inn Manoir Labelle](https://www.marriott.com/en-us/hotels/ymymt-residence-inn-mont-tremblant-manoir-labelle/overview/) |
 | Whistler Blackcomb | [Westin Whistler](https://www.marriott.com/en-us/hotels/ysewi-the-westin-resort-and-spa-whistler/overview/) |
 
 ## Breckenridge, Keystone and Heavenly

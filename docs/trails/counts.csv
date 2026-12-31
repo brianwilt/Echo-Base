@@ -2,6 +2,7 @@ resort,line_parts,point_only,touching_ends,flagged_ends,both_ends_flagged,isolat
 alta,119,8,152,34,9,9,10
 arapahoe-basin,148,4,128,34,11,12,14
 aspen-highlands,107,7,137,23,1,1,1
+banff-sunshine,164,0,151,22,0,0,0
 beaver-creek,184,1,151,46,2,1,1
 big-bear,60,0,86,3,0,0,0
 big-sky,449,5,702,67,4,4,7
@@ -10,6 +11,7 @@ brian-head,66,7,85,4,0,0,0
 brighton,63,12,77,9,0,0,0
 buttermilk,42,0,35,10,1,1,1
 campiglio,225,0,320,5,1,0,0
+chamonix,209,0,256,6,0,0,0
 copper-mountain,150,4,171,37,4,4,4
 cortina,86,0,122,11,1,1,1
 courchevel,810,0,1127,26,0,0,0
@@ -20,6 +22,7 @@ ischgl,243,0,351,14,1,0,0
 jackson-hole,183,0,288,19,0,0,0
 keystone,137,1,190,38,2,3,7
 killington,173,0,192,27,3,2,3
+lake-louise,168,0,178,33,3,3,6
 mammoth,162,0,113,111,19,20,31
 mt-baker,31,0,39,6,0,0,0
 niseko,98,0,145,5,0,0,0
@@ -40,6 +43,7 @@ solitude,89,5,121,18,5,5,5
 steamboat,192,0,274,22,3,3,4
 stevens-pass,47,0,73,3,0,0,0
 telluride,201,3,291,27,4,4,23
+tremblant,159,0,167,9,0,0,0
 vail,269,4,244,71,9,9,12
 val-gardena,267,0,344,17,2,3,4
 valle-nevado,41,0,54,4,0,0,0

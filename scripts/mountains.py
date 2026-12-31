@@ -37,6 +37,10 @@ WIDGETS = {
     "arapahoe-basin": ("arapahoe-basin", "Arapahoe Basin", "https://www.arapahoebasin.com/snow-report/"),
 }
 MAP_ONLY = {
+    "chamonix": "https://www.montblancnaturalresort.com/en/info-live",
+    "tremblant": "https://www.tremblant.ca/mountain-village/mountain-report",
+    "banff-sunshine": "https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report",
+    "lake-louise": "https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/",
     "val-gardena": "https://www.valgardena.it/en/",
     "campiglio": "https://www.campigliodolomiti.it/en",
     "ischgl": "https://www.ischgl.com/",
@@ -52,6 +56,10 @@ MAP_ONLY = {
     "valle-nevado": "https://www.vallenevado.com/en/mountain-report/",
 }
 TIME_ZONES = {
+    "chamonix": "Europe/Paris",
+    "tremblant": "America/Toronto",
+    "banff-sunshine": "America/Edmonton",
+    "lake-louise": "America/Edmonton",
     "crystal-mountain": "America/Los_Angeles",
     "stevens-pass": "America/Los_Angeles",
     "snoqualmie": "America/Los_Angeles",
@@ -67,6 +75,10 @@ TIME_ZONES = {
     "cortina": "Europe/Rome", "niseko": "Asia/Tokyo", "valle-nevado": "America/Santiago",
 }
 POINTS = {
+    "chamonix": (45.9299, 6.8579),
+    "tremblant": (46.2167, -74.5686),
+    "banff-sunshine": (51.0764, -115.7717),
+    "lake-louise": (51.448, -116.1434),
     "crystal-mountain": (46.929, -121.488),
     "stevens-pass": (47.736, -121.089),
     "snoqualmie": (47.419, -121.418),

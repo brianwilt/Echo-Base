@@ -189,6 +189,47 @@ const additions = {
       peak('Killington Peak',-1669,-1584,4241),area('Ramshead',-122,764),lodge('Skyeship Base',3325,-494)],
     cameras:{k1expressgondola:{name:'K-1 Lodge',video:'https://killington.roundshot.com/baselodge/#/',embed:true}},
   },
+  'lake-louise': {
+    ...internationalMap('https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/','America/Edmonton'),
+    name:'Lake Louise', state:'Alberta', origin:[-116.13254,51.45554], metres:69366,
+    camera:'https://www.skilouise.com/snow-conditions/',
+    presets:{mountain:view('Front Side',42,-640,-218,2.13),all:{name:'Resort',yaw:47},
+      bowls:view('Back Bowls',298,545,430,2.52),larch:view('Larch',150,1510,-1410,3.4),
+      ridge:view('Richardson’s',353,1380,510,3.15)},
+    landmarks:[area('Lake Louise Base',-1974,-1482),area('West Bowl',-1590,960),
+      area('Larch',1146,-860),area('Paradise',1068,431),peak('Summit',-567,1252,8650)],
+  },
+  'banff-sunshine': {
+    ...internationalMap('https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report','America/Edmonton'),
+    name:'Banff Sunshine', state:'Alberta', origin:[-115.76911,51.09171], metres:69917,
+    camera:'https://www.skibanff.com/webcams',
+    map:'https://www.skibanff.com/the-mountain/lifts-terrain/trail-maps',
+    presets:{mountain:view('Village',106,-310,-1450,2.48),all:{name:'Resort',yaw:178},
+      goat:view('Goat’s Eye',88,495,375,2.55),divide:view('Divide',84,240,-2070,3.3),
+      base:view('Gondola',186,-180,1230,2.35)},
+    landmarks:[area('Sunshine Village',-890,-1383),area('Gondola Base',385,2582),
+      area('Goat’s Eye',-235,468),area('Great Divide',-623,-2195)],
+  },
+  'tremblant': {
+    ...internationalMap('https://www.tremblant.ca/mountain-village/mountain-report','America/Toronto'),
+    name:'Mont Tremblant', state:'Québec', origin:[-74.55611,46.21647], metres:77026,
+    presets:{mountain:view('Sud',72,-780,-155,2.24),all:{name:'Resort',yaw:78},
+      nord:view('Nord',258,1350,816,2.35),soleil:view('Soleil',27,-332,-556,2.8),
+      edge:view('Edge',262,875,1680,3.8)},
+    landmarks:[town('Village',-2180,-415),area('Versant Nord',2543,856),
+      area('Versant Soleil',-782,-1541),area('Edge',1369,1865),peak('Mont Tremblant',250,441,2871)],
+  },
+  'chamonix': {
+    ...internationalMap('https://www.montblancnaturalresort.com/en/info-live','Europe/Paris'),
+    name:'Chamonix', state:'France', origin:[6.84083,45.95676], metres:77390,
+    camera:'https://www.montblancnaturalresort.com/en/webcam',
+    presets:{mountain:view('Brévent',330,1120,-1960,1.94),all:{name:'Valley',yaw:42},
+      flegere:view('Flégère',352,3350,255,1.97),montets:view('Grands Montets',158,7720,870,2.15),
+      balme:view('Balme',27,8780,7340,1.69),houches:view('Les Houches',224,-6160,-7800,1.67)},
+    landmarks:[town('Chamonix',2220,-3710),town('Les Houches',-3340,-7360),
+      town('Argentière',7050,3090),town('Vallorcine',7150,8516),town('Le Tour',8246,5260),
+      area('Flégère',3576,397),area('Grands Montets',7910,1320),peak('Le Brévent',-225,-2600,8284)],
+  },
   'courchevel': {
     ...internationalMap('https://www.les3vallees.com/en','Europe/Paris'),
     name:'Les 3 Vallées', state:'France', origin:[6.58549,45.32908], metres:78262,
@@ -797,6 +838,10 @@ const deerLandmarks = [
 // Published property coordinates (latitude, longitude). Keep the full names in
 // the place picker and use shorter captions on the terrain.
 const hotels = {
+  tremblant: [
+    ['Le Westin Tremblant',46.2124365,-74.5865805,'Le Westin'],
+    ['Residence Inn Mont Tremblant Manoir Labelle',46.210675,-74.585334,'Residence Inn'],
+  ],
   'beaver-creek': [
     ['Park Hyatt Beaver Creek',39.604845,-106.515659,'Park Hyatt'],
     ['The Ritz-Carlton, Bachelor Gulch',39.622746,-106.540728,'Ritz-Carlton'],
@@ -824,8 +869,92 @@ const hotels = {
   heavenly: [['Marriott’s Timber Lodge',38.957449,-119.943067,'Timber Lodge']],
   palisades: [['Everline Resort & Spa',39.199099,-120.218074,'Everline']],
 };
+// Main lift choices for trip planning. Proximity alone cannot establish ski access.
+const hotelAccess = {
+  'Park Hyatt Beaver Creek': {
+    program:'World of Hyatt', access:'Ski-in/ski-out', lifts:['Haymeadow Express', 'Centennial Express: Chair 6'],
+    url:'https://www.hyatt.com/park-hyatt/en-US/beave-park-hyatt-beaver-creek-resort-and-spa',
+  },
+  'The Ritz-Carlton, Bachelor Gulch': {
+    program:'Marriott Bonvoy', access:'Ski-in/ski-out', lifts:['Bachelor Gulch Express'],
+    url:'https://www.ritzcarlton.com/en/hotels/whrrz-the-ritz-carlton-bachelor-gulch/overview/',
+  },
+  'Westin Riverfront Resort & Spa': {
+    program:'Marriott Bonvoy', access:'Gondola access from Avon', lifts:['Riverfront Express Gondola'],
+    url:'https://www.marriott.com/en-us/hotels/egeav-the-westin-riverfront-resort-and-spa-avon-vail-valley/overview/',
+  },
+  'Marriott’s Mountain Valley Lodge': {
+    program:'Marriott Bonvoy', access:'Near the Peak 9 base', lifts:['Quicksilver SuperChair'],
+    url:'https://www.marriott.com/en-us/hotels/qkbvi-marriotts-mountain-valley-lodge-at-breckenridge/overview/',
+  },
+  'Residence Inn Breckenridge': {
+    program:'Marriott Bonvoy', access:'Walk to Quicksilver or take the hotel shuttle', lifts:['Quicksilver SuperChair'],
+    url:'https://www.marriott.com/en-us/hotels/qkbri-residence-inn-breckenridge/overview/',
+  },
+  'Grand Hyatt Deer Valley': {
+    program:'World of Hyatt', access:'East Village slopeside access', lifts:['Keetley Express', 'East Village Gondola'],
+    url:'https://www.hyatt.com/grand-hyatt/en-US/slcgp-grand-hyatt-deer-valley',
+  },
+  'St. Regis Deer Valley': {
+    program:'Marriott Bonvoy', access:'Ski-in/ski-out above Snow Park', lifts:['Carpenter Express', 'Silver Lake Express'],
+    url:'https://www.marriott.com/en-us/hotels/slcxr-the-st-regis-deer-valley/overview/',
+  },
+  'Marriott’s Timber Lodge': {
+    program:'Marriott Bonvoy', access:'Heavenly Village gondola access', lifts:['Gondola'],
+    url:'https://www.marriott.com/en-us/hotels/rnotl-marriotts-timber-lodge/overview/',
+  },
+  'Hyatt Place Keystone / Dillon': {
+    program:'World of Hyatt', access:'In-town shuttle to the lifts', lifts:['Peru Express'],
+    url:'https://www.hyatt.com/hyatt-place/en-US/denzk-hyatt-place-keystone-dillon',
+  },
+  'The Ritz-Carlton, Lake Tahoe': {
+    program:'Marriott Bonvoy', access:'Ski-in/ski-out at mid-mountain', lifts:['The Big Easy Quad', 'Tahoe Zephyr Express'],
+    url:'https://www.ritzcarlton.com/en/hotels/rnorz-the-ritz-carlton-lake-tahoe/overview/',
+  },
+  'Everline Resort & Spa': {
+    program:'World of Hyatt', access:'Ski-in/ski-out when the resort chair is running', lifts:['Resort Chair'],
+    url:'https://www.hyatt.com/destination-by-hyatt/en-US/rnodh-everline-resort-and-spa-lake-tahoe',
+  },
+  'Hyatt Centric Park City': {
+    program:'World of Hyatt', access:'Ski-in/ski-out at Canyons Village', lifts:['Sunrise Gondola', 'Red Pine Gondola'],
+    url:'https://www.hyatt.com/hyatt-centric/en-US/slcpc-hyatt-centric-park-city',
+  },
+  'Hyatt Place Park City': {
+    program:'World of Hyatt', access:'Off mountain on Highway 224. Plan a transfer to Canyons Village.', lifts:['Frostwood Gondola', 'Red Pine Gondola'],
+    url:'https://www.hyatt.com/hyatt-place/en-US/slczp-hyatt-place-park-city',
+  },
+  'Marriott’s MountainSide': {
+    program:'Marriott Bonvoy', access:'Ski-in/ski-out at Mountain Village', lifts:['PayDay Lift', 'Crescent Lift'],
+    url:'https://www.marriott.com/en-us/hotels/slcms-marriotts-mountainside/overview/',
+  },
+  'Marriott’s Summit Watch': {
+    program:'Marriott Bonvoy', access:'Walk from Main Street to Town Lift', lifts:['Town Lift'],
+    url:'https://www.marriott.com/en-us/hotels/slcvi-marriotts-summit-watch/overview/',
+  },
+  'Viewline Resort Snowmass': {
+    program:'Marriott Bonvoy', access:'Ski-in/ski-out', lifts:['Coney Express', 'Village Express'],
+    url:'https://www.marriott.com/en-us/hotels/aseak-viewline-resort-snowmass-autograph-collection/overview/',
+  },
+  'Grand Hyatt Vail': {
+    program:'World of Hyatt', access:'Ski-in/ski-out at Chair 20', lifts:['Cascade Village #20'],
+    url:'https://www.hyatt.com/grand-hyatt/en-US/egegh-grand-hyatt-vail-resort-and-spa',
+  },
+  'Westin Resort & Spa, Whistler': {
+    program:'Marriott Bonvoy', access:'Walk from the village to the gondolas', lifts:['Whistler Village Gondola  - Lower', 'Excalibur Gondola - Lower'],
+    url:'https://www.marriott.com/en-us/hotels/ysewi-the-westin-resort-and-spa-whistler/overview/',
+  },
+  'Le Westin Tremblant': {
+    program:'Marriott Bonvoy', access:'Walk through the pedestrian village to the lifts', lifts:['Télécabine Express', 'Flying Mile Express'],
+    url:'https://www.marriott.com/en-us/hotels/ymywi-le-westin-tremblant/overview/',
+  },
+  'Residence Inn Mont Tremblant Manoir Labelle': {
+    program:'Marriott Bonvoy', access:'Walk from the lower pedestrian village to the main gondola', lifts:['Télécabine Express', 'Flying Mile Express'],
+    url:'https://www.marriott.com/en-us/hotels/ymymt-residence-inn-mont-tremblant-manoir-labelle/overview/',
+  },
+};
 const properties = (hotels[resort] ?? []).map(([name,lat,lon,caption])=>({
-  name, caption, kind:'hotel', ground:[(lon-origin[0])*metresPerDegree[0],(lat-origin[1])*metresPerDegree[1]],
+  name, caption, kind:'hotel', ...hotelAccess[name],
+  ground:[(lon-origin[0])*metresPerDegree[0],(lat-origin[1])*metresPerDegree[1]],
 }));
 const mountainPlaces = config?.landmarks ?? (deerValley ? deerLandmarks : vail ? vailLandmarks : parkCityLandmarks);
 export const landmarks = [...mountainPlaces,...properties];
