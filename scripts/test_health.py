@@ -34,8 +34,16 @@ class MonitorTests(unittest.TestCase):
             return bool(problems),late
         self.assertEqual(result(5),(False,False))
         self.assertEqual(result(15),(False,True))
-        self.assertEqual(result(31),(True,True))
-        self.assertEqual(health.limits(self.now.replace(hour=20)),(65,100))
+        self.assertEqual(result(31),(False,True))
+        self.assertEqual(result(719),(False,True))
+        self.assertEqual(result(720),(True,True))
+        self.assertEqual(health.recovery_minutes(self.now.replace(hour=20)),65)
+        # Age at 11 AM Arizona time must have the same threshold as at 11 PM.
+        for minutes in (719,720):
+            self.summary["fetchedAt"] = (self.now-timedelta(minutes=minutes)).isoformat()
+            problems,late = health.check(self.summary,self.now)
+            self.assertEqual(len(problems),int(minutes == 720))
+            self.assertTrue(late)
 
     def test_fallback_does_not_hide_behind_fresh_build(self):
         row = self.summary['resorts']['vail']
@@ -43,13 +51,25 @@ class MonitorTests(unittest.TestCase):
         logs = []
         self.assertFalse(health.check(self.summary,self.now,logs.append)[0])
         self.assertEqual(len(logs),1)
-        row['forecastChecked'] = (self.now-timedelta(minutes=35)).isoformat()
+        for minutes in (35,173,719):
+            row['forecastChecked'] = (self.now-timedelta(minutes=minutes)).isoformat()
+            self.assertEqual(health.check(self.summary,self.now,logs.append),([],False))
+        row['forecastChecked'] = (self.now-timedelta(hours=12)).isoformat()
         problems,late = health.check(self.summary,self.now,logs.append)
         self.assertIn("vail forecast",problems[0])
         self.assertFalse(late)
         del self.summary['resorts']['vail']
         with self.assertRaises(ValueError):
             health.check(self.summary,self.now)
+
+    def test_report_timeout_is_independent_of_fallback_flag(self):
+        row = self.summary['resorts']['snowbowl']
+        row['reportChecked'] = (self.now-timedelta(hours=12)).isoformat()
+        problems,late = health.check(self.summary,self.now)
+        self.assertIn('snowbowl report',problems[0])
+        self.assertFalse(late)
+        row['reportChecked'] = self.now.isoformat()
+        self.assertEqual(health.check(self.summary,self.now),([],False))
 
     @patch('health.gh')
     def test_does_not_duplicate_running_or_recent_work(self,api):

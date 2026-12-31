@@ -182,7 +182,9 @@ class MountainTests(TestCase):
         self.assertEqual(resorts["snowmass"], ("Colorado", "ikon"))
         self.assertEqual(resorts["snowbasin"], ("Utah", "ikon"))
         self.assertEqual(resorts["purgatory"], ("Colorado", "power"))
-        self.assertEqual(resorts["whistler-blackcomb"], ("British Columbia", "epic"))
+        self.assertEqual({name: badge for name, (region, badge) in resorts.items() if region == "Canada"},
+                         {"banff-sunshine": "ikon", "lake-louise": "ikon", "tremblant": "ikon",
+                          "whistler-blackcomb": "epic"})
 
     def test_snowmass_individual_runs_and_uphill_exclusion(self):
         run = dict(name="Test", isOpen=True, isGroomed=True, difficulty="intermediate")

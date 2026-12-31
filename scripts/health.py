@@ -11,6 +11,7 @@ from mountains import MAP_ONLY, POINTS
 from snowbowl import ARIZONA
 
 RESORTS = {"snowbowl", "park-city", "deer-valley", "vail", *POINTS}
+STALE_MINUTES = 12 * 60
 TITLE = "Echo Base · publication or conditions need attention"
 
 
@@ -18,20 +19,19 @@ def age(stamp, now):
     return (now - datetime.fromisoformat(stamp)).total_seconds() / 60
 
 
-def limits(now):
+def recovery_minutes(now):
     # Include a 20-minute ramp for the first scheduled ski-hours build.
     local = now.astimezone(ARIZONA)
-    return (12, 30) if (8, 20) <= (local.hour, local.minute) < (18, 0) else (65, 100)
+    return 12 if (8, 20) <= (local.hour, local.minute) < (18, 0) else 65
 
 
 def check(summary, now, warn=print):
     rows = summary["resorts"]
     if set(rows) != RESORTS:
         raise ValueError("Resort roster is incomplete")
-    late, alarm = limits(now)
     elapsed = age(summary["fetchedAt"], now)
     problems = []
-    if elapsed > alarm:
+    if elapsed >= STALE_MINUTES:
         problems.append(f"Last publication was {int(elapsed)} minutes ago.")
     if elapsed < -5:
         problems.append("Invalid publication clock.")
@@ -44,9 +44,9 @@ def check(summary, now, warn=print):
             # A single timeout with a recent backup is a warning, not an incident.
             if row[kind+"Saved"]:
                 warn(f"::warning::{name} {kind} is using saved data.")
-            if elapsed <= alarm and (minutes > alarm or minutes < -5):
+            if elapsed < STALE_MINUTES and (minutes >= STALE_MINUTES or minutes < -5):
                 problems.append(f"{name} {kind} has no recent successful check ({int(minutes)} min).")
-    return problems, elapsed > late
+    return problems, elapsed > recovery_minutes(now)
 
 
 def read_site(base, now, expected=None):

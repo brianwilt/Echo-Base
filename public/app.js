@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=152';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=152';
-import {installSky, snowbowlSunlight} from './night.js?v=152';
+} from './resort.js?v=153';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=153';
+import {installSky, snowbowlSunlight} from './night.js?v=153';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=152';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=153';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -179,10 +179,10 @@ const aliases = {
   'solden':"Giggijoch Gaislachkogl Tiefenbach Rettenbach Soelden Ötztal",
   'val-gardena':"Selva Corvara Arabba Canazei Colfosco La Villa Campitello Ortisei Santa Cristina Alpe di Siusi Marmolada Val Gardena Gröden Seiser Alm Dolomiti Superski Sellaronda Sella Ronda Groeden Seiseralm Alta Badia Val di Fassa Passo Pordoi",
 
-  'lake-louise':'Banff Lake Louise SkiBig3 Canadian Rockies Canada',
-  'banff-sunshine':'Sunshine Village SkiBig3 Canadian Rockies Canada',
-  tremblant:'Mont-Tremblant Laurentides Laurentians Canada Quebec',
-  'whistler-blackcomb':'Canada BC',
+  'lake-louise':'Banff Lake Louise SkiBig3 Canadian Rockies Alberta',
+  'banff-sunshine':'Sunshine Village SkiBig3 Canadian Rockies Alberta',
+  tremblant:'Mont-Tremblant Laurentides Laurentians Québec',
+  'whistler-blackcomb':'British Columbia BC',
   chamonix:'Chamonix Mont Blanc Brévent Flégère Grands Montets Les Houches Argentière Le Tour Balme Vallorcine',
   'crystal-mountain':'Seattle Crystal WA', 'stevens-pass':'Seattle Stevens WA',
   'mt-baker':'Seattle Mount Baker Mt Baker Bellingham WA',
