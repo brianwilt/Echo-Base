@@ -4,6 +4,10 @@ Echo Base is an offline-friendly app with 74 destination maps in North America, 
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
+Tap the star beside a resort to pin it in **Favorites** at the top of the picker. Tap it again to return it to its region. Search and pass filters include favorites. Stars are stored in this browser or installed app and disappear if you clear its site data. Open a map once while online to download it for offline use.
+
+In [Zermatt](https://brianwilt.github.io/Echo-Base/?resort=zermatt), choose **Cervinia** for the Italian side or **Matterhorn** for a close view from the northeast. Summit relief uses [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) © swisstopo, 2024. The 2 m survey is sampled onto the map’s 35 m grid near the summit and blended into the regional Copernicus terrain. Lighting, rock and snow are illustrative.
+
 ## Publishing and monitoring
 
 The public repository uses standard GitHub-hosted Linux runners and no paid service or personal access token. Keep the repository public for this setup. The app never calls a workflow or the forecast provider directly. Opening the app, returning to it and pulling down use shared published data. The foreground app checks each ten-minute window.

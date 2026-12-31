@@ -2,6 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
+test('Zermatt ends with a close view of the Matterhorn summit above Cervinia', async () => {
+  globalThis.location = {search:'?resort=zermatt'};
+  const {presets,landmarks} = await import('../public/resort.js?view=matterhorn');
+  const peak = landmarks.find(p => p.name==='Matterhorn');
+  assert.equal(Object.values(presets).at(-1),presets.matterhorn);
+  assert.deepEqual(presets.matterhorn.target,peak.ground);
+  assert.ok(presets.matterhorn.pitch < presets.italy.pitch);
+  assert.ok(presets.matterhorn.zoom > presets.italy.zoom);
+  // The first row of the elevation file contains the axis for both dimensions.
+  const file = await readFile(new URL('../public/assets/zermatt/peaks.bin',import.meta.url));
+  const grid = new Int16Array(file.buffer,file.byteOffset,file.byteLength/2);
+  const axis = grid.subarray(0,401);
+  const [east,north] = peak.ground;
+  let summit = 0;
+  for (const [j,y] of axis.entries()) {
+    if (Math.abs(y-north)>100) continue;
+    for (const [i,x] of axis.entries()) {
+      if (Math.hypot(x-east,y-north)<100) summit = Math.max(summit,2500+grid[401*(j+1)+i]/10);
+    }
+  }
+  assert.ok(Math.abs(summit-4478)<5);
+});
+
 test('Niseko uses the Japanese calendar day east of UTC', async () => {
   globalThis.location = {search:'?resort=niseko'};
   const {snowbowlSunlight} = await import('../public/night.js');

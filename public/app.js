@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=155';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=155';
-import {installSky, snowbowlSunlight} from './night.js?v=155';
+} from './resort.js?v=156';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=156';
+import {installSky, snowbowlSunlight} from './night.js?v=156';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=155';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=156';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -72,7 +72,26 @@ resortDialog.addEventListener('click', event => {
   if (event.clientX < box.left || event.clientX > box.right ||
       event.clientY < box.top || event.clientY > box.bottom) resortDialog.close();
 });
-const resortRows = $$('#resort-choice button');
+const resortRows = $$('#resort-choice [data-pass]');
+const favoritesKey = 'echo-favorite-resorts';
+const favoritesGroup = $('#resort-favorites');
+const favoriteStatus = $('#favorite-status');
+let favoriteTimer;
+function readFavorites() {
+  const saved = readStored(favoritesKey);
+  return new Set(Array.isArray(saved) ? saved : []);
+}
+let favorites = readFavorites();
+const favoritePlacements = new Map();
+window.addEventListener('storage', event => {
+  if (event.key !== favoritesKey && event.key !== null) return;
+  const previous = favorites;
+  favorites = readFavorites();
+  for (const [id, place] of favoritePlacements) {
+    if (previous.has(id) !== favorites.has(id)) place();
+  }
+  filterResorts(false);
+});
 const snowPeriod = $('#snow-period');
 const statsKey = 'echo-resort-summary-day';
 let stats = JSON.parse($('#resort-snapshot').textContent);
@@ -83,6 +102,45 @@ const rememberedPeriod = readStored(periodKey);
 if ([...snowPeriod.options].some(option => option.value === rememberedPeriod)) snowPeriod.value = rememberedPeriod;
 
 for (const button of resortRows) {
+  const name = button.textContent;
+  const row = element('div', 'resort-row');
+  const star = element('button', 'resort-star');
+  star.type = 'button';
+  star.setAttribute('aria-label', 'Favorite ' + name);
+  star.append(icon('favorite-star'));
+  button.dataset.region = button.parentElement.querySelector('h3').textContent;
+  // Keep the original position so removing a favorite restores the regional order.
+  const home = document.createComment(button.value);
+  button.replaceWith(home, row);
+  row.append(button, star);
+
+  function placeResort() {
+    const pinned = favorites.has(button.value);
+    star.setAttribute('aria-pressed', String(pinned));
+    if (pinned) {
+      const next = [...favoritesGroup.querySelectorAll('.resort-name')]
+        .find(label => name.localeCompare(label.textContent) < 0);
+      favoritesGroup.insertBefore(row, next?.closest('.resort-row') ?? null);
+    } else if (row.parentElement === favoritesGroup) {
+      home.after(row);
+    }
+  }
+  favoritePlacements.set(button.value, placeResort);
+  placeResort();
+  star.addEventListener('click', event => {
+    const adding = !favorites.has(button.value);
+    if (adding) favorites.add(button.value);
+    else favorites.delete(button.value);
+    let message = adding ? 'Added to favorites' : 'Removed from favorites';
+    try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); }
+    catch { message = 'Only saved for this session'; }
+    placeResort();
+    filterResorts(false);
+    star.focus({preventScroll:event.detail !== 0});
+    favoriteStatus.textContent = message;
+    clearTimeout(favoriteTimer);
+    favoriteTimer = setTimeout(() => { favoriteStatus.textContent = ''; }, 1600);
+  });
   const badge = new Image();
   const pass = button.dataset.pass;
   badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass', private:'Private club', mountain:''}[pass];
@@ -144,7 +202,9 @@ for (const event of ['online','offline']) window.addEventListener(event,()=>{
 let lastStatsCheck = 0;
 resortToggle.addEventListener('click', async () => {
   renderResortStats();
+  favoriteStatus.textContent = '';
   resortDialog.showModal();
+  filterResorts();
   syncOfflineChoices();
   if (!navigator.onLine || Date.now() - lastStatsCheck < 60000) return;
   try {
@@ -211,22 +271,23 @@ const aliases = {
 function searchKey(text) {
   return key(text.normalize('NFD'));
 }
-function filterResorts() {
+function filterResorts(resetScroll = true) {
   const pass = passFilters.find(button=>button.getAttribute('aria-pressed') === 'true').value;
   const query = searchKey(resortSearch.value);
   for (const group of $$('#resort-choice section')) {
-    const region = group.querySelector('h3').textContent;
-    for (const row of group.querySelectorAll('button')) {
-      const name = row.querySelector('.resort-name').textContent;
-      const matches = [name, region, aliases[row.value] ?? ''].some(text=>searchKey(text).includes(query));
-      row.hidden = !matches || (pass !== 'all' && row.dataset.pass !== pass);
+    for (const row of group.querySelectorAll('.resort-row')) {
+      const button = row.querySelector('[data-pass]');
+      const name = button.querySelector('.resort-name').textContent;
+      const matches = [name, button.dataset.region, aliases[button.value] ?? '']
+        .some(text => searchKey(text).includes(query));
+      row.hidden = !matches || (pass !== 'all' && button.dataset.pass !== pass);
     }
-    group.hidden = !group.querySelector('button:not([hidden])');
+    group.hidden = !group.querySelector('.resort-row:not([hidden])');
   }
-  $('#resort-empty').hidden = resortRows.some(b=>!b.hidden);
-  $('#resort-choice').scrollTop = 0;
+  $('#resort-empty').hidden = !!$('#resort-choice section:not([hidden])');
+  if (resetScroll) $('#resort-choice').scrollTop = 0;
 }
-resortSearch.addEventListener('input', filterResorts);
+resortSearch.addEventListener('input', () => filterResorts());
 for (const filter of passFilters) {
   filter.addEventListener('click', () => {
     for (const chip of passFilters) chip.setAttribute('aria-pressed', String(chip === filter));
@@ -261,6 +322,10 @@ if (largeMap) {
     $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
     $('.terrain-guide .terrain-source').textContent = 'Copernicus DEM GLO-30 · ESA WorldCover 2021';
     $('.terrain-guide .route-source').textContent = 'OpenSkiMap and local estimates';
+    if (resort === 'zermatt') {
+      $('.terrain-credit').firstChild.textContent = '© swisstopo · Copernicus · ESA · ';
+      $('.terrain-guide .terrain-source').textContent = 'swissALTI3D © swisstopo · Copernicus DEM GLO-30 · ESA WorldCover 2021';
+    }
   }
 }
 

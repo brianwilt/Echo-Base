@@ -50,9 +50,9 @@ try {
   await visit('snowbowl');
   await page.locator('#resort-toggle').click();
   await page.waitForFunction(()=>document.querySelector('#resort-choice [value=vail]').disabled);
-  assert.equal(await page.locator('#resort-choice button:enabled').count(),2);
+  assert.equal(await page.locator('#resort-choice [data-pass]:enabled').count(),2);
   const search=page.locator('#resort-search');
-  const matches=page.locator('#resort-choice button:visible');
+  const matches=page.locator('#resort-choice [data-pass]:visible');
   for (const term of ['Snow Summit', 'Bear Mountain', 'Los Angeles', 'Big Bear Mountain Resort', 'big bear']) {
     await search.fill(term);
     assert.equal(await matches.getAttribute('value'),'big-bear',term);
@@ -102,6 +102,41 @@ try {
     await search.fill(query);
     assert.equal(await matches.getAttribute('value'),id,query);
   }
+  // Stars work offline independently of map availability, without opening a resort.
+  const star = id => page.locator('#resort-choice [value="'+id+'"] + .resort-star');
+  const favorites = page.locator('#resort-favorites [data-pass]:visible');
+  const pinned = () => favorites.evaluateAll(nodes=>nodes.map(n=>n.value));
+  await search.fill('Vail');
+  assert.ok(await page.isDisabled('[data-pass][value=vail]'));
+  await star('vail').tap();
+  assert.deepEqual(await pinned(),['vail']);
+  assert.equal(await matches.count(),1);
+  await search.fill('Snowbowl');
+  await star('snowbowl').tap();
+  await search.fill('');
+  assert.deepEqual(await pinned(),['snowbowl','vail']);
+  await page.click('.pass-filter [value=epic]');
+  assert.deepEqual(await pinned(),['vail']);
+  await search.fill('Colorado');
+  assert.deepEqual(await pinned(),['vail']);
+  await search.fill('Arizona');
+  assert.ok(await page.isVisible('#resort-empty'));
+  assert.ok(await page.isHidden('#resort-favorites'));
+  assert.equal(downloads.length,16,'favoriting downloaded a map');
+  await visit('snowbowl');
+  await page.locator('#resort-toggle').click();
+  assert.deepEqual(await pinned(),['snowbowl','vail']);
+  assert.equal(await star('snowbowl').getAttribute('aria-pressed'),'true');
+  assert.equal(await matches.first().getAttribute('value'),'snowbowl');
+  await star('vail').tap();
+  assert.equal(await star('vail').getAttribute('aria-pressed'),'false');
+  assert.equal(await page.locator('[value=vail][data-pass]').evaluate(b=>b.closest('section').querySelector('h3').textContent),'Colorado');
+  await star('snowbowl').tap();
+  assert.ok(await page.isHidden('#resort-favorites'));
+  await page.locator('#resort-choice [value=snowbowl]').tap();
+  assert.ok(await page.isHidden('#resort-dialog'));
+  await page.locator('#resort-toggle').click();
+  assert.deepEqual(await pinned(),[]);
   assert.equal(downloads.length,16,'search downloaded map assets');
   await visit('park-city');
   // The hotel card and its lift comparison must also work offline.
@@ -114,7 +149,7 @@ try {
   await page.locator('.hotel-pair').first().click();
   assert.match(await page.locator('.hotel-lift').getAttribute('aria-label'),/Sunrise Gondola/);
   assert.deepEqual(errors,[]);
-  console.log('Verified two selective downloads, reuse and offline navigation');
+  console.log('Verified selective downloads, offline navigation, favorites and pass filtering');
 } finally {
   await browser?.close();
   server.close();

@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=155';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=155';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=155';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=155';
+import {mapFile, mapImage} from './map-cache.js?v=156';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=156';
+import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=156';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=156';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=155';
+import {batchSize,scenery} from './scenery.js?v=156';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -95,6 +95,20 @@ void main() {
   vec3 n = normalize(vec3(-slope*1.4,1.));
   float light = dot(n,normalize(vec3(-.42,-.78,.54)));
   surface *= mix(vec3(.51,.69,.94),vec3(1.12,1.07,1.03),smoothstep(-.27,.91,light));
+  ${resort === 'zermatt' ? `
+  // Light the Horn's east face, with exposed stone on the steeper walls.
+  float alpine = smoothstep(2830.,3500.,ground.z)*(1.-smoothstep(1350.,2700.,distance(ground.xy,vec2(-1890.,46.))));
+  if (alpine > 0.) {
+    vec3 normal = normalize(vec3(-slope,1.));
+    float relief = texture(local, uv*vec2(2.2,1.4)+vec2(.0,ground.z*.00027)).r;
+    float detail = (level-.73)*1.4 + (relief-.74)*.55;
+    float sun = smoothstep(-.15,.89,dot(normal,normalize(vec3(.98,-.16,.48)))+.54*detail);
+    float rock = smoothstep(.77,1.7,length(slope)-detail*1.7);
+    vec3 shade = mix(vec3(.51,.67,.88),vec3(.15,.20,.31),rock);
+    vec3 lightFace = mix(vec3(1.07,1.04,.99),vec3(.73,.61,.51),rock);
+    surface = mix(surface,mix(shade,lightFace,sun)+.23*detail,alpine);
+  }
+  ` : ''}
   float haze = smoothstep(600.,7100.,depth/${largeMap ? 3 : 1}.);
   float horizon = smoothstep(5150.,6550.,max(abs(ground.x),abs(ground.y))/${resort==='courchevel' ? '2.65' : largeMap ? '2.3' : '1.'});
   if (night) {
@@ -109,7 +123,7 @@ void main() {
     }
   } else {
     // Lower the contrast of the backdrop under the white trail casings.
-    if (imagery) surface = mix(surface,vec3(.65,.735,.80),.21);
+    if (imagery) surface = mix(surface,vec3(.65,.735,.80),${resort === "zermatt" ? ".21*(1.-alpine)" : ".21"});
     surface = mix(surface,vec3(.71,.85,.96),.65*haze);
   }
   // The night sky contains the moon and stars. Keep haze in the surface
@@ -459,6 +473,7 @@ function labelPlanner(ctx,orientation) {
           // Piste sectors often share their anchor with the bottom of a lift.
           if (international && r.kind==='area') shifts = [0,32,-32,48,-48];
           if (r.kind==='peak') shifts = py<60 ? [47,16,-19] : [-19,20,-52];
+          if (resort==='zermatt' && r.id==='Matterhorn') shifts = [-39,-52,-25];
           if (r.park) shifts = [0,12,-12,20,-20];
           if (r.lift) shifts = level>=4.6 ? [0,-17,17,-29,29] : [0];
           // Frame paired labels on opposite sides of the two terminals.
@@ -962,7 +977,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     }
     if (presets && width && height) {
       const preset = presets[side];
-      const labelView = side === 'all' ? overview() : {...overview(),yaw:preset.yaw,pitch:51};
+      const labelView = side === 'all' ? overview() : {...overview(),yaw:preset.yaw,pitch:preset.pitch ?? 51};
       const {project,cx,cy} = camera(width,height,labelView);
       const portrait = height>width;
       let zoom = preset.zoom;
@@ -979,7 +994,8 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
         y = (top+bottom)/2;
         zoom = Math.min(width*.89/(right-left),height*.77/(bottom-top));
       }
-      return {...labelView,labelView,zoom,x:(cx-x)*zoom,y:(cy-y)*zoom-(portrait ? height*.025 : 0)};
+      const screenY = preset.screenY ?? (portrait ? .475 : .5);
+      return {...labelView,labelView,zoom,x:(cx-x)*zoom,y:(cy-y)*zoom+height*(screenY-.5)};
     }
     if (!largeMap || side === 'all') return overview();
     const mountain = side === 'mountain';
@@ -1178,7 +1194,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     const before = anchor && view().project(anchor);
     // Keep the camera on the ski side of the range with a gentle orbit.
     state.yaw = largeMap ? state.yaw-dx*.105 : clamp(state.yaw-dx*.105, 34, 149);
-    state.pitch = clamp(state.pitch+dy*.07,largeMap ? 25 : 12,largeMap ? 77 : 66);
+    state.pitch = clamp(state.pitch+dy*.07,largeMap ? Math.min(25,state.labelView?.pitch ?? 25) : 12,largeMap ? 77 : 66);
     if (anchor) {
       const after = view().project(anchor);
       state.x += before[0]-after[0];

@@ -1,4 +1,4 @@
-import {hotels} from './hotels.js?v=155';
+import {hotels} from './hotels.js?v=156';
 
 // Local coordinates are metres east and north of each map origin.
 function place(name, kind, east, north, feet) {
@@ -747,9 +747,10 @@ const additions = {
     ...internationalMap('https://www.matterhornparadise.ch/en/information/lifts-and-pistes','Europe/Zurich'),
     name:'Zermatt', state:'Switzerland', origin:[7.683,45.976], metres:77400, meadow:'14 Baby Cretaz',
     presets:{mountain:view('Zermatt',195,4600,1500,.89),all:{name:'Resort',yaw:172},
-      sun:view('Sunnegga',132,7530,3640,1.6),italy:view('Cervinia',32,-1770,-4860,1.16)},
+      sun:view('Sunnegga',132,7530,3640,1.6),italy:{...view('Cervinia',14,-2440,-3770,1.17),pitch:28},
+      matterhorn:{...view('Matterhorn',232,-1890,46,4.05),pitch:5.5,screenY:.28}},
     landmarks:[town('Zermatt',4618,4500),area('Sunnegga',6727,4595),town('Breuil-Cervinia',-3820,-4650),
-      peak('Matterhorn',-1892,33,14692),peak('Klein Matterhorn',3572,-4196,12740),area('Trockener Steg',2969,-494)],
+      peak('Matterhorn',-1890,46,14692),peak('Klein Matterhorn',3572,-4196,12740),area('Trockener Steg',2969,-494)],
   },
   cortina: {
     ...internationalMap('https://www.dolomitisuperski.com/en/areas/cortina-d-ampezzo','Europe/Rome'),

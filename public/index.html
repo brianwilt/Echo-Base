@@ -14,12 +14,13 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=155">
-  <link rel="modulepreload" href="./terrain-3d.js?v=155">
-  <script type="module" src="./app.js?v=155"></script>
+  <link rel="stylesheet" href="./style.css?v=156">
+  <link rel="modulepreload" href="./terrain-3d.js?v=156">
+  <script type="module" src="./app.js?v=156"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="favorite-star" viewBox="0 0 24 24"><path d="m12 2 3.05 6.23 6.88 1-4.97 4.85 1.17 6.86L12 17.7l-6.13 3.24 1.17-6.86-4.97-4.85 6.88-1Z"/></symbol>
   <symbol id="mountain" viewBox="0 0 24 24"><path d="m2 19 8-14 3.5 6 2-3.5L22 19H2Z M7.5 9.5l2.5 2 2.5-2"/></symbol>
   <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
   <symbol id="sprites" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M8 2h8v2h4v4h2v14h-4v-2h-4v2h-4v-2H6v2H2V8h2V4h4ZM6 9v5h4V9Zm8 0v5h4V9Z"/></symbol>
@@ -126,7 +127,7 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=155" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=156" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -195,6 +196,7 @@
 <dialog id="resort-dialog" aria-labelledby="resort-title">
   <div class="dialog-head">
     <h2 id="resort-title">Resorts</h2>
+    <small id="favorite-status" role="status"></small>
     <small id="resort-stamp"></small>
     <button class="icon-button" data-dismiss aria-label="Close resorts" autofocus><svg><use href="#close"/></svg></button>
   </div>
@@ -219,6 +221,9 @@
     <span>Base</span>
   </div>
   <div id="resort-choice">
+    <section id="resort-favorites" hidden>
+      <h3>Favorites</h3>
+    </section>
     <p id="resort-empty" class="empty" role="status" hidden>No resorts match these filters.</p>
     <section>
       <h3>Arizona</h3>
