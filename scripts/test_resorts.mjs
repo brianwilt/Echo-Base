@@ -15,6 +15,15 @@ test('Niseko uses the Japanese calendar day east of UTC', async () => {
   assert.ok(afternoon.next > +noon && afternoon.next < +noon+12*3600000);
 });
 
+test('Big Bear defaults to Snow Summit and both existing map links still work', async () => {
+  for (const id of ['big-bear','snow-summit','bear-mountain']) {
+    globalThis.location = {search:'?resort='+id};
+    const map = await import('../public/resort.js?destination='+id);
+    assert.equal(map.resort,id==='big-bear' ? 'snow-summit' : id);
+    assert.equal(map.presets.mountain.name,map.name);
+  }
+});
+
 test('Maps agree with their local coordinates, time zone and selector links', async () => {
   const html = await readFile(new URL('../public/index.html',import.meta.url),'utf8');
   for (const [,id,display] of html.matchAll(/<button value="([^"]+)" data-pass="[^"]+">([^<]+)<\/button>/g)) {

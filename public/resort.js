@@ -66,7 +66,7 @@ const additions = {
   'snow-summit': {
     ...bigBear('snow-summit'), name:'Snow Summit', origin:[-116.890,34.228],
     meadow:'Bear Bottom Beginner Area', patrol:['Cruiser','Miracle Mile'],
-    presets:{mountain:view('Summit',190,0,0,3.65),all:{name:'Resort',yaw:190},base:view('Base',190,80,600,7)},
+    presets:{mountain:view('Snow Summit',190,0,0,3.65),all:{name:'Resort',yaw:190},base:view('Base',190,80,600,7)},
     landmarks:[lodge('Summit Base',90,860),lodge('Skyline Taphouse',-90,-765),area('Bear Bottom',380,755),
       town('Big Bear Lake',-2180,1740)],
     cameras:cameras([
@@ -78,7 +78,7 @@ const additions = {
   'bear-mountain': {
     ...bigBear('bear-mountain'), name:'Bear Mountain', origin:[-116.860,34.222],
     meadow:'Easy Street', patrol:['Inspiration','Easy Street'],
-    presets:{mountain:view('Bear',181,0,-240,3.6),all:{name:'Resort',yaw:185},peak:view('Peak',151,500,-790,5.9)},
+    presets:{mountain:view('Bear Mountain',181,0,-240,3.6),all:{name:'Resort',yaw:185},peak:view('Peak',151,500,-790,5.9)},
     landmarks:[lodge('Bear Mountain Base',-90,653),area('Beginner Area',50,580),area('Goldmine Mountain',-579,-1010),
       peak('Bear Peak',845,-1308,8805),town('Moonridge',-900,1430)],
     cameras:cameras([
@@ -608,7 +608,9 @@ const additions = {
 };
 
 // An explicit link wins. Remember the last resort for standalone and offline launches.
-const chosen = new URLSearchParams(location.search).get('resort');
+const requested = new URLSearchParams(location.search).get('resort');
+// Big Bear shares a picker entry. Keep the two mountains' downloads and reports independent.
+const chosen = requested === 'big-bear' ? 'snow-summit' : requested;
 // Start existing installations on Park City too, then honor subsequent choices.
 const preference = 'echo-resort-v2';
 let saved;

@@ -53,10 +53,24 @@ try {
   assert.equal(await page.locator('#resort-choice button:enabled').count(),2);
   const search=page.locator('#resort-search');
   const matches=page.locator('#resort-choice button:visible');
+  const bigBear = page.locator('#big-bear summary');
+  assert.ok(await bigBear.isVisible());
+  assert.equal(await page.locator('#big-bear button:visible').count(),0);
+  await bigBear.click();
+  assert.equal(await page.locator('#big-bear button:visible:disabled').count(),2);
+  await bigBear.click();
+  for (const term of ['big bear', 'Los Angeles', 'Big Bear Mountain Resort']) {
+    await search.fill(term);
+    assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['snow-summit','bear-mountain']);
+  }
+  await search.fill('Bear Mountain');
+  assert.equal(await matches.getAttribute('value'),'bear-mountain');
+  await search.fill('Snow Summit');
+  assert.equal(await matches.getAttribute('value'),'snow-summit');
   await search.fill('big bear');
-  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['bear-mountain','snow-summit']);
   await page.click('.pass-filter [value=epic]');
   assert.ok(await page.isVisible('#resort-empty'));
+  assert.ok(await bigBear.isHidden());
   await page.click('.pass-filter [value=all]');
   await search.fill('Japan');
   assert.equal(await matches.getAttribute('value'),'niseko');

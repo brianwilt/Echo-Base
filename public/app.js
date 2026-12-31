@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=144';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=144';
-import {installSky, snowbowlSunlight} from './night.js?v=144';
+} from './resort.js?v=145';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=145';
+import {installSky, snowbowlSunlight} from './night.js?v=145';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=144';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=145';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -61,10 +61,15 @@ layers.addEventListener('keydown', event => {
 });
 const resortToggle = $('#resort-toggle');
 const resortDialog = $('#resort-dialog');
+const bigBearGroup = $('#big-bear');
+const bigBearMaps = $$('#big-bear button').map(b=>b.value);
+const atBigBear = bigBearMaps.includes(resort);
+const displayName = atBigBear ? 'Big Bear · ' + resortName : resortName;
+bigBearGroup.open = atBigBear;
 const shortNames = {northstar:'Northstar', palisades:'Palisades', 'copper-mountain':'Copper',
   'arapahoe-basin':'A-Basin', 'aspen-highlands':'Highlands'};
-resortToggle.textContent = shortNames[resort] ?? resortName;
-resortToggle.setAttribute('aria-label', 'Choose resort, ' + resortName + ', ' + resortState);
+resortToggle.textContent = atBigBear ? 'Big Bear' : shortNames[resort] ?? resortName;
+resortToggle.setAttribute('aria-label', 'Choose resort, ' + displayName + ', ' + resortState);
 resortDialog.addEventListener('click', event => {
   if (event.target !== resortDialog) return;
   const box = resortDialog.getBoundingClientRect();
@@ -72,6 +77,7 @@ resortDialog.addEventListener('click', event => {
       event.clientY < box.top || event.clientY > box.bottom) resortDialog.close();
 });
 const resortRows = $$('#resort-choice button');
+const statsRows = [...resortRows, bigBearGroup.querySelector('summary')];
 const snowPeriod = $('#snow-period');
 const statsKey = 'echo-resort-summary-day';
 let stats = JSON.parse($('#resort-snapshot').textContent);
@@ -81,13 +87,14 @@ const periodKey = 'echo-snow-period';
 const rememberedPeriod = readStored(periodKey);
 if ([...snowPeriod.options].some(option => option.value === rememberedPeriod)) snowPeriod.value = rememberedPeriod;
 
-for (const button of resortRows) {
+for (const button of statsRows) {
   const badge = new Image();
   const pass = button.dataset.pass;
   badge.alt = {ikon:'Ikon Pass', epic:'Epic Pass', power:'Power Pass', private:'Private club', mountain:''}[pass];
   badge.src = './assets/' + pass + '.svg' + assetQuery;
   button.replaceChildren(badge, element('span', 'resort-name', button.textContent),
     element('span', 'resort-lifts'), element('span', 'resort-snow'), element('span', 'resort-base'));
+  if (button.tagName === 'SUMMARY') continue;
   if (button.value === resort) button.setAttribute('aria-current', 'true');
   button.addEventListener('click', () => {
     resortDialog.close();
@@ -102,6 +109,18 @@ function snowAmount(value) {
   return Math.round(value * 10) / 10 + '″';
 }
 
+function bigBearStats(period) {
+  const rows = bigBearMaps.map(id=>stats.resorts?.[id]);
+  // Lift inventories are separate. Snow depth and snowfall are measurements, never sums.
+  const shared = key => rows.every(row=>row?.[key] === rows[0]?.[key]) ? rows[0]?.[key] : null;
+  const combined = {base:shared('base'), [period]:shared(period)};
+  if (rows.every(row=>Number.isInteger(row?.open) && row.total>0)) {
+    combined.open = rows.reduce((sum,row)=>sum+row.open,0);
+    combined.total = rows.reduce((sum,row)=>sum+row.total,0);
+  }
+  return combined;
+}
+
 let summaryUnavailable = false;
 function renderResortStats() {
   const period = snowPeriod.selectedOptions[0];
@@ -111,8 +130,8 @@ function renderResortStats() {
   const offline = !navigator.onLine;
   const old = summaryUnavailable || offline || snapshotMode(stats) === 'saved';
   stamp.textContent = offline ? 'Offline · saved maps only' : old && stats.fetchedAt ? 'Updated · ' + clock(stats.fetchedAt) : '';
-  for (const button of resortRows) {
-    const row = stats.resorts?.[button.value];
+  for (const button of statsRows) {
+    const row = button.tagName === 'SUMMARY' ? bigBearStats(period.value) : stats.resorts?.[button.value];
     const lift = button.querySelector('.resort-lifts');
     const snow = button.querySelector('.resort-snow');
     const base = button.querySelector('.resort-base');
@@ -165,7 +184,7 @@ resortToggle.addEventListener('click', async () => {
 const passFilters = $$('.pass-filter button');
 const resortSearch = $('#resort-search');
 const aliases = {
-  'snow-summit':'Big Bear', 'bear-mountain':'Big Bear', zermatt:'Breuil Cervinia Italy',
+  zermatt:'Breuil Cervinia Italy',
   niseko:'Hirafu Hanazono Annupuri',
   'courchevel':'Courchevel Méribel Val Thorens Les Menuires Orelle Trois Vallées Three Valleys Brides-les-Bains La Tania Les Trois Vallées 3 Valleys Moriond Le Praz',
   'paradiski':'La Plagne Les Arcs Vallandry Montalbert Villaroger Peisey Arc 1800 Belle Plagne',
@@ -187,11 +206,18 @@ function filterResorts() {
     const region = group.querySelector('h3').textContent;
     for (const row of group.querySelectorAll('button')) {
       const name = row.querySelector('.resort-name').textContent;
-      const matches = [name, region, aliases[row.value] ?? ''].some(text=>searchKey(text).includes(query));
+      const terms = [name, region, aliases[row.value] ?? ''];
+      if (bigBearMaps.includes(row.value)) {
+        terms.push('Big Bear ' + name, 'Big Bear Lake', 'Los Angeles', 'BBMR');
+        if (query.startsWith('big')) terms.push('Big Bear Mountain Resort');
+      }
+      const matches = terms.some(text=>searchKey(text).includes(query));
       row.hidden = !matches || (pass !== 'all' && row.dataset.pass !== pass);
     }
     group.hidden = !group.querySelector('button:not([hidden])');
   }
+  bigBearGroup.hidden = !bigBearGroup.querySelector('button:not([hidden])');
+  bigBearGroup.open = atBigBear || (!!query && !bigBearGroup.hidden && !searchKey('California').includes(query));
   $('#resort-empty').hidden = resortRows.some(b=>!b.hidden);
   $('#resort-choice').scrollTop = 0;
 }
@@ -205,12 +231,12 @@ for (const filter of passFilters) {
 
 let forecastSide = 'days';
 if (largeMap) {
-  document.title = 'Echo Base · ' + resortName;
-  $('.location').textContent = (resortName + ', ' + resortState).toUpperCase();
+  document.title = 'Echo Base · ' + displayName;
+  $('.location').textContent = (displayName + ', ' + resortState).toUpperCase();
   $('h1').textContent = parkCity ? 'Park City Mountain' : resortName;
   $('footer span').textContent = 'Trail information © ' + $('h1').textContent + '.';
   $('.terrain-guide a[download]').href = mapUrl(resort,'routes.json');
-  $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
+  $('#terrain-canvas').setAttribute('aria-label', '3D ' + displayName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   if (whistler || international) {
     $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
