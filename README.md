@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly app with 63 destination maps in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly app with 74 destination maps in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
@@ -15,6 +15,30 @@ The public repository uses standard GitHub-hosted Linux runners and no paid serv
 - The configured publish workflow checks the offline test suites before deployment. Pushes and pull requests additionally test a mobile Chrome visit, two resort downloads and offline reopening. The repository may also have legacy branch publishing enabled. In that case the custom publish waits for that job on push.
 
 Run `npm test` with Python 3.11+ and Node 20+. Build with `python3 scripts/build.py` in a clean checkout with curl and serve `dist/` using a static server. To run the browser check, use `npm ci --ignore-scripts`, then `node scripts/check_browser.mjs dist` with Chrome or Chromium installed. Set `CHROME_BIN` for a nonstandard executable path.
+
+## Epic and Ikon additions
+
+The picker badges identify pass partners. Check [Epic](https://www.epicpass.com/regions.aspx) and [Ikon](https://www.ikonpass.com/en/shop-passes/ikon-pass) for eligible products, day limits and reservation requirements. Sölden appears under Epic, and Ischgl and Grandvalira appear under Ikon.
+
+These counts compare the bundled downhill reports with the map. A marker identifies an area with no verified line. List-only entries still have resort status. Select a trail for estimated location flags. Sun Valley includes Bald and Dollar Mountains on one download.
+
+| Map | Pass | Report | Lines | Area markers | Parks | List only | Matched lifts |
+|---|---|---|---:|---:|---:|---:|---:|
+| [Crested Butte](https://brianwilt.github.io/Echo-Base/?resort=crested-butte) | Epic | [Operations](https://www.skicb.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx) | 115 | 35 | 1 | 17 | 15/15 |
+| [Kirkwood](https://brianwilt.github.io/Echo-Base/?resort=kirkwood) | Epic | [Operations](https://www.kirkwood.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) | 75 | 10 | 0 | 6 | 12/12 |
+| [Fernie](https://brianwilt.github.io/Echo-Base/?resort=fernie) | Epic | [Official site](https://skifernie.com/conditions/snow-report/) | 137 | 0 | 0 | — | 10 mapped |
+| [Okemo](https://brianwilt.github.io/Echo-Base/?resort=okemo) | Epic | [Operations](https://www.okemo.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx) | 123 | 0 | 5 | 2 | 21/21 |
+| [Crans-Montana](https://brianwilt.github.io/Echo-Base/?resort=crans-montana) | Epic | [Official site](https://www.crans-montana.ch/en/etat_des_pistes_et_installations) | 52 | 0 | 1 | — | 22 mapped |
+| [Sun Valley](https://brianwilt.github.io/Echo-Base/?resort=sun-valley) | Ikon | [Operations](https://www.sunvalley.com/the-mountain/mountain-report) | 116 | 0 | 0 | 19 | 17/17 |
+| [Mt. Bachelor](https://brianwilt.github.io/Echo-Base/?resort=mt-bachelor) | Ikon | [Operations](https://www.mtbachelor.com/the-mountain/mountain-report/) | 105 | 10 | 6 | 10 | 14/14 |
+| [Revelstoke](https://brianwilt.github.io/Echo-Base/?resort=revelstoke) | Ikon | [Official site](https://www.revelstokemountainresort.com/mountain/conditions/lifts-grooming/) | 67 | 0 | 1 | — | 7 mapped |
+| [Schweitzer](https://brianwilt.github.io/Echo-Base/?resort=schweitzer) | Ikon | [Operations](https://www.schweitzer.com/mountain-info/mountain-report) | 94 | 3 | 2 | 16 | 10/10 |
+| [Taos Ski Valley](https://brianwilt.github.io/Echo-Base/?resort=taos) | Ikon | [Operations](https://www.skitaos.com/weather) | 80 | 13 | 0 | 8 | 12/13 |
+| [June Mountain](https://brianwilt.github.io/Echo-Base/?resort=june-mountain) | Ikon | [Operations](https://www.junemountain.com/mountain-information/mountain-report) | 28 | 10 | 2 | 0 | 7/7 |
+
+Fernie, Crans-Montana and Revelstoke use the offline map inventory and ten-day forecast. Check the resort links for operations. For Taos, the public per-run list can be shorter than the headline total. The app counts only individually reported trails. Kirkwood, Schweitzer and Mt. Bachelor exclude separate cross-country inventories.
+
+Routes use OpenStreetMap contributors via OpenSkiMap under ODbL, with Copernicus DEM and ESA WorldCover for terrain. Boundaries approximate the extent of mapped skiing. Area labels, park locations and some upper/lower divisions are estimates checked against [Crested Butte](https://www.skicb.com/the-mountain/about-the-mountain/trail-maps.aspx), [Kirkwood](https://www.kirkwood.com/the-mountain/about-the-mountain/trail-map.aspx), [Schweitzer](https://www.schweitzer.com/mountain-info/maps), [Taos](https://www.skitaos.com/) and [June Mountain](https://www.junemountain.com/mountain-information/trail-map). Follow posted boundaries and closures.
 
 ## Washington
 
@@ -76,7 +100,7 @@ The six additional US maps use public resort operations reports. Snow Summit and
 | [Niseko United](https://brianwilt.github.io/Echo-Base/?resort=niseko) | [Official site](https://www.niseko.ne.jp/en/niseko-lift-status/) | 69 | 27 |
 | [Valle Nevado](https://brianwilt.github.io/Echo-Base/?resort=valle-nevado) | [Official site](https://www.vallenevado.com/en/mountain-report/) | 36 | 15 |
 
-The Canada section also includes Banff Sunshine, Lake Louise, Mont Tremblant and Whistler Blackcomb. Search by province, Banff or SkiBig3 to narrow the list.
+The Canada section also includes Banff Sunshine, Fernie, Lake Louise, Mont Tremblant, Revelstoke and Whistler Blackcomb. Search by province, Banff or SkiBig3 to narrow the list.
 
 Sun Peaks, Big White and Blue Mountain (Ontario) use public operating reports. Counts above show matches with the initial alpine reports. Some runs appear only in the list. Extra mapped paths have unknown status. Section splits at trail junctions and park outlines are estimates. The [Blue Mountain ski map](https://www.bluemountain.ca/about-us/maps) places Grove beside lower Badlands. Big White groups the beginner lifts in one row and reports the ice rink and Nordic trails separately from the alpine runs counted here. Snow totals from [Sun Peaks](https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report) and [Big White](https://www.bigwhite.com/daily-snow-report) are converted from centimetres. Cameras require internet access.
 

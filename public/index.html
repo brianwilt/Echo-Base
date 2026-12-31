@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=154">
-  <link rel="modulepreload" href="./terrain-3d.js?v=154">
-  <script type="module" src="./app.js?v=154"></script>
+  <link rel="stylesheet" href="./style.css?v=155">
+  <link rel="modulepreload" href="./terrain-3d.js?v=155">
+  <script type="module" src="./app.js?v=155"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -126,7 +126,7 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=154" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=155" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -228,6 +228,8 @@
       <h3>California</h3>
       <button value="big-bear" data-pass="ikon">Big Bear</button>
       <button value="heavenly" data-pass="epic">Heavenly</button>
+      <button value="june-mountain" data-pass="ikon">June Mountain</button>
+      <button value="kirkwood" data-pass="epic">Kirkwood</button>
       <button value="mammoth" data-pass="ikon">Mammoth Mountain</button>
       <button value="northstar" data-pass="epic">Northstar California</button>
       <button value="palisades" data-pass="ikon">Palisades Tahoe</button>
@@ -239,6 +241,7 @@
       <button value="beaver-creek" data-pass="epic">Beaver Creek</button>
       <button value="breckenridge" data-pass="epic">Breckenridge</button>
       <button value="copper-mountain" data-pass="ikon">Copper Mountain</button>
+      <button value="crested-butte" data-pass="epic">Crested Butte</button>
       <button value="keystone" data-pass="epic">Keystone</button>
       <button value="purgatory" data-pass="power">Purgatory</button>
       <button value="steamboat" data-pass="ikon">Steamboat</button>
@@ -247,9 +250,22 @@
       <button value="winter-park" data-pass="ikon">Winter Park</button>
     </section>
     <section>
+      <h3>Idaho</h3>
+      <button value="schweitzer" data-pass="ikon">Schweitzer</button>
+      <button value="sun-valley" data-pass="ikon">Sun Valley</button>
+    </section>
+    <section>
       <h3>Montana</h3>
       <button value="big-sky" data-pass="ikon">Big Sky</button>
       <button value="yellowstone-club" data-pass="private">Yellowstone Club</button>
+    </section>
+    <section>
+      <h3>New Mexico</h3>
+      <button value="taos" data-pass="ikon">Taos Ski Valley</button>
+    </section>
+    <section>
+      <h3>Oregon</h3>
+      <button value="mt-bachelor" data-pass="ikon">Mt. Bachelor</button>
     </section>
     <section>
       <h3>Utah</h3>
@@ -265,6 +281,7 @@
     <section>
       <h3>Vermont</h3>
       <button value="killington" data-pass="ikon">Killington</button>
+      <button value="okemo" data-pass="epic">Okemo</button>
       <button value="stowe" data-pass="epic">Stowe</button>
     </section>
     <section>
@@ -280,24 +297,26 @@
     </section>
     <section>
       <h3>Andorra</h3>
-      <button value="grandvalira" data-pass="mountain">Grandvalira</button>
+      <button value="grandvalira" data-pass="ikon">Grandvalira</button>
     </section>
     <section>
       <h3>Austria</h3>
-      <button value="ischgl" data-pass="mountain">Ischgl – Samnaun</button>
+      <button value="ischgl" data-pass="ikon">Ischgl – Samnaun</button>
       <button value="saalbach" data-pass="epic">Saalbach Skicircus</button>
       <button value="ski-arlberg" data-pass="epic">Ski Arlberg</button>
       <button value="skiwelt" data-pass="mountain">SkiWelt</button>
       <button value="kitzbuhel" data-pass="ikon">Kitzbühel</button>
-      <button value="solden" data-pass="mountain">Sölden</button>
+      <button value="solden" data-pass="epic">Sölden</button>
     </section>
     <section>
       <h3>Canada</h3>
       <button value="banff-sunshine" data-pass="ikon">Banff Sunshine</button>
       <button value="big-white" data-pass="mountain">Big White</button>
       <button value="blue-mountain" data-pass="ikon">Blue Mountain</button>
+      <button value="fernie" data-pass="epic">Fernie</button>
       <button value="lake-louise" data-pass="ikon">Lake Louise</button>
       <button value="tremblant" data-pass="ikon">Mont Tremblant</button>
+      <button value="revelstoke" data-pass="ikon">Revelstoke</button>
       <button value="sun-peaks" data-pass="ikon">Sun Peaks</button>
       <button value="whistler-blackcomb" data-pass="epic">Whistler Blackcomb</button>
     </section>
@@ -327,6 +346,7 @@
     </section>
     <section>
       <h3>Switzerland</h3>
+      <button value="crans-montana" data-pass="epic">Crans-Montana</button>
       <button value="zermatt" data-pass="ikon">Zermatt</button>
       <button value="verbier" data-pass="epic">Verbier · 4 Vallées</button>
       <button value="st-moritz" data-pass="ikon">St. Moritz</button>

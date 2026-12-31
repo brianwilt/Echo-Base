@@ -185,7 +185,33 @@ class MountainTests(TestCase):
         self.assertEqual({name: badge for name, (region, badge) in resorts.items() if region == "Canada"},
                          {"banff-sunshine": "ikon", "lake-louise": "ikon", "tremblant": "ikon",
                           "whistler-blackcomb": "epic", "sun-peaks": "ikon", "blue-mountain": "ikon",
-                          "big-white": "mountain"})
+                          "big-white": "mountain", "fernie": "epic", "revelstoke": "ikon"})
+        for name in ("crested-butte", "kirkwood", "okemo", "crans-montana", "solden"):
+            self.assertEqual(resorts[name][1], "epic")
+        for name in ("schweitzer", "sun-valley", "mt-bachelor", "taos", "june-mountain", "ischgl", "grandvalira"):
+            self.assertEqual(resorts[name][1], "ikon")
+
+    def test_bachelor_winter_inventory_only(self):
+        trails = """| Snow | SUMMIT | open | extreme | groomed_am |
+| Progression | WOODWARD MOUNTAIN PARKS | closed | N/A | groomed_pm |
+| Ride | DOWNHILL BIKE PARK | open | easiest | N/A |
+| Loop | NORDIC + SNOWSHOE | open | easiest | groomed |"""
+        lifts = """| Summit | EASTSIDE | wind hold | quad | 100 | 9 am - 4 pm |
+| Summer | DOWNHILL BIKE PARK | open | quad | 100 | 8 am - 5 pm |"""
+        data = mountains.snowbird(trails, lifts, "", bachelor=True)
+        self.assertEqual([(t["name"], t["grade"], t["groomed"]) for t in data["trails"]],
+                         [("Snow", "expert", True), ("Progression", "park", False)])
+        self.assertEqual([lift["status"] for lift in data["lifts"]], ["on-hold"])
+
+    def test_taos_embedded_report(self):
+        payload = {"areas": [dict(name="Front Side", slopes=[
+            dict(name="A", open=True, difficulty="intermediate", conditions="grooming-morning"),
+            dict(name="B", open=False, difficulty="extreme-terrain", conditions="grooming-morning")],
+            lifts=[dict(name="Gondolita", status="open"), dict(name="Zipper 1", status="on hold")])]}
+        data = mountains.taos("<script>" + json.dumps(json.dumps(payload)) + "</script>")
+        self.assertEqual([(t["grade"], t["groomed"]) for t in data["trails"]], [("blue", True), ("expert", False)])
+        self.assertEqual([(t["liftType"], t["status"]) for t in data["lifts"]],
+                         [("gondola", "open"), ("conveyor", "on-hold")])
 
     def test_sun_peaks_groomed_with_fresh_and_closures(self):
         def row(kind, name, icon):

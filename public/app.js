@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=154';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=154';
-import {installSky, snowbowlSunlight} from './night.js?v=154';
+} from './resort.js?v=155';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=155';
+import {installSky, snowbowlSunlight} from './night.js?v=155';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=154';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=155';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -183,6 +183,13 @@ const aliases = {
   'banff-sunshine':'Sunshine Village SkiBig3 Canadian Rockies Alberta',
   tremblant:'Mont-Tremblant Laurentides Laurentians Québec',
   'whistler-blackcomb':'British Columbia BC',
+  'sun-valley':'Bald Mountain Baldy Dollar Mountain Ketchum',
+  'mt-bachelor':'Mount Bachelor Bend',
+  'crested-butte':'Mount Crested Butte Gunnison',
+  'june-mountain':'June Lake',
+  fernie:'British Columbia BC Canadian Rockies',
+  revelstoke:'British Columbia BC Revy',
+  schweitzer:'Sandpoint Schweitzer Mountain',
   'sun-peaks':'British Columbia BC Kamloops Tod Mountain Morrisey',
   'big-white':'British Columbia BC Kelowna Okanagan',
   'blue-mountain':'Ontario Collingwood Blue Mountains Toronto Georgian Bay',
@@ -248,7 +255,9 @@ if (largeMap) {
   $('.terrain-guide a[download]').href = mapUrl(resort,'routes.json');
   $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
-  if (whistler || international || ['snowmass','stowe','sun-peaks','big-white','blue-mountain'].includes(resort)) {
+  if (whistler || international || ['snowmass','stowe',
+      'crested-butte','kirkwood','okemo','sun-valley','mt-bachelor','schweitzer','taos','june-mountain',
+      'sun-peaks','big-white','blue-mountain'].includes(resort)) {
     $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
     $('.terrain-guide .terrain-source').textContent = 'Copernicus DEM GLO-30 · ESA WorldCover 2021';
     $('.terrain-guide .route-source').textContent = 'OpenSkiMap and local estimates';

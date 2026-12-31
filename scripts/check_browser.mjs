@@ -68,12 +68,22 @@ try {
   await search.fill('Canada');
   assert.deepEqual(await page.locator('#resort-choice h3:visible').allTextContents(),['Canada']);
   assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),
-    ['banff-sunshine','big-white','blue-mountain','lake-louise','tremblant','sun-peaks','whistler-blackcomb']);
+    ['banff-sunshine','big-white','blue-mountain','fernie','lake-louise','tremblant','revelstoke','sun-peaks','whistler-blackcomb']);
   await page.click('.pass-filter [value=epic]');
-  assert.equal(await matches.getAttribute('value'),'whistler-blackcomb');
+  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['fernie','whistler-blackcomb']);
   await page.click('.pass-filter [value=all]');
   await search.fill('British Columbia');
-  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['big-white','sun-peaks','whistler-blackcomb']);
+  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['big-white','fernie','revelstoke','sun-peaks','whistler-blackcomb']);
+  for (const [pass,ids] of [['epic',['solden','crans-montana','kirkwood','okemo','crested-butte','fernie']],
+                            ['ikon',['grandvalira','ischgl','schweitzer','mt-bachelor','taos','june-mountain','sun-valley','revelstoke']]]) {
+    await search.fill('');
+    await page.click('.pass-filter [value='+pass+']');
+    const visible = await matches.evaluateAll(nodes=>nodes.map(n=>n.value));
+    for (const id of ids) assert.ok(visible.includes(id),id+' missing from '+pass);
+  }
+  await page.click('.pass-filter [value=all]');
+  await search.fill('Dollar Mountain');
+  assert.equal(await matches.getAttribute('value'),'sun-valley');
   await search.fill('Seattle');
   assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
     ['crystal-mountain','mt-baker','snoqualmie','stevens-pass']);
