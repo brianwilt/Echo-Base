@@ -1,12 +1,12 @@
-import {mapFile, mapImage} from './map-cache.js?v=158';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=158';
-import {areaFlight, pairGesture, tapZoom} from './map-gesture.js?v=158';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=158';
+import {mapFile, mapImage} from './map-cache.js?v=159';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=159';
+import {areaFlight, pairGesture, tapZoom, resortFrame, approachFrame} from './map-gesture.js?v=159';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=159';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=158';
+import {batchSize,scenery} from './scenery.js?v=159';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -990,6 +990,17 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     // room on the right for Sunset and the Fremont base area.
     return {yaw:102,pitch:portrait ? 18 : 16,zoom:1,x:-canvas.clientWidth*(portrait ? .06 : .015),y:0};
   };
+  // Les 3 Vallées spans more than one screen even at the usual zoom floor.
+  // Project its outline once per camera angle, never per pinch frame.
+  let fitted;
+  function fullResort(width,height,{yaw,pitch}) {
+    if (!fitted || fitted.width!==width || fitted.height!==height ||
+        fitted.yaw!==yaw || fitted.pitch!==pitch) {
+      const base = camera(width,height,{yaw,pitch,zoom:1,x:0,y:0});
+      fitted = {width,height,yaw,pitch,frame:resortFrame(boundary,base)};
+    }
+    return fitted.frame;
+  }
   function initial(side = startArea) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     const neighbor = orientation?.neighbors.find(n=>n.name===side);
@@ -1010,6 +1021,9 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
     if (presets && width && height) {
       const preset = presets[side];
       const labelView = side === 'all' ? overview() : {...overview(),yaw:preset.yaw,pitch:preset.pitch ?? 51};
+      if (resort==='courchevel' && side==='all') {
+        return {...labelView,labelView,...fullResort(width,height,labelView)};
+      }
       const {project,cx,cy} = camera(width,height,labelView);
       const portrait = height>width;
       const screenY = preset.screenY ?? (portrait ? .475 : .5);
@@ -1247,13 +1261,15 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   function zoomTarget(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2,dx=0,dy=0) {
     state ??= initial();
     const v = view();
-    const next = clamp(state.zoom*factor,Math.min(.8,state.zoom),largeMap ? 38 : 9);
+    const fit = resort==='courchevel' && factor<1 ? fullResort(v.width,v.height,state) : null;
+    const next = clamp(state.zoom*factor,Math.min(fit?.zoom ?? .8,state.zoom),largeMap ? 38 : 9);
     const ratio = next/state.zoom;
     const reach = international ? panRadius*v.scale*ratio/(1-panRadius/depthRange) : 0;
     const limitX = Math.max(v.width*next,reach), limitY = Math.max(v.height*next,reach);
-    return {...state,zoom:next,
+    const target = {...state,zoom:next,
       x:clamp(state.x+(x-v.cx)*(1-ratio)+dx,-limitX,limitX),
       y:clamp(state.y+(y-v.cy)*(1-ratio)+dy,-limitY,limitY)};
+    return fit ? approachFrame(state,target,fit) : target;
   }
   function zoom(...args) {
     transition = null;

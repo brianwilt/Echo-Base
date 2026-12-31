@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=158';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=158';
-import {installSky, snowbowlSunlight} from './night.js?v=158';
+} from './resort.js?v=159';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=159';
+import {installSky, snowbowlSunlight} from './night.js?v=159';
 
-import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=158';
+import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=159';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));

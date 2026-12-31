@@ -179,8 +179,25 @@ try {
   assert.equal(await page.evaluate(()=>history.length),historySize);
   assert.equal(downloads.length,24,downloads.join(', '));
   assert.ok(downloads.slice(16).every(f=>f.startsWith('/assets/deer-valley/')));
+  // A pinch out from the Resort overview used to make its scale unreachable.
+  await visit('courchevel');
+  const allLiftsVisible=()=>page.waitForFunction(()=>{
+    const lifts=[...document.querySelectorAll('#terrain-targets .lift-base')];
+    return lifts.length>0 && lifts.every(b=>!b.hidden);
+  });
+  await page.click('[data-village="all"]');
+  await allLiftsVisible();
+  const surface=page.locator('#terrain-canvas');
+  await surface.press('+');
+  await page.waitForFunction(()=>document.querySelector('#terrain-targets .lift-base[hidden]'));
+  await surface.press('-');
+  await allLiftsVisible();
+  await page.click('[data-village="valthorens"]');
+  await page.waitForFunction(()=>document.querySelector('#terrain-targets .lift-base[hidden]'));
+  await surface.dispatchEvent('wheel',{clientX:150,clientY:420,deltaY:2500});
+  await allLiftsVisible();
   assert.deepEqual(errors,[]);
-  console.log('Verified selective downloads, offline navigation, favorites, edge touches and resort links');
+  console.log('Verified selective downloads, offline navigation, favorites, edge touches, resort links and Les 3 Vallées zoom');
 } finally {
   await browser?.close();
   server.close();

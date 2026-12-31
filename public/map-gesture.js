@@ -91,3 +91,27 @@ export function tapZoom(from, to) {
     return {...from, zoom:mix('zoom'), x:mix('x'), y:mix('y')};
   };
 }
+
+// Fit the terrain at the current bearing and tilt. The projection is linear
+// in zoom once those two angles are fixed, even with perspective enabled.
+export function resortFrame(points, {width,height,project,cx,cy}) {
+  let left=Infinity, top=Infinity, right=-Infinity, bottom=-Infinity;
+  for (const point of points) {
+    const [x,y] = project(point);
+    left = Math.min(left,x);
+    top = Math.min(top,y);
+    right = Math.max(right,x);
+    bottom = Math.max(bottom,y);
+  }
+  const portrait = height>width;
+  const zoom = Math.min(width*.88/(right-left),height*(portrait ? .66 : .74)/(bottom-top));
+  return {zoom,x:(cx-(left+right)/2)*zoom,y:(cy-(top+bottom)/2)*zoom-(portrait ? height*.028 : 0)};
+}
+
+// Ease toward the full outline only on the last stretch of a zoom out.
+// Panning and zooming in keep their normal anchor under the fingers.
+export function approachFrame(from, to, frame) {
+  if (to.zoom>=from.zoom || to.zoom>=2*frame.zoom) return to;
+  const t = (from.zoom-to.zoom)/(from.zoom-frame.zoom)*(2-to.zoom/frame.zoom);
+  return {...to,x:to.x+(frame.x-to.x)*t,y:to.y+(frame.y-to.y)*t};
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {areaFlight, pairGesture, tapZoom} from '../public/map-gesture.js';
+import {areaFlight, pairGesture, tapZoom, resortFrame, approachFrame} from '../public/map-gesture.js';
 
 const start = [[140,410],[300,410]];
 const move = (a,b) => pairGesture(start)([a,b]);
@@ -110,4 +110,32 @@ test('double-tap zoom keeps the tapped map point stationary throughout', () => {
   }
   assert(sample(.5).zoom>2 && sample(.5).zoom<4);
   assert.deepEqual(sample(1),to);
+});
+
+test('a wide resort fits at different angles and keeps room for map controls', () => {
+  for (const [width,height] of [[440,956],[390,844],[915,650]]) {
+    for (const [w,h] of [[1560,620],[786,1380]]) {
+      const cx = width/2, cy = height/2;
+      const points = [[-60,115],[-60+w,115+h],[0,230]];
+      const fit = resortFrame(points,{width,height,cx,cy,project:p=>p});
+      assert.ok(fit.zoom>0 && fit.zoom<.8);
+      for (const [x,y] of points) {
+        const px = cx+fit.x+(x-cx)*fit.zoom, py = cy+fit.y+(y-cy)*fit.zoom;
+        assert.ok(px>=width*.05 && px<=width*.95);
+        assert.ok(py>=height*.12 && py<=height*(width<height ? .81 : .88));
+      }
+    }
+  }
+});
+
+test('zooming back out from a valley reaches the overview without pulling on pans or close-ups', () => {
+  const frame = {x:8,y:-65,zoom:.47};
+  const from = {x:-250,y:360,zoom:1.72};
+  for (const zoom of [1.72,2,1.2]) {
+    const target = {x:150,y:34,zoom};
+    assert.deepEqual(approachFrame(from,target,frame),target);
+  }
+  const near = approachFrame(from,{x:120,y:80,zoom:.62},frame);
+  assert.ok(near.x>frame.x && near.x<120);
+  assert.deepEqual(approachFrame(near,{x:80,y:50,zoom:frame.zoom},frame),frame);
 });
