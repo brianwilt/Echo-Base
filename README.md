@@ -1,6 +1,6 @@
 # Echo Base
 
-Echo Base is an offline-friendly app with 60 destination maps in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
+Echo Base is an offline-friendly app with 63 destination maps in North America, Europe, Japan and Chile. Snowbowl terrain artwork is credited to Arizona Snowbowl. Snowbowl conditions are collected from the public Snowbowl resort report, its OpenSnow forecast feed, and the National Weather Service.
 
 GitHub Pages serves a shared app shell and read-only condition snapshots. Only the mountain you open downloads its eight terrain and trail files. Revisit a map offline after it finishes loading. The device caches each resort independently using a revision derived from its files, so a shell update does not invalidate unchanged maps. Browser storage can be cleared or evicted. While offline the picker dims unavailable mountains. Reports and forecasts stay in local storage and cameras require a connection.
 
@@ -46,6 +46,9 @@ The six additional US maps use public resort operations reports. Snow Summit and
 | [Steamboat](https://brianwilt.github.io/Echo-Base/?resort=steamboat) | [Conditions](https://www.steamboat.com/the-mountain/mountain-report) | 182 / 187 | 22 / 24 |
 | [Winter Park](https://brianwilt.github.io/Echo-Base/?resort=winter-park) | [Conditions](https://www.winterparkresort.com/the-mountain/mountain-report) | 158 / 172 | 24 / 26 |
 | [Killington](https://brianwilt.github.io/Echo-Base/?resort=killington) | [Conditions](https://killington.com/lifts-and-trails-status) | 166 / 171 | 18 / 19 |
+| [Sun Peaks](https://brianwilt.github.io/Echo-Base/?resort=sun-peaks) | [Lifts and trails](https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/lifts-trail-status) | 147 / 157 | 13 / 13 |
+| [Big White](https://brianwilt.github.io/Echo-Base/?resort=big-white) | [Grooming](https://www.bigwhite.com/grooming-report) and [lifts](https://www.bigwhite.com/lift-status-hours) | 108 / 116 | 14 / 14 |
+| [Blue Mountain](https://brianwilt.github.io/Echo-Base/?resort=blue-mountain) | [Mountain report](https://www.bluemountain.ca/mountain/mountain-report) | 52 / 60 | 11 / 11 |
 | [Lake Louise](https://brianwilt.github.io/Echo-Base/?resort=lake-louise) | [Official report](https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/) | 159 | 13 |
 | [Banff Sunshine](https://brianwilt.github.io/Echo-Base/?resort=banff-sunshine) | [Official report](https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report) | 134 | 13 |
 | [Mont Tremblant](https://brianwilt.github.io/Echo-Base/?resort=tremblant) | [Official report](https://www.tremblant.ca/mountain-village/mountain-report) | 117 | 14 |
@@ -73,7 +76,11 @@ The six additional US maps use public resort operations reports. Snow Summit and
 | [Niseko United](https://brianwilt.github.io/Echo-Base/?resort=niseko) | [Official site](https://www.niseko.ne.jp/en/niseko-lift-status/) | 69 | 27 |
 | [Valle Nevado](https://brianwilt.github.io/Echo-Base/?resort=valle-nevado) | [Official site](https://www.vallenevado.com/en/mountain-report/) | 36 | 15 |
 
-The Canada section groups Banff Sunshine, Lake Louise, Mont Tremblant and Whistler Blackcomb. Search by province, Banff or SkiBig3 to narrow the list. Chamonix has one picker entry and separate outlines for Brévent–Flégère, Grands Montets, Balme–Vallorcine and Les Houches. These outlines are approximate. Do not assume a connection between areas. The Chamonix forecast represents the Planpraz side. Check official signs and reports for restrictions, especially on ungroomed expert terrain.
+The Canada section also includes Banff Sunshine, Lake Louise, Mont Tremblant and Whistler Blackcomb. Search by province, Banff or SkiBig3 to narrow the list.
+
+Sun Peaks, Big White and Blue Mountain (Ontario) use public operating reports. Counts above show matches with the initial alpine reports. Some runs appear only in the list. Extra mapped paths have unknown status. Section splits at trail junctions and park outlines are estimates. The [Blue Mountain ski map](https://www.bluemountain.ca/about-us/maps) places Grove beside lower Badlands. Big White groups the beginner lifts in one row and reports the ice rink and Nordic trails separately from the alpine runs counted here. Snow totals from [Sun Peaks](https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report) and [Big White](https://www.bigwhite.com/daily-snow-report) are converted from centimetres. Cameras require internet access.
+
+Chamonix has one picker entry and separate outlines for Brévent–Flégère, Grands Montets, Balme–Vallorcine and Les Houches. These outlines are approximate. Do not assume a connection between areas. The Chamonix forecast represents the Planpraz side. Check official signs and reports for restrictions, especially on ungroomed expert terrain.
 
 The Alpine expansion prioritizes [historically busy ski areas](https://snowbrains.com/the-9-busiest-ski-resorts-in-the-world-by-visitor-numbers/). Linked areas share an entry. Search for Les Arcs or La Plagne to find Paradiski, or Courchevel, Méribel or Val Thorens to find Les 3 Vallées. Swipe across the area buttons to see more villages. Each map uses one local forecast point, so weather can vary across valleys. Counts exclude unnamed connections, which are drawn and included in the geometry audit. Terrain and route files download only when you visit a map.
 
@@ -165,6 +172,7 @@ Numbered award categories come from the [World of Hyatt directory](https://www.h
 | Snowmass | [Viewline Resort Snowmass](https://www.marriott.com/en-us/hotels/aseak-viewline-resort-snowmass-autograph-collection/overview/) |
 | Steamboat | [Sheraton Steamboat Resort Villas](https://www.marriott.com/en-us/hotels/hdnss-sheraton-steamboat-resort-villas/overview/) |
 | Telluride | [Dunton Town House](https://www.hyatt.com/mr-and-mrs-smith/m0325-dunton-town-house) |
+| Blue Mountain | [The Westin Trillium House](https://www.marriott.com/en-us/hotels/yyzth-the-westin-trillium-house-blue-mountain/overview/) · [Resort location](https://www.bluemountain.ca/plan-your-trip/lodging/westin) |
 | Mont Tremblant | [Le Westin Tremblant](https://www.marriott.com/en-us/hotels/ymywi-le-westin-tremblant/overview/), [Residence Inn Mont Tremblant Manoir Labelle](https://www.marriott.com/en-us/hotels/ymymt-residence-inn-mont-tremblant-manoir-labelle/overview/) |
 | Vail | [Grand Hyatt Vail](https://www.hyatt.com/grand-hyatt/en-US/egegh-grand-hyatt-vail-resort-and-spa), [Austria Haus](https://www.hyatt.com/destination-by-hyatt/en-US/denda-austria-haus) |
 | Val Gardena | [Gardena Grödnerhof Hotel & Spa](https://www.hyatt.com/mr-and-mrs-smith/m2086-gardena-grodnerhof-hotel-and-spa) |

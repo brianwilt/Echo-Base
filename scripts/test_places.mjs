@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 const hotelCounts = {
-  tremblant:2, 'beaver-creek':6, 'deer-valley':2, 'park-city':4, snowmass:4, vail:2,
+  'blue-mountain':1, tremblant:2, 'beaver-creek':6, 'deer-valley':2, 'park-city':4, snowmass:4, vail:2,
   'whistler-blackcomb':1, northstar:3, palisades:1, breckenridge:2, keystone:1, heavenly:2,
   stowe:1, verbier:1, rusutsu:1, tignes:1, 'jackson-hole':1, mammoth:1, steamboat:1, telluride:1,
   niseko:3, 'ski-arlberg':1, courchevel:5, 'val-gardena':1,

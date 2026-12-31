@@ -68,10 +68,12 @@ try {
   await search.fill('Canada');
   assert.deepEqual(await page.locator('#resort-choice h3:visible').allTextContents(),['Canada']);
   assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),
-    ['banff-sunshine','lake-louise','tremblant','whistler-blackcomb']);
+    ['banff-sunshine','big-white','blue-mountain','lake-louise','tremblant','sun-peaks','whistler-blackcomb']);
   await page.click('.pass-filter [value=epic]');
   assert.equal(await matches.getAttribute('value'),'whistler-blackcomb');
   await page.click('.pass-filter [value=all]');
+  await search.fill('British Columbia');
+  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['big-white','sun-peaks','whistler-blackcomb']);
   await search.fill('Seattle');
   assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
     ['crystal-mountain','mt-baker','snoqualmie','stevens-pass']);
@@ -80,7 +82,7 @@ try {
   await search.fill('Japan');
   assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
     ['hakuba','niseko','rusutsu']);
-  for (const [query,id] of [['Quebec','tremblant'],['British Columbia','whistler-blackcomb'],['Les Houches','chamonix'],
+  for (const [query,id] of [['Quebec','tremblant'],['Ontario','blue-mountain'],['Kamloops','sun-peaks'],['Kelowna','big-white'],['Les Houches','chamonix'],
     ['Brevent','chamonix'],['Sunshine Village','banff-sunshine'],['Les Arcs','paradiski'],['La Plagne','paradiski'],
     ['Courchevel','courchevel'],['Meribel','courchevel'],['St. Anton','ski-arlberg'],
     ['Hinterglemm','saalbach'],['Samnaun','ischgl'],['Ellmau','skiwelt'],

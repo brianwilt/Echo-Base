@@ -184,7 +184,48 @@ class MountainTests(TestCase):
         self.assertEqual(resorts["purgatory"], ("Colorado", "power"))
         self.assertEqual({name: badge for name, (region, badge) in resorts.items() if region == "Canada"},
                          {"banff-sunshine": "ikon", "lake-louise": "ikon", "tremblant": "ikon",
-                          "whistler-blackcomb": "epic"})
+                          "whistler-blackcomb": "epic", "sun-peaks": "ikon", "blue-mountain": "ikon",
+                          "big-white": "mountain"})
+
+    def test_sun_peaks_groomed_with_fresh_and_closures(self):
+        def row(kind, name, icon):
+            return (f'<article class="node-type-{kind} cat-tod-mountain cat-2-more-difficult">'
+                    f'<span class="field--name-title">{name}</span><span class="icon-trail_2-ski"></span>'
+                    f'<span class="icon-{icon}"></span></article>')
+
+        html = ''.join(row('lift', f'Lift {i} Chairlift', 'close') for i in range(13))
+        with self.assertRaises(ValueError):
+            mountains.sun_peaks(html)
+        html += row('trail', '5 Mile Upper', 'tick groomed-with-fresh')
+        html += ''.join(row('trail', f'Run {i}', 'close') for i in range(150))
+        data = mountains.sun_peaks(html)
+        self.assertEqual(data['lifts'][0]['name'], 'Lift 0')
+        self.assertEqual(data['trails'][0], dict(name='5 Mile Upper', area='Tod Mountain', grade='blue',
+                                                 status='open', groomed=True))
+        self.assertEqual(data['trails'][1]['status'], 'closed')
+        self.assertFalse(data['trails'][1]['groomed'])
+
+    def test_big_white_separate_grooming_and_lift_reports(self):
+        ops = ''.join(f'<div class="columns open_icon"><strong>Lift {i}</strong></div>' for i in range(14))
+        panel = '<div class="panel"><strong>Bullet Express Quad</strong>'
+        for i, name in enumerate(['Nordic Trails', 'Ice Skating Rink', 'TELUS Park'] + [str(i) for i in range(110)]):
+            icon = 'closed' if i == 3 else 'groomed'
+            panel += (f'<div class="row run-line"><img src="/grooming/green_run.png">'
+                      f'<div class="columns run-name">{name}</div><img src="/grooming/{icon}_icon.png"></div>')
+        with self.assertRaises(ValueError):
+            mountains.big_white(panel, '')
+        data = mountains.big_white(panel, ops)
+        self.assertEqual(len(data['trails']), 111)
+        self.assertEqual(data['trails'][0]['grade'], 'park')
+        self.assertTrue(data['trails'][0]['groomed'])
+        self.assertEqual(data['trails'][1]['status'], 'closed')
+        self.assertFalse(data['trails'][1]['groomed'])
+
+    def test_bc_snow_uses_metric_observations(self):
+        sun = '<!-- 24 Hr 88 cm --><h4>24 Hr</h4> 0 cm <h4>Mid Mountain</h4> 100 cm'
+        white = 'New Snow (24hrs) 8&nbsp;cm Alpine snow Base 114 cm'
+        self.assertEqual(mountains.bc_snow('sun-peaks', sun)['values'], {'last24':'0″','base':'39.4″'})
+        self.assertEqual(mountains.bc_snow('big-white', white)['values'], {'last24':'3.1″','base':'44.9″'})
 
     def test_snowmass_individual_runs_and_uphill_exclusion(self):
         run = dict(name="Test", isOpen=True, isGroomed=True, difficulty="intermediate")

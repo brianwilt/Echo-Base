@@ -318,6 +318,13 @@ export const hotels = {
     program:"Mr & Mrs Smith · Hyatt", access:"Walk to lift", note:"Start in Val d’Isère near the village lifts.",
     lifts:["Village", "Solaise", "Olympique"], url:"https://www.hyatt.com/mr-and-mrs-smith/m1557-experimental-chalet-val-disere",
   }],
+  'blue-mountain': [{
+    name:"The Westin Trillium House, Blue Mountain", caption:"Westin Trillium House",
+    lat:44.501625, lon:-80.310319, program:"Marriott Bonvoy", access:"Walk to lift",
+    note:"Across the Mill Pond from the pedestrian village. Head toward Silver Bullet for the village base.",
+    lifts:["Silver Bullet","Southern Comfort","Easy Rider"],
+    url:"https://www.marriott.com/en-us/hotels/yyzth-the-westin-trillium-house-blue-mountain/overview/",
+  }],
   'tremblant': [
     {
       name:"Le Westin Tremblant", caption:"Le Westin",

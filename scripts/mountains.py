@@ -26,7 +26,10 @@ KILLINGTON = "https://killington.com/lifts-and-trails-status"
 BIG_BEAR = "https://www.bigbearmountainresort.com/mountain-information"
 BAKER = "https://www.mtbaker.us/snow-report/"
 SNOQUALMIE = "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true"
+SUN_PEAKS = "https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/"
+BIG_WHITE = "https://www.bigwhite.com/"
 WIDGETS = {
+    "blue-mountain": ("blue-mountain", "Blue", "https://www.bluemountain.ca/mountain/mountain-report"),
     "crystal-mountain": ("crystal-mountain", "Crystal Mountain", "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams"),
     "mammoth": ("mammoth", "Mammoth Mountain", "https://www.mammothmountain.com/on-the-mountain/mountain-report"),
     "big-bear": ("big-bear-mountain", "Snow Summit", BIG_BEAR),
@@ -77,6 +80,9 @@ TIME_ZONES = {
     "verbier": "Europe/Zurich",
     "chamonix": "Europe/Paris",
     "tremblant": "America/Toronto",
+    "sun-peaks": "Etc/GMT+7",
+    "big-white": "Etc/GMT+7",
+    "blue-mountain": "America/Toronto",
     "banff-sunshine": "America/Edmonton",
     "lake-louise": "America/Edmonton",
     "crystal-mountain": "America/Los_Angeles",
@@ -106,6 +112,9 @@ POINTS = {
     "verbier": (46.0924, 7.2432),
     "chamonix": (45.9299, 6.8579),
     "tremblant": (46.2167, -74.5686),
+    "sun-peaks": (50.893, -119.898),
+    "big-white": (49.725, -118.934),
+    "blue-mountain": (44.4996, -80.3178),
     "banff-sunshine": (51.0764, -115.7717),
     "lake-louise": (51.448, -116.1434),
     "crystal-mountain": (46.929, -121.488),
@@ -232,6 +241,10 @@ def report(resort, previous=None):
         result = telluride(parkcity.page(TELLURIDE))
     elif resort == "big-bear":
         result = big_bear_report()
+    elif resort == "sun-peaks":
+        result = sun_peaks(parkcity.page(SUN_PEAKS + "lifts-trail-status"))
+    elif resort == "big-white":
+        result = big_white(parkcity.page(BIG_WHITE + "grooming-report"), parkcity.page(BIG_WHITE + "lift-status-hours"))
     elif resort in WIDGETS:
         result = palisades(mtnfeed.feed(*WIDGETS[resort][:2]), resort)
     elif resort == "snowmass":
@@ -270,7 +283,9 @@ def report(resort, previous=None):
     if not result["trails"] or not result["lifts"]:
         raise ValueError("Incomplete mountain report")
     result["parks"] = [r for r in result["trails"] if r["grade"] == "park"]
-    alerts = [] if resort in MAP_ONLY else parkcity.weather_alerts(point(resort))
+    # The National Weather Service alert endpoint covers US coordinates only.
+    us_weather = resort not in MAP_ONLY and resort not in ("sun-peaks", "big-white", "blue-mountain")
+    alerts = parkcity.weather_alerts(point(resort)) if us_weather else []
     if alerts is None:
         alerts = [dict(a, saved=True) for a in (previous or {}).get("alerts", []) if a.get("weather")]
     if resort == "mammoth":
@@ -530,6 +545,90 @@ def palisades(data, resort="palisades"):
                 sourceUrl=WIDGETS[resort][2])
 
 
+def sun_peaks(html):
+    grades = {"1": "green", "2": "blue", "3": "black", "4": "expert", "5": "park", "6": "black"}
+    trails, lifts = [], []
+    for kind, classes, row in re.findall(r'<article[^>]*node-type-(lift|trail) ([^>]+)>(.*?)</article>', html, re.S):
+        title = re.search(r'field--name-title[^>]*>([^<]+)', row)
+        if not title:
+            raise ValueError("Missing Sun Peaks name")
+        name = clean(title[1])
+        groomed = 'icon-tick groomed' in row
+        if "icon-close" in row:
+            state = "closed"
+        elif "icon-hold" in row:
+            state = "on-hold"
+        else:
+            state = "open" if groomed or "icon-open" in row else "unknown"
+        if kind == "lift":
+            name = name.removesuffix(" Chairlift")
+            lifts.append(dict(name=name, liftType="poma" if "Platter" in name else lift_type(name),
+                              area="Sun Peaks", status=state))
+        else:
+            mountain = re.search(r'cat-([a-z-]+) ', classes)
+            level = re.search(r'icon-trail_(\d)-', row)
+            area = mountain[1].replace("-", " ").title() if mountain else "Sun Peaks"
+            trails.append(dict(name=name, grade=grades.get(level[1], "unknown") if level else "unknown",
+                               area=area, status=state, groomed=state == "open" and groomed))
+    if (len(lifts) < 8 or len(trails) < 120 or not any(t["status"] != "unknown" for t in trails)
+            or not any(lift["status"] != "unknown" for lift in lifts)):
+        raise ValueError("Incomplete Sun Peaks status table")
+    return dict(trails=trails, lifts=lifts, sourceUrl=SUN_PEAKS + "lifts-trail-status",
+                fetchedAt=datetime.now(zone("sun-peaks")).isoformat(), mountainUpdate=[])
+
+
+def big_white(grooming, operations):
+    trails, lifts = [], []
+
+    def lift_name(raw):
+        return clean(raw).replace("’", "'").removesuffix(" (free access)")
+
+    for icon, raw in re.findall(r'columns (\w+)_icon">\s*<strong[^>]*>([^<]+)', operations):
+        name = lift_name(raw)
+        kind = {"Beginner Area Lifts": "conveyor", "Tube Park Lift": "surface"}.get(name, lift_type(name))
+        lifts.append(dict(name=name, area="Big White", liftType=kind,
+                          status=icon if icon in ("open", "closed") else "unknown"))
+    for panel in grooming.split('<div class="panel">')[1:]:
+        heading = re.search(r'<strong[^>]*>([^<]+)', panel)
+        if not heading:
+            continue
+        for row in panel.split('class="row run-line">')[1:]:
+            title = re.search(r'columns run-name">\s*([^<]+)', row)
+            level = re.search(r'/grooming/(\w+)_run\.png', row)
+            icon = re.search(r'/grooming/(\w+)_icon\.png', row)
+            if not title or not level or not icon:
+                raise ValueError("Incomplete Big White run")
+            state = {"open": "open", "groomed": "open", "closed": "closed"}.get(icon[1], "unknown")
+            name = clean(title[1]).replace("’", "'")
+            if name in ("Nordic Trails", "Ice Skating Rink"):
+                continue
+            grade = "expert" if level[1] == "double_black" else level[1]
+            trails.append(dict(name=name, area=lift_name(heading[1]), grade="park" if name == "TELUS Park" else grade,
+                               status=state, groomed=icon[1] == "groomed"))
+    if (len(lifts) < 10 or len(trails) < 90 or not any(t["status"] != "unknown" for t in trails)
+            or not any(lift["status"] != "unknown" for lift in lifts)):
+        raise ValueError("Incomplete Big White report")
+    return dict(trails=trails, lifts=lifts, sourceUrl=BIG_WHITE + "grooming-report",
+                fetchedAt=datetime.now(zone("big-white")).isoformat(), mountainUpdate=[])
+
+
+def bc_snow(resort, html):
+    # Read only the resort's metric fields. Echo Base displays inches.
+    text = clean(re.sub(r"<!--.*?-->", "", html, flags=re.S))
+    labels = ({"last24": "24 Hr", "last48": "48 Hr", "last7": "7 Days", "base": "Mid Mountain"}
+              if resort == "sun-peaks" else
+              {"last24": "New Snow (24hrs)", "last7": "New Snow (7 Days)",
+               "base": "Alpine snow Base", "season": "Cumulative snowfall"})
+    values = {}
+    for key, label in labels.items():
+        match = re.search(re.escape(label) + r"\s*(\d+(?:\.\d+)?)\s*cm\b", text, re.I)
+        if match:
+            values[key] = f"{float(match[1])/2.54:.1f}".removesuffix(".0") + "″"
+    if not values:
+        raise ValueError("Missing metric snow measurements")
+    return dict(values=values)
+
+
 def lift_type(name):
     for text, kind in (("carpet", "conveyor"), ("gondola", "gondola"), ("tram", "tram"),
                        ("t-bar", "t-bar"), ("surface", "surface"), ("rope", "rope tow")):
@@ -738,6 +837,9 @@ def big_sky(data, brighton=False, snoqualmie=False):
 def snowfall(resort, area=None):
     if resort == "mt-baker":
         return baker_snow(parkcity.page(BAKER))
+    if resort in ("sun-peaks", "big-white"):
+        url = SUN_PEAKS + "weather-snow-report" if resort == "sun-peaks" else BIG_WHITE + "daily-snow-report"
+        return bc_snow(resort, parkcity.page(url))
     if resort in MAP_ONLY or resort == "killington":
         return None
     if resort == "copper-mountain":
@@ -755,7 +857,7 @@ def snowfall(resort, area=None):
         values = dict(last24=mid.get("Last24HoursIn"), last48=mid.get("Last48HoursIn"),
                       last7=mid.get("Last7DaysIn"), base=mid.get("BaseIn"), season=snow.get("SeasonTotalIn"))
         return dict(values={k: str(v) + "″" for k, v in values.items() if parkcity.inches(v)},
-                    conditions=clean(snow.get("BaseConditions")),
+                    conditions=clean(snow.get("BaseConditions")) if snow.get("BaseConditions") != "--" else "",
                     updatedAt=datetime.fromisoformat(snow["LastUpdate"]).isoformat())
     if resort in ("purgatory", "brian-head"):
         host, site_id = ("www.brianhead.com", 7) if resort == "brian-head" else ("www.purgatory.ski", 2)

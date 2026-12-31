@@ -1,4 +1,4 @@
-import {hotels} from './hotels.js?v=153';
+import {hotels} from './hotels.js?v=154';
 
 // Local coordinates are metres east and north of each map origin.
 function place(name, kind, east, north, feet) {
@@ -54,6 +54,11 @@ const crystal = 'https://www.crystalmountainresort.com';
 const stevens = 'https://www.stevenspass.com';
 const summit = 'https://www.summitatsnoqualmie.com';
 const baker = 'https://www.mtbaker.us';
+const sunPeaks = 'https://www.sunpeaksresort.com';
+const sunCam = sunPeaks+'/sites/default/files/spr_website_data/webcams/';
+const bigWhite = 'https://www.bigwhite.com';
+const whiteCam = bigWhite+'/sites/default/files/';
+const blueMountain = 'https://www.bluemountain.ca';
 const additions = {
   'crystal-mountain': {
     ...washington, name:'Crystal Mountain', origin:[-121.488,46.929], metres:76100,
@@ -185,6 +190,53 @@ const additions = {
     landmarks:[lodge('K-1 Lodge',-441,-134),lodge('Snowshed',172,691),lodge('Bear Mountain Lodge',1106,-1856),
       peak('Killington Peak',-1669,-1584,4241),area('Ramshead',-122,764),lodge('Skyeship Base',3325,-494)],
     cameras:{k1expressgondola:{name:'K-1 Lodge',video:'https://killington.roundshot.com/baselodge/#/',embed:true}},
+  },
+  'sun-peaks': {
+    name:'Sun Peaks', state:'British Columbia', origin:[-119.89394,50.89107], metres:70220,
+    site:sunPeaks, zone:'Etc/GMT+7', roads:['DriveBC','https://www.drivebc.ca/'],
+    report:sunPeaks+'/ski-ride/weather-conditions-cams/lifts-trail-status',
+    camera:sunPeaks+'/ski-ride/weather-conditions-cams/webcams', parking:sunPeaks+'/explore/getting-here-around/parking',
+    map:sunPeaks+'/ski-ride/the-mountain/trail-maps-stats', parks:sunPeaks+'/ski-ride/the-mountain/terrain-parks',
+    meadow:'Homesteader Lower', patrol:['Cruiser Lower','5 Mile Lower','Sundance Lower'],
+    presets:{mountain:view('Village',344,-50,70,1.44),all:{name:'Resort',yaw:350},
+      tod:view('Tod',315,-1270,590,2.46), west:view('West Bowl',12,-2200,790,2.8),
+      sundance:view('Sundance',12,960,230,2.63),morrisey:view('Morrisey',209,1010,-1870,2.6),
+      orient:view('Orient',28,1780,-470,3.8)},
+    landmarks:[town('Sun Peaks Village',695,-787),lodge('Village Day Lodge',565,-738),area('Tod Mountain',-1810,1070),
+      area('Mount Morrisey',630,-2630),area('Sundance',1000,1250),area('West Bowl',-2420,1070),area('Orient Ridge',2030,-10)],
+    cameras:cameras([['sundanceexpress','Sundance',sunCam+'sundance.jpg'],['elevation','Elevation',sunCam+'ele_view_of_morrisey.jpg'],
+      ['westbowlexpress','Top of the World',sunCam+'westbowl-totw.jpg'],['valley','Valley',sunCam+'Valley.jpg'],
+      ['village','Village Day Lodge',sunCam+'Village%20Day%20Lodge%20Slopeside.jpg']]),
+  },
+  'big-white': {
+    name:'Big White', state:'British Columbia', origin:[-118.94687,49.73746], metres:71945,
+    site:bigWhite, zone:'Etc/GMT+7', roads:['DriveBC','https://www.drivebc.ca/'],
+    report:bigWhite+'/grooming-report',camera:bigWhite+'/mountain-conditions/webcams',
+    parking:bigWhite+'/explore/transport/driving-big-white-day-parking-free',
+    map:bigWhite+'/explore/mountain-info/maps',parks:bigWhite+'/park-conditions',
+    meadow:'Easy Street',patrol:['Highway 33','Sundance',"Serwa's"],
+    presets:{mountain:view('Village',344,800,-990,1.89),all:{name:'Resort',yaw:352},
+      gem:view('Gem Lake',92,-1200,800,2.48),cliff:view('Cliff',257,1200,480,3.8),
+      forest:view('Black Forest',330,1980,-820,3),happy:view('Happy Valley',318,1750,-1970,4.6)},
+    landmarks:[town('Big White Village',1510,-1750),lodge('Happy Valley Day Lodge',1900,-2210),
+      area('Gem Lake',-2320,840),area('Black Forest',2240,-1390),area('The Cliff',1130,565)],
+    cameras:cameras([['village','Village',whiteCam+'village_706.jpg'],['bulletexpressquad','Bullet Express',whiteCam+'bullet_714.jpg'],
+      ['snowghostexpress6pack','Snow Ghost',whiteCam+'snowghost_707.jpg'],['gemlakeexpressquad','Gem Lake',whiteCam+'gemlake_761.jpg'],
+      ['blackforestexpressquad','Black Forest',whiteCam+'blackforest_707.jpg'],['happyvalley','Happy Valley',whiteCam+'happyvalley_706.jpg']]),
+  },
+  'blue-mountain': {
+    name:'Blue Mountain', state:'Ontario', origin:[-80.31776,44.4996], metres:79400,
+    site:blueMountain, zone:'America/Toronto', roads:['Ontario 511','https://511on.ca/'],
+    report:blueMountain+'/mountain/mountain-report', camera:blueMountain+'/mountain/webcams',
+    parking:blueMountain+'/discover-blue/getting-here/parking',map:blueMountain+'/about-us/maps',parks:blueMountain+'/about-us/maps',
+    meadow:'Easy Rider',patrol:['Happy Valley','Smart Alec','Cruiser'],
+    presets:{mountain:view('Village',228,143,75,4.28),all:{name:'Resort',yaw:228},
+      orchard:view('Orchard',231,740,-873,4.3),south:view('South',225,442,-476,4.9),
+      valley:view('Valley',232,-270,430,4.6),north:view('North',220,-693,836,4.85)},
+    landmarks:[town('Blue Mountain Village',427,363),area('Orchard',1167,-535),area('South Base',815,-110),
+      area('Valley',16,705),area('North Base',-476,1142)],
+    cameras:{silverbullet:{name:'Village',video:'https://www.skaping.com/blue-mountain/village',embed:true},
+      top:{name:'Mountain Top',video:'https://www.skaping.com/blue-mountain/mountain-top',embed:true}},
   },
   'lake-louise': {
     ...internationalMap('https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/','America/Edmonton'),

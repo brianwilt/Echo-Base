@@ -2,11 +2,11 @@ import {
   largeMap, mapOnly, international, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=153';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=153';
-import {installSky, snowbowlSunlight} from './night.js?v=153';
+} from './resort.js?v=154';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=154';
+import {installSky, snowbowlSunlight} from './night.js?v=154';
 
-import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=153';
+import {mapUrl, mapFile, savedMaps} from './map-cache.js?v=154';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -183,6 +183,9 @@ const aliases = {
   'banff-sunshine':'Sunshine Village SkiBig3 Canadian Rockies Alberta',
   tremblant:'Mont-Tremblant Laurentides Laurentians Québec',
   'whistler-blackcomb':'British Columbia BC',
+  'sun-peaks':'British Columbia BC Kamloops Tod Mountain Morrisey',
+  'big-white':'British Columbia BC Kelowna Okanagan',
+  'blue-mountain':'Ontario Collingwood Blue Mountains Toronto Georgian Bay',
   chamonix:'Chamonix Mont Blanc Brévent Flégère Grands Montets Les Houches Argentière Le Tour Balme Vallorcine',
   'crystal-mountain':'Seattle Crystal WA', 'stevens-pass':'Seattle Stevens WA',
   'mt-baker':'Seattle Mount Baker Mt Baker Bellingham WA',
@@ -245,7 +248,7 @@ if (largeMap) {
   $('.terrain-guide a[download]').href = mapUrl(resort,'routes.json');
   $('#terrain-canvas').setAttribute('aria-label', '3D ' + resortName + ' trail map');
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
-  if (whistler || international || ['snowmass','stowe'].includes(resort)) {
+  if (whistler || international || ['snowmass','stowe','sun-peaks','big-white','blue-mountain'].includes(resort)) {
     $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
     $('.terrain-guide .terrain-source').textContent = 'Copernicus DEM GLO-30 · ESA WorldCover 2021';
     $('.terrain-guide .route-source').textContent = 'OpenSkiMap and local estimates';
@@ -432,17 +435,24 @@ function mapReport() {
   return dayPreview ? skiDayReport : indexedReport;
 }
 
+function automaticMapFilter() {
+  if (!report || activeAlerts().some(a=>a.resortClosed)) return 'all';
+  // Keep an overview available while the resort has no open terrain.
+  if (largeMap && !report.trails.some(t=>t.status==='open') && !report.lifts.some(l=>l.status==='open')) return 'all';
+  return defaultMapFilter;
+}
+
 function refreshReport(force = false) {
   if (reportRequest) return reportRequest;
   if (!navigator.onLine) {
-    if (!mapFilterChosen && (!report || activeAlerts().some(a=>a.resortClosed))) setMapFilter('all');
+    if (!mapFilterChosen) setMapFilter(automaticMapFilter());
     renderReport();
     return;
   }
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   reportRequest = fetchReport(force).finally(() => {
     reportRequest = null;
-    if (!mapFilterChosen) setMapFilter(report && !activeAlerts().some(a=>a.resortClosed) ? defaultMapFilter : 'all');
+    if (!mapFilterChosen) setMapFilter(automaticMapFilter());
     indexReport();
     renderReport();
     if (detailDialog.open && selected) {
@@ -1509,7 +1519,8 @@ function liftCameraPlayer(camera, video) {
     const image = element('img', 'lift-camera');
     image.alt = camera.name + ' webcam snapshot';
     image.loading = 'lazy';
-    image.src = snapshot ? video : hdRelay ? 'https://img.hdrelay.com/frames/' + video + '/default/last.jpg'
+    const src = snapshot && ['sun-peaks','big-white'].includes(resort) ? video+'?minute='+Math.floor(Date.now()/60000) : video;
+    image.src = snapshot ? src : hdRelay ? 'https://img.hdrelay.com/frames/' + video + '/default/last.jpg'
       : resort === 'snowmass' ? 'https://backend.roundshot.com/cams/' + video + '/medium'
       : 'https://cams.jacksonhole.com/webcam/' + video + '.jpg';
     return image;
