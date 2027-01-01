@@ -90,20 +90,30 @@ try {
   await page.click('.pass-filter [value=epic]');
   assert.ok(await page.isVisible('#resort-empty'));
   await page.click('.pass-filter [value=all]');
-  for (const term of ['Banff','SkiBig3','Alberta']) {
+  for (const term of ['Banff','SkiBig3']) {
     await search.fill(term);
     assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
-      ['banff-sunshine','lake-louise']);
+      ['banff-sunshine','lake-louise','norquay']);
+  }
+  for (const [term,ids] of [
+    ['Quebec',['le-massif','mont-sainte-anne','stoneham','tremblant']],
+    ['Alberta',['banff-sunshine','lake-louise','nakiska','norquay']],
+    ['Valle d’Aosta',['courmayeur','la-thuile','monterosa','pila','zermatt']],
+  ]) {
+    await search.fill(term);
+    assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),ids);
   }
   await search.fill('Canada');
   assert.deepEqual(await page.locator('#resort-choice h3:visible').allTextContents(),['Canada']);
   assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),
-    ['banff-sunshine','big-white','blue-mountain','fernie','lake-louise','tremblant','revelstoke','sun-peaks','whistler-blackcomb']);
+    ['banff-sunshine','big-white','blue-mountain','cypress','fernie','kicking-horse','kimberley','lake-louise',
+      'le-massif','tremblant','mont-sainte-anne','norquay','nakiska','panorama','red-mountain','revelstoke',
+      'silverstar','stoneham','sun-peaks','whistler-blackcomb']);
   await page.click('.pass-filter [value=epic]');
-  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['fernie','whistler-blackcomb']);
+  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['fernie','kicking-horse','kimberley','mont-sainte-anne','nakiska','stoneham','whistler-blackcomb']);
   await page.click('.pass-filter [value=all]');
   await search.fill('British Columbia');
-  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['big-white','fernie','revelstoke','sun-peaks','whistler-blackcomb']);
+  assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value)),['big-white','cypress','fernie','kicking-horse','kimberley','panorama','red-mountain','revelstoke','silverstar','sun-peaks','whistler-blackcomb']);
   for (const [pass,ids] of [['epic',['solden','crans-montana','kirkwood','okemo','crested-butte','fernie']],
                             ['ikon',['grandvalira','ischgl','schweitzer','mt-bachelor','taos','june-mountain','sun-valley','revelstoke']]]) {
     await search.fill('');
@@ -121,8 +131,8 @@ try {
   assert.equal(await matches.getAttribute('value'),'snoqualmie');
   await search.fill('Japan');
   assert.deepEqual(await matches.evaluateAll(nodes=>nodes.map(n=>n.value).sort()),
-    ['hakuba','niseko','rusutsu']);
-  for (const [query,id] of [['Quebec','tremblant'],['Ontario','blue-mountain'],['Kamloops','sun-peaks'],['Kelowna','big-white'],['Les Houches','chamonix'],
+    ['appi','arai','furano','hakuba','madarao','mt-t','myoko','nekoma','niseko','rusutsu','shiga-kogen','zao']);
+  for (const [query,id] of [['Laurentides','tremblant'],['志賀高原','shiga-kogen'],['용평','yongpyong'],['松花湖','lake-songhua'],['Ontario','blue-mountain'],['Kamloops','sun-peaks'],['Kelowna','big-white'],['Les Houches','chamonix'],
     ['Brevent','chamonix'],['Sunshine Village','banff-sunshine'],['Les Arcs','paradiski'],['La Plagne','paradiski'],
     ['Courchevel','courchevel'],['Meribel','courchevel'],['St. Anton','ski-arlberg'],
     ['Hinterglemm','saalbach'],['Samnaun','ischgl'],['Ellmau','skiwelt'],
@@ -170,7 +180,7 @@ try {
   assert.equal(downloads.length,16,'search downloaded map assets');
   await visit('park-city');
   // The hotel card and its lift comparison must also work offline.
-  await page.locator('details.layers summary').click();
+  await page.locator('details.layers > summary').click();
   await page.selectOption('#find-place','Hyatt Centric Park City');
   assert.equal(await page.locator('#detail-title').textContent(),'Hyatt Centric Park City');
   assert.match(await page.locator('.hotel-program').innerText(),/Category 8/);
@@ -190,7 +200,7 @@ try {
   }),[true,true,false,false]);
 
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('details.layers summary').click();
+  await page.locator('details.layers > summary').click();
   await page.selectOption('#find-place','@nearby/Deer Valley');
   const tag=page.getByRole('button',{name:'Open Deer Valley map'});
   await tag.waitFor();

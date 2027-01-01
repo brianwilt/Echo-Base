@@ -14,9 +14,9 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=162">
-  <link rel="modulepreload" href="./terrain-3d.js?v=162">
-  <script type="module" src="./app.js?v=162"></script>
+  <link rel="stylesheet" href="./style.css?v=163">
+  <link rel="modulepreload" href="./terrain-3d.js?v=163">
+  <script type="module" src="./app.js?v=163"></script>
 </head>
 <body data-phone-view="map">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -149,7 +149,13 @@
               <strong>Map credits</strong><br>
               <span class="terrain-source">USGS 3DEP · USDA NAIP</span><br>
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a><br>
-              <a href="./assets/routes.json?v=162" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <a href="./assets/routes.json?v=163" download>Route data</a> via <span class="route-source">Steep Seeker, OpenSkiMap and local estimates</span>
+              <details id="dem-credit" hidden>
+                <summary>Terrain data licenses</summary>
+                <p>Resampled and recolored © ESA WorldCover project 2021. Contains modified Copernicus Sentinel data (2021). <a href="https://doi.org/10.5281/zenodo.7254221">Source</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+                <p>Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+                <p>The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. <a href="https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf">GLO-30-F license</a></p>
+              </details>
             </div>
             <div class="app-build">
               <button id="reload-app" type="button">Reload app</button>
@@ -266,6 +272,10 @@
     </section>
     <p id="resort-empty" class="empty" role="status" hidden>No resorts match these filters.</p>
     <section>
+      <h3>Alaska</h3>
+      <button value="alyeska" data-pass="ikon">Alyeska</button>
+    </section>
+    <section>
       <h3>Arizona</h3>
       <button value="snowbowl" data-pass="power">Snowbowl</button>
     </section>
@@ -278,6 +288,8 @@
       <button value="mammoth" data-pass="ikon">Mammoth Mountain</button>
       <button value="northstar" data-pass="epic">Northstar California</button>
       <button value="palisades" data-pass="ikon">Palisades Tahoe</button>
+      <button value="sierra-at-tahoe" data-pass="ikon">Sierra-at-Tahoe</button>
+      <button value="snow-valley" data-pass="ikon">Snow Valley</button>
     </section>
     <section>
       <h3>Colorado</h3>
@@ -287,6 +299,7 @@
       <button value="breckenridge" data-pass="epic">Breckenridge</button>
       <button value="copper-mountain" data-pass="ikon">Copper Mountain</button>
       <button value="crested-butte" data-pass="epic">Crested Butte</button>
+      <button value="eldora" data-pass="ikon">Eldora</button>
       <button value="keystone" data-pass="epic">Keystone</button>
       <button value="purgatory" data-pass="power">Purgatory</button>
       <button value="steamboat" data-pass="ikon">Steamboat</button>
@@ -300,8 +313,30 @@
       <button value="sun-valley" data-pass="ikon">Sun Valley</button>
     </section>
     <section>
+      <h3>Indiana</h3>
+      <button value="paoli-peaks" data-pass="epic">Paoli Peaks</button>
+    </section>
+    <section>
       <h3>Maine</h3>
+      <button value="sugarloaf" data-pass="ikon">Sugarloaf</button>
       <button value="sunday-river" data-pass="ikon">Sunday River</button>
+    </section>
+    <section>
+      <h3>Michigan</h3>
+      <button value="boyne" data-pass="ikon">Boyne Mountain</button>
+      <button value="mt-brighton" data-pass="epic">Mt. Brighton</button>
+      <button value="snowriver" data-pass="ikon">Snowriver</button>
+      <button value="highlands" data-pass="ikon">The Highlands</button>
+    </section>
+    <section>
+      <h3>Minnesota</h3>
+      <button value="afton-alps" data-pass="epic">Afton Alps</button>
+      <button value="lutsen" data-pass="ikon">Lutsen Mountains</button>
+    </section>
+    <section>
+      <h3>Missouri</h3>
+      <button value="hidden-valley-mo" data-pass="epic">Hidden Valley (MO)</button>
+      <button value="snow-creek" data-pass="epic">Snow Creek</button>
     </section>
     <section>
       <h3>Montana</h3>
@@ -311,6 +346,7 @@
     <section>
       <h3>New Hampshire</h3>
       <button value="attitash" data-pass="epic">Attitash</button>
+      <button value="crotched" data-pass="epic">Crotched Mountain</button>
       <button value="loon" data-pass="ikon">Loon Mountain</button>
       <button value="sunapee" data-pass="epic">Mount Sunapee</button>
       <button value="wildcat" data-pass="epic">Wildcat Mountain</button>
@@ -324,12 +360,28 @@
       <button value="hunter" data-pass="epic">Hunter Mountain</button>
     </section>
     <section>
+      <h3>Ohio</h3>
+      <button value="alpine-valley" data-pass="epic">Alpine Valley</button>
+      <button value="boston-mills" data-pass="epic">Boston Mills</button>
+      <button value="brandywine" data-pass="epic">Brandywine</button>
+      <button value="mad-river" data-pass="epic">Mad River Mountain</button>
+    </section>
+    <section>
       <h3>Oregon</h3>
       <button value="mt-bachelor" data-pass="ikon">Mt. Bachelor</button>
     </section>
     <section>
       <h3>Pennsylvania</h3>
+      <button value="big-boulder" data-pass="epic">Big Boulder</button>
+      <button value="blue-mountain-pa" data-pass="ikon">Blue Mountain (PA)</button>
+      <button value="camelback" data-pass="ikon">Camelback</button>
+      <button value="hidden-valley-pa" data-pass="epic">Hidden Valley (PA)</button>
+      <button value="jack-frost" data-pass="epic">Jack Frost</button>
+      <button value="laurel-mountain" data-pass="epic">Laurel Mountain</button>
+      <button value="liberty" data-pass="epic">Liberty Mountain</button>
+      <button value="roundtop" data-pass="epic">Roundtop</button>
       <button value="seven-springs" data-pass="epic">Seven Springs</button>
+      <button value="whitetail" data-pass="epic">Whitetail</button>
     </section>
     <section>
       <h3>Utah</h3>
@@ -347,6 +399,7 @@
       <button value="killington" data-pass="ikon">Killington</button>
       <button value="mount-snow" data-pass="epic">Mount Snow</button>
       <button value="okemo" data-pass="epic">Okemo</button>
+      <button value="pico" data-pass="ikon">Pico Mountain</button>
       <button value="stowe" data-pass="epic">Stowe</button>
       <button value="stratton" data-pass="ikon">Stratton</button>
       <button value="sugarbush" data-pass="ikon">Sugarbush</button>
@@ -359,40 +412,71 @@
       <button value="snoqualmie" data-pass="ikon">The Summit at Snoqualmie</button>
     </section>
     <section>
+      <h3>West Virginia</h3>
+      <button value="snowshoe" data-pass="ikon">Snowshoe</button>
+    </section>
+    <section>
+      <h3>Wisconsin</h3>
+      <button value="granite-peak" data-pass="ikon">Granite Peak</button>
+      <button value="wilmot" data-pass="epic">Wilmot Mountain</button>
+    </section>
+    <section>
       <h3>Wyoming</h3>
       <button value="jackson-hole" data-pass="ikon">Jackson Hole</button>
     </section>
     <section>
       <h3>Andorra</h3>
       <button value="grandvalira" data-pass="ikon">Grandvalira</button>
+      <button value="ordino" data-pass="ikon">Ordino Arcalís</button>
+      <button value="pal-arinsal" data-pass="ikon">Pal Arinsal</button>
     </section>
     <section>
       <h3>Australia</h3>
+      <button value="falls-creek" data-pass="epic">Falls Creek</button>
+      <button value="hotham" data-pass="epic">Hotham</button>
+      <button value="buller" data-pass="ikon">Mt Buller</button>
       <button value="perisher" data-pass="epic">Perisher</button>
       <button value="thredbo" data-pass="ikon">Thredbo</button>
     </section>
     <section>
       <h3>Austria</h3>
+      <button value="hintertux" data-pass="epic">Hintertux Glacier</button>
+      <button value="hochzillertal" data-pass="epic">Hochzillertal · Spieljoch</button>
+      <button value="ischgl" data-pass="ikon">Ischgl – Samnaun</button>
+      <button value="kitzbuhel" data-pass="ikon">Kitzbühel</button>
+      <button value="kaprun" data-pass="epic">Kitzsteinhorn · Kaprun</button>
+      <button value="mayrhofen" data-pass="epic">Mayrhofen</button>
+      <button value="saalbach" data-pass="epic">Saalbach Skicircus</button>
       <button value="schladming" data-pass="mountain">Schladming</button>
       <button value="serfaus" data-pass="mountain">Serfaus–Fiss–Ladis</button>
-      <button value="zillertal" data-pass="epic">Zillertal Arena</button>
-      <button value="mayrhofen" data-pass="epic">Mayrhofen</button>
-      <button value="ischgl" data-pass="ikon">Ischgl – Samnaun</button>
-      <button value="saalbach" data-pass="epic">Saalbach Skicircus</button>
+      <button value="montafon" data-pass="epic">Silvretta Montafon</button>
       <button value="ski-arlberg" data-pass="epic">Ski Arlberg</button>
       <button value="skiwelt" data-pass="mountain">SkiWelt</button>
-      <button value="kitzbuhel" data-pass="ikon">Kitzbühel</button>
+      <button value="snow-space" data-pass="mountain">Snow Space Salzburg</button>
       <button value="solden" data-pass="epic">Sölden</button>
+      <button value="zell-am-see" data-pass="epic">Zell am See</button>
+      <button value="zillertal" data-pass="epic">Zillertal Arena</button>
     </section>
     <section>
       <h3>Canada</h3>
       <button value="banff-sunshine" data-pass="ikon">Banff Sunshine</button>
       <button value="big-white" data-pass="mountain">Big White</button>
       <button value="blue-mountain" data-pass="ikon">Blue Mountain</button>
+      <button value="cypress" data-pass="ikon">Cypress Mountain</button>
       <button value="fernie" data-pass="epic">Fernie</button>
+      <button value="kicking-horse" data-pass="epic">Kicking Horse</button>
+      <button value="kimberley" data-pass="epic">Kimberley</button>
       <button value="lake-louise" data-pass="ikon">Lake Louise</button>
+      <button value="le-massif" data-pass="ikon">Le Massif de Charlevoix</button>
       <button value="tremblant" data-pass="ikon">Mont Tremblant</button>
+      <button value="mont-sainte-anne" data-pass="epic">Mont-Sainte-Anne</button>
+      <button value="norquay" data-pass="ikon">Mt. Norquay</button>
+      <button value="nakiska" data-pass="epic">Nakiska</button>
+      <button value="panorama" data-pass="ikon">Panorama</button>
+      <button value="red-mountain" data-pass="ikon">RED Mountain</button>
       <button value="revelstoke" data-pass="ikon">Revelstoke</button>
+      <button value="silverstar" data-pass="ikon">SilverStar</button>
+      <button value="stoneham" data-pass="epic">Stoneham</button>
       <button value="sun-peaks" data-pass="ikon">Sun Peaks</button>
       <button value="whistler-blackcomb" data-pass="epic">Whistler Blackcomb</button>
     </section>
@@ -401,44 +485,94 @@
       <button value="valle-nevado" data-pass="ikon">Valle Nevado</button>
     </section>
     <section>
+      <h3>China</h3>
+      <button value="beidahu" data-pass="ikon">Beidahu</button>
+      <button value="lake-songhua" data-pass="ikon">Lake Songhua</button>
+      <button value="yunding" data-pass="ikon">Yunding Snow Park</button>
+    </section>
+    <section>
       <h3>France</h3>
-      <button value="megeve" data-pass="ikon">Megève · Évasion Mont-Blanc</button>
-      <button value="grand-massif" data-pass="mountain">Grand Massif</button>
       <button value="alpe-dhuez" data-pass="mountain">Alpe d’Huez</button>
-      <button value="deux-alpes" data-pass="mountain">Les 2 Alpes</button>
-      <button value="les-sybelles" data-pass="mountain">Les Sybelles</button>
       <button value="chamonix" data-pass="ikon">Chamonix</button>
+      <button value="grand-massif" data-pass="mountain">Grand Massif</button>
+      <button value="deux-alpes" data-pass="mountain">Les 2 Alpes</button>
       <button value="courchevel" data-pass="epic">Les 3 Vallées</button>
+      <button value="les-sybelles" data-pass="mountain">Les Sybelles</button>
+      <button value="megeve" data-pass="ikon">Megève · Évasion Mont-Blanc</button>
       <button value="paradiski" data-pass="mountain">Paradiski</button>
-      <button value="tignes" data-pass="mountain">Tignes – Val d’Isère</button>
       <button value="portes-du-soleil" data-pass="mountain">Portes du Soleil</button>
+      <button value="serre-chevalier" data-pass="mountain">Serre Chevalier</button>
+      <button value="tignes" data-pass="mountain">Tignes – Val d’Isère</button>
     </section>
     <section>
       <h3>Italy</h3>
-      <button value="via-lattea" data-pass="mountain">Via Lattea</button>
+      <button value="tre-cime" data-pass="ikon">3 Zinnen Dolomites</button>
+      <button value="alpe-cimbra" data-pass="epic">Alpe Cimbra</button>
+      <button value="alpe-lusia" data-pass="ikon">Alpe Lusia · San Pellegrino</button>
+      <button value="carezza" data-pass="ikon">Carezza · Ciampedie</button>
+      <button value="civetta" data-pass="ikon">Civetta</button>
       <button value="cortina" data-pass="ikon">Cortina d’Ampezzo</button>
+      <button value="courmayeur" data-pass="ikon">Courmayeur</button>
+      <button value="gitschberg" data-pass="ikon">Gitschberg Jochtal</button>
+      <button value="kronplatz" data-pass="ikon">Kronplatz</button>
+      <button value="la-thuile" data-pass="ikon">La Thuile</button>
       <button value="campiglio" data-pass="epic">Madonna di Campiglio</button>
+      <button value="monte-bondone" data-pass="epic">Monte Bondone</button>
+      <button value="monterosa" data-pass="ikon">Monterosa Ski</button>
+      <button value="paganella" data-pass="epic">Paganella</button>
+      <button value="pejo" data-pass="epic">Pejo 3000</button>
+      <button value="pila" data-pass="ikon">Pila</button>
+      <button value="plose" data-pass="ikon">Plose · Brixen</button>
+      <button value="tonale" data-pass="epic">Ponte di Legno · Tonale</button>
+      <button value="san-martino" data-pass="ikon">San Martino di Castrozza</button>
+      <button value="latemar" data-pass="ikon">Val di Fiemme · Obereggen</button>
       <button value="val-gardena" data-pass="ikon">Val Gardena · Sella Ronda</button>
+      <button value="via-lattea" data-pass="mountain">Via Lattea</button>
     </section>
     <section>
       <h3>Japan</h3>
+      <button value="appi" data-pass="ikon">APPI Kogen</button>
+      <button value="arai" data-pass="ikon">Arai Mountain</button>
+      <button value="furano" data-pass="ikon">Furano</button>
+      <button value="hakuba" data-pass="epic">Hakuba Valley</button>
+      <button value="madarao" data-pass="ikon">Madarao Mountain</button>
+      <button value="mt-t" data-pass="ikon">Mt. T · Tanigawadake</button>
+      <button value="myoko" data-pass="ikon">Myoko Suginohara</button>
+      <button value="nekoma" data-pass="ikon">NEKOMA Mountain</button>
       <button value="niseko" data-pass="ikon">Niseko United</button>
       <button value="rusutsu" data-pass="epic">Rusutsu</button>
-      <button value="hakuba" data-pass="epic">Hakuba Valley</button>
+      <button value="shiga-kogen" data-pass="ikon">Shiga Kogen</button>
+      <button value="zao" data-pass="ikon">Zao Onsen</button>
+    </section>
+    <section>
+      <h3>New Zealand</h3>
+      <button value="coronet-peak" data-pass="ikon">Coronet Peak</button>
+      <button value="mt-hutt" data-pass="ikon">Mt Hutt</button>
+      <button value="remarkables" data-pass="ikon">The Remarkables</button>
+    </section>
+    <section>
+      <h3>South Korea</h3>
+      <button value="yongpyong" data-pass="ikon">Mona Yongpyong</button>
     </section>
     <section>
       <h3>Spain</h3>
       <button value="baqueira" data-pass="mountain">Baqueira Beret</button>
     </section>
     <section>
+      <h3>Sweden</h3>
+      <button value="are" data-pass="mountain">Åre</button>
+      <button value="salen" data-pass="mountain">Sälen</button>
+    </section>
+    <section>
       <h3>Switzerland</h3>
-      <button value="arosa" data-pass="mountain">Arosa Lenzerheide</button>
-      <button value="laax" data-pass="mountain">Flims Laax Falera</button>
       <button value="andermatt" data-pass="epic">Andermatt–Sedrun</button>
+      <button value="arosa" data-pass="mountain">Arosa Lenzerheide</button>
       <button value="crans-montana" data-pass="epic">Crans-Montana</button>
-      <button value="zermatt" data-pass="ikon">Zermatt</button>
-      <button value="verbier" data-pass="epic">Verbier · 4 Vallées</button>
+      <button value="disentis" data-pass="epic">Disentis</button>
+      <button value="laax" data-pass="mountain">Flims Laax Falera</button>
       <button value="st-moritz" data-pass="ikon">St. Moritz</button>
+      <button value="verbier" data-pass="epic">Verbier · 4 Vallées</button>
+      <button value="zermatt" data-pass="ikon">Zermatt</button>
     </section>
   </div>
   <small id="snow-source">5-day snowfall estimated by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></small>

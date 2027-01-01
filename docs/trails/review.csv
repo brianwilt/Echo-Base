@@ -12,6 +12,11 @@ alpe-dhuez,Unnamed blue,19,start,gap,-1602,-1818,Unnamed red,62.3,Grande Sure,14
 alpe-dhuez,Unnamed black,1,start,gap,2645,1566,Tunnel,284.3,Lac Blanc,883.5,
 alpe-dhuez,Unnamed black,1,finish,gap,2264,1569,Tunnel,77.3,Lac Blanc,612.2,
 alpe-dhuez,Unnamed red,6,finish,gap,-1582,-1759,Unnamed blue,62.3,Grande Sure,172.5,
+alpe-lusia,10 skiweg Moena,1,finish,gap,-7615,2120,1 Fiamme Oro I,2062.2,Ronchi - Valbona,2191.2,
+alpe-lusia,Discesa sci principianti,1,start,gap,-5439,-4772,15 Castelir,49.8,Castelir - Fassane,123.2,1
+alpe-lusia,Discesa sci principianti,1,finish,gap,-5482,-4786,15 Castelir,20.1,Castelir - Fassane,79.1,1
+alpe-lusia,Unnamed red,5,start,gap,-4674,-2232,6 Cune - Campo,38.1,Campo - Le Cune,496.0,
+alpe-lusia,Unnamed red,12,finish,gap,-4548,-1618,6 Cune - Campo,53.3,Campo - Le Cune,581.3,
 alta,Crooked Mile,2,finish,gap,715,580,Sunnyside,110.9,Sunnyside,152.6,
 alta,Upper Big Dipper,3,start,gap,1761,-785,Upper Big Dipper,70.0,Supreme,287.2,
 alta,Supreme Challenge,1,start,gap,1704,-431,Piney Glade,53.3,Supreme,173.2,
@@ -47,6 +52,37 @@ alta,Ballroom,1,start,gap,-679,-782,High Main Street,83.5,Collins,206.0,
 alta,Shoulder Traverse,1,finish,gap,-1413,-313,Aggie's Alley,101.6,Wildcat,254.1,
 alta,Westward Ho,3,finish,gap,-1962,607,Blackjack/Snowbird Return,119.1,Wildcat,848.8,
 alta,Blackjack/Snowbird Return,1,finish,gap,-2020,711,Westward Ho,119.1,Wildcat,941.7,
+alyeska,Tram Pocket,1,start,group only,423,622,Autobahn,0.0,Aerial Tram,676.5,14
+alyeska,Tram Pocket,1,finish,group only,214,775,Jay's Way,0.0,Aerial Tram,775.7,14
+alyeska,Little Dipper,1,start,gap,-104,387,Big Dipper,291.3,Chair 7,608.7,14
+alyeska,Little Dipper,1,finish,group only,44,850,Jim's Branch,0.1,Aerial Tram,600.3,14
+alyeska,Chili Dog,1,start,gap,240,129,Spoon Line,145.0,Aerial Tram,220.0,14
+alyeska,Chili Dog,1,finish,group only,181,269,Autobahn,0.0,Aerial Tram,370.0,14
+alyeska,Home Stretch,1,start,group only,-138,900,Jim's Branch,0.0,Aerial Tram,419.1,14
+alyeska,Home Stretch,1,finish,gap,-503,817,Blueberry Hill,55.5,Aerial Tram,74.2,14
+alyeska,South Edge,1,start,gap,284,-78,Main Street,41.7,Aerial Tram,85.1,
+alyeska,Jay's Way,1,start,group only,260,352,Autobahn,0.2,Aerial Tram,417.4,14
+alyeska,Jay's Way,1,finish,group only,214,775,Tram Pocket,0.0,Aerial Tram,775.7,14
+alyeska,Tiger Trap,1,start,group only,506,909,Autobahn,0.3,Glacier Bowl Express,932.4,14
+alyeska,Tiger Trap,1,finish,group only,-56,891,Jim's Branch,0.4,Aerial Tram,500.5,14
+alyeska,Short Cut,1,start,group only,483,1218,Autobahn,0.1,Aerial Tram,1096.0,14
+alyeska,Short Cut,1,finish,group only,356,1284,Autobahn,0.0,Aerial Tram,1002.0,14
+alyeska,Ballroom,1,start,gap,545,359,Autobahn,213.5,Glacier Bowl Express,430.9,14
+alyeska,Ballroom,1,finish,group only,373,492,Autobahn,0.0,Aerial Tram,544.1,14
+alyeska,Big Dipper,1,start,group only,240,446,Jay's Way,0.0,Aerial Tram,513.4,14
+alyeska,Big Dipper,1,finish,group only,32,769,Little Dipper,0.0,Aerial Tram,596.4,14
+alyeska,Jim's Branch,1,start,group only,214,775,Tram Pocket,0.0,Aerial Tram,775.7,14
+alyeska,Jim's Branch,1,finish,group only,-138,900,Home Stretch,0.0,Aerial Tram,419.1,14
+alyeska,Blue Lagoon,1,start,gap,1029,694,Voluptuous Rolls,250.0,Glacier Bowl Express,689.9,14
+alyeska,Blue Lagoon,1,finish,group only,807,809,Voluptuous Rolls,0.0,Glacier Bowl Express,775.3,14
+alyeska,Autobahn,1,start,group only,181,269,Chili Dog,0.0,Aerial Tram,370.0,14
+alyeska,Autobahn,1,finish,group only,-138,900,Home Stretch,0.0,Aerial Tram,419.1,14
+alyeska,Barnyard,1,start,gap,689,1009,Voluptuous Rolls,46.3,Glacier Bowl Express,984.9,14
+alyeska,Barnyard,1,finish,group only,530,1145,Autobahn,0.0,Aerial Tram,1120.5,14
+alyeska,Voluptuous Rolls,1,start,group only,807,809,Blue Lagoon,0.0,Glacier Bowl Express,775.3,14
+alyeska,Voluptuous Rolls,1,finish,group only,640,1081,Barnyard,0.0,Glacier Bowl Express,1063.7,14
+alyeska,Spoon Line,1,start,gap,99,95,Mambo,137.0,Aerial Tram,303.9,
+alyeska,Max's Traverse,1,start,gap,-799,-1368,Tanaka Cat Road,556.7,Ted's Express,1082.4,
 andermatt,47 Bahnhofverbindung,1,start,gap,5724,3802,47b Bahnhof,37.0,Milez-Flyer,70.2,
 andermatt,47b Bahnhof,1,finish,gap,5717,3841,47 Bahnhofverbindung,39.6,Milez-Flyer,99.0,
 andermatt,24 Platten,1,finish,gap,-709,3577,26 Steilstufe,158.8,Schneehüenerstock-Express,218.2,
@@ -54,6 +90,9 @@ andermatt,6 Glatt Blätz,1,finish,gap,-4332,814,2 Lochbarake,78.4,Matti,229.3,
 andermatt,46 Planatsch,1,start,gap,3987,3452,46 Planatsch,42.0,Milez-Flyer,170.5,
 andermatt,46 Planatsch,1,finish,gap,4333,3523,46 Planatsch,182.9,Mulinatsch-Flyer,503.8,
 andermatt,77b Mühle,1,finish,gap,-5298,-130,77 Talabfahrt,224.6,Gütsch-Express (Andermatt-Nätschen),486.4,
+appi,Kakkou,1,start,gap,-564,-807,Kitsutsuki,58.0,Central Fifth Lift,93.1,
+appi,第2ザイラーC,1,finish,gap,1601,-176,Sailer Long (green),117.4,Sailer Quad,82.1,
+appi,Kitsutsuki,1,start,gap,-622,-806,Kakkou,58.0,Central Fifth Lift,150.7,
 arapahoe-basin,Falcon,1,start,gap,393,-221,Dragon,55.4,Lenawee Express Lift,439.7,
 arapahoe-basin,Pali Face,1,start,gap,-282,533,1st Alley - David's Run,29.7,Pallavicini Lift,256.3,
 arapahoe-basin,Scudder,1,finish,gap,321,666,Ramrod,20.1,Black Mountain Express Lift,124.0,
@@ -92,6 +131,17 @@ arapahoe-basin,Tree Chutes 1-8,8,start,gap,1275,546,North Y Chute,64.9,Lenawee E
 arapahoe-basin,Tree Chutes 1-8,8,finish,group only,1050,542,North Y Chute,13.0,Lenawee Express Lift,384.1,2
 arapahoe-basin,Willy's Wide,1,start,gap,1043,-380,Snorkel Nose,144.4,Zuma Lift,945.4,1
 arapahoe-basin,Willy's Wide,1,finish,gap,894,-99,Snorkel Nose,75.1,Steilhang Hut,651.2,1
+are,Ripleden,1,start,gap,-296,1895,42 Rödbäcken,20.1,Å19 - Rödkulleliften 2,79.7,
+are,16 Tegeleden,1,start,gap,-4157,-347,12 Gunnilbacken,124.6,D9 - Tegeliften,631.3,
+are,Unnamed blue,1,start,gap,6057,-2357,Försvängen,41.6,B46 - Copperhill-liften,288.5,
+are,Unnamed blue,12,finish,gap,-3671,-875,14 Tegebacken,61.6,D9 - Tegeliften,86.1,
+are,Unnamed blue,16,start,gap,-5991,-807,3 Mullfjällsbacken,26.9,D2 - Hamreliften,413.8,
+are,Unnamed blue,19,start,gap,-355,1594,42 Rödbäcken,61.3,Å19 - Rödkulleliften 2,386.0,
+are,Unnamed blue,30,finish,gap,-4,460,Unnamed blue,95.2,Å21 - Bräckeliften,290.5,
+are,Unnamed green,11,finish,gap,5558,-2762,Unnamed green,28.3,B43 - Mårdenliften,528.0,
+are,Unnamed green,16,start,gap,5538,-2782,Unnamed green,28.3,B43 - Mårdenliften,530.0,
+are,Unnamed green,18,start,gap,5121,-2388,Unnamed green,74.2,B43 - Mårdenliften,81.4,
+are,Unnamed red,10,start,gap,53,798,48 Åreleden Lågzon,41.4,Å21 - Bräckeliften,269.3,
 arosa,14h Tschuggenhütte - Tschuggen Grand Hotel,1,finish,gap,5927,2235,1h Heimfahrtpiste Robinson,340.6,Tschuggen Express,187.3,
 arosa,25a Stierenstall,1,finish,gap,-1814,200,25a Stierenstall,48.8,Heimberg,422.0,
 arosa,46 Skischul-Piste,1,finish,gap,-3066,-3188,Verbindung Lenzerheide - Crestas,279.5,Dieschen,408.1,
@@ -177,6 +227,9 @@ beaver-creek,Stone Creek Chutes,1,start,gap,3088,-3885,Red Buffalo,73.8,Red Buff
 beaver-creek,Stone Creek Chutes,1,finish,gap,3441,-3143,Ripsaw,196.1,Red Buffalo Express,635.9,1
 beaver-creek,Overshot,1,finish,gap,46,-737,Lamplighter,199.7,Elkhorn Lift,188.0,
 beaver-creek,Thresher Glade,1,finish,gap,397,-1281,President Ford's - Lower,28.5,Strawberry Park Express,773.5,
+beidahu,D23,1,finish,gap,-1629,1363,D20,249.1,J,337.7,
+beidahu,D4,1,start,gap,172,-280,星光大道,156.6,5,95.7,
+beidahu,D4,1,finish,gap,-102,205,星光大道,119.6,M6,137.1,
 big-bear,Bear Bottom Beginner Area,3,finish,gap,322,872,Bear Bottom Beginner Area,84.2,Snow Summit · Chair 4,84.2,
 big-bear,Olympic,1,start,gap,218,-441,Log Chute (Upper),51.5,Snow Summit · Chair 7,154.4,
 big-bear,The Wall,1,start,gap,144,-475,Olympic,81.4,Snow Summit · Chair 7,147.1,
@@ -263,6 +316,11 @@ blue-mountain,Little Devil,1,finish,gap,-557,1172,Senator / Larway,49.4,Weider E
 blue-mountain,Rinus Run,1,start,gap,-145,-360,Susan's Hideaway,43.0,Silver Bullet,154.8,
 blue-mountain,L-Hill,1,start,gap,175,-272,Unnamed black,34.0,Silver Bullet,446.0,
 blue-mountain,Enchanted Forest,1,finish,gap,890,-430,Big Baby,39.2,Enchanted Forest,85.9,
+blue-mountain-pa,School Hill,1,start,gap,-673,-729,Easy Out,74.3,School Hill Lift,71.6,
+blue-mountain-pa,Shot 720,1,finish,gap,374,-429,Paradise,58.9,Comet Quad,228.3,
+blue-mountain-pa,Little Gap,1,finish,gap,-314,-162,Burma Road,38.4,Vista Chair,212.5,
+boyne,South McClouth,1,finish,gap,572,5,Center McClouth,27.1,Mountain Express,120.1,
+boyne,Johnny Mac,1,start,gap,-566,125,William J,107.4,Disciples 8,332.8,
 breckenridge,Double Barrel,1,start,gap,-1471,-1129,Way Out,148.9,6-Chair,306.8,
 breckenridge,Lobo,1,start,gap,-1261,-1022,Hombre,37.2,6-Chair,123.2,
 breckenridge,Quandary,1,start,gap,-1311,-1120,Way Out,60.1,6-Chair,225.1,
@@ -402,17 +460,44 @@ brighton,Pine Martin,1,start,gap,599,-629,Ziggy,32.6,Majestic,528.8,
 brighton,Ziggy,1,start,gap,640,-637,Pine Martin,41.8,Majestic,568.1,
 brighton,Doyle's Dive,1,finish,gap,695,-721,Ziggy,100.4,Snake Creek,497.1,
 brighton,Hard Coin,1,finish,gap,840,-787,Lower Pioneer,41.6,Snake Creek,401.0,
+buller,Fast One,1,finish,gap,-1276,118,Slalom Gully,127.8,Howqua,163.4,
+buller,Tirol,1,start,gap,43,433,Village Access,81.5,Shakey Knees,76.0,
+buller,Standard,1,start,gap,303,138,Baldy,39.6,Skyline,79.0,
+buller,Shakey Knees Access,1,start,gap,617,289,Bourke Street,81.9,Bourke Street Carpet,110.0,
+buller,Unnamed green,1,start,gap,-182,241,Baldy,65.6,Skyline,137.5,
+camelback,Lower Moore's Ramble,1,finish,gap,222,53,Pocono Raceway,79.8,Raceway,194.6,
+camelback,Uncle Bill's Way,1,start,gap,-135,-401,Big Pocono,22.6,Marc Antony,135.5,
+camelback,Rocket,1,start,gap,-336,-447,Basalisk,30.4,Cleopatra,108.7,2
+camelback,Rocket,1,finish,gap,-308,-163,Sullivan Trail,23.3,Meadows,232.9,2
+camelback,Sullivan Trail,1,start,gap,-291,-147,Marjie's Delight,21.8,Meadows,249.0,2
+camelback,Sullivan Trail,1,finish,gap,-304,135,Honeymoon,37.5,Black Bear 6,120.2,2
+camelback,Marjie's Delight,1,finish,gap,-270,-153,Sullivan Trail,21.8,Meadows,270.2,
+camelback,Basalisk,1,start,group only,-327,-418,Rocket,0.3,Cleopatra,117.0,2
+camelback,Basalisk,1,finish,group only,-303,-190,Rocket,0.5,Meadows,241.6,2
+camelback,John Bailey,1,start,gap,-391,-146,Asp,28.6,Meadows,149.0,2
+camelback,John Bailey,1,finish,group only,-331,19,Sullivan Trail,15.5,Meadows,227.7,2
+camelback,King Tut,1,finish,gap,-456,-146,Meadows,42.2,Meadows,84.1,
+camelback,Asp,1,finish,gap,-403,-172,Hump,22.6,Meadows,140.0,
+camelback,Lower Marc Antony,1,finish,gap,9,239,Sunbowl,61.0,Marc Antony,94.0,
+camelback,Meadows,1,finish,gap,-402,140,Laurel Glade,70.3,Meadows,95.0,
+camelback,Honeymoon,1,finish,gap,-278,108,Sullivan Trail,30.4,Black Bear 6,141.5,
+camelback,Sunbowl,1,start,gap,-78,278,Lower Cleopatra,90.8,Kids Learning Center Carpet II,86.0,
+camelback,Laurel Glade,1,finish,gap,-472,147,Meadows,68.3,Coolmoor Carpet,105.2,
 campiglio,16 Mastellina,1,start,gap,-281,4470,Unnamed blue,161.5,Daolasa 2,165.5,
 campiglio,55 Belvedere,2,finish,gap,-510,-969,91 Miramonti,210.4,Pradalago,226.4,
 campiglio,66 Pozza vecia,1,finish,gap,253,-303,78 Skiweg Fortini,49.0,Grostè 1 express,209.7,
 campiglio,Unnamed blue,50,start,gap,592,93,76 Nube d'argento,150.6,Nube d'Argento,150.6,
 campiglio,Unnamed blue,50,finish,gap,447,-176,Unnamed blue,35.5,Nube d'Argento,301.5,
+carezza,8 Vajolet 1,1,finish,gap,5566,613,8 Vajolet 2,876.9,Vajolet I,111.1,
+carezza,45 Paolina (red),1,start,gap,-770,-2127,44a Verbindung Masarè Hütte,24.1,Paolina,406.1,
 chamonix,Grands Bois,1,start,gap,-4869,-9233,Grands Bois,35.9,Grands Bois,78.6,
 chamonix,Retour Planpraz Verte,2,start,gap,941,-2213,Combe Vioz,60.4,Planpraz,113.3,
 chamonix,Stade,1,start,gap,-5008,-9223,Aillouds,96.4,Mont Blanc,94.6,
 chamonix,Kandahar Inférieur Schuss Battendier,1,finish,gap,-4102,-7280,Jorland retour Téléphérique,161.7,Bellevue,195.2,
 chamonix,Unnamed green,1,start,gap,8326,5241,Caisets,39.6,Charamillon,82.2,
 chamonix,Unnamed green,2,start,gap,8304,5196,Unnamed green,49.3,Charamillon,86.4,
+civetta,23 Fertazza,1,finish,gap,-1562,2319,22 Le Ciaune,112.1,Col Fioret,373.1,
+civetta,2 Gebirgsjäger - Grande Guerra CW,1,finish,gap,-3452,-2,3 Ru de Porta,839.6,Piani di Pezzè,72.1,
 copper-mountain,Too Much,1,start,gap,1224,403,Far East,26.6,Alpine,81.0,
 copper-mountain,Triple Treat,1,start,gap,1188,425,Andy's Encore (U),28.4,Alpine,73.3,
 copper-mountain,Black Bear Glade,1,finish,gap,1664,1643,Formidable,42.1,Alpine,307.3,
@@ -535,6 +620,7 @@ crested-butte,Liar's Bench,1,start,group only,718,-1432,Jack In The Box Glades,1
 crested-butte,Liar's Bench,1,finish,group only,810,-1340,Teo Tongue,13.8,North Face Lift T-Bar,498.1,4
 crested-butte,Fredo's North Face Cliffs,1,finish,gap,911,-700,Highlife,112.0,North Face Lift T-Bar,181.5,
 crested-butte,Unnamed green,1,finish,gap,-855,-79,Peanut,66.4,West Wall Lift,604.7,
+crotched,Comet,1,finish,gap,8,426,Re-Entry,80.2,Park Lift,73.4,
 crystal-mountain,After Burn,1,finish,gap,225,-221,Broadway,22.2,Forest Queen Express,159.3,
 crystal-mountain,Boondoggle,1,finish,gap,652,-305,Quicksilver,72.3,Forest Queen Express,329.4,
 crystal-mountain,Lower Arwine's,1,start,gap,271,-205,Broadway,26.4,Forest Queen Express,150.1,1
@@ -673,6 +759,18 @@ deer-valley,Quincy Knoll,1,start,gap,-2416,-761,X-Files,59.6,Empire Express,729.
 deer-valley,X-Files,1,start,gap,-2450,-712,Quincy Knoll,57.0,Empire Express,688.8,
 deer-valley,Deer Hollow (Lower),2,finish,gap,2327,2401,Jordanelle,136.2,Jordanelle Express Gondola,416.9,
 deux-alpes,Toura,2,finish,gap,457,-2518,Aiguile rouge,29.6,Toura,156.3,
+disentis,115 Schneemangel-Ausstieg,1,start,gap,-1493,1777,115a Péz Ault Variante,59.1,Lai Alv - Péz Ault,584.1,
+disentis,133 Segnas,1,finish,gap,1611,-880,132 Val Segnas,226.2,Unnamed lift 7,985.5,
+disentis,Cungieri,1,start,gap,-2002,-1487,Cungieri,21.4,Skilift Cuolm da Vi,851.5,
+disentis,Cungieri,1,finish,gap,-2549,-2321,Cungieri,1017.2,Salins - Cuolm da Vi,253.9,
+disentis,Cungieri,2,start,gap,-1972,-1474,Cungieri,24.7,Skilift Cuolm da Vi,824.2,1
+disentis,Cungieri,2,finish,gap,-2033,-1427,Cungieri,67.5,Skilift Cuolm da Vi,820.9,1
+disentis,132 Val Segnas,1,finish,gap,2704,-408,Unnamed green,114.8,Disentis-Caischavedra,143.0,
+falls-creek,The Y's,1,start,gap,-264,152,Expressway,31.4,The Tube,212.5,
+falls-creek,Adrenaline,1,start,gap,-121,-67,Stiletto,55.9,Scott,275.5,
+falls-creek,Ory's,1,finish,gap,381,432,Gully Glades,257.7,Gully,305.2,
+falls-creek,Expressway,1,start,gap,-294,-138,The Y's,52.6,Scott,342.3,
+falls-creek,Nastar Race Course,1,start,gap,640,-485,Main Street,50.0,Towers,103.2,
 fernie,Corner Pocket,1,finish,gap,-410,-379,High Saddle,38.9,Polar Peak Chair,589.0,
 fernie,Saddle,1,finish,gap,-344,-330,High Saddle,43.3,Polar Peak Chair,670.3,
 fernie,High Saddle,1,start,gap,-322,-476,Saddle,51.9,Polar Peak Chair,634.4,1
@@ -696,6 +794,8 @@ fernie,Red Tree,1,start,gap,-1318,1725,Wally's Follies,101.7,Haul Back,696.6,3
 fernie,Red Tree,1,finish,group only,-1072,2087,Red Tree Road,0.0,Haul Back,505.5,3
 fernie,Cornice Chute,1,start,gap,-185,-377,Lone Fir,52.4,Polar Peak Chair,777.4,
 fernie,Grampa Bear,1,start,gap,-865,-632,Polar Lift Line,45.0,Polar Peak Chair,70.3,
+gitschberg,24 Nesselwiese,2,start,gap,3357,975,25 Gaisraste,38.3,Ski Express I,109.8,
+gitschberg,2 Schilling,1,start,gap,-353,1245,3 Schwandt,50.4,Tasa,365.0,
 grand-massif,Jais,1,finish,gap,1966,-2591,Jaspe,296.1,Gers,346.0,
 grand-massif,Labérieu (red),1,finish,gap,-2345,5917,Labérieu (red),243.0,Morillon,306.6,
 grand-massif,Unnamed green,42,start,gap,-1005,-2774,Unnamed green,81.0,Télébenne de Flaine Supérieur,84.2,
@@ -711,6 +811,14 @@ grandvalira,Menera,1,finish,gap,3255,-1893,Pista Llarga,59.1,TSD4 Les Antenes,83
 grandvalira,Riberal,1,finish,gap,4225,-2042,Diagonal,81.7,TSD Coma Blanca,454.7,
 grandvalira,Tamarro,1,finish,gap,4563,-2201,Riberal,98.6,TLC Riberal,279.2,
 grandvalira,Fugida I,1,finish,gap,1909,-943,Serrat Pinós,30.4,TSD4 Cubil,567.8,
+granite-peak,Lower Dusky,1,finish,gap,146,387,Hot Cocoa,82.9,Comet,95.3,
+granite-peak,Sundance,1,start,gap,133,-358,Slalom,42.7,Blitzen,117.6,1
+granite-peak,Sundance,1,finish,gap,208,-144,Slalom,20.6,Santa,109.6,1
+granite-peak,Slalom,1,start,gap,92,-346,Sundance,42.7,Blitzen,157.3,
+granite-peak,Elk Run,1,start,gap,-120,-417,Exhibition,43.2,Comet,141.0,
+granite-peak,Carnie's Couloir,1,finish,gap,245,-140,Meadows,30.1,Santa,85.6,
+granite-peak,Meadows,1,start,gap,234,-112,Carnie's Couloir,30.1,Santa,114.8,
+granite-peak,Exhibition,1,start,gap,-164,-408,Elk Run,44.9,Comet,97.5,
 hakuba,Shirakaba North,1,finish,gap,-509,3384,Shirakaba North (green),77.9,Shirababa 2,77.9,
 hakuba,Maruyama Bypass A,1,finish,gap,-1114,-8292,Ippon Buna Downhill,121.9,7th Pair Lift,145.2,
 hakuba,Unnamed red,6,start,gap,-298,10535,Tsuga-no-mori Slope,167.0,Tsuga No.2 Pair,280.2,
@@ -739,6 +847,53 @@ heavenly,Nevada Woods,1,finish,gap,1757,2189,North Bowl,26.5,Boulder,328.0,1
 heavenly,Stagecoach Woods,1,finish,gap,1804,1465,Olympic Down Hill Lower,23.7,Olympic,188.1,
 heavenly,The Burn,1,start,gap,1307,2136,Nevada Woods,166.0,Boulder,719.1,1
 heavenly,The Burn,1,finish,gap,1805,2372,North Bowl,29.4,Boulder,168.2,1
+hidden-valley-pa,Jaguar,1,finish,gap,-192,-334,Model T,28.9,Blizzard Lift,235.1,
+highlands,Leprechaun,1,finish,gap,287,-669,Funland Terrain Park,34.8,Wonder Carpet,258.6,
+highlands,Ridge Run,1,start,group only,-19,-715,NASTAR,0.0,Camelot 6,300.7,13
+highlands,Ridge Run,1,finish,group only,165,-802,Tournament Pass,0.0,Wonder Carpet,416.1,13
+highlands,North Camelot,1,start,gap,331,-681,Leprechaun,45.6,Wonder Carpet,218.1,
+highlands,North Camelot,1,finish,gap,646,-685,Boardwalk,65.3,Wonder Carpet,78.3,
+highlands,North Tournament,1,start,group only,340,-909,Tournament Pass,0.0,Camelot 6,342.7,13
+highlands,North Tournament,1,finish,gap,565,-816,South Camelot,40.9,Camelot 6,100.0,13
+highlands,South Challenger,1,start,gap,4,-253,North Challenger,43.0,Challenger,89.0,
+highlands,South Tournament,1,start,group only,406,-986,Tournament Pass,0.0,Camelot 6,329.9,13
+highlands,South Tournament,1,finish,group only,583,-915,Valley View,0.0,Camelot 6,164.7,13
+highlands,Couloir,1,finish,gap,227,-143,Little John,63.3,Challenger,226.0,
+highlands,Funland Terrain Park,1,start,gap,-178,-571,Upper Camelot,31.7,Camelot 6,96.6,1
+highlands,Funland Terrain Park,1,finish,gap,276,-702,Leprechaun,34.8,Wonder Carpet,276.6,1
+highlands,Maple Valley,1,start,group only,-67,-915,South Fork,0.0,Camelot 6,458.0,13
+highlands,Maple Valley,1,finish,group only,366,-1077,Valley View,0.0,Camelot 6,422.6,13
+highlands,South Fork,1,start,group only,-67,-915,Maple Valley,0.0,Camelot 6,458.0,13
+highlands,South Fork,1,finish,group only,315,-1082,Maple Valley,0.0,Camelot 6,461.9,13
+highlands,Tournament Pass,1,start,group only,165,-802,Ridge Run,0.0,Wonder Carpet,416.1,13
+highlands,Tournament Pass,1,finish,group only,406,-986,South Tournament,0.0,Camelot 6,329.9,13
+highlands,NASTAR,1,start,group only,-19,-715,Ridge Run,0.0,Camelot 6,300.7,13
+highlands,NASTAR,1,finish,gap,514,-825,North Tournament,22.9,Camelot 6,149.6,13
+highlands,Valley View,1,start,group only,-185,-677,The Sound of Skiing,0.0,Camelot 6,199.9,13
+highlands,Valley View,1,finish,gap,638,-869,South Tournament,71.7,Camelot 6,104.8,13
+highlands,The Sound of Skiing,1,start,group only,-185,-677,Valley View,0.0,Camelot 6,199.9,13
+highlands,The Sound of Skiing,1,finish,group only,-67,-915,Maple Valley,0.0,Camelot 6,458.0,13
+highlands,Camelot Bowl,1,start,group only,165,-802,Ridge Run,0.0,Wonder Carpet,416.1,13
+highlands,Camelot Bowl,1,finish,group only,244,-771,NASTAR,0.0,Wonder Carpet,331.4,13
+highlands,Rebel Yell,1,start,group only,-16,-990,South Fork,0.0,Camelot 6,545.4,13
+highlands,Rebel Yell,1,finish,group only,110,-981,Maple Valley,0.0,Wonder Carpet,559.2,13
+highlands,Rattlesnake Run,1,start,group only,-175,-702,The Sound of Skiing,0.5,Camelot 6,225.9,13
+highlands,Rattlesnake Run,1,finish,group only,114,-837,Valley View,0.0,Wonder Carpet,477.2,13
+highlands,The Slot,1,start,group only,240,-847,Tournament Pass,0.7,Wonder Carpet,374.2,13
+highlands,The Slot,1,finish,group only,510,-852,North Tournament,0.1,Camelot 6,165.7,13
+hintertux,4 Gefrorene Wand,1,start,gap,1112,-2107,4 Gefrorene Wand,53.6,Gefrorene Wand 3b,90.6,
+hintertux,15 Ramsmoos,1,start,gap,-399,1347,15 Ramsmoos,37.0,Ramsmoos,90.6,
+hintertux,11 Kaserer,3,finish,gap,-541,-1084,12 Höllscharte,38.6,Kaserer 1,167.1,
+hintertux,5 Riepensattel,1,start,gap,1176,-2275,8 Slalomhang,44.7,Unnamed lift 12,79.1,
+hintertux,1 Schwarze Pfanne,1,finish,gap,745,2852,Unnamed blue,239.5,8er Sommerberg,139.3,
+hintertux,1 Schwarze Pfanne,2,finish,gap,1290,3553,1 Schwarze Pfanne,454.1,Babylift Hintertux,658.0,
+hintertux,9 Olperer,1,start,gap,-438,-2787,9 Olperer 1,20.8,Olperer 2,94.2,
+hochzillertal,17 Skiroute 17 - Talabfahrt Aschau,1,finish,gap,5244,-3005,Skiroute 17 blau,1820.6,8er Schnee-Express,2764.4,
+hochzillertal,Unnamed red,2,start,gap,-4321,-3627,10 Gilfert,22.4,Pfaffenbühel III,334.3,
+hotham,CSIR Trail,1,start,gap,24,-815,Blue Ribbon Trail,62.5,Bunderool,272.9,
+hotham,Davenport Access,1,start,gap,857,-1755,Frosty Drop,277.0,Big D Express,591.5,
+hotham,The Funnel,1,start,gap,-193,-427,Sun Run (blue),86.8,Pup's Playground,84.6,
+hotham,Frosty Drop,1,start,gap,598,-1854,Davenport Access,93.7,Big D Express,391.9,
 hunter,Central Park North,1,finish,gap,1284,52,Bucky's Run,31.9,PL Pony Lift,103.1,
 hunter,KMC Drive,1,start,gap,690,116,Belt Parkway,66.9,Kaatskill Flyer,388.2,
 ischgl,70,1,start,gap,1145,209,13,193.0,Greitspitzbahn,193.2,
@@ -755,6 +910,16 @@ ischgl,Unnamed blue,9,finish,gap,5866,-776,60 Alp Trida-Samnaun Laret,54.9,Lufts
 ischgl,Unnamed blue,10,finish,gap,3008,-2690,Unnamed red,146.3,Musellalift,187.5,
 ischgl,Unnamed red,1,start,gap,3109,-2417,Unnamed red,32.3,Musellalift,349.0,
 ischgl,Unnamed red,24,start,gap,3039,-2547,80a Samnaun valley – valley station Ravaisch,103.2,Musellalift,223.2,
+jack-frost,Frosty,1,start,gap,-374,-333,Ski School Discovery Slope,43.3,Pocono Lift,80.8,1
+jack-frost,Frosty,1,finish,gap,-448,-81,Easy Rider,22.5,Pocono Lift,133.5,1
+jack-frost,Ski School Discovery Slope,1,start,gap,-236,-369,Snowflake,46.1,D-Lift II,73.8,
+jack-frost,Challenge,1,finish,gap,195,362,Thunderbolt,46.8,Paradise Lift,70.5,
+jack-frost,Floyd's Folly,1,start,gap,332,-138,Solitude,22.8,Paradise Lift,278.0,
+jack-frost,Ridge Run,1,start,gap,-462,-53,Frosty,31.3,Pocono Lift,147.9,
+jack-frost,Lightning,1,finish,gap,300,-160,River Shot,24.5,Paradise Lift,257.6,
+jack-frost,Easy Rider,1,start,gap,-427,-73,Frosty,22.5,Pocono Lift,112.1,
+jack-frost,River Shot,1,start,gap,295,-136,Lightning,24.5,A Lift,270.6,
+jack-frost,Sno Chute,1,finish,gap,173,-322,Challenge,121.0,A Lift,134.6,
 jackson-hole,Greybull,1,start,gap,155,1002,Beartooth,65.4,Bridger Gondola,288.6,
 jackson-hole,Buffalo Bowl,1,finish,gap,1329,-968,Way Home,29.0,Union Pass Quad,240.1,
 jackson-hole,Bernie's Bowl,1,finish,gap,-692,-576,Bird In The Hand,61.8,Sublette Quad,533.8,
@@ -777,6 +942,7 @@ jackson-hole,Beartooth,1,start,gap,65,957,Greybull,100.6,Bridger Gondola,297.6,
 june-mountain,Lower Carson,1,finish,gap,-1387,1337,Canyon Trail,105.8,J1,106.5,
 june-mountain,The Face,1,start,gap,-800,627,Carson,56.4,Public Carpet,71.3,
 june-mountain,Carson Cutoff,1,finish,gap,-1284,1292,Canyon Trail,55.9,J1,152.1,
+kaprun,11 Langwiedpiste,1,start,gap,-1359,-2039,13 Krefelderpiste,226.2,Kristallbahn,408.6,
 keystone,Bald Mountain Glades,1,start,gap,4196,-2651,The Corral,322.7,Bergman Express,890.4,
 keystone,Eagle's Nest,1,start,gap,3971,-2293,Bald Mountain Glades,422.8,Bergman Express,473.1,
 keystone,Indy Face,1,start,gap,4232,-712,Two If By Sea,150.4,Bergman Express,1380.8,1
@@ -821,6 +987,12 @@ keystone,The Wolf Den,1,start,gap,3237,-3893,Bushwhacker,85.2,Outback Express,10
 keystone,Victory Chutes,1,start,gap,3582,-3883,The Stadium,93.8,Outback Express,424.6,
 keystone,Wombat Chutes,1,start,gap,3781,-4241,Puma Bowl,64.4,Outback Express,669.9,
 keystone,Wombat Chutes,2,start,gap,4109,-4337,Tele Trees,203.0,Outback Express,1009.9,
+kicking-horse,Sluiceway,1,start,gap,-390,-1199,Milly Goat Traverse,99.0,Golden Eagle Express,291.8,
+kicking-horse,Crazy Legs,1,start,gap,292,-1700,Golden Delicious,237.6,Golden Eagle Express,1132.0,
+kicking-horse,Redemption Ridge Traverse,1,finish,gap,-1074,-534,Cloud Nine,152.0,Stairway to Heaven,637.1,
+kicking-horse,Race Place,1,start,gap,-167,898,Blaster,140.4,Pioneer,343.0,
+kicking-horse,Home Run,1,finish,gap,1646,932,Unnamed green,273.4,Jelly Been,431.4,
+kicking-horse,Fuez Ski Out,1,start,gap,-1025,-200,Redemption Ridge Traverse,337.6,Stairway to Heaven,581.0,
 killington,Yodeler,1,start,gap,42,-154,Highlander,20.0,Snowshed Double,191.8,
 killington,Treezy,1,finish,gap,-292,909,Easy Street,74.3,Ramshead Express Quad,223.4,
 killington,Bearly,1,start,gap,1361,-1075,Home Stretch - Upper,284.0,Skye Peak Express Quad,757.6,
@@ -922,6 +1094,9 @@ kitzbuhel,21 Streif-Rennstrecke (red),2,finish,gap,362,7224,Verbindung - Rasmusl
 kitzbuhel,15 Eggl,1,finish,gap,3730,8940,13 Hornköpfl-Süd,26.2,Eggl,256.7,
 kitzbuhel,26a Kaser (red),1,finish,gap,-4416,6689,26a Kaser,86.8,Maierlbahn,86.8,
 kitzbuhel,Unnamed blue,13,finish,gap,-3371,7951,25b Kaser-Fleck (blue),205.6,Fleckalmbahn,227.0,
+kronplatz,16 Ried,2,finish,gap,1926,5270,Ried,68.0,Ried,250.6,
+la-thuile,3 La Thuile World Cup Franco Berthod,2,start,gap,569,557,14 Terre Noire,189.5,Chalets Express,364.3,
+la-thuile,2 Diretta,1,start,gap,1630,1100,12 Piloni,43.3,Piloni,94.0,
 laax,5 Flims Oberdorf,1,finish,gap,5220,310,6 Punt Gronda,819.1,FlemXpress Flims - Foppa,810.4,
 laax,6 Punt Gronda,1,finish,gap,5031,-487,10.8 Vein Flims Talstation,485.7,Arena Express Flims - Plaun,531.4,
 laax,Unnamed red,1,finish,gap,-1381,-5078,247 Winterwanderweg Siat–Falera,491.6,Kinderland Falera,2167.5,
@@ -963,9 +1138,27 @@ lake-louise,E Gully,1,finish,gap,-375,1495,F Gully,42.0,Summit,309.7,
 lake-louise,A Gully,1,finish,gap,-205,1259,Ridge Run,73.4,Summit,362.1,
 lake-louise,Buffaloberry,1,start,gap,-1469,-492,Blueberry,61.0,Juniper Express,73.4,
 lake-louise,Flight Chutes Cat Track,1,finish,gap,-155,415,Upshoots,57.4,Paradise,264.6,
+lake-songhua,D4,1,start,gap,-352,-13,D8日落大道,22.4,D route,78.7,
+lake-songhua,A-F connect,1,finish,gap,859,-289,F2,117.0,F route,221.4,
+lake-songhua,F2-F1,1,finish,gap,1154,-229,F2,118.0,F route,450.9,
+lake-songhua,E2,1,start,gap,216,1142,E1,171.9,M4,112.2,
+latemar,Campanil 2,1,finish,gap,754,4555,10 Pampeago,105.7,Obereggen,123.5,
+latemar,35 Cinque Nazioni,1,start,gap,1984,3932,31 Residenza,183.6,La Residenza - Passo Feudo,184.2,
+latemar,34 Skiweg Parcheggi,1,finish,gap,371,3412,28 Agnello Canalone,283.3,Monte Agnello,283.3,
+le-massif,L'Anguille,1,finish,gap,1471,-490,La 42,27.8,Maillard Express,85.4,
+le-massif,La Lavoie,1,start,gap,-1498,212,La Grande-Pointe,33.4,Camp-Boule Express,108.8,
+le-massif,ClubMed Ski In,1,finish,gap,1482,424,ClubMed Ski Out,87.2,Unnamed lift 6,77.9,
+le-massif,L'Artimon,1,start,gap,-196,-795,Accès C,68.3,Maillard Express,725.5,
+le-massif,La Charlevoix (Haut),1,start,gap,-490,-954,Accès A,89.2,Maillard Express,532.4,
+le-massif,La Fénomène,1,start,gap,-570,-746,Accès A,87.8,Maillard Express,354.3,
+le-massif,Accès A,1,start,gap,-536,-827,La Fénomène,84.3,Maillard Express,421.0,1
+le-massif,Accès A,1,finish,gap,-277,-926,La Charlevoix (Haut),36.3,Maillard Express,695.9,1
+le-massif,Accès B,1,start,gap,-401,-799,Accès A,87.6,Maillard Express,531.0,
+le-massif,La Dominique Maltais,1,start,gap,-1564,453,La Bouchard,152.2,Camp-Boule Express,149.2,
 les-sybelles,Jardin des Neiges,1,start,gap,2120,-3695,Unnamed blue,71.3,Tapis du Croé,87.7,1
 les-sybelles,Jardin des Neiges,1,finish,gap,2111,-3715,Unnamed blue,93.0,Tapis du Croé,109.6,1
 les-sybelles,Couloir,1,finish,gap,-219,1130,Bellard,51.6,Tête de Bellard,354.9,
+liberty,Vertigo,1,start,gap,-163,-78,Adventure Alley,38.1,Alpine Quad,199.5,
 loon,Escape Route,1,finish,gap,-1789,-422,Fox Run,137.6,Timbertown Quad,118.8,
 loon,Lower Northstar,1,finish,gap,430,977,Rampasture,24.7,Kissin' Cousin Double,97.6,
 loon,Rampasture,1,finish,gap,454,983,Lower Northstar,24.7,Kancamagus 8,94.9,
@@ -976,6 +1169,10 @@ loon,Wildwood,1,finish,gap,-1067,-132,Cruiser,21.9,Lincoln Express Quad,306.4,1
 loon,Unnamed green,2,finish,gap,-302,728,Unnamed green,122.7,Sarsaparilla Carpet,510.7,
 loon,Unnamed green,4,finish,gap,-593,585,Unnamed green,153.5,Lincoln Express Quad,564.1,
 loon,Unnamed green,5,finish,gap,-742,546,Unnamed green,154.0,River's Edge Double,445.3,
+lutsen,Black Spruce,1,finish,gap,-765,678,White Pine,50.3,Mystery Mountain Chair,297.0,
+madarao,Shirakaba,2,finish,gap,653,-221,Shirakaba,102.0,No.5,336.4,
+madarao,Champion (red),1,finish,gap,167,-481,World Cup (black),97.3,No.5,238.6,
+madarao,Sky Love,1,start,gap,-819,-497,Crystal (black),286.8,No.12,347.2,
 mammoth,Agee's Run,1,start,gap,-564,576,Blue Ox,33.1,Chair 23,283.6,
 mammoth,Andy's Double Gold,1,start,gap,-531,675,Blue Ox,63.2,Broadway Express 1,345.6,1
 mammoth,Andy's Double Gold,1,finish,gap,-590,1130,St. Anton,35.0,Broadway Express 1,246.2,1
@@ -1127,6 +1324,26 @@ megeve,Unnamed green,39,start,gap,-432,5914,Unnamed green,23.4,Brons,178.7,
 megeve,Unnamed red,9,start,gap,3523,-6531,Col (blue),139.6,Choton,397.8,
 megeve,Unnamed red,14,finish,gap,789,1074,Unnamed red,403.6,Cry,469.1,
 megeve,Unnamed red,28,finish,gap,4162,-6576,Unnamed blue,132.2,Roselette,132.2,
+mont-sainte-anne,Le Canyon,1,finish,gap,413,-949,La Traverse,63.7,Panorama Express,507.4,
+mont-sainte-anne,L'Anore,1,start,gap,-671,-13,La Bélanger,133.3,L'Échappée,187.8,
+mont-sainte-anne,L'Anore,2,finish,gap,-529,-82,La Bélanger,75.6,L'Étoile Filante,103.0,
+mont-sainte-anne,La Connexion,1,start,gap,482,-865,La Traverse,44.8,Panorama Express,525.2,1
+mont-sainte-anne,La Connexion,1,finish,gap,1180,-1352,La Crête (blue),60.5,L'Étoile Filante,176.2,1
+mont-sainte-anne,Lap A Rousseau,1,finish,gap,-84,-819,La «S»,100.2,La Corde Raide,648.1,
+mont-sainte-anne,La Mélanie Turgeon,1,start,gap,-655,168,La Bélanger,30.3,L'Express du Nord,211.9,
+mont-sainte-anne,La Pionnière,1,start,gap,-341,-107,Le Canyon,84.6,Panorama Express,110.1,
+mont-sainte-anne,L'Espoir,1,finish,gap,375,-1072,La «S»,29.6,Panorama Express,466.2,
+montafon,32,1,start,gap,-764,-6524,33,99.6,Rinderhütte,206.6,
+montafon,60a,1,start,gap,2377,-5371,60a 60b Talabfahrt Gaschurn,91.4,Versettla I,139.0,
+montafon,20e,1,finish,gap,-696,-1256,20d Garfrescha Rodelbahn,1558.2,Valiserabahn I,100.9,
+montafon,2a,1,start,gap,80,3745,2a,96.1,Sennigrat Bahn II,84.1,
+montafon,R60a Skiroute R60a Burg,1,finish,gap,1852,-5965,63,116.9,Burg,243.5,
+montafon,Unnamed red,4,finish,gap,-403,-5762,42,90.8,Madrisella,246.6,
+monterosa,V2 Mullero,1,start,gap,5315,6217,V6 Mullero Competition,27.2,Pianalunga - Bocchetta,270.1,
+monterosa,V1 Alagna,1,finish,gap,7741,4133,V13 Wold 2,1111.5,Alagna - Pianalunga,153.9,
+monterosa,G2 Orsia,1,finish,gap,-1587,2678,G3 Jolanda,345.7,Bedemie - Seehorn,599.8,
+monterosa,Unnamed red,5,finish,gap,-1864,4724,G6 Moos,69.0,Moos,126.3,
+monterosa,Unnamed blue,1,finish,gap,-199,-6854,Larici,41.5,Weissmatten,270.3,
 mount-snow,Beaver Hill,1,finish,gap,1003,604,Long John,114.5,Ego Alley,87.2,
 mt-bachelor,Summit Crossover,1,start,gap,-135,565,Olympian,36.4,Pine Marten,130.0,
 mt-bachelor,Modo,1,start,gap,-288,711,Triple Nipple,61.8,Pine Marten,113.4,
@@ -1147,11 +1364,23 @@ mt-baker,Diehl's,1,start,gap,743,-680,Natural Halfpipe,39.7,Chair 5,73.5,
 mt-baker,Easy Money,2,start,gap,872,-779,White Salmon,68.3,Chair 5,236.0,
 mt-baker,Lower Canuck's,1,finish,gap,608,-61,Sticky Wicket,39.0,Chair 6,319.0,
 mt-baker,Blueberry,1,start,gap,-323,-336,Pan Face,81.3,Chair 1,86.5,
+mt-hutt,Mid Towers 1,1,finish,gap,-307,3,Mid Towers 3,110.5,Towers Triple Chair,410.3,
+mt-t,Unnamed run 9,1,finish,gap,623,1054,Unnamed run 7,1717.9,Tanigawadake Ropeway,197.2,
+nakiska,Lower Eagle Tail,1,start,gap,-845,-190,Eagle Tail Connector,69.6,Silver Chair,369.2,
+nakiska,Whoop-Up,1,finish,gap,-577,304,15 Red Crow,65.5,Olympic Chair,207.5,
+nekoma,Panorama Line,1,finish,gap,-279,-2121,Batow 2,93.2,Batow Chair,141.0,
+nekoma,Peak 4,1,finish,gap,626,31,Black Valley 5,29.4,Rock Chair,75.3,
+nekoma,Datto,1,finish,gap,75,-2154,8,83.9,First Chair,127.2,
 niseko,Hinode Ski Run,1,finish,gap,546,-1452,Next Stage,203.6,Upper Village Gondola,174.3,
 niseko,Ritz Ski Run,1,finish,gap,1140,-1545,Ageimo,58.6,Village Express,122.3,
 niseko,Kogen,2,finish,gap,2458,642,Kogen,49.3,King Holiday Pair #1,129.3,
 niseko,Juicy Fruit,1,start,gap,1688,3596,Colly's Folly,28.0,Hanazono Symphony Gondola,514.0,
 niseko,Large,1,start,gap,-204,1302,Jumbo,181.8,King Hooded Lift #3,179.8,
+norquay,Ski Out to Banff,1,finish,gap,1010,-1503,8 Widowmaker,1518.2,North American,1698.5,
+norquay,Gun Run,1,finish,gap,-404,47,Hideaway,117.5,North American,285.7,
+norquay,Hideaway,1,start,gap,-400,181,Last Chance,104.0,Cascade,308.7,
+norquay,Last Chance,1,start,gap,-296,178,Hideaway,48.3,Cascade,205.1,1
+norquay,Last Chance,1,finish,gap,-198,144,30 Spirit Traverse,33.3,Cascade,105.1,1
 northstar,Sugar Pine Glade,1,start,gap,-1027,1629,Schwarzstrasse,46.5,Lookout Link Platter,495.0,1
 northstar,Sugar Pine Glade,1,finish,gap,-1461,2588,Stampede,42.0,Martis Camp Express,315.4,1
 northstar,The Camp Glade,1,start,gap,-680,1882,Washoe,117.8,Timberline Triple,364.4,1
@@ -1180,6 +1409,7 @@ okemo,Snow Trak,1,finish,gap,1488,194,Kettle Brook Trail,444.2,Clock Tower Base,
 okemo,Upper Chief,1,start,gap,-876,-98,Countdown,21.2,Sunburst Six,112.1,
 okemo,Upper Sapphire,1,start,gap,-827,80,Upper Timberline,24.6,Evergreen Summit Express,153.8,
 okemo,Countdown,1,start,gap,-896,-105,Upper Chief,21.2,Sunburst Six,101.1,
+paganella,H Olimpionica 2,1,start,gap,-131,-1113,G Olimpionica 3,32.5,Andalo - Doss Pelà,145.8,
 palisades,Chimney,1,start,gap,-1998,426,Main,62.0,Siberia Express,276.4,
 palisades,Classic,1,start,gap,-934,546,Cornice Bowl,20.1,Wa She Shu,435.4,
 palisades,Extra,1,start,gap,-1887,393,National,35.0,Headwall Express,338.2,
@@ -1305,6 +1535,11 @@ palisades,South Face,1,start,gap,662,-3151,High Yellow Face,77.8,Sherwood Expres
 palisades,South Face,1,finish,gap,821,-3400,East Gully,34.2,Sherwood Express,380.3,1
 palisades,West Gully,1,start,gap,759,-3413,South Face,56.6,Sherwood Express,407.6,1
 palisades,West Gully,1,finish,gap,964,-3620,East Gully,74.5,Sherwood Express,595.7,1
+panorama,First Chance,1,start,gap,443,-852,Last Chance,173.8,Summit Quad,316.3,
+panorama,Landing Strip,1,start,gap,1461,-698,Taynton Trail,534.3,Summit Quad,1017.9,
+panorama,Unnamed black,4,start,gap,642,-504,View of 1000 Peaks,162.2,Summit Quad,652.7,
+panorama,Unnamed blue,2,finish,gap,-325,-716,Chute,45.9,Champagne Express,442.3,
+paoli-peaks,Beech Grove,1,finish,gap,45,80,Powerline,75.0,Triple,148.8,
 paradiski,Malatray,1,start,gap,-1529,-1683,Bauches,265.7,Crozats,424.9,
 paradiski,Comborcière,1,start,gap,5652,5537,Secret,99.8,Pré-Saint-Esprit,676.1,
 paradiski,Grande Pente,1,finish,gap,-7018,-4011,Gavotte,86.8,Crêtes,108.7,
@@ -1370,6 +1605,7 @@ park-city,Rhapsody,1,finish,gap,-1863,1509,Peace,59.6,Peak 5,667.1,
 park-city,Dutch Hollow,1,start,gap,-3640,844,Upper East Face,132.3,9990 Express,419.1,
 park-city,Magic Line,1,start,gap,-3876,481,Red Pine Chutes,42.4,9990 Express,71.2,
 park-city,Upper East Face,1,start,gap,-3727,695,Magic Line,110.8,9990 Express,248.6,
+pejo,Collegamento Covel - Peio,1,finish,gap,1605,-1182,Freeride delle Gole,243.4,Pejo Fonti - Tarlenta,861.4,
 perisher,Discovery Trails,1,start,gap,154,146,Discovery Trails (blue),110.7,Interceptor Quad,172.9,
 perisher,Gracie's,1,start,gap,29,2257,Excelerator,251.7,Ridge Quad Chair,464.3,
 perisher,Hypertrail,1,start,gap,-969,-1722,Exhibition,68.2,International T-Bar,140.4,
@@ -1383,6 +1619,12 @@ perisher,Unnamed blue,5,start,gap,98,344,Link 1,85.6,Interceptor Quad,129.7,
 perisher,Unnamed blue,5,finish,gap,508,171,Unnamed black,138.3,Interceptor Quad,334.9,
 perisher,Unnamed black,1,finish,gap,-2029,1946,Parachute Lower,87.3,Car Park Double Chair,130.0,
 perisher,Unnamed black,2,finish,gap,-1714,1620,Bloody Mary,174.2,Car Park Double Chair,293.0,
+pico,Forty Niner,1,start,gap,584,-899,Summit Glades,48.6,Summit Express Quad,354.2,
+pico,A Slope Cutoff,1,finish,gap,294,866,Home Run,61.2,Little Pico Triple,125.3,
+pico,Exhibition,1,finish,gap,-119,1176,Lower Pike,54.0,Golden Express Quad,107.6,
+pila,9 Couis 1,1,start,gap,141,-4324,Platta de Grevon,80.3,Couis - Platta de Grévon,209.1,
+plose,Unnamed blue,2,start,gap,-234,-510,Unnamed blue,45.2,Palmschoß - Plancios,105.6,
+plose,Unnamed blue,9,start,gap,-292,-354,Erler,59.0,Plosebahn II,93.3,
 portes-du-soleil,Parchets,6,finish,gap,3199,-594,Parchets,43.3,Ardent,156.9,
 portes-du-soleil,Bruyère,1,start,gap,-2397,-7899,Gentiane,76.2,Grand Cry,215.0,
 portes-du-soleil,Mas Verjus,2,finish,gap,-1218,-4552,Bouchet,42.2,Mas Verjus,101.1,
@@ -1432,6 +1674,13 @@ purgatory,Cathedral Tree Way,1,start,gap,-256,-162,Joan’s Jubilee,24.5,Dante�
 purgatory,Dirty’s Secret,1,finish,gap,-1107,832,Sicklicious,122.9,Legends Express #8,417.8,
 purgatory,McCormack’s Maze,1,finish,gap,-1599,628,Legends,29.2,Legends Express #8,117.6,
 purgatory,Sicklicious,1,finish,gap,-1235,747,Siegele Street,54.6,Legends Express #8,271.4,
+red-mountain,Cambodia,1,start,gap,-234,339,Needles,23.4,Grey Mountain Chair,611.0,
+red-mountain,Mad House,1,finish,gap,640,1554,Ardis Way,90.8,Topping Creek,494.0,
+red-mountain,Ardis Way,1,finish,gap,628,1644,Mad House,90.8,Topping Creek,582.5,
+red-mountain,Needles,1,start,gap,-264,319,3rd Slide,35.7,Grey Mountain Chair,641.8,
+red-mountain,Powder Fields Traverse (upper),1,finish,gap,-350,-615,Powder Fields Traverse,128.0,Motherlode Chair,633.5,
+remarkables,Mid Station Bowl,1,finish,gap,-505,34,Mid Steeps,41.1,Shadow Basin,356.8,
+remarkables,Homeward Bound Run,1,finish,gap,-595,976,Mid Station Bowl,861.2,Unnamed lift 3,940.8,
 revelstoke,Unlimited Assets,1,start,gap,1672,-159,Vertigo Ridge,46.5,The Stoke,478.4,
 revelstoke,Mania,1,start,gap,1839,-481,Discipline,152.7,The Stoke,214.3,
 revelstoke,Drop In,1,start,gap,1791,-335,Sweet Spot,98.5,The Stoke,317.8,
@@ -1458,6 +1707,17 @@ saalbach,Skiroute zum Wallegghof,1,finish,gap,-7540,-3416,50a Standard,701.8,Spi
 saalbach,Unnamed red,8,finish,gap,-751,-1491,The Challenge,55.1,Bernkogelbahn,86.1,
 saalbach,Unnamed red,13,finish,gap,-4417,-3363,Hinterglemm-Runde,160.0,12er KOGELbahn 1,160.0,
 saalbach,Unnamed green,3,finish,gap,-5326,-5574,The Challenge,43.2,12er KOGELbahn 2,625.4,
+salen,12,1,finish,gap,-3255,1667,Kalvåsbacken,85.0,Kalvenliften,86.4,
+salen,Transportsträcka,2,start,gap,5621,-830,29 Gustavsbacken,49.5,Orren 2,254.6,
+salen,Transportsträcka,13,start,gap,-6936,985,21 Näsbacken,24.2,Trolliften,259.1,
+salen,Transportsträcka,27,finish,gap,-4447,1403,Transportsträcka,207.2,Kotten,70.6,
+salen,Transportsträcka,30,finish,gap,6621,-1244,43 Per,44.0,Pingvinen,70.3,
+salen,30 Funride,2,start,gap,5454,-801,29 Gustavsbacken,95.7,Orren 2,234.5,
+san-martino,18 Ski Weg Coston,1,finish,gap,-2394,-768,17 Sole,21.9,Coston 15,93.9,
+san-martino,Unnamed blue,1,finish,gap,-828,2964,Unnamed blue,38.8,Cimon,89.9,
+san-martino,Unnamed blue,2,start,gap,-1012,3046,Unnamed blue,23.5,Rolle,151.2,
+san-martino,Unnamed blue,4,finish,gap,-989,3041,Unnamed blue,23.5,Rolle,174.2,
+san-martino,Unnamed blue,5,finish,gap,-2026,-2871,Cima Tognola,46.2,Rododendro,632.7,
 schladming,6 Über die freien Wiesen,1,finish,gap,7,-81,6a Skiweg zur Jagerabfahrt,323.2,Planai West I,149.9,
 schladming,1B Skiweg Markt Haus,3,start,gap,5946,2655,1B Skiweg Markt Haus,107.1,Schladminger Tauern Seilbahn,135.3,
 schladming,SG Start,1,start,gap,2041,-282,2 WM Damenstrecke mitte,32.9,Planaibahn II,557.9,
@@ -1480,8 +1740,47 @@ serfaus,90 Mittelabfahrt,3,start,gap,2438,-685,90 Mittelabfahrt,51.8,Königsleit
 serfaus,89 Südabfahrt,1,finish,gap,3851,-1050,Südabfahrt,318.0,Alpkopfbahn,929.4,
 serfaus,Südabfahrt,2,finish,gap,3533,-1048,89 Südabfahrt,82.0,Alpkopfbahn,611.5,
 serfaus,92 Waldabfahrt,2,start,gap,1728,-1339,92 Waldabfahrt,20.1,Alpkopf,776.9,
+serre-chevalier,Cibouït,1,start,gap,-5088,1756,Cibouït (red),199.4,Cibouït,360.0,
+serre-chevalier,Isolée,1,finish,gap,-1650,-2445,Clot Gauthier,639.3,Eychauda 44,767.2,
+serre-chevalier,Unnamed blue,11,start,gap,965,-339,Luc Alphand,121.6,TKD1 Champcella,136.0,
+serre-chevalier,Unnamed green,12,finish,gap,500,-594,Aravet,47.0,TSD4 Orée du Bois,337.0,
 seven-springs,Avalanche Glades,1,start,gap,441,-405,Avalanche,43.5,Avalanche,128.2,
 seven-springs,Alpine Meadows Glades,1,finish,gap,151,245,Alpine Pass,26.0,Blitzen,145.5,
+shiga-kogen,高天ヶ原マンモスゲレンデ(上部) (red),1,finish,gap,750,601,高天ヶ原マンモスゲレンデ(上部),102.7,Takamagahara Quad,162.8,
+shiga-kogen,292 National Route 292,1,start,gap,1043,-5828,Unnamed red,51.2,Yokoteyama 3rd Sky Lift,173.0,
+shiga-kogen,292 National Route 292,1,finish,gap,232,-5165,Unnamed green,22.6,Yokoteyama 2nd Sky Lift,91.8,
+shiga-kogen,Unnamed green,4,start,gap,-1160,-633,Giant Nanamagari Course,137.4,Hasuike Triple,181.7,
+shiga-kogen,Unnamed green,9,start,gap,-2514,-620,初級コース,382.3,Hōsaka No. 1 Quad,428.5,1
+shiga-kogen,Unnamed green,9,finish,gap,-2239,-762,初級コース,75.3,Hōsaka No. 1 Quad,119.4,1
+sierra-at-tahoe,Beaver,1,start,gap,-448,-29,Lower Sleighride,35.7,Easy Rider Express,198.2,
+sierra-at-tahoe,Beaver,1,finish,gap,-1616,512,Lower Bashful,33.1,Puma,72.6,
+sierra-at-tahoe,Corkscrew,1,start,gap,-44,-157,Upper Main,31.7,Rock Garden,186.4,
+sierra-at-tahoe,Bashful,1,start,gap,-1329,-474,Upper Powderhorn,30.9,West Bowl Express,554.8,
+sierra-at-tahoe,Rerun,1,start,gap,1897,783,Castle,598.2,Tahoe King,970.2,
+sierra-at-tahoe,Lower Bashful,1,finish,gap,-1619,479,Beaver,33.1,West Bowl Express,90.7,
+sierra-at-tahoe,Chute,1,start,gap,265,115,Sugar n' Spice,22.6,Thunder Gulch Magic Carpet,346.0,
+sierra-at-tahoe,Shortswing,1,start,gap,185,-649,Sugar n' Spice,21.8,Short Stuff,305.8,1
+sierra-at-tahoe,Shortswing,1,finish,gap,56,-571,Sugar n' Spice,24.6,Nob Hill,229.4,1
+sierra-at-tahoe,Hemlock,1,start,gap,240,-632,Sugar n' Spice,25.6,Short Stuff,363.3,1
+sierra-at-tahoe,Hemlock,1,finish,gap,57,-376,Sugar n' Spice,28.3,Nob Hill,373.4,1
+sierra-at-tahoe,Lower Dynamite,1,start,gap,806,151,Preacher's Passion,123.7,Grandview Express,597.0,
+sierra-at-tahoe,Lower Powderhorn,1,finish,gap,-1707,441,Pyramid,23.9,West Bowl Express,86.7,
+sierra-at-tahoe,Marmot,1,start,gap,-535,297,Easy Street,30.0,Chili Magic Carpet,92.1,
+sierra-at-tahoe,Clipper,1,start,gap,-889,-468,Dogwood,21.0,West Bowl Express,180.1,1
+sierra-at-tahoe,Clipper,1,finish,gap,-1412,313,Lower Bashful,53.7,Puma,353.0,1
+sierra-at-tahoe,Pyramid,1,finish,gap,-1679,452,Lower Powderhorn,30.1,West Bowl Express,76.9,
+sierra-at-tahoe,Spur,1,finish,gap,15,-617,Sugar n' Spice,23.3,Short Stuff,169.8,
+sierra-at-tahoe,Lobo,1,start,gap,1372,-586,Wagon Trail,257.4,El Dorado,483.2,1
+sierra-at-tahoe,Lobo,1,finish,gap,1253,-603,Wagon Trail,298.2,El Dorado,530.2,1
+silverstar,Chalet Alley,1,start,gap,-1059,-1213,Face,42.0,Discovery Carpet,334.6,
+silverstar,Soreback,1,finish,gap,-2077,-1268,Attridge Run Out,76.2,Attridge Chair,456.6,
+silverstar,Busback,1,finish,gap,-2091,-1376,Attridge Run Out,86.4,Attridge Chair,536.1,
+silverstar,Blast Off,1,finish,gap,-80,-1737,Comet Trail,27.2,Comet Express,87.7,
+silverstar,Alder Point Access Hike,1,start,gap,-1250,2152,Eldorado,599.1,Putnam Express,2001.5,1
+silverstar,Alder Point Access Hike,1,finish,gap,-734,2709,Eldorado,519.7,Putnam Express,2214.5,1
+silverstar,OP1,1,start,gap,-1033,-1380,Chalet Alley,22.0,Discovery Carpet,218.3,
+silverstar,Face,1,start,gap,-1334,-780,Christmas Bowl,63.4,Des Schumann Summit Express Gondola,110.2,
+silverstar,Unnamed green,4,start,gap,-1061,-2367,Unnamed green,76.5,Silver Queen,76.6,
 ski-arlberg,85 Valfagehrjoch,1,start,gap,2529,-3677,86 Skiroute - Schindlerkar,89.6,Vallugalift,432.4,
 ski-arlberg,201 Schlegelkopf - Rudalpe - Lech,7,finish,gap,-3653,2869,201 Schlegelkopf - Rudalpe - Lech,82.1,Schlegelkopfbahn II,138.1,
 ski-arlberg,102 Rauztobel,3,finish,gap,-2486,-4956,Piste Walchlift,297.8,Angerlift,222.9,
@@ -1539,6 +1838,26 @@ snoqualmie,Milwaukee Ridge,1,finish,gap,472,-3423,Chikamin,41.2,Rampart Chair,39
 snoqualmie,New Cut,1,start,gap,828,-3289,Blowdown,51.4,Rampart Chair,326.4,
 snoqualmie,Roz's,1,finish,gap,1329,-3260,Hyak Face,26.4,East Peak Chair,322.4,
 snoqualmie,Solitude,3,start,gap,936,-3857,Revelation,22.6,East Peak Chair,72.4,
+snow-space,30 Sonntagskogel,1,finish,gap,-2907,-3822,50 Sonntagskogel (red),22.3,Sonntagskogelbahn III,236.9,
+snow-space,21 Kühberg,1,finish,gap,188,-1501,22 Abfahrt Grafenberg,256.2,Grafenbergbahn,363.8,
+snow-space,21 Kühberg,2,start,gap,486,-1222,21a Vierer Abfahrt,334.0,Grafenbergbahn,386.4,1
+snow-space,21 Kühberg,2,finish,gap,666,-1202,21a Vierer Abfahrt,312.4,Grafenbergbahn,376.4,1
+snow-space,3 starjet 3,1,finish,gap,4769,-482,2 starjet 2,81.3,starjet 2,240.8,
+snow-space,22 Abfahrt Grafenberg,3,start,gap,-35,-1639,22 Abfahrt Grafenberg,95.6,Grafenbergbahn,287.8,
+snow-space,2 starjet 2,1,finish,gap,5231,156,4a achterjet,31.6,achterjet,373.5,
+snow-space,2 starjet 2,4,start,gap,5648,1048,6 spacejet 2,61.7,Spacejet 3,257.3,
+snow-space,3 Skitour Hahnbaum Zachalegg,1,start,group only,-5047,609,Unnamed red,5.0,Hahnbaumlift,471.6,2
+snow-space,3 Skitour Hahnbaum Zachalegg,1,finish,gap,-4935,909,Unnamed red,325.0,Hahnbaumlift,463.2,2
+snow-space,5 Skitour Oberhahnbaum über Hotel Hahnbaum,1,finish,gap,-6025,1313,Hahnbaum,37.4,Tellerlift Hetzenbichl,104.5,
+snow-space,Unnamed blue,1,start,gap,-4980,-2512,36 Talabfahrt (red),75.7,Obergassalmbahn,92.0,1
+snow-space,Unnamed blue,1,finish,gap,-4904,-2504,36 Talabfahrt (red),31.9,Obergassalmbahn,154.9,1
+snow-space,Unnamed blue,2,start,gap,-6631,-1261,Skitour Gernkogel,241.5,Gernkogelbahn,575.2,
+snow-space,Unnamed red,1,start,group only,-5050,605,3 Skitour Hahnbaum Zachalegg,5.0,Hahnbaumlift,472.1,2
+snow-space,Unnamed red,1,finish,gap,-5077,535,3 Skitour Hahnbaum Zachalegg,79.8,Hahnbaumlift,504.3,2
+snow-valley,East Bowl,1,start,gap,229,643,Little Bowl,73.8,Chair 3,186.9,
+snow-valley,Show Off,1,start,gap,149,521,Unnamed blue,34.7,Chair 3,307.9,
+snow-valley,Little Bowl,1,start,gap,184,574,Show Off,55.0,Chair 3,252.1,
+snow-valley,Unnamed blue,2,finish,gap,130,492,Show Off,34.7,Chair 3,339.5,
 snowbasin,Janis',1,finish,gap,213,413,Hollywood,116.3,Porcupine,464.0,
 snowbasin,Lower Pyramid,1,start,gap,-640,592,No Name,27.6,John Paul Lodge,762.1,1
 snowbasin,Lower Pyramid,1,finish,gap,374,1193,FTS,359.3,John Paul Express,614.4,1
@@ -1665,6 +1984,8 @@ snowmass,Here's to...,1,finish,gap,7218,-2342,Legal Tender,70.2,Hero's,437.0,
 snowmass,Powerline (Ajax),1,start,gap,6881,-2607,E.E.K.!,28.8,Hero's,208.8,
 snowmass,First Tracks,1,finish,gap,7088,-2154,Jim's (Expert),58.3,Hero's,400.9,
 snowmass,Bingo Glades,1,finish,gap,6731,877,Kleenex Corner,75.1,Ruthies,744.4,
+snowriver,Torrent,1,finish,gap,837,474,Stormfront,74.2,Cloudfront Double,226.1,
+snowriver,Stratus Wall,1,finish,gap,992,459,Nimbus,80.7,Cloudfront Double,73.8,
 solden,3,3,finish,gap,1507,156,3a,61.3,Gaislachkoglbahn I,315.2,
 solden,14,1,start,gap,-48,3301,15,124.3,Magic Carpet 4,738.4,
 solden,15,1,start,gap,144,2882,16,91.8,Minilift Giggijoch,508.3,
@@ -1717,6 +2038,10 @@ steamboat,Wild Blue Way,1,start,gap,-2415,1011,Stampede,38.1,Wrangler,314.8,
 stevens-pass,Waterfall,1,finish,gap,-334,858,SkyLine,67.2,Skyline Express,73.5,
 stevens-pass,Lower Terminal,1,finish,gap,-1104,371,Broadway,44.8,Brooks Express,266.2,
 stevens-pass,Orion,1,finish,gap,1050,-576,Lower Gemini,44.9,Jupiter Express,400.6,
+stoneham,4 B La Rock 'n Roll,1,start,gap,-126,-968,4 Blondeau,50.5,L'Eclipse,199.5,
+stoneham,19 La Laurentienne,1,finish,gap,683,-227,7 La Gonnet,29.7,La Tempete Express,89.5,
+stoneham,49 Le Monstre,1,finish,gap,745,192,41 La Grande-Virée,29.0,L'Aurore Boreale,85.4,
+stoneham,Unnamed green,2,start,gap,571,-609,2 Les Pionniers,79.1,Tapis magique,155.6,
 stowe,Crossover,2,finish,gap,32,259,Crossover,82.3,Mansfield Gondola,289.6,
 stowe,Home Run,1,finish,gap,1638,-1763,Easy Mile,326.7,Sunrise Lift,1852.3,
 stowe,Spruce Line,2,start,gap,878,1605,Jug Handle,65.2,Sunny Spruce Quad,506.5,
@@ -1759,6 +2084,10 @@ sugarbush,Straight Shot,1,finish,gap,781,2740,Sugar Run,82.0,Green Mountain Expr
 sugarbush,Exterminator Woods,1,finish,gap,-1048,1948,Northway,30.0,Summit Quad,506.3,
 sugarbush,Gangstas' Grotto,1,start,gap,551,-2690,Snowball,32.6,Valley House Quad,122.1,1
 sugarbush,Gangstas' Grotto,1,finish,gap,834,-2350,The Mall,21.5,Valley House Quad,532.7,1
+sugarloaf,Lower Stub's,1,finish,gap,799,850,Birches Slope,174.5,Sawduster,136.3,
+sugarloaf,Rough Cut Glade,1,finish,gap,1542,137,Lower Stub's,247.1,Snubber,839.0,
+sugarloaf,Windrow,1,finish,gap,267,640,Lower Tote Road,167.3,Sugarloaf SuperQuad,198.3,
+sugarloaf,[condo access],1,finish,gap,-115,396,Lower Glancer,74.0,Sugarloaf SuperQuad,563.2,
 sun-peaks,Grand Return,3,start,gap,659,-828,Grand Return,22.0,Morrisey Platter,71.3,
 sun-peaks,Centre-East Village Path,1,start,gap,1316,-680,Mt. Morrisey Connector,209.6,Orient,332.7,
 sun-peaks,Fairways Ski Back,1,finish,gap,-296,-1526,Burfield Return,88.2,Burfield,1022.1,
@@ -1847,6 +2176,7 @@ tignes,Face de Bellevarde (double black),1,start,gap,-1046,-1599,Verte,221.5,Mar
 tignes,Lac Céma,1,start,gap,5447,-4197,Unnamed blue,86.1,Céma,104.8,
 tignes,Unnamed blue,18,start,gap,5362,-4211,Lac Céma,86.1,Céma,72.1,
 tignes,Unnamed red,16,finish,gap,-6021,-4181,Unnamed blue,268.3,Grande Motte,270.0,
+tre-cime,Unnamed blue,15,start,gap,2923,3403,Giro delle Cime (unknown),87.2,Helmjet Sexten,89.9,
 tremblant,Tunnel,1,finish,gap,972,836,Banzai,28.2,Expo Express,255.6,
 tremblant,Taiga,1,start,gap,440,273,Boomerang,23.3,Duncan Express,171.8,
 tremblant,Banzai,1,finish,gap,975,808,Tunnel,28.0,Expo Express,246.1,
@@ -2097,6 +2427,25 @@ yellowstone-club,Beetlemania,1,start,gap,-1811,-560,Ridge Road,34.7,Mountain,160
 yellowstone-club,Mockingbird,1,start,gap,389,3141,Chickadee,116.0,Southern Cross,161.3,
 yellowstone-club,Apron,1,start,gap,-1918,264,Little Wing,168.3,American Spirit,811.7,
 yellowstone-club,Marty's Party,1,start,gap,-2684,-647,Middle Ching,83.2,Mountain,990.3,
+yongpyong,Rainbow IV,1,finish,gap,-1157,-714,Rainbow III,33.7,Rainbow,93.5,
+yongpyong,Rainbow III,1,finish,gap,-1121,-679,Rainbow II,28.5,Rainbow,74.0,
+yongpyong,Rainbow II,1,finish,gap,-1094,-670,Rainbow III,28.5,Rainbow,87.9,
+yongpyong,Rainbow I,1,finish,gap,-1070,-652,Rainbow II,30.0,Rainbow,101.8,
+yunding,8C 向日葵,1,finish,gap,904,-342,8D 太浩岩壁,63.0,Unnamed lift 1,99.0,
+yunding,Aerial Jump,1,start,gap,9,1138,Moguls,134.4,Unnamed lift 4,198.0,1
+yunding,Aerial Jump,1,finish,gap,4,1007,Moguls,58.4,Unnamed lift 4,89.6,1
+yunding,Slopestyle,1,start,gap,-681,594,6C 紫丁香,87.9,6索,373.9,
+yunding,U型池,1,start,gap,-331,803,6E 银莲花,25.0,6索,329.2,
+yunding,King's Pleasure (Yunding – Wanlong Link Trail),1,finish,gap,-1123,848,6A 芍药花,106.7,6索,530.0,
+zao,黒姫スーパージャイアントコース,1,finish,gap,-1147,-1692,黒姫コネクションコース,91.5,黒姫第１クワトロ,94.4,
+zao,黒姫コネクションコース,1,finish,gap,-1157,-1601,黒姫スーパージャイアントコース,91.5,黒姫第２クワトロ 31,74.7,
+zao,Unnamed green,9,finish,gap,-1525,1144,Unnamed green,338.4,唐松ペアリフト,78.1,
+zao,Unnamed green,26,finish,gap,-2028,-412,Unnamed black,20.5,大森クワトロ,82.1,
+zao,Unnamed green,35,finish,gap,-424,785,Unnamed green,28.1,サンライズペア,132.1,
+zao,Unnamed green,42,finish,gap,-425,747,Unnamed green,38.0,サンライズペア,94.4,
+zao,Unnamed black,3,finish,gap,-2014,-427,Unnamed green,20.5,大森クワトロ,70.6,
+zao,Unnamed red,2,finish,gap,-193,420,Unnamed green,129.1,中森第１トリプル,102.5,
+zell-am-see,21 Tannwaldabfahrt,1,finish,gap,-2035,3317,21 Tannwaldabfahrt (black),587.7,zellamseeXpress II,144.2,
 zermatt,52 Stafelalp,2,start,gap,1052,3407,51 Weisse Perle Traverse,56.9,Hirli,84.6,
 zermatt,38 Rotenboden,1,start,gap,6369,931,38 Rotenboden,45.3,Gifthittli,788.5,
 zermatt,27 Balmbrunnen,1,finish,gap,5497,3218,40 Riffelboden,209.6,Gifthittli,1207.7,

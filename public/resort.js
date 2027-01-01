@@ -1,4 +1,4 @@
-import {hotels} from './hotels.js?v=162';
+import {hotels} from './hotels.js?v=163';
 
 // Local coordinates are metres east and north of each map origin.
 function place(name, kind, east, north, feet) {
@@ -59,7 +59,111 @@ const sunCam = sunPeaks+'/sites/default/files/spr_website_data/webcams/';
 const bigWhite = 'https://www.bigwhite.com';
 const whiteCam = bigWhite+'/sites/default/files/';
 const blueMountain = 'https://www.bluemountain.ca';
+// Areas without a verified operations feed open on a fit of the entire
+// trail envelope. The closer views use mapped lift terminals and orientation.
+function mapped(name, state, site, zone, origin, metres, yaw, focus, zoom, base, top, edge, direction) {
+  return {...internationalMap(site,zone), name,state,origin,metres,startArea:'all',
+    presets:{
+      all:{name:'Resort',fit:true,yaw},
+      mountain:view('Base',yaw,...focus,zoom),
+      upper:view('Upper',yaw,...top,zoom),
+    },
+    landmarks:[area('Lower station',...base), area('Upper station',...top), area(direction+' station',...edge)]
+  };
+}
 const additions = {
+  "crotched": mapped("Crotched Mountain", "New Hampshire", "https://www.crotchedmtn.com/", "America/New_York", [-71.87895,43.00766], 81404, 186, [90,123], 10.49, [233,374], [17,-532], [-161,556], "North"),
+  "hidden-valley-pa": mapped("Hidden Valley (PA)", "Pennsylvania", "https://www.hiddenvalleyresort.com/", "America/New_York", [-79.25293,40.0573], 85204, 185, [266,382], 9.38, [284,605], [-397,-630], [223,-137], "East"),
+  "laurel-mountain": mapped("Laurel Mountain", "Pennsylvania", "https://www.laurelmountainski.com/", "America/New_York", [-79.1693,40.16691], 85067, 159, [193,140], 11.76, [120,326], [364,-295], [139,-272], "South"),
+  "liberty": mapped("Liberty Mountain", "Pennsylvania", "https://www.libertymountainresort.com/", "America/New_York", [-77.36867,39.75966], 85575, 135, [-377,142], 11.3, [-531,295], [-12,-352], [434,8], "East"),
+  "roundtop": mapped("Roundtop", "Pennsylvania", "https://www.skiroundtop.com/", "America/New_York", [-76.92596,40.10636], 85143, 222, [314,-46], 13.48, [431,82], [41,-344], [-323,340], "North"),
+  "whitetail": mapped("Whitetail", "Pennsylvania", "https://www.skiwhitetail.com/", "America/New_York", [-77.93691,39.74416], 85595, 311, [-1,-104], 8.2, [605,142], [-310,688], [-453,-712], "South"),
+  "jack-frost": mapped("Jack Frost", "Pennsylvania", "https://jfbb.com", "America/New_York", [-75.65163,41.11073], 83873, 175, [282,144], 12.99, [262,384], [329,-416], [-315,-69], "West"),
+  "big-boulder": mapped("Big Boulder", "Pennsylvania", "https://jfbb.com/", "America/New_York", [-75.60157,41.04743], 83954, 195, [58,103], 16.85, [105,278], [-52,-305], [-356,54], "West"),
+  "mt-brighton": mapped("Mt. Brighton", "Michigan", "https://www.mtbrighton.com/", "America/Detroit", [-83.80915,42.53948], 82022, 230, [206,-82], 20.2, [294,-9], [-31,-235], [-104,193], "North"),
+  "wilmot": mapped("Wilmot Mountain", "Wisconsin", "https://www.wilmotmountain.com/", "America/Chicago", [-88.19086,42.49842], 82076, 265, [94,-332], 16.67, [299,-103], [-127,-352], [-138,351], "North"),
+  "afton-alps": mapped("Afton Alps", "Minnesota", "https://www.aftonalps.com/", "America/Chicago", [-92.78591,44.8529], 78917, 274, [144,-111], 11.32, [505,245], [-245,-83], [-368,507], "North"),
+  "paoli-peaks": mapped("Paoli Peaks", "Indiana", "https://www.paolipeaks.com/", "America/Indiana/Indianapolis", [-86.5102,38.55843], 87049, 192, [-79,52], 16.3, [246,-96], [-116,-348], [-111,268], "North"),
+  "alpine-valley": mapped("Alpine Valley", "Ohio", "https://www.alpinevalleyohio.com/", "America/New_York", [-81.26234,41.52853], 83337, 272, [81,75], 22.56, [164,-178], [-251,11], [229,69], "East"),
+  "boston-mills": mapped("Boston Mills", "Ohio", "https://www.bmbw.com/", "America/New_York", [-81.56586,41.2637], 83677, 201, [74,-28], 23.35, [63,199], [-9,-245], [-235,-18], "West"),
+  "brandywine": mapped("Brandywine", "Ohio", "https://www.bmbw.com/", "America/New_York", [-81.55365,41.28378], 83652, 154, [-158,97], 20.27, [-212,206], [-23,-196], [296,-66], "East"),
+  "mad-river": mapped("Mad River Mountain", "Ohio", "https://www.skimadriver.com/", "America/New_York", [-83.67505,40.31585], 84880, 144, [-207,-20], 16.85, [-338,60], [-22,-277], [258,302], "North"),
+  "hidden-valley-mo": mapped("Hidden Valley (MO)", "Missouri", "https://www.hiddenvalleyski.com/", "America/Chicago", [-90.6556,38.53538], 87077, 160, [-10,48], 14.29, [-53,163], [89,-219], [420,110], "East"),
+  "snow-creek": mapped("Snow Creek", "Missouri", "https://skisnowcreek.com/", "America/Chicago", [-94.96932,39.46547], 85940, 168, [-58,38], 24, [-156,131], [120,-200], [199,60], "East"),
+  "kicking-horse": mapped("Kicking Horse", "Canada", "https://kickinghorseresort.com/", "America/Edmonton", [-117.06816,51.28494], 69625, 219, [752,654], 3.53, [1357,1399], [-1605,-886], [-103,561], "North"),
+  "kimberley": mapped("Kimberley", "Canada", "https://www.skikimberley.com", "America/Edmonton", [-116.02927,49.68817], 72018, 242, [1096,-259], 3.5, [1707,61], [-1317,-562], [-145,599], "North"),
+  "nakiska": mapped("Nakiska", "Canada", "https://www.skinakiska.com", "America/Edmonton", [-115.16952,50.94842], 70134, 297, [663,-199], 3.86, [1543,-347], [-1555,-363], [-93,328], "North"),
+  "mont-sainte-anne": mapped("Mont-Sainte-Anne", "Canada", "https://mont-sainte-anne.com/", "America/Toronto", [-70.92602,47.0874], 75796, 309, [800,-1024], 3.93, [1431,-1308], [-471,63], [-1080,1212], "North"),
+  "stoneham": mapped("Stoneham", "Canada", "https://ski-stoneham.com/fr-ca/accueil.aspx", "America/Toronto", [-71.39482,47.03027], 75877, 283, [309,-154], 4.97, [834,-441], [252,1181], [-759,88], "West"),
+  "eldora": mapped("Eldora", "Colorado", "https://www.eldora.com/", "America/Denver", [-105.59467,39.94089], 85350, 219, [-608,661], 4.83, [-392,933], [-1112,28], [1162,-824], "East"),
+  "sierra-at-tahoe": mapped("Sierra-at-Tahoe", "California", "https://www.sierraattahoe.com/", "America/Los_Angeles", [-120.07897,38.79615], 86761, 112, [402,354], 3.16, [-1644,579], [1393,-46], [-137,-695], "South"),
+  "snow-valley": mapped("Snow Valley", "California", "https://www.bigbearmountainresort.com/", "America/Los_Angeles", [-117.03673,34.21296], 92056, 180, [136,804], 4.66, [-139,1100], [45,-958], [9,96], "North"),
+  "alyeska": mapped("Alyeska", "Alaska", "https://www.alyeskaresort.com/", "America/Anchorage", [-149.08615,60.96228], 54033, 135, [-280,593], 4.38, [-1371,-239], [828,34], [-556,869], "North"),
+  "pico": mapped("Pico Mountain", "Vermont", "https://www.picomountain.com/", "America/New_York", [-72.84107,43.65068], 80547, 166, [121,22], 4.7, [-57,1265], [430,-1218], [-417,1], "West"),
+  "sugarloaf": mapped("Sugarloaf", "Maine", "https://www.sugarloaf.com/", "America/New_York", [-70.31583,45.04904], 78648, 201, [223,-21], 3.02, [261,1978], [77,-1916], [-1135,341], "West"),
+  "camelback": mapped("Camelback", "Pennsylvania", "https://www.camelbackresort.com/", "America/New_York", [-75.3526,41.04848], 83952, 177, [380,53], 6.97, [861,495], [-426,-529], [-49,359], "North"),
+  "blue-mountain-pa": mapped("Blue Mountain (PA)", "Pennsylvania", "https://www.skibluemt.com/", "America/New_York", [-75.51332,40.81571], 84249, 164, [161,253], 8.23, [-4,586], [423,-652], [-641,-665], "South"),
+  "snowshoe": mapped("Snowshoe", "West Virginia", "https://www.snowshoemtn.com/", "America/New_York", [-80.00009,38.42457], 87211, 117, [-910,-364], 2.59, [-1385,-122], [101,1814], [1371,-2087], "South"),
+  "highlands": mapped("The Highlands", "Michigan", "https://www.highlandsharborsprings.com/", "America/Detroit", [-84.94432,45.47506], 78060, 299, [152,221], 5.47, [632,-608], [-606,639], [-266,-341], "South"),
+  "boyne": mapped("Boyne Mountain", "Michigan", "https://www.boynemountain.com/", "America/Detroit", [-84.94094,45.16342], 78490, 123, [-817,294], 5.74, [670,101], [128,-207], [-1046,445], "West"),
+  "snowriver": mapped("Snowriver", "Michigan", "https://www.snowriver.com/", "America/Chicago", [-89.98815,46.50412], 76622, 172, [1298,229], 4.97, [-919,20], [1385,-414], [494,-34], "East"),
+  "lutsen": mapped("Lutsen Mountains", "Minnesota", "https://www.lutsen.com/", "America/Chicago", [-90.7207,47.65735], 74981, 223, [197,463], 4.72, [90,-871], [-1009,-632], [470,1272], "North"),
+  "granite-peak": mapped("Granite Peak", "Wisconsin", "https://www.skigranitepeak.com/", "America/Chicago", [-89.68559,44.92506], 78818, 204, [18,212], 7.61, [389,497], [-654,-390], [393,-539], "South"),
+  "red-mountain": mapped("RED Mountain", "Canada", "https://www.redresort.com/", "Etc/GMT+7", [-117.84193,49.10543], 72878, 269, [280,-336], 2.88, [1678,-404], [-1577,1350], [-1104,-1429], "South"),
+  "panorama": mapped("Panorama", "Canada", "https://www.panoramaresort.com", "America/Edmonton", [-116.21322,50.44275], 70894, 131, [-923,-101], 2.49, [-1888,1769], [549,-1150], [-1262,34], "West"),
+  "silverstar": mapped("SilverStar", "Canada", "https://www.skisilverstar.com/", "Etc/GMT+7", [-119.04519,50.37452], 70996, 223, [1054,1689], 2.24, [1477,2137], [-1308,-561], [243,-2219], "South"),
+  "cypress": mapped("Cypress Mountain", "Canada", "https://cypressmountain.com/", "Etc/GMT+7", [-123.20136,49.39759], 72448, 40, [26,192], 4.71, [247,-980], [356,1398], [226,187], "East"),
+  "norquay": mapped("Mt. Norquay", "Canada", "https://www.banffnorquay.com/", "America/Edmonton", [-115.60373,51.20116], 69752, 236, [-219,985], 4.87, [17,1142], [-568,-187], [324,249], "East"),
+  "le-massif": mapped("Le Massif de Charlevoix", "Canada", "https://www.lemassif.com/", "America/Toronto", [-70.59448,47.27986], 75521, 265, [752,-11], 3.73, [1479,-575], [-1556,304], [-386,923], "North"),
+  "montafon": mapped("Silvretta Montafon", "Austria", "https://www.silvretta-montafon.at", "Europe/Vienna", [9.9742,47.03265], 75874, 35, [-93,-182], 1.24, [-3847,5231], [644,3045], [-579,-6616], "South"),
+  "hochzillertal": mapped("Hochzillertal · Spieljoch", "Austria", "https://www.hochzillertal.com/", "Europe/Vienna", [11.82093,47.29193], 75504, 223, [3336,-920], 1.62, [3913,-291], [-1033,-3872], [-1700,5202], "North"),
+  "zell-am-see": mapped("Zell am See", "Austria", "https://www.schmitten.at", "Europe/Vienna", [12.7567,47.33111], 75448, 265, [379,-606], 1.74, [2392,-3455], [-1461,-211], [-2083,3453], "North"),
+  "kaprun": mapped("Kitzsteinhorn · Kaprun", "Austria", "https://www.kitzsteinhorn.at/", "Europe/Vienna", [12.71473,47.2314], 75591, 241, [2229,4175], 1.28, [3170,4702], [-2234,-4682], [929,-223], "East"),
+  "falls-creek": mapped("Falls Creek", "Australia", "https://www.skifalls.com.au/", "Australia/Melbourne", [147.27358,-36.8688], 89057, 199, [666,280], 5.09, [274,771], [-743,370], [898,-1013], "South"),
+  "hotham": mapped("Hotham", "Australia", "https://www.mthotham.com.au/", "Australia/Melbourne", [147.14516,-36.977], 88931, 291, [93,87], 5.58, [983,-1045], [-1184,18], [806,1641], "North"),
+  "buller": mapped("Mt Buller", "Australia", "https://www.mtbuller.com.au/", "Australia/Melbourne", [146.43917,-37.14843], 88730, 6, [-654,-749], 4.34, [-111,-659], [-971,477], [1304,989], "East"),
+  "coronet-peak": mapped("Coronet Peak", "New Zealand", "https://www.coronetpeak.co.nz/", "Pacific/Auckland", [168.7382,-44.92229], 78822, 358, [-551,-264], 6.7, [-540,-645], [71,636], [681,-437], "East"),
+  "remarkables": mapped("The Remarkables", "New Zealand", "https://www.theremarkables.co.nz/", "Pacific/Auckland", [168.81555,-45.05526], 78639, 155, [107,-165], 5.62, [-17,213], [-703,-530], [477,-950], "South"),
+  "mt-hutt": mapped("Mt Hutt", "New Zealand", "https://www.mthutt.co.nz/", "Pacific/Auckland", [171.53559,-43.49214], 80759, 332, [138,43], 6.77, [113,-792], [-278,842], [142,237], "North"),
+  "snow-space": mapped("Snow Space Salzburg", "Austria", "https://www.snow-space.com/", "Europe/Vienna", [13.29233,47.33573], 75442, 225, [6415,1345], 1.57, [-6224,1480], [4166,-2239], [7007,4017], "East"),
+  "salen": mapped("Sälen", "Sweden", "https://www.skistar.com/en/ski-destinations/salen", "Europe/Stockholm", [13.07763,61.16358], 53691, 208, [-6328,1082], 3.33, [6700,-740], [1806,-1962], [-6931,1622], "West"),
+  "hintertux": mapped("Hintertux Glacier", "Austria", "https://www.hintertuxergletscher.at", "Europe/Vienna", [11.66383,47.0822], 75803, 166, [151,990], 2.05, [842,3071], [1190,-2061], [-222,481], "North"),
+  "disentis": mapped("Disentis", "Switzerland", "https://andermatt-sedrun-disentis.ch", "Europe/Zurich", [8.80561,46.70334], 76341, 43, [-2340,-1754], 2.15, [2703,-265], [-1703,2322], [-2782,-2220], "West"),
+  "tonale": mapped("Ponte di Legno · Tonale", "Italy", "https://www.pontedilegnotonale.com/", "Europe/Rome", [10.5317,46.25587], 76971, 161, [3281,-484], 2.21, [-4530,-1043], [4125,-3973], [3294,3973], "North"),
+  "pejo": mapped("Pejo 3000", "Italy", "https://www.skipejo.it/", "Europe/Rome", [10.65051,46.37137], 76809, 305, [48,294], 3.4, [919,-1703], [-1467,1375], [925,1196], "North"),
+  "paganella": mapped("Paganella", "Italy", "https://www.paganella.net/", "Europe/Rome", [11.02473,46.15618], 77111, 149, [-1111,221], 2.65, [-1708,576], [1000,-1364], [2150,2126], "East"),
+  "monte-bondone": mapped("Monte Bondone", "Italy", "https://www.skimontebondone.it/", "Europe/Rome", [11.05402,46.03818], 77276, 137, [-881,-157], 4.23, [-1328,316], [363,-1245], [1418,1310], "East"),
+  "alpe-cimbra": mapped("Alpe Cimbra", "Italy", "https://www.alpecimbra.it/de/skigebiet-alpe-cimbra/lavarone-folgaria-skigebiet/46-0.html", "Europe/Rome", [11.24358,45.91687], 77445, 145, [-4374,-1741], 1.7, [1310,3516], [-129,-4312], [-6664,-2949], "West"),
+  "ordino": mapped("Ordino Arcalís", "Andorra", "https://www.ordinoarcalis.com/", "Europe/Andorra", [1.48963,42.62755], 81906, 217, [531,-30], 4.8, [907,444], [-1246,1158], [-328,-1064], "South"),
+  "pal-arinsal": mapped("Pal Arinsal", "Andorra", "https://www.palarinsal.com/", "Europe/Andorra", [1.47917,42.55235], 82005, 239, [2286,-897], 2.12, [2845,-561], [-2245,1289], [-1842,-2889], "South"),
+  "courmayeur": mapped("Courmayeur", "Italy", "https://www.courmayeur-montblanc.com/", "Europe/Rome", [6.94081,45.80823], 77597, 323, [280,2886], 2.0, [1786,-1737], [-690,4171], [-2312,-3893], "South"),
+  "la-thuile": mapped("La Thuile", "Italy", "https://www.espacesanbernardo.ski/", "Europe/Rome", [6.92043,45.69222], 77758, 208, [2008,1698], 2.82, [2234,2133], [-1332,-1183], [1426,-286], "East"),
+  "monterosa": mapped("Monterosa Ski", "Italy", "https://monterosaski.eu/en", "Europe/Rome", [7.83618,45.81734], 77584, 299, [6936,4399], 1.63, [7677,3993], [1629,8125], [-849,-7673], "South"),
+  "pila": mapped("Pila", "Italy", "https://www.pila.it/", "Europe/Rome", [7.30727,45.69277], 77758, 191, [752,3378], 1.4, [932,4348], [350,-4330], [329,-313], "East"),
+  "kronplatz": mapped("Kronplatz", "Italy", "https://www.kronplatz.com/", "Europe/Rome", [11.95172,46.74067], 76288, 161, [-445,2390], 1.21, [2013,5505], [577,-253], [-4493,-5365], "South"),
+  "tre-cime": mapped("3 Zinnen Dolomites", "Italy", "https://www.dreizinnen.com/de", "Europe/Rome", [12.31875,46.66685], 76392, 123, [1581,6716], 1.57, [842,7195], [4255,5522], [11821,-7070], "East"),
+  "latemar": mapped("Val di Fiemme · Obereggen", "Italy", "https://www.latemar.it/", "Europe/Rome", [11.53339,46.30956], 76896, 131, [-3526,-5415], 1.98, [-4753,-2931], [-993,4010], [5280,2017], "East"),
+  "san-martino": mapped("San Martino di Castrozza", "Italy", "https://www.sanmartino.com/", "Europe/Rome", [11.79255,46.26954], 76952, 228, [-12,-2062], 2.08, [482,-1618], [3108,-524], [-458,3535], "North"),
+  "gitschberg": mapped("Gitschberg Jochtal", "Italy", "https://www.gitschberg-jochtal.com", "Europe/Rome", [11.64013,46.83483], 76154, 244, [-1913,1526], 2.71, [-743,76], [3567,2708], [1234,-2708], "South"),
+  "plose": mapped("Plose · Brixen", "Italy", "https://www.plose.org/", "Europe/Rome", [11.71394,46.68816], 76362, 24, [2031,-711], 2.78, [-2562,1363], [2542,468], [-79,-1363], "South"),
+  "alpe-lusia": mapped("Alpe Lusia · San Pellegrino", "Italy", "https://www.skiareaalpelusia.it/", "Europe/Rome", [11.76042,46.35634], 76830, 287, [7081,-621], 2.57, [7595,-774], [2528,1196], [-5561,-4789], "West"),
+  "civetta": mapped("Civetta", "Italy", "https://www.skicivetta.com/", "Europe/Rome", [12.06903,46.40557], 76761, 78, [-1365,778], 2.35, [-3515,-37], [-1809,2022], [3394,-2685], "East"),
+  "carezza": mapped("Carezza · Ciampedie", "Italy", "https://carezza.it/", "Europe/Rome", [11.61974,46.43321], 76722, 68, [-4680,293], 1.29, [-4554,4172], [-592,1013], [5668,569], "East"),
+  "arai": mapped("Arai Mountain", "Japan", "https://www.lottehotel.com/arai-resort/en.html", "Asia/Tokyo", [138.15916,36.98969], 88916, 265, [-198,31], 3.84, [1871,128], [-1830,389], [144,131], "East"),
+  "shiga-kogen": mapped("Shiga Kogen", "Japan", "https://www.shigakogen.gr.jp/", "Asia/Tokyo", [138.50723,36.72342], 89226, 319, [1104,3072], 2.22, [-876,-172], [1477,-5886], [1793,6279], "North"),
+  "mt-t": mapped("Mt. T · Tanigawadake", "Japan", "https://tanigawadake-joch.com/mt-t/", "Asia/Tokyo", [138.95366,36.8254], 89108, 208, [409,612], 4.93, [734,1217], [-675,-1082], [86,-1021], "South"),
+  "myoko": mapped("Myoko Suginohara", "Japan", "https://www.princehotels.co.jp/ski/myoko/", "Asia/Tokyo", [138.13714,36.86341], 89064, 303, [1015,-374], 2.87, [2093,-1462], [-1909,1463], [-101,-711], "South"),
+  "appi": mapped("APPI Kogen", "Japan", "https://www.appi.co.jp/ski/", "Asia/Tokyo", [140.96375,39.98738], 85292, 201, [366,722], 3.13, [515,1592], [-296,-1024], [1871,-1076], "East"),
+  "furano": mapped("Furano", "Japan", "https://www.princehotels.com/en/ski/furano/", "Asia/Tokyo", [142.33963,43.3332], 80971, 254, [842,958], 3.62, [1658,1189], [-1650,-987], [1119,-1024], "East"),
+  "nekoma": mapped("NEKOMA Mountain", "Japan", "https://www.nekoma.co.jp/", "Asia/Tokyo", [140.03514,37.60668], 88190, 352, [-182,-1649], 2.65, [-103,-2187], [-657,869], [716,28], "East"),
+  "zao": mapped("Zao Onsen", "Japan", "https://www.zao-ski.or.jp/", "Asia/Tokyo", [140.40617,38.16125], 87528, 79, [937,-963], 2.71, [-1946,-408], [2189,-724], [287,1042], "North"),
+  "madarao": mapped("Madarao Mountain", "Japan", "https://www.madarao.jp/", "Asia/Tokyo", [138.28019,36.84828], 89081, 215, [247,4], 6.91, [416,349], [-435,-772], [-449,169], "West"),
+  "yunding": mapped("Yunding Snow Park", "China", "https://www.secretgardenresorts.com/", "Asia/Shanghai", [115.41799,40.94933], 84079, 284, [300,-136], 4.18, [1106,-1296], [-959,344], [662,521], "East"),
+  "beidahu": mapped("Beidahu", "China", "https://www.beidahu.com/", "Asia/Shanghai", [126.61787,43.41155], 80867, 145, [-2023,0], 2.05, [-912,1090], [2990,-46], [-1028,-1339], "South"),
+  "lake-songhua": mapped("Lake Songhua", "China", "https://www.ctgii.com/scenic/holiday/1233", "Asia/Shanghai", [126.6138,43.67297], 80517, 180, [480,382], 3.64, [32,1354], [509,-1386], [1599,-156], "East"),
+  "yongpyong": mapped("Mona Yongpyong", "South Korea", "https://www.yongpyong.co.kr/", "Asia/Seoul", [128.67644,37.62812], 88164, 190, [23,693], 3.28, [369,1806], [-402,-1800], [917,-463], "East"),
+  "serre-chevalier": mapped("Serre Chevalier", "France", "https://www.serre-chevalier.com/", "Europe/Paris", [6.55944,44.93107], 78810, 214, [-1005,965], 1.31, [5561,-3809], [-5356,422], [386,-994], "South"),
+  "are": mapped("Åre", "Sweden", "https://www.skistar.com/en/ski-destinations/are/", "Europe/Stockholm", [13.04894,63.40821], 49830, 3, [1414,194], 1.68, [502,-538], [2219,2170], [-6525,-1568], "West"),
   wildcat: {
     name:'Wildcat Mountain', state:'New Hampshire', origin:[-71.2323,44.25715], metres:79729,
     site:'https://www.skiwildcat.com', zone:'America/New_York', roads:['New England 511','https://newengland511.org/'],
@@ -1369,6 +1473,54 @@ const additions = {
     ]),
   },
 };
+
+// Separate sectors can share a pass without a skiable link. These buttons
+// fly to individual lift terminals, keeping the full outline one tap away.
+function sectors(id, yaw, zoom, rows) {
+  const map = additions[id];
+  map.presets = {all:{name:'Resort',fit:true,yaw}};
+  const upperStation = map.landmarks[1];
+  map.landmarks = rows.map(([name,x,y,bearing],i) => {
+    map.presets[i ? 'sector'+i : 'mountain'] = {...view(name,bearing,x,y,zoom),screenY:.64};
+    return area(name,x,y);
+  });
+  // Retain a third terrain anchor for maps with only two base areas.
+  if (rows.length===2) map.landmarks.push(upperStation);
+}
+sectors('shiga-kogen',182,2.2,[
+  ['Okushiga',2488,4769,270],['Ichinose',530,1525,125],['Kumanoyu',-1012,-4483,185],['Yokoteyama',-676,-4437,126]
+]);
+sectors('snow-space',80,1.55,[
+  ['Flachau',7038,1965,228],['Wagrain',1235,-194,112],['Alpendorf',-7322,-1605,90]
+]);
+sectors('salen',99,2.9,[
+  ['Lindvallen',6674,-1016,275],['Tandådalen',-4156,1271,90],['Hundfjället',-5279,1093,180]
+]);
+sectors('montafon',335,1.55,[
+  ['Zamang',-3345,4012,72],['Valisera',-730,-1161,185],['Versettla',3811,-5395,265]
+]);
+sectors('hochzillertal',195,1.75,[
+  ['Hochzillertal',3913,-291,233],['Hochfügen',-3281,-3133,90],['Spieljoch',1675,5221,232]
+]);
+sectors('monterosa',96,1.35,[
+  ['Champoluc',-8122,2140,115],['Stafal',-1876,4501,90],['Alagna',7677,3993,301],['Weissmatten',-165,-6274,206]
+]);
+sectors('tre-cime',300,1.55,[
+  ['Rienza',-8051,6547,250],['Baranci',-3120,7021,180],['Helm',3007,3371,6],['Croda Rossa',3525,1611,161],['Padola',12051,-6888,272]
+]);
+sectors('latemar',15,1.6,[
+  ['Obereggen',-492,8208,135],['Predazzo',5280,2017,306],['Cermis',-4753,-2931,158]
+]);
+sectors('are',86,2,[
+  ['Duved',-6229,-1339,19],['Åre',1369,-625,4],['Björnen',4792,-2568,356]
+]);
+sectors('serre-chevalier',315,1.85,[
+  ['Briançon',5561,-3809,279],['Chantemerle',903,-686,208],['Villeneuve',-416,1837,218],['Monêtier',-3967,4440,196]
+]);
+sectors('alpe-cimbra',53,1.8,[['Folgaria',-4835,-1074,165],['Lavarone',4551,4076,206]]);
+sectors('carezza',90,2.55,[['Carezza',-2371,1220,167],['Vigo',3948,-1326,342]]);
+sectors('alpe-lusia',96,1.65,[['Ronchi',-5581,1305,190],['Falcade',7595,-774,299]]);
+sectors('snowriver',90,6.5,[['Black River',-810,9,170],['Jackson Creek',1260,504,186]]);
 
 // An explicit link wins. Remember the last resort for standalone and offline launches.
 const requested = new URLSearchParams(location.search).get('resort');

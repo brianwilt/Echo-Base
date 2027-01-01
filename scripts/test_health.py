@@ -6,7 +6,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import health
-from build import already_checked, collect, refresh_slot, validate_snapshot
+from build import forecast_window, already_checked, collect, refresh_slot, validate_snapshot
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import outlook
@@ -36,6 +36,20 @@ class MonitorTests(unittest.TestCase):
             self.assertEqual(refresh_slot(self.now.replace(hour=hour, minute=59)),
                              self.now.replace(hour=slot))
         self.assertEqual(len(set(expected)), 13)
+
+    def test_catalog_forecasts_are_shared_and_staggered(self):
+        import mountains
+        hours = [self.now.replace(hour=h) for h in range(24)]
+        slots = set()
+        for key in mountains.DESTINATIONS:
+            self.assertIn(key, mountains.MAP_ONLY)
+            windows = [forecast_window(key, h) for h in hours]
+            self.assertEqual(windows[0], hours[0])
+            self.assertIn(len(set(windows)), (6, 7))
+            self.assertTrue(all(timedelta() <= h-w < timedelta(hours=4) for h,w in zip(hours,windows)))
+            slots.add(windows[12].hour)
+        self.assertEqual(len(slots), 4)
+        self.assertEqual(forecast_window('vail', self.now), refresh_slot(self.now))
 
     def test_late_lifts_continue_hourly_through_close(self):
         for hour, status, reuse in [(18, 'open', False), (19, 'on-hold', False),

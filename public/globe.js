@@ -1,11 +1,11 @@
-import {land, coast, borders} from './world.js?v=162';
+import {land, coast, borders} from './world.js?v=163';
 
 const radians = Math.PI/180;
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 const world = [-51,22,1];
 const regions = [
-  ['World',world],['N. America',[-103,44,2.6]],['Europe',[7,46,10]],
-  ['Japan',[139,39,9]],['Australia',[148.35,-36.4,115]],['Chile',[-70.31,-33.35,14]]
+  ['World',world],['N. America',[-103,44,2.6]],['Canada',[-104,51,2.9]],['Europe',[8,46.5,8]],['Sweden',[13,62,16]],
+  ['Japan',[139,39,9]],['East Asia',[123,40,6]],['Australia',[147.3,-36.7,35]],['New Zealand',[170,-44.4,22]],['Chile',[-70.31,-33.35,14]]
 ];
 function vector([lon,lat]) {
   const r = Math.cos(lat*radians);
@@ -26,9 +26,9 @@ export function projection([lon,lat,zoom],w,h) {
 // Only the world overview uses counts. Fixed regions keep groups independent
 // of the viewport edges and the order of the resort list.
 function regionName([lon,lat]) {
-  if (lat<0) return lon>0 ? 'Australia' : 'Chile';
-  if (lon>90) return 'Japan';
-  if (lon>-30) return 'Europe';
+  if (lat<0) return lon>160 ? 'New Zealand' : lon>0 ? 'Australia' : 'Chile';
+  if (lon>90) return lon>132 ? 'Japan' : 'East Asia';
+  if (lon>-30) return lat>58 ? 'Sweden' : 'Europe';
   return lon<-90 ? 'West' : 'East';
 }
 
@@ -353,8 +353,10 @@ export function createGlobe(root,rows,origins,showRows) {
     redraw();
     regionsBar.querySelectorAll('button').forEach((b,i)=>{
       if (!i) return;
-      const [lon,lat]=regions[i][1];
-      b.hidden=!points.some(p=>Math.abs(p.coords[0]-lon)<45 && Math.abs(p.coords[1]-lat)<32);
+      const region=regions[i][0];
+      b.hidden=!points.some(p=>region==='Canada' ? p.button.dataset.region==='Canada'
+        : region==='N. America' ? p.coords[0]<-30 && p.coords[1]>0
+        : regionName(p.coords)===region);
     });
   };
 }

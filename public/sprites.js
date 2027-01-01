@@ -1,7 +1,7 @@
-import {layoutCables, cableRide} from './lift-spacing.js?v=162';
-import {resort} from './resort.js?v=162';
-import {createCameos, defineCameos} from './cameos.js?v=162';
-import {defineNightSprites, nightWalkers} from './night.js?v=162';
+import {layoutCables, cableRide} from './lift-spacing.js?v=163';
+import {resort} from './resort.js?v=163';
+import {createCameos, defineCameos} from './cameos.js?v=163';
+import {defineNightSprites, nightWalkers} from './night.js?v=163';
 const skiersOnly = resort === 'deer-valley' || resort === 'alta';
 
 const carpetRoutes = new Set(['Little Spruce', 'Big Spruce', 'Sunshine']);
@@ -322,7 +322,7 @@ export function mountainSprites(layer, svg, isOpen, featureMaps, liftPose, terra
   }
   const lodgeScenes = lodges.map(({name,guests,night})=>({name,guests:cast(skiersOnly ? guests.filter(spot=>spot[2]!=='board') : guests),night:cast(night)}));
   const restingGroups = (skiersOnly ? [] : snowboardBreaks).flatMap(([name, spots]) => {
-    const feature = featureMaps.trails.get(name.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    const feature = featureMaps.trails.get(name.toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g, ''));
     if (!feature) return [];
     const firstPose = differentIndex(sittingPoses.length);
     const facing = Math.random() < .5 ? -1 : 1;

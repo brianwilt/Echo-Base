@@ -34,7 +34,7 @@ class MountainTests(TestCase):
                                              for name in ('catalog', 'features', 'routes'))
                 for kind in ('trails', 'lifts'):
                     names = {row['name'] for row in catalog[kind]}
-                    self.assertEqual(len(catalog[kind]), len({re.sub('[^a-z0-9]', '', n.lower()) for n in names}))
+                    self.assertEqual(len(catalog[kind]), len({re.sub('[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]', '', n.lower()) for n in names}))
                     self.assertTrue({row['name'] for row in report[kind]} <= names)
                     self.assertTrue(set(routes[kind]) <= names)
                     for paths in routes[kind].values():
@@ -185,7 +185,11 @@ class MountainTests(TestCase):
         self.assertEqual({name: badge for name, (region, badge) in resorts.items() if region == "Canada"},
                          {"banff-sunshine": "ikon", "lake-louise": "ikon", "tremblant": "ikon",
                           "whistler-blackcomb": "epic", "sun-peaks": "ikon", "blue-mountain": "ikon",
-                          "big-white": "mountain", "fernie": "epic", "revelstoke": "ikon"})
+                          "big-white": "mountain", "fernie": "epic", "revelstoke": "ikon",
+                          "kimberley": "epic", "kicking-horse": "epic", "nakiska": "epic",
+                          "stoneham": "epic", "mont-sainte-anne": "epic", "red-mountain": "ikon",
+                          "panorama": "ikon", "silverstar": "ikon", "norquay": "ikon",
+                          "le-massif": "ikon", "cypress": "ikon"})
         for name in ("crested-butte", "kirkwood", "okemo", "crans-montana", "solden"):
             self.assertEqual(resorts[name][1], "epic")
         for name in ("schweitzer", "sun-valley", "mt-bachelor", "taos", "june-mountain", "ischgl", "grandvalira"):
@@ -413,3 +417,28 @@ class MountainTests(TestCase):
         self.assertEqual(alert['expiresAt'], '2026-12-31T00:00:00-08:00')
         self.assertEqual(entry['status'], 'closed')
         self.assertFalse(entry['groomed'])
+
+
+class DestinationCatalogTests(TestCase):
+    def test_new_map_coordinates_and_coverage(self):
+        html = (ROOT / 'public/index.html').read_text()
+        self.assertGreaterEqual(len(mountains.DESTINATIONS), 92)
+        for resort, (url, zone, coords) in mountains.DESTINATIONS.items():
+            with self.subTest(resort=resort):
+                self.assertEqual(mountains.MAP_ONLY[resort], url)
+                self.assertTrue(url.startswith('https://'))
+                self.assertEqual(str(mountains.zone(resort)), zone)
+                self.assertIn(f'value="{resort}" data-pass=', html)
+                path = ROOT / 'public/assets' / resort
+                routes = json.loads((path / 'routes.json').read_text())
+                lon, lat = routes['origin']
+                self.assertLess(abs(coords[0]-lat), .2)
+                self.assertLess(abs(coords[1]-lon), .25)
+                self.assertTrue(routes['trails'] and routes['lifts'])
+                grid = (path / 'peaks.bin').read_bytes()
+                extent = int.from_bytes(grid[800:802], 'little', signed=True)
+                for ring in routes.get('boundaries', [routes['boundary']]):
+                    self.assertEqual(ring[0], ring[-1])
+                    self.assertTrue(all(max(abs(x), abs(y)) < extent for x,y in ring))
+                if resort in ('snowriver', 'shiga-kogen', 'salen'):
+                    self.assertGreater(len(routes['boundaries']), 1)

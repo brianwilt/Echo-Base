@@ -1,13 +1,13 @@
-import {carrier, drawCarrier} from './lift-capacity.js?v=162';
+import {carrier, drawCarrier} from './lift-capacity.js?v=163';
 import {
   largeMap, mapOnly, international, resortOrigins, resort, name as resortName, zone, state as resortState, origin,
   reportUrl, cameraUrl, forecastUrl, parkingUrl, parksUrl, trailMapUrl, resortCameras,
   landmarks, presets, startArea, parkCity, deerValley, vail, whistler, roads,
-} from './resort.js?v=162';
-import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=162';
-import {installSky, snowbowlSunlight} from './night.js?v=162';
+} from './resort.js?v=163';
+import {defineSprites, mountainSpriteOpacity, mountainSprites} from './sprites.js?v=163';
+import {installSky, snowbowlSunlight} from './night.js?v=163';
 
-import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=162';
+import {mapUrl, mapFile, savedMaps, prepareMap} from './map-cache.js?v=163';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -34,7 +34,7 @@ const liftClock = new Intl.DateTimeFormat('en-GB', {timeZone: zone, hour: '2-dig
 // Snowbowl's published ski lift hours, used when the daily report has no hours.
 const regularLiftHours = [9 * 60, 16 * 60];
 const dailyLiftHours = /\blifts\b[^.!?]*?\b(?:open|operate|run)\s+from\s+(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?\s*(?:[-–—]|to)\s*(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?/i;
-const grades = {green: 'Easy', blue: 'Intermediate', red: 'Red run', black: 'Advanced', expert: 'Expert', park: 'Terrain park', lift: 'Lift'};
+const grades = {unknown: 'Unrated', green: 'Easy', blue: 'Intermediate', red: 'Red run', black: 'Advanced', expert: 'Expert', park: 'Terrain park', lift: 'Lift'};
 const mapLabelSymbols = {green: '●', blue: '■', expert: '◆◆'};
 const gradeOrder = {green: 0, blue: 1, red: 1.5, black: 2, expert: 3, 'double-black': 3};
 const liftStatusOrder = {open: 0, 'open-as-needed': 1, 'on-hold': 2, closed: 3};
@@ -309,6 +309,31 @@ globeToggle.addEventListener('click', async () => {
   filterResorts();
 });
 const aliases = {
+  'kicking-horse':'Golden British Columbia BC Canadian Rockies',
+  kimberley:'British Columbia BC Canadian Rockies', nakiska:'Alberta Kananaskis',
+  'mont-sainte-anne':'Québec Beaupré', stoneham:'Québec', 'le-massif':'Québec Charlevoix',
+  cypress:'British Columbia BC Vancouver', panorama:'British Columbia BC Invermere',
+  'red-mountain':'British Columbia BC Rossland', silverstar:'British Columbia BC Vernon',
+  norquay:'Mount Norquay Banff SkiBig3 Canadian Rockies Alberta',
+  highlands:'Boyne Highlands Harbor Springs', snowriver:'Indianhead Blackjack Jackson Creek Summit Black River Basin',
+  'mt-brighton':'Mount Brighton', 'blue-mountain-pa':'Poconos Palmerton', camelback:'Poconos',
+  'jack-frost':'JFBB Poconos', 'big-boulder':'JFBB Poconos', pico:'Killington Pico Peak',
+  'snow-valley':'Running Springs San Bernardino', 'sierra-at-tahoe':'Lake Tahoe',
+  'snow-space':'Salzburg Flachau Wagrain St Johann Alpendorf', salen:'Lindvallen Högfjället Tandådalen Hundfjället',
+  hochzillertal:'Hochfügen Fügen Kaltenbach Zillertal', hintertux:'Hintertuxer Gletscher Zillertal',
+  kaprun:'Maiskogel Alpin Card', 'zell-am-see':'Schmittenhöhe Alpin Card',
+  disentis:'Andermatt Sedrun', montafon:'Silvretta', 'alpe-cimbra':'Folgaria Lavarone',
+  ordino:'Grandvalira Resorts Vallnord', 'pal-arinsal':'Grandvalira Resorts Vallnord',
+  'la-thuile':'Espace San Bernardo', monterosa:'Champoluc Gressoney Alagna', courmayeur:'Mont Blanc',
+  kronplatz:'Plan de Corones', 'tre-cime':'Drei Zinnen Tre Cime Dolomiti',
+  latemar:'Alpe Cermis Latemar Pampeago', 'san-martino':'Passo Rolle',
+  plose:'Bressanone', 'alpe-lusia':'Falcade Moena', carezza:'Vigo di Fassa Val di Fassa',
+  'falls-creek':'Victoria', hotham:'Mount Hotham Victoria', buller:'Mount Buller Victoria',
+  'coronet-peak':'Queenstown NZ', remarkables:'Queenstown NZ', 'mt-hutt':'Mount Hutt Canterbury NZ',
+  arai:'Lotte アライ', 'shiga-kogen':'志賀高原', 'mt-t':'谷川岳天神平', myoko:'妙高杉ノ原',
+  appi:'安比高原', furano:'富良野 Hokkaido', nekoma:'猫魔', zao:'蔵王温泉', madarao:'斑尾高原',
+  'lake-songhua':'Songhua Lake 松花湖', yunding:'Secret Garden Genting Snow Park 云顶', beidahu:'北大湖', yongpyong:'Yongpyeong 용평',
+
   'megeve':'Mont d’Arbois Le Bettex Jaillet Megève Saint-Gervais Les Contamines Combloux',
   'grand-massif':'Flaine Samoëns Morillon Les Carroz Sixt',
   'alpe-dhuez':'Alpe d’Huez Vaujany Oz Grand Domaine',
@@ -367,8 +392,14 @@ const aliases = {
   'campiglio':'Campiglio Pinzolo Folgarida Daolasa Dolomiti di Brenta Marilleva Val di Sole Val Rendena',
   'valle-nevado':'South America', 'park-city':'Canyons', 'winter-park':'Mary Jane',
 };
+for (const [passArea,ids] of [
+  ['Skirama Dolomiti','campiglio tonale pejo paganella monte-bondone alpe-cimbra'],
+  ['Dolomiti Superski','val-gardena cortina kronplatz tre-cime latemar san-martino gitschberg plose alpe-lusia civetta carezza'],
+  ['Valle d’Aosta','courmayeur la-thuile monterosa pila zermatt'],
+]) for (const id of ids.split(' ')) aliases[id] = (aliases[id] ?? '') + ' ' + passArea;
+
 function searchKey(text) {
-  return key(text.normalize('NFD'));
+  return key(text.normalize('NFD').replace(/\p{M}/gu,'').normalize('NFC'));
 }
 function showResortRows(inView, resetScroll = true) {
   for (const group of $$('#resort-choice section')) {
@@ -427,7 +458,9 @@ if (largeMap) {
   reportLabel.textContent = 'Checking ' + resortName + '’s report…';
   if (whistler || international || ['snowmass','stowe',
       'crested-butte','kirkwood','okemo','sun-valley','mt-bachelor','schweitzer','taos','june-mountain',
+      'wildcat','attitash','sunapee','mount-snow','hunter','stratton','sugarbush','sunday-river','seven-springs','loon',
       'sun-peaks','big-white','blue-mountain'].includes(resort)) {
+    $('#dem-credit').hidden = false;
     $('.terrain-credit').firstChild.textContent = 'Copernicus · ESA WorldCover · ';
     $('.terrain-guide .terrain-source').textContent = 'Copernicus DEM GLO-30 · ESA WorldCover 2021';
     $('.terrain-guide .route-source').textContent = 'OpenSkiMap and local estimates';
@@ -516,7 +549,7 @@ let spriteDelay;
 const terrainMode = board.classList.contains('is-terrain-3d');
 
 function key(name) {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return name.toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g, '');
 }
 
 function svg(name, attrs = {}) {

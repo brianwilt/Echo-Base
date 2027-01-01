@@ -135,14 +135,27 @@ def refresh_slot(now):
     return now.replace(hour=hour, minute=0, second=0, microsecond=0)
 
 
-def already_checked(previous, kind, now):
+def forecast_window(resort, now):
+    """Spread the new catalog forecasts across four hourly builds.
+
+    Always turn over at local midnight, even when it falls between slots.
+    Live operations and the forecasts driving hold alerts retain hourly checks.
+    """
+    if resort not in mountains.DESTINATIONS:
+        return refresh_slot(now)
+    offset = sha256(resort.encode()).digest()[0] % 4
+    hour = max(0, now.hour - (now.hour - offset) % 4)
+    return now.replace(hour=hour, minute=0, second=0, microsecond=0)
+
+
+def already_checked(previous, kind, now, resort=None):
     if not previous or previous.get("stale"):
         return False
     try:
         validate_snapshot(previous, kind)
         # A resort's own report time can lag hours behind a successful request.
         stamp = datetime.fromisoformat(previous["checkedAt"])
-        start = refresh_slot(now)
+        start = forecast_window(resort, now) if kind == "forecast" else refresh_slot(now)
         if kind == "report" and now.hour >= 18:
             # During night skiing keep checking through the first closing update.
             # Ignore lifts already closed for the day and missing or malformed hours.
@@ -165,14 +178,15 @@ def collect(destination, name, base, at=None, prior=None, force=False):
     previous = (prior or {}).get(name)
     if static and kind == "report":
         previous = None
-    elif not previous:
+    elif not previous and not (static and prior):
+        # The preceding release has no individual file for a new map.
         previous = previous_snapshot(base, name)
     # Older deployments only covered one of Aspen Snowmass’s four mountains.
     if resort == "snowmass" and previous and ("areas" if kind == "forecast" else "areaUpdates") not in previous:
         previous = None
     zone = mountains.zone(resort) if resort else ARIZONA
     now = (at or datetime.now(ARIZONA)).astimezone(zone)
-    if not force and already_checked(previous, kind, now):
+    if not force and already_checked(previous, kind, now, resort):
         # Keep the actual timestamps for the app, the picker and the health check.
         (destination / f"{name}.json").write_text(json.dumps(previous, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         return True
@@ -354,7 +368,7 @@ def main():
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(path, "a", encoding="utf-8") as output:
             print(summary, file=output)
-    if seconds >= 300 or requests >= 110:
+    if seconds >= 300 or requests >= 150:
         print("::warning::Check refresh headroom. " + summary)
     # Only public report and forecast documents go into the next run's input.
     bundle = dict(fullAt=full_at, snapshots={

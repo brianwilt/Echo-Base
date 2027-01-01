@@ -1,13 +1,13 @@
-import {drawCarrier} from './lift-capacity.js?v=162';
-import {mapFile, mapImage} from './map-cache.js?v=162';
-import {orientationLayer, strokeBoundary} from './orientation.js?v=162';
-import {areaFlight, pairGesture, tapZoom, resortFrame, approachFrame} from './map-gesture.js?v=162';
-import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=162';
+import {drawCarrier} from './lift-capacity.js?v=163';
+import {mapFile, mapImage} from './map-cache.js?v=163';
+import {orientationLayer, strokeBoundary} from './orientation.js?v=163';
+import {areaFlight, pairGesture, tapZoom, resortFrame, approachFrame} from './map-gesture.js?v=163';
+import {largeMap, international, metresPerDegree, presets, startArea, patrol, meadow, landmarks, vail, deerValley, resort} from './resort.js?v=163';
 const originY = largeMap ? 0 : -100, originZ = largeMap ? 2500 : 3290;
 const depthRange = largeMap ? 26000 : 5200;
 
 
-import {batchSize,scenery} from './scenery.js?v=162';
+import {batchSize,scenery} from './scenery.js?v=163';
 
 const projection = `
 uniform vec3 rightAxis, upAxis, awayAxis;
@@ -898,7 +898,7 @@ export async function createTerrain(canvas, overlay, version, features, parkFeat
   const elevations = new Map();
   // Read once so cables, terminal dots and list swatches share a palette.
   const palette = getComputedStyle(canvas);
-  const colors = {green:'#008550', blue:'#086ab9', black:'#172737', expert:'#060e19',
+  const colors = {unknown:'#6b7c8f', green:'#008550', blue:'#086ab9', black:'#172737', expert:'#060e19',
     red:palette.getPropertyValue('--red-run').trim(), lift:palette.getPropertyValue('--lift').trim()};
   const unnamed = Object.entries(data.unnamed ?? {}).map(([grade,paths])=>({
     color:colors[grade], parts:paths.map(path=>path.map(field.point))
